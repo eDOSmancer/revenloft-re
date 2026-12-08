@@ -118,8 +118,16 @@ GATES = [
     ('layout-audit SDL direct 64 clang', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^host layout|^native backend'),
     ('sdl-test direct 64 clang', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:unit|e2e|sdl tests):?'),
     ('sdl-rt direct 64 clang', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:rt|sdl tests):'),
+    # lane 6.B (docs/REFACTOR.md 6.7 "Status: 6.B"): the build without the DOS toolchain - the facts of the DOS build the gcc
+    # direct builds used are the committed ones (link/sdl, tools/port/sdlfacts.py), the 64-bit program built from them alone
+    # is the normal one but the masked library bytes, and the tests that need neither game data nor the DOS build (the
+    # GitHub workflows' `make ci-test`) pass on it
+    ('sdl-facts',       ['sdl-facts-check'],                          False, r'^sdl facts'),
+    ('build SDL standalone 64', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'STANDALONE=1'], False, r'^SDL program'),
+    ('sdl-compare standalone 64', ['sdl-compare'],                    False, r'^sdl compare'),
+    ('ci-test',         ['ci-test', 'BITS=64', 'STANDALONE=1'],      False, r'^(?:smoke|sdl tests|audio tests)'),
 ]
-JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
+JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test', 'ci-test'}
 
 def game_data():
     import testrun
@@ -145,7 +153,7 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL standalone 64'): return '; '.join(l for l in lines if 'bytes' in l)
     if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
@@ -313,7 +321,8 @@ def main():
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.F: the SDL3 program (gcc, seconds) and its unit tests
             for gname in ('build SDL', 'layout-audit SDL', 'sdl-test', 'build SDL direct', 'layout-audit SDL direct', 'sdl-test direct',   # lane 5.K: the direct backend too
-                          'build SDL direct 64', 'layout-audit SDL direct 64'):    # lane 5.U: the 64-bit build (every stored pointer converted)
+                          'build SDL direct 64', 'layout-audit SDL direct 64',     # lane 5.U: the 64-bit build (every stored pointer converted)
+                          'sdl-facts'):                    # lane 6.B: the committed facts of the DOS build are those the builds used
                 g = next(x for x in GATES if x[0] == gname)
                 unit = gname.startswith('sdl-test')
                 rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if unit else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if unit else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))

@@ -1,0 +1,71 @@
+# Lane 6.B (docs/REFACTOR.md 6.7 "Status: 6.B"): on a version tag (v1.2.3, v1.2.3-rc.1: a pre-release) or by hand, the
+# drop-in program built without the DOS toolchain (the committed facts of link/sdl), tested (make ci-test), packaged
+# (tools/ci/package.sh: the program, libSDL3.so.0, README.txt, the licences - nothing of the game) and, for a tag,
+# attached to the GitHub release of that tag.  The tags phase* are history and start nothing.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SDL_VERSION: "3.4.18"
+jobs:
+  linux-x86_64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: tools/ci/packages.sh
+      - name: SDL 3 from the cache
+        id: sdl
+        uses: actions/cache@v4
+        with:
+          path: ~/sdl3
+          key: sdl3-${{ env.SDL_VERSION }}-ubuntu-24.04-x86_64-v1
+      - name: SDL 3 built
+        if: steps.sdl.outputs.cache-hit != 'true'
+        run: tools/ci/sdl3.sh "$SDL_VERSION" "$HOME/sdl3"
+      - name: Environment
+        run: |
+          echo "PKG_CONFIG_PATH=$HOME/sdl3/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$HOME/sdl3/lib" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then v="$GITHUB_REF_NAME"; else v="$(echo "$GITHUB_SHA" | cut -c1-12)"; fi
+          echo "PKG_NAME=ravenloft-$v-linux-x86_64" >> "$GITHUB_ENV"
+      - name: Build (the 64-bit direct program, standalone)
+        run: make SDL=1 BITS=64 STANDALONE=1
+      - name: Tests without game data
+        run: make ci-test BITS=64 STANDALONE=1 J=4
+      - name: Package
+        run: tools/ci/package.sh "$PKG_NAME" build/sdl-direct-64-standalone/ravenloft "$HOME/sdl3" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PKG_NAME }}
+          path: |
+            dist/${{ env.PKG_NAME }}.tar.gz
+            dist/${{ env.PKG_NAME }}.tar.gz.sha256
+          if-no-files-found: error
+  release:
+    if: github.ref_type == 'tag'
+    needs: [linux-x86_64]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: The release of the tag, its files attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l dist
+          pre=""; case "$TAG" in *-*) pre="--prerelease";; esac
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag $pre --title "$TAG" \
+            --notes "The drop-in SDL3 program: copy it into your installed game's folder and start it (README.txt). No game data is included."
+          gh release upload "$TAG" dist/* --clobber

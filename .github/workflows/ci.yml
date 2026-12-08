@@ -1,0 +1,40 @@
+# Lane 6.B (docs/REFACTOR.md 6.7 "Status: 6.B"): on every push and pull request, the 64-bit SDL program built without the
+# DOS toolchain (the committed facts of link/sdl: no Watcom compiler, no DOSBox-X, no game data) and the tests that need
+# neither game data nor the DOS build (make ci-test).  No release: release.yml does that on a tag.
+name: ci
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SDL_VERSION: "3.4.18"
+jobs:
+  linux-x86_64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: tools/ci/packages.sh
+      - name: SDL 3 from the cache
+        id: sdl
+        uses: actions/cache@v4
+        with:
+          path: ~/sdl3
+          key: sdl3-${{ env.SDL_VERSION }}-ubuntu-24.04-x86_64-v1
+      - name: SDL 3 built
+        if: steps.sdl.outputs.cache-hit != 'true'
+        run: tools/ci/sdl3.sh "$SDL_VERSION" "$HOME/sdl3"
+      - name: Environment
+        run: |
+          echo "PKG_CONFIG_PATH=$HOME/sdl3/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$HOME/sdl3/lib" >> "$GITHUB_ENV"
+      - name: Build (the 64-bit direct program, standalone)
+        run: make SDL=1 BITS=64 STANDALONE=1
+      - name: Tests without game data
+        run: make ci-test BITS=64 STANDALONE=1 J=4
