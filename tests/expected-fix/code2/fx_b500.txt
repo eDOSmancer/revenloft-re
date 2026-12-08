@@ -1,0 +1,10 @@
+# fx_b500: expected output of the fix test, written by hand (docs/fixes.md FIX_B500)
+fix.B500 switch on                           1
+row 0x120: casts                             0
+row 0x120: messages                          0
+row 0x120: panel busy until                  0
+row 0x135: casts                             0
+line 1: casts                                1
+line 1: spell 21 by member 1
+line 1: panel busy until                     1064
+PASSED

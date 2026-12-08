@@ -19,6 +19,7 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 | `spells.h` | CODE.2 | spell numbers (`SPELL_*`), spell items, spell name strings |
 | `story.h` | CODE.2 | trigger script and dialogue opcodes, step results, cut scene numbers, the named quest flags |
 | `check.h`, `sizes.h` | both | `SIZE_CHECK` / `OFFSET_CHECK`, the record size and member offset checks (the records are byte-packed by explicit `#pragma pack(1)` / `pack()` pairs, the form Watcom 9.5b / 10.0a accept: no push / pop, no `#include` inside a pair); `sizes.h` is included at the end of m2c0c0 (CODE.2), m10010 and m164b0 (CODE.1) only |
+| `fixes.h` | both | the switches of the fixes of original defects, `FIX_<id>`, all 0 (phase 6: docs/fixes.md, tools/fixes.py; `make FIX=...` turns them on in the build's copy) |
 | `dice.h` | CODE.2 | the dice roll (`FUN_0002c328`, still under its original name: test drivers include this header) |
 | `snd.h` | CODE.2 | the sound / music driver interface (AIL thunks, the sound globals) |
 | `c1xref.h`, `c2xref.h` | CODE.1, CODE.2 | the assembler routines that have a C reference (phase 3, step 3.9) with their calling conventions (`#pragma aux` for the register calls) and the assembler data the references use; included by the C reference files only (`IMPL=c`, docs/refactor/phase3-rules.md section 8) |

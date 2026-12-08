@@ -1,0 +1,9 @@
+# fx_b050: expected output of the fix test, written by hand (docs/fixes.md FIX_B050)
+fix.B050 switch on                           1
+no monster, stale entry no monster           0
+no monster, stale entry a monster            0
+a monster in the list                        1
+empty list                                   0
+page 0: a monster in the list                1
+page 0: no monster                           0
+PASSED

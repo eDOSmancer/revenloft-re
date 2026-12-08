@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
 #include "c2res.h"
 extern int g_ui_saved_panel_right;
 extern int g_ui_saved_panel_left;
@@ -353,6 +354,9 @@ void spell_play_fx(int who, int anim_index, int all_members)
     struct spell_fx_anim *anim; unsigned char *frame, *frame_all, *frame_ptr; int panel_y, step, step_all, member;
     anim = &g_spell_fx_anims[anim_index];
     frame = anim->frames;
+#if FIX_B1084
+    panel_y = who % 2 * 0x35 + who / 2 * 0xd3;   /* FIX_B1084 (docs/fixes.md): the final copy's row when no member is drawn */
+#endif
     if (!all_members) {
         panel_y = who % 2 * 0x35 + who / 2 * 0xd3;
         for (step = 0; step < anim->frame_count; step++) {

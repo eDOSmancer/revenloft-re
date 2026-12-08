@@ -1,0 +1,6 @@
+# fx_b017: expected output of the fix test, written by hand (docs/fixes.md FIX_B017)
+fix.B017 switch on                           1
+quit key off before: disabled 0, enabled 0, on after 0; block ok, widths 7 6 5 4 3, sprite load fd 9 len 8
+quit key on before: disabled 1, enabled 1, on after 1; block ok, widths 7 6 5 4 3, sprite load fd 9 len 8
+quit key off before: disabled 0, enabled 0, on after 0; block ok, widths 7 6 5 4 3, sprite load fd 9 len 8
+PASSED

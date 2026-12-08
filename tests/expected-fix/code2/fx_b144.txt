@@ -1,0 +1,12 @@
+# fx_b144: expected output of the fix test, written by hand (docs/fixes.md FIX_B144)
+fix.B144 switch on                           1
+drop into 299: count                         300
+drop into 299: record 299's type             81
+drop into 300: count                         300
+drop into 300: record 0's type (the oldest dropped) 2
+drop into 300: record 298's type             81
+drop into 300: record 299's type             82
+drop into 300: record 299's cell             326
+drop again: count                            300
+drop again: record 299's type                83
+PASSED

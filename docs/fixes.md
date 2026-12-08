@@ -18,6 +18,114 @@ itself; which of them a release turns on is the owner's decision.
   at address 0xfffffffc (a page fault under DOS/4GW, undefined behaviour natively).  Evidence: the code (register
   `certain`); t_mem1 notes it.
 - Fix: the null test is made on the pointer.  Nothing else changes.
-- Tests: fx_b099 (both programs: the warning, no fatal error, a normal block freed without a warning).  No test
-  of the manifest pins the original (t_mem1 calls ptr == 10, which both versions treat alike).
+- Tests: fx_b099 (both programs: the warning, no fatal error, a normal block freed without a warning).  mem1 pins the
+  original (its null case calls pf_mem_free(10), which the original's test on ptr - 10 catches): FIX-DIFF.
 
+## B017 / B097 res_font_load's quit flag - FIX_B017 (CODE.1), FIX_B097 (CODE.2)
+
+- Original: `res_font_load` (src/res/font.c) turns the quit key off while a font loads and back on at the end when it
+  was on; the flag "was on" is assigned only when it was, so with the quit key off it is read uninitialised (a register
+  / stack value) and may turn the quit key on.  Evidence: the code (`certain`).
+- Fix: the flag starts at 0.
+- Tests: fx_b017 (CODE.1), fx_b097 (CODE.2): key off before (with a stack of 0xff), on before, off again.  No test of the manifest changes.
+
+## B035 rest_party's healing answer - FIX_B035
+
+- Original: `rest_party` (src/game/party/rest.c) assigns `heal_wanted` only when the healing prompt is asked; otherwise
+  every step reads it uninitialised and, when non-zero, looks for healing casts.  Evidence: the code (`certain`).  The
+  other parts of B035 (the healing cells' tests) are rules and stay (owner decision).
+- Fix: `heal_wanted` is 0 unless the prompt is answered.
+- Tests: fx_b035 (one step with nobody to heal over a stack of 0xff: no healing cast looked for).  rest1 pins the
+  original (FIX-DIFF): in its cases the uninitialised value is non-zero, on DOS and natively alike, so the original
+  looks for healing casts every step even though nobody was asked - the effective original behaviour is "the healers
+  heal".  Whether the fix should be 0 (as here: no healing without the answer) or the prompt be asked is an owner
+  decision; the switch makes the reading defined.
+
+## B050 spell_view_has_monster's scan - FIX_B050
+
+- Original: the monster picker's test (src/game/spells/target.c) scans the draw list entries 0 .. count, one past the
+  list: a list without a monster whose stale next entry is no monster counts as "has a monster", and the player gets
+  the "pick a monster" prompt with nothing to pick (at 400 entries the scan reads past the page's list).  Evidence: the
+  code (`certain`).
+- Fix: the scan stops at the count.
+- Tests: fx_b050 (lists with and without a monster, the stale entry a monster or not, both pages); tgt1 and spl2 pin the original (FIX-DIFF).
+
+## B058 party_award_xp with nobody able to act - FIX_B058
+
+- Original: `party_award_xp` (src/game/combat/combat.c) divides the award by the number of members who can act;
+  with none it divides by zero (a divide fault).  Evidence: the code (`certain`).
+- Fix: nothing is awarded when no member can act.
+- Tests: fx_b058 (nobody: no change; two members: 50 points each of 100).  No test of the manifest changes.
+
+## B068 story_dissolve_fixture_4e's list move - FIX_B068
+
+- Original: the story effect (src/game/script/dialogue.c) removes the first fixture of type 0x4e by moving n - k + 1
+  records up (two more than lie behind it: records n and n + 1 behind the list are read) and keeps the count, so the
+  level keeps a copy of record n as a fixture.  Evidence: the code (`certain`).
+- Fix: the n - k - 1 records behind it move up and the count goes down by one.  The level file's format is unchanged
+  (it holds one fixture less).
+- Tests: fx_b068 (the five effect items, the count, the list and the records behind it); dlg1 and dlg2 pin the original (FIX-DIFF).
+
+## B139 interact_click_switch's table end - FIX_B139 (with B900)
+
+- Original: the scan of the switch hit table (src/game/world/interact.c) compares the zero-extended texture word with
+  0xffffffff and never ends at the terminator 0xffff: a wall texture that is no switch texture is looked up in the
+  tables behind it (texture 0x195 is found in the door sound table) or, matching nothing, through the whole address
+  space (B900).  Evidence: the code, inter2 (`certain`).
+- Fix: the scan and the "not found" test compare with 0xffff.
+- Tests: fx_b139 (entry 0 hit; 0x195, 0x196, 0xfffe, 0xffff are misses with no sound and no script); inter2 pins the original (FIX-DIFF).
+
+## B144 floor_item_drop with a full list - FIX_B144
+
+- Original: with 300 floor items the oldest is dropped and the new one written at 299, but the count still goes up
+  to 301; the next drop writes record 301, behind the table.  Evidence: the code, inter2 (`certain`).
+- Fix: the count stays at 300.  The level file's format is unchanged.
+- Tests: fx_b144 (a drop into 299 and two into 300); inter2 pins the original (FIX-DIFF).
+
+## B200 / B201 / B204 the damage spell fan - FIX_B200, FIX_B201, FIX_B204
+
+- Original (src/game/spells/strike.c, the rules of spell_ray_fan; register B051 sums them up): every cell a ray enters
+  appends an effect record without checking the 150 records of the missile table (B200: records over g_party_x,
+  g_party_y, ...); the monster loop runs `monster <= n_monsters` (B201: the record behind the last monster is read and
+  may be damaged); the map bounds are tested from above only (B204: a ray leaving the map to the top or the left takes a
+  negative cell index, reads the map words ahead of the map and may open them).  Evidence: the code, spl2 (`certain`).
+- Fix: B200 - with the table full, a cell gets no record and its monsters are not struck (the ray goes on); B201 - the
+  loop stops at n_monsters; B204 - positions left of or above the map are outside it, as those right of or below it.
+- Tests: fx_b200 (148 records, six cells: 150, the party position behind the table unchanged), fx_b201 (a hunting
+  monster record behind the count in the ray's cell is not struck), fx_b204 (a ray from column 0 heading west in row 0:
+  no record); spl2 pins the original (FIX-DIFF).
+
+## B202 story_possess_member with nobody to possess - FIX_B202
+
+- Original: Strahd's possession (src/game/script/trigger.c) takes member 4 when no member qualifies and sets the
+  possessed bit in a fifth party record (the quest flags behind the party) and portrait flag 4.  Evidence: the code,
+  trig1 (`certain`).
+- Fix: nobody is marked then; the encounter and the quest flag are as before.
+- Tests: fx_b202 (all dead: the quest flags and the byte behind the portrait flags unchanged; member 1 qualifying); script
+  pins the original (FIX-DIFF).
+
+## B500 spellpanel_click above the first line - FIX_B500
+
+- Original: the line under a click on an open spell panel (src/game/ui/spellpanel.c) is bounded from above only; a
+  click above the first line outside the scroll strip and the level tabs casts through the entry in front of the list
+  and uses up a copy there (a read and a write through garbage indices).  Evidence: the code, spanel (`certain`).
+- Fix: a negative line is no click.
+- Tests: fx_b500 (rows 0x120 and 0x135: nothing; line 1: cast as before).  No test of the manifest changes (spanel avoids those clicks).
+
+## B1064 key codes behind the table - FIX_B1064
+
+- Original: the key readers pf_key_peek / pf_key_wait (src/engine/input/keyread.c, both programs) look the current key
+  up in the 89-entry code table without a bound: the presses 0x59 .. 0x80 (the Windows and menu keys, F13 and up, keys
+  of Japanese and Brazilian keyboards) read behind it.  Evidence: the code, the backend contract (`certain`).
+- Fix: a scan code past the table has the code 0 (a key without a code).
+- Tests: fx_b1064 (both programs: 0x1e, 0x01, 0x58 as before; 0x59, 0x5b, 0x5c, 0x5d, 0x64, 0x7f, 0x80 give 0).  The SDL backend contract (tools/port/sdltest.py) pins the original's two reads behind the
+  table (scan 59, 80); with the switch on it expects code 000 there (CONTRACT_FIX).
+
+## B1084 spell_play_fx's final copy - FIX_B1084
+
+- Original: with all_members set (src/game/spells/cast.c) the row of the final panel copy is the last living member's;
+  with no living member or no frames it is never assigned and the copy takes whatever row the stack held.  Evidence:
+  the code, spl2 (`certain`; tests/host-skip.txt spl2 UNINIT).
+- Fix: the row starts as member `who`'s (whose portrait the end of the function redraws); a living member's row
+  still replaces it as before.
+- Tests: fx_b1084 (none alive: the copy at member 3's row; member 1 alive: its row, as before); spl2 pins the original (FIX-DIFF).

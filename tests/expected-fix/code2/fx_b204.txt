@@ -1,0 +1,5 @@
+# fx_b204: expected output of the fix test, written by hand (docs/fixes.md FIX_B204)
+fix.B204 switch on                           1
+ray result (0 done, 2 off the map)           0
+records (every step left of the map)         0
+PASSED

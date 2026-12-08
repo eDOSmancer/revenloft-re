@@ -1,0 +1,6 @@
+# fx_b068: expected output of the fix test, written by hand (docs/fixes.md FIX_B068)
+fix.B068 switch on                           1
+effect items: 52@4,8 5c@4,8 5f@4,8 66@4,8 69@4,8
+fixtures                                     3
+types 10 11 12; behind the list 77 78
+PASSED

@@ -10,4 +10,65 @@
 #define FIX_B099 0
 #endif
 
+/* B017 res_font_load (CODE.1): the quit flag starts at 0 */
+#ifndef FIX_B017
+#define FIX_B017 0
+#endif
+/* B035 rest_party: no healing answer unless the prompt is asked */
+#ifndef FIX_B035
+#define FIX_B035 0
+#endif
+/* B050 spell_view_has_monster: the scan stops at the count */
+#ifndef FIX_B050
+#define FIX_B050 0
+#endif
+/* B058 party_award_xp: nothing awarded when no member can act */
+#ifndef FIX_B058
+#define FIX_B058 0
+#endif
+/* B068 story_dissolve_fixture_4e: the records behind the removed one move up, the count goes down */
+#ifndef FIX_B068
+#define FIX_B068 0
+#endif
+/* B097 res_font_load (CODE.2): the quit flag starts at 0 */
+#ifndef FIX_B097
+#define FIX_B097 0
+#endif
+/* B139 interact_click_switch: the scan ends at the terminator 0xffff (also B900) */
+#ifndef FIX_B139
+#define FIX_B139 0
+#endif
+/* B144 floor_item_drop: the count stays at 300 */
+#ifndef FIX_B144
+#define FIX_B144 0
+#endif
+/* B200 spell ray fan: no record (and no damage) in a cell once the missile table is full */
+#ifndef FIX_B200
+#define FIX_B200 0
+#endif
+/* B201 spell ray fan: the monster loop stops at n_monsters */
+#ifndef FIX_B201
+#define FIX_B201 0
+#endif
+/* B202 story_possess_member: nobody marked when no member qualifies */
+#ifndef FIX_B202
+#define FIX_B202 0
+#endif
+/* B204 spell ray fan: positions left of / above the map are outside it */
+#ifndef FIX_B204
+#define FIX_B204 0
+#endif
+/* B500 spellpanel_click: a line above the first is no click */
+#ifndef FIX_B500
+#define FIX_B500 0
+#endif
+/* B1064 pf_key_peek / pf_key_wait (both programs): scan codes past the 89-entry table have the code 0 */
+#ifndef FIX_B1064
+#define FIX_B1064 0
+#endif
+/* B1084 spell_play_fx: the final copy's row starts as member who's */
+#ifndef FIX_B1084
+#define FIX_B1084 0
+#endif
+
 #endif

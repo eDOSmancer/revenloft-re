@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
 #include "c2res.h"
 /* @fragment CODE2:m32e40:2 */
 #include "codes.h"
@@ -227,6 +228,9 @@ void spellpanel_click(int panel, int row, int col)
         return;
     }
     line = (row - 0x147) / 11 + first_shown;
+#if FIX_B500
+    if (line < 0) return;               /* FIX_B500 (docs/fixes.md): above the first line */
+#endif
     if (line >= g_spellpanel_count[panel]) return;
     entry = &spls->line[panel][line];
     spell_no = entry->level * SPELLS_PER_LEVEL + entry->slot + entry->kind * PRIEST_SPELL_BASE;

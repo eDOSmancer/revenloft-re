@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
 /* The rules of the damage spells (lane 4.U1, docs/REFACTOR.md 6.5): what spell_ray_fan, spell_flame_strike and
    spell_death_spell (cast.c) do to the monsters and the missile table.  The spell functions are the UI side: they play
    the sounds and the redrawn frames around these steps, in the original order (include/c2strike.h).  The rules take
@@ -67,6 +68,9 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
                 rf->pos_y += rf->dy;
                 rf->pos_x += rf->dx;
             }
+#if FIX_B204
+            if (rf->pos_y < 0 || rf->pos_x < 0) return RAYS_OFF_MAP;     /* FIX_B204 (docs/fixes.md) */
+#endif
             if ((rf->pos_y >> 16) > gd->level_header.height || (rf->pos_x >> 16) > gd->level_header.width) return RAYS_OFF_MAP;
             rf->step = 0;
             rf->stage = RAYS_STEP;
@@ -79,7 +83,11 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
             }
             rf->pos_y += rf->dy;
             rf->pos_x += rf->dx;
+#if FIX_B204
+            if (rf->pos_y < 0 || rf->pos_x < 0 || (rf->pos_y >> 16) >= gd->level_header.height || (rf->pos_x >> 16) >= gd->level_header.width) {   /* FIX_B204 */
+#else
             if ((rf->pos_y >> 16) >= gd->level_header.height || (rf->pos_x >> 16) >= gd->level_header.width) {
+#endif
                 rf->step++;
                 break;
             }
@@ -101,6 +109,12 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
                 rf->step++;
                 break;
             }
+#if FIX_B200
+            if (rec >= MISSILE_MAX) {           /* FIX_B200 (docs/fixes.md): the table is full - no record, no damage here */
+                rf->step++;
+                break;
+            }
+#endif
             ray = &gw->missiles[rec];
             if (rf->mark_cells) {                   /* in the middle of the cell */
                 ray->col = (rf->pos_x & ~0xffff) | 0x8000;
@@ -119,7 +133,11 @@ int spell_ray_fan_next(struct ray_fan *rf, struct spell_hit *hit)
             rf->stage = RAYS_MONSTERS;
             break;
         case RAYS_MONSTERS:                     /* the monsters of the cell just marked, from rf->monster on */
+#if FIX_B201
+            for (; rf->monster < gd->level_header.n_monsters; rf->monster++) {     /* FIX_B201 (docs/fixes.md) */
+#else
             for (; rf->monster <= gd->level_header.n_monsters; rf->monster++) {
+#endif
                 m = &gh->monsters[rf->monster];
                 if (!(MONSTER_FLAG_WORD(m) & MONSTER_ABSENT) && m->cell == rf->cell && (MONSTER_FLAG_WORD(m) & MONSTER_HUNTING) && m->hp != 0) {
                     if (rf->kind == 0xb) {

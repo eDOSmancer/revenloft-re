@@ -280,8 +280,17 @@ CONTRACT_EXPECT = ['ticks: seen 2 count 2', 'ticks set 100: 100', 'section: flag
 # lane 5.Q (CODE.2, which has the directory calls): a directory emptied by the FCB delete, as R.EXE empties WORK
 # (src/app/sdl/main.c work_clear) and the save slots are emptied (src/res/slotdir.c)
 CONTRACT_EXPECT2 = ['dir files: 3 3 3', 'dir change in: 0, back: 0', 'dir emptied: -1 -1 -1, beside it: 2']
+# phase 6 (docs/fixes.md FIX_B1064): with the switch on the presses 59h and 80h have no code (000) - the fixed line in place
+# of the original's B1064 line
+CONTRACT_FIX = {'B1064': [('scan 59: code 7059 after break: peek 0 000 shift 0', 'scan 59: code 000 after break: peek 0 000 shift 0'),
+                          ('scan 80: code 7080 after break: peek 0 000 shift 0', 'scan 80: code 000 after break: peek 0 000 shift 0')]}
+
 def contract_expect(prog, lines):
-    return [e for e in CONTRACT_EXPECT + (CONTRACT_EXPECT2 if prog == 'CODE.2' else []) if e not in lines]
+    import hosttest as H
+    want = CONTRACT_EXPECT + (CONTRACT_EXPECT2 if prog == 'CODE.2' else [])
+    for x in H.FIX:
+        for a, b in CONTRACT_FIX.get(x, []): want = [b if e == a else e for e in want]
+    return [e for e in want if e not in lines]
 
 # ------------------------------------------------------------------ end to end
 BLOCK = '64:1,08:71,72:1'           # the integration runs' configuration: SOUND.CFG read, no sound device, intro done

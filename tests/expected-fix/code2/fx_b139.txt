@@ -1,0 +1,13 @@
+# fx_b139: expected output of the fix test, written by hand (docs/fixes.md FIX_B139)
+fix.B139 switch on                           1
+switch tex=0064 row=1f col=21 -> 1 sounds=1 scripts=1 position=1
+entry 0 centre is hit                        1
+switch tex=0195 row=0 col=10 -> 0 sounds=0 scripts=0 position=0
+texture 0x195 (door sound table) is no switch 0
+switch tex=0196 row=0 col=e -> 0 sounds=0 scripts=0 position=0
+texture 0x196 is no switch                   0
+switch tex=fffe row=ff col=ff -> 0 sounds=0 scripts=0 position=0
+texture 0xfffe is no switch                  0
+switch tex=ffff row=ff col=ff -> 0 sounds=0 scripts=0 position=0
+texture 0xffff is no switch                  0
+PASSED

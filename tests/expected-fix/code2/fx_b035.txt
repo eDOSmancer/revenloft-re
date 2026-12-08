@@ -1,0 +1,7 @@
+# fx_b035: expected output of the fix test, written by hand (docs/fixes.md FIX_B035)
+fix.B035 switch on                           1
+message: rested 10 minutes
+steps                                        1
+healing casts looked for                     0
+messages                                     1
+PASSED

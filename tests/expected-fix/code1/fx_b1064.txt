@@ -1,0 +1,25 @@
+# fx_b1064: expected output of the fix test, written by hand (docs/fixes.md FIX_B1064)
+fix.B1064 switch on                          1
+scan 1e: peek 041, key still 1e
+scan 1e: wait 041, key now 00
+scan 01: peek 01b, key still 01
+scan 01: wait 01b, key now 00
+scan 58: peek 158, key still 58
+scan 58: wait 158, key now 00
+scan 59: peek 000, key still 59
+scan 59: wait 000, key now 00
+scan 5b: peek 000, key still 5b
+scan 5b: wait 000, key now 00
+scan 5c: peek 000, key still 5c
+scan 5c: wait 000, key now 00
+scan 5d: peek 000, key still 5d
+scan 5d: wait 000, key now 00
+scan 64: peek 000, key still 64
+scan 64: wait 000, key now 00
+scan 7f: peek 000, key still 7f
+scan 7f: wait 000, key now 00
+scan 80: peek 000, key still 80
+scan 80: wait 000, key now 00
+polls (one per peek; wait finds the key at once) 10
+syncs                                        20
+PASSED

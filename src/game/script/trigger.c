@@ -1,5 +1,6 @@
 /* @fragment CODE2:m10010:1 */
 #include "c2state.h"
+#include "fixes.h"
 #include "c2svc.h"
 #include "c2cine.h"
 #include "c2combat.h"
@@ -95,8 +96,15 @@ void story_possess_member(void)
             }
         }
         dialogue_start_encounter(9);
+#if FIX_B202
+        if (member < PARTY_SIZE) {          /* FIX_B202 (docs/fixes.md): nobody to possess */
+            g->party[member].status |= MEMBER_POSSESSED;
+            pnl->portrait_dirty[member] = 1;
+        }
+#else
         g->party[member].status |= MEMBER_POSSESSED;     /* B202: member 4 when no one qualifies */
         pnl->portrait_dirty[member] = 1;
+#endif
         quest_flag_set(QUEST_POSSESSION_ACTIVE);
     }
 }

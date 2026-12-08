@@ -1,5 +1,6 @@
 /* @fragment CODE2:m1c704:1 */
 #include "c2state.h"
+#include "fixes.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -393,6 +394,9 @@ void party_award_xp(int xp)
     struct party_member *pm;
     count = 0;
     for (k = 0; k < 4; k++) if (!(g->party[k].status & MEMBER_CANNOT_ACT)) count++;
+#if FIX_B058
+    if (count == 0) return;             /* FIX_B058 (docs/fixes.md): nobody can act, nothing to divide */
+#endif
     member_share = ((count >> 1) + xp) / count;
     if (!member_share) member_share = 1;
     for (member = 0; member < 4; member++) {

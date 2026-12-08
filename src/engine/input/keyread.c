@@ -13,11 +13,19 @@
    compiler drops the jump to an identical return that follows): the stub came along. */
 #include "c1pf.h"
 #include "keys.h"
+#include "fixes.h"
+#if FIX_B1064
+#define KEY_CODE(key) ((key) < 89 ? g_kbd_code_table[key] : 0)   /* FIX_B1064 (docs/fixes.md): past the 89-entry table, no code */
+#endif
 #include <string.h>
 extern void pf_host_poll(void), pf_host_sync(void);
 /* @modular CODE2 */
 #include "c2pf.h"
 #include "keys.h"
+#include "fixes.h"
+#if FIX_B1064
+#define KEY_CODE(key) ((key) < 89 ? g_kbd_code_table[key] : 0)   /* FIX_B1064 (docs/fixes.md): past the 89-entry table, no code */
+#endif
 #include <string.h>
 extern void pf_host_poll(void), pf_host_sync(void);
 /* @fragment CODE1:m17f50:6 */
@@ -132,7 +140,11 @@ int pf_key_pending(void) { int pending; pf_host_poll(); pending = g_kbd_key != 0
 /* Waits (running the quit check) until a key is pending, consumes it and returns its key code from
    g_kbd_code_table (ASCII, or 0x100 + code for function and cursor keys); then applies the handler's requests
    (input_drain, step 3.2b). */
+#if FIX_B1064
+int pf_key_wait(void) { int code; while (!g_kbd_key) pf_host_poll(); code = KEY_CODE(g_kbd_key); g_kbd_key = 0; pf_host_sync(); return code; }
+#else
 int pf_key_wait(void) { int code; while (!g_kbd_key) pf_host_poll(); code = g_kbd_code_table[g_kbd_key]; g_kbd_key = 0; pf_host_sync(); return code; }
+#endif
 /* @fragment CODE2:m40700:14 */
 
 /* Waits for a key and returns its code from g_kbd_code_table (ASCII for letters, digits and punctuation, 0x100 plus
@@ -141,7 +153,11 @@ int pf_key_wait(void)
 {
     int code;
     while (g_kbd_key == 0) pf_host_poll();
+#if FIX_B1064
+    code = KEY_CODE(g_kbd_key);
+#else
     code = g_kbd_code_table[g_kbd_key];
+#endif
     g_kbd_key = 0;
     pf_host_sync();      /* step 3.2b: a key read applies the handler's requests */
     return code;
@@ -178,4 +194,8 @@ void pf_key_restore_last(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync()
 
 
 /* @fragment CODE1:m17f50:17 CODE2:m40700:18 */
+#if FIX_B1064
+int pf_key_peek(void) { int code; pf_host_poll(); code = KEY_CODE(g_kbd_key); pf_host_sync(); return code; }
+#else
 int pf_key_peek(void) { int code; pf_host_poll(); code = g_kbd_code_table[g_kbd_key]; pf_host_sync(); return code; }   /* then the handler's requests (step 3.2b) */
+#endif

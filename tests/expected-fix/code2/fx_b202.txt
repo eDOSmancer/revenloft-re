@@ -1,0 +1,11 @@
+# fx_b202: expected output of the fix test, written by hand (docs/fixes.md FIX_B202)
+fix.B202 switch on                           1
+none: encounter 9 played                     1
+none: possession active                      1
+none: quest flags behind the party unchanged 1
+none: the byte behind the portrait flags unchanged 1
+none: portrait flags                         0
+member 1: status                             256
+member 1: portrait flags                     2
+member 1: possession active                  1
+PASSED

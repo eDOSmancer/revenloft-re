@@ -1,5 +1,6 @@
 /* @modular CODE1 */
 #include "c1chgen.h"
+#include "fixes.h"
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1lib.h"
@@ -25,7 +26,11 @@ extern void sys_fatal(char *);
 extern int res_host_quit_enabled(void); extern void res_host_quit_disable(void), res_host_quit_enable(void);   /* step 3.13: include/res_host.h */
 void *res_font_load(struct res_header *res, int fd)
 {
+#if FIX_B017
+    struct res_header trailer_res; char quit_was_enabled = 0; short *trailer; unsigned char *block; char *src; int i;   /* FIX_B017 (docs/fixes.md) */
+#else
     struct res_header trailer_res; char quit_was_enabled; short *trailer; unsigned char *block; char *src; int i;
+#endif
     if (res_host_quit_enabled()) {
         quit_was_enabled = 1;
         res_host_quit_disable();
@@ -42,6 +47,7 @@ void *res_font_load(struct res_header *res, int fd)
 }
 /* @modular CODE2 */
 #include "c2eng.h"
+#include "fixes.h"
 #include "c2gfx.h"
 #include "c2lib.h"
 #include "c2pf.h"
@@ -67,7 +73,11 @@ extern int res_host_quit_enabled(void); extern void res_host_quit_disable(void),
    uninitialised otherwise. */
 void *res_font_load(struct res_header *res, int fd)
 {
+#if FIX_B097
+    char *block; char *src; char quit_was_enabled = 0; int i; short *trailer; struct res_header trailer_res;   /* FIX_B097 (docs/fixes.md) */
+#else
     char *block; char *src; char quit_was_enabled; int i; short *trailer; struct res_header trailer_res;
+#endif
     if (res_host_quit_enabled()) {
         res_host_quit_disable();
         quit_was_enabled = 1;

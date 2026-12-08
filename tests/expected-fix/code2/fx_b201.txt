@@ -1,0 +1,6 @@
+# fx_b201: expected output of the fix test, written by hand (docs/fixes.md FIX_B201)
+fix.B201 switch on                           1
+ray result (0 done, 2 off the map)           0
+monsters struck: []
+records                                      4
+PASSED

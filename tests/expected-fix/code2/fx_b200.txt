@@ -1,0 +1,7 @@
+# fx_b200: expected output of the fix test, written by hand (docs/fixes.md FIX_B200)
+fix.B200 switch on                           1
+ray result (0 done, 2 off the map)           0
+records after six cells (table of 150)       150
+g_party_x behind the table unchanged         1
+g_party_y behind the table unchanged         1
+PASSED

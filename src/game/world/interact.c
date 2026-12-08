@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
 #include "c2cine.h"
 #include "c2lib.h"
 #include "records.h"
@@ -337,7 +338,11 @@ int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct ce
 {
     int k; int table_off; int j; int sound; int wall_type; int entry_off; unsigned entry_tex;
     if (!sw->enabled) goto fail;
+#if FIX_B139
+    for (k = 0, table_off = 0; (entry_tex = *(unsigned short *)((char *)swt->hit + table_off)) != 0xffff; table_off += 6, k++) {   /* FIX_B139 (docs/fixes.md) */
+#else
     for (k = 0, table_off = 0; (entry_tex = *(unsigned short *)((char *)swt->hit + table_off)) != 0xffffffff; table_off += 6, k++) {
+#endif
         if (wall_tex == entry_tex || wall_tex == entry_tex + 1) {
             entry_off = k * 6;
             if (tex_row < (&swt->hit[0].v0)[entry_off]) goto fail;
@@ -347,7 +352,11 @@ int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct ce
             goto fail;
         }
     }
+#if FIX_B139
+    if (swt->hit[k].tex == 0xffff) goto fail;           /* FIX_B139 */
+#else
     if (swt->hit[k].tex == 0xffffffff) goto fail;       /* B139 (kept): a zero-extended word is never 0xffffffff (Open Watcom 2 -wx: "Comparison result always 0", the one warning of this file) */
+#endif
     wall_type = sw->col + gd->level_header.width * sw->row;
     wall_type = gd->level_header.wall_tex0[g->level_map[wall_type] & 0x3f];
     sound = SWITCH_SOUND_DEFAULT;
@@ -604,7 +613,11 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
     item->face = 0;                     /* bits 3-8 of the word +0x14 (face, frame) cleared */
     item->frame = 0;
     item->identified = identified;
+#if FIX_B144
+    gd->level_header.n_floor_items = count + 1;         /* FIX_B144 (docs/fixes.md): 300 at most */
+#else
     gd->level_header.n_floor_items++;
+#endif
     if (redraw) cursor_set_held_item(-1, 0);
     if (item_type == ITEM_PUZZLE_MARKER) story_check_seed_puzzle();
 }

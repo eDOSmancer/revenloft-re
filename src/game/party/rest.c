@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
 #include "c2lib.h"
 #include "codes.h"
 #include "c2amap.h"
@@ -219,6 +220,9 @@ void rest_party(void)
         return;
     }
     rest_begin(&rs);
+#if FIX_B035
+    rs.heal_wanted = 0;                 /* FIX_B035 (docs/fixes.md): no answer unless the prompt is asked */
+#endif
     if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ui_confirm_dialogue(P32_GET(g_rest_heal_prompt));
     do {
         if (rest_finished(&rs)) break;

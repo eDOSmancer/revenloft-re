@@ -2,4 +2,19 @@
 # fix=ID[,ID] - run by `make test FIX=...`, `make test HOST=1 FIX=...` when the set holds every switch named.  The
 # expected files are written by hand (tests/expected-fix/<prog>/<name>.txt): the reference has the defect.
 #   NAME      PROGS SOURCE            OPTIONS
-fx_b099   1,2   fixes/t_fxheap.c  link=src/platform/common/heap.c stubs fix=B099
+fx_b099   1,2   fixes/t_fxheap.c  link=src/platform/common/heap.c stubs modular-only fix=B099
+fx_b017   1     fixes/t_fxfont.c  link=src/res/font.c stubs modular-only fix=B017
+fx_b097   2     fixes/t_fxfont.c  link=src/res/font.c stubs modular-only fix=B097
+fx_b035   2     fixes/t_fxrest.c  link=src/game/party/rest.c stubs modular-only fix=B035
+fx_b050   2     fixes/t_fxtgt.c   link=src/game/spells/target.c stubs modular-only fix=B050
+fx_b058   2     fixes/t_fxxp.c    link=src/game/combat/combat.c stubs modular-only fix=B058
+fx_b068   2     fixes/t_fxdlg.c   link=src/game/script/dialogue.c stubs modular-only fix=B068
+fx_b139   2     fixes/t_fxint.c   link=src/game/world/interact.c stubs modular-only args=b139 fix=B139
+fx_b144   2     fixes/t_fxint.c   link=src/game/world/interact.c stubs modular-only args=b144 fix=B144
+fx_b200   2     fixes/t_fxray.c   link=src/game/spells/strike.c stubs modular-only args=b200 fix=B200
+fx_b201   2     fixes/t_fxray.c   link=src/game/spells/strike.c stubs modular-only args=b201 fix=B201
+fx_b204   2     fixes/t_fxray.c   link=src/game/spells/strike.c stubs modular-only args=b204 fix=B204
+fx_b202   2     fixes/t_fxtrig.c  link=src/game/script/trigger.c stubs modular-only fix=B202
+fx_b500   2     fixes/t_fxspan.c  link=src/game/ui/spellpanel.c stubs modular-only fix=B500
+fx_b1064  1,2   fixes/t_fxkey.c   link=src/engine/input/keyread.c,src/engine/input/keystate_data.c stubs modular-only fix=B1064
+fx_b1084  2     fixes/t_fxfx.c    link=src/game/spells/cast.c stubs modular-only fix=B1084

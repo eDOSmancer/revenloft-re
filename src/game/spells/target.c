@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
 /* Spell target rules (docs/REFACTOR.md 6.4 step 3.11): what a click means for the two spell target pickers of
    cast.c.  spell_pick_direction and spell_pick_monster keep the prompt, the wait for the mouse button and the Escape
    key; they hand each click to these functions and stop at the first one that gives a target.  Made in phase 3: no
@@ -46,7 +47,11 @@ int spell_direction_default(int mode)
 int spell_view_has_monster(void)
 {
     int entry, page = g_draw_page ^ 1;
+#if FIX_B050
+    for (entry = 0; entry < g_view_draw_count[page]; entry++) {       /* FIX_B050 (docs/fixes.md) */
+#else
     for (entry = 0; entry <= g_view_draw_count[page]; entry++) {
+#endif
         if (g_view_draw_list[page][entry].kind == 0) break;
     }
     return entry != g_view_draw_count[page];

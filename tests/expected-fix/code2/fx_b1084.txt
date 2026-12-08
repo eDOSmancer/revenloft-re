@@ -1,0 +1,5 @@
+# fx_b1084: expected output of the fix test, written by hand (docs/fixes.md FIX_B1084)
+fix.B1084 switch on                          1
+all members, none alive: draws 0, copies 3, last copy (0, 113, 108, 7d, 35)
+all members, member 1 alive: draws 2, copies 3, last copy (0, 113, 35, 7d, 35)
+PASSED

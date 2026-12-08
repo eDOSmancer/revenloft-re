@@ -1,5 +1,6 @@
 /* @fragment CODE2:m23f70:1 */
 #include "records.h"
+#include "fixes.h"
 /* Uninitialised data of this module. */
 short g_handover_items[22];
 int g_handover_ident_bits;
@@ -835,7 +836,12 @@ void story_dissolve_fixture_4e(void)
             floor_item_drop(0x80, 0x5f, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
             floor_item_drop(0x80, 0x66, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
             floor_item_drop(0x80, 0x69, 0, gw->fixtures[k].col, gw->fixtures[k].row, 0, 0);
+#if FIX_B068
+            memmove(&gw->fixtures[k], &gw->fixtures[k + 1], (gd->level_header.n_fixtures - k - 1) * sizeof gw->fixtures[0]);   /* FIX_B068 (docs/fixes.md) */
+            gd->level_header.n_fixtures--;
+#else
             memmove(&gw->fixtures[k], &gw->fixtures[k + 1], (gd->level_header.n_fixtures - k + 1) * sizeof gw->fixtures[0]);   /* B068 */
+#endif
             return;
         }
     }

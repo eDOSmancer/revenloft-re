@@ -1,0 +1,5 @@
+# fx_b058: expected output of the fix test, written by hand (docs/fixes.md FIX_B058)
+fix.B058 switch on                           1
+nobody can act: xp 0 1000 2000 3000
+members 1 and 3 can act: xp 0 1050 2000 3050
+PASSED
