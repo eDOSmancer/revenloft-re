@@ -240,7 +240,7 @@ def prepare_run(t, prog, cfg, d, k, run=None):
         if os.path.exists(os.path.join(run, f)): os.remove(os.path.join(run, f))
     for e in lst(t, 'setup'):
         a, b = e.split('>')
-        if testrun.OW2 and a.startswith('build/test/'): a = os.path.relpath(testrun.TROOT(), ROOT) + a[len('build/test'):]   # another test's run of this configuration
+        a = testrun.troot_path(a)                   # another test's run of this configuration (OW2, FIX: their own TROOT)
         src = os.path.join(ROOT, a) if a.startswith(('tests/', 'build/')) else os.path.join(run, a)
         if not os.path.exists(src): raise SystemExit('%s: setup file %s missing (made by another test?)' % (t.name, a))
         os.makedirs(os.path.dirname(os.path.join(run, b)), exist_ok=True); shutil.copy(src, os.path.join(run, b))
@@ -317,7 +317,7 @@ def run_test(t, prog, cfg):
     if not cfg['GAMEDIR']: return None, ['needs GAMEDIR']
     for e in lst(t, 'setup'):                     # a file another test makes: missing when that test failed - this one fails
         a = e.split('>')[0]
-        if testrun.OW2 and a.startswith('build/test/'): a = os.path.relpath(testrun.TROOT(), ROOT) + a[len('build/test'):]
+        a = testrun.troot_path(a)
         if a.startswith('build/') and not os.path.exists(os.path.join(ROOT, a)): return None, ['setup file %s missing (made by another test, which failed?)' % a]
     d, notes = build_program(t, prog, cfg)
     if not d: return None, notes

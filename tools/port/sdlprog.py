@@ -2,7 +2,9 @@
 """The SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F", docs/RUNNING.md; `make SDL=1`): CODE.1 and CODE.2 in one
 native 32-bit executable on the modern backend, build/sdl/ravenloft.
 
-usage: tools/port/sdlprog.py [--cc=gcc|clang] [--sanitize] [--backend=machine|direct] [-v]
+usage: tools/port/sdlprog.py [--cc=gcc|clang] [--sanitize] [--backend=machine|direct] [--fix=SPEC] [-v]
+  --fix=SPEC  (phase 6, `make SDL=1 FIX=...`; tools/fixes.py) the game compiled with the switches of SPEC on: the output
+              directory gets -fix (build/sdl-direct-fix/ravenloft)
 
 Each program is built as tools/port/hostprog.py builds the host integration runs (the IMPL=c build's C objects with
 the C references in place of the assembler, the names of the symbol database translated back to the original ones,
@@ -512,8 +514,8 @@ def build(cc='gcc', verbose=False):
         print('SDL program %s: %d code stubs (%s), %d data stubs' % (p, len(extra[p][0]), ' '.join(extra[p][0][:10]), len(extra[p][1])))
     if NATIVE and any(extra[p][0] for p in extra):   # lane 5.T: every function the direct program calls is defined (a stub ends the run)
         print('direct backend: FAIL code stubs %s' % ' '.join(n for p in extra for n in extra[p][0])); return 1
-    print('SDL program: %s %d bytes (%s %s, SDL3 %s, %s backend, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc, M(),
-          subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), 'direct' if NATIVE else 'machine', time.time() - t0))
+    print('SDL program: %s %d bytes (%s %s, SDL3 %s, %s backend%s, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc, M(),
+          subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), 'direct' if NATIVE else 'machine', ', FIX=' + H.fixes.tag(H.FIX) if H.FIX else '', time.time() - t0))
     return 0
 
 if __name__ == '__main__':
@@ -524,6 +526,9 @@ if __name__ == '__main__':
     if '--bits=64' in a:                         # lane 5.U: build/sdl-direct-64[-clang]
         if not NATIVE: raise SystemExit('--bits=64: the direct backend only')
         BITS64.append(1); OUT += '-64'
+    H.FIX[:] = H.fixes.parse(next((x.split('=', 1)[1] for x in a if x.startswith('--fix=')), ''))
     if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-clang' if cc == 'clang' else ''))
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
+    OUT += H.fixes.suffix(H.FIX)                 # phase 6: build/sdl-direct-fix
+    if H.FIX: H.fixes.stamp(OUT, H.FIX)
     sys.exit(build(cc, '-v' in a))

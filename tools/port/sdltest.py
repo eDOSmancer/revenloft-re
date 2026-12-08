@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The tests of the SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F"; `make sdl-test`).
 
-usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [--backend=machine|direct] [--cc=gcc|clang] [--sanitize] [-v]   (default: unit and e2e; --rt: lane 5.G, rt() below;
+usage: tools/port/sdltest.py [--unit] [--e2e] [--rt] [--backend=machine|direct] [--cc=gcc|clang] [--sanitize] [--fix=SPEC] [-v]   (default: unit and e2e; --rt: lane 5.G, rt() below;
        --backend=direct: lane 5.K, build/sdl-direct/ravenloft; the unit tests t_sdl.c on events.c and the contract run for both)
 
 unit  tests/sdl/t_sdl.c with the machine, the mappings, the sound interface (pf_audio.h, pfaudio.c) on the audio engine and the host backend's VGA
@@ -50,7 +50,11 @@ SANG = SANF + ((['-mllvm', '-asan-globals=0'] if CC == 'clang' else ['--param', 
 if SAN:      # every finding reported, the run goes on (as -fsanitize-recover=all is meant); no leak report at the exit
     os.environ.setdefault('ASAN_OPTIONS', 'halt_on_error=0:detect_leaks=0')
     os.environ.setdefault('UBSAN_OPTIONS', 'halt_on_error=0')
-BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-clang' if CC == 'clang' else '')
+# phase 6: --fix=SPEC tests the FIX build (sdlprog.py --fix: build/sdl[-direct]...-fix); the fake runs of e2e are built with the
+# same switches (hosttest.FIX), so the comparison is the same; the DOS steps (dos_steps) still compare with the reference's
+# expected files: a fix must not change what these scenarios do
+FIXSPEC = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--fix=')), '')
+BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-clang' if CC == 'clang' else '') + ('-fix' if FIXSPEC else '')
 EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', BUILD, 'ravenloft'))
 if os.environ.get('RAVENLOFT_EXE') or BUILD != 'sdl': OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
@@ -669,6 +673,9 @@ def rt(verbose):
 
 def main():
     a = sys.argv[1:]; verbose = '-v' in a
+    if FIXSPEC:                                  # phase 6: every Host of this run (the fake runs, the unit tests) with the switches
+        import hosttest as H; H.FIX[:] = H.fixes.parse(FIXSPEC)
+        H.fixes.require(os.path.dirname(EXE), H.FIX, 'the SDL program')
     want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ['--unit', '--e2e']
     t0 = time.time(); res = {}
     if '--unit' in want and B64:                # lane 5.U: the 64-bit build's own unit test (t_vidnat at 64 bits); t_sdl and

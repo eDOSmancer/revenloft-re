@@ -22,6 +22,9 @@ Two configurations over the same sources (README.md "Two build configurations"; 
            Without --impl the `cref` lines are ignored.
   --perturb N  (modular only; `make PERTURB=N`) the same link with two perturbation objects (perturb_sources below),
            output build/modular-pN (or modular-c-pN): gate b must hold on it as well - the gate does not rest on the layout.
+  --fix SPEC  (modular only; `make FIX=B144,...` / `FIX=all`, phase 6, docs/REFACTOR.md 6.7 "Status: 6.A") the fixes of
+           original defects named in SPEC turned on (tools/fixes.py: the build's copy of include/fixes.h): build/modular-fix
+           (with --cc ow2 build/ow2-fix); no gate b / b4 (the fixed functions differ from the reference by definition).
   --cc ow2  (modular only; `make OW2=1`) the same sources and per-file options compiled, assembled and linked with Open
            Watcom 2's native tools (tools/ow2.py; docs/REFACTOR.md 5.10 gate e, step 1), its C library searched in place
            of the original library modules of order.txt, the DOS/4GW Professional loader bound as before: build/ow2/.
@@ -48,9 +51,10 @@ Configuration: build.cfg, each entry overridable by an environment variable of t
 import sys, os, re, csv, hashlib, shutil, struct, configparser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import dos, omflib, names, fragments, cache, ow2
+import dos, omflib, names, fragments, cache, ow2, fixes
 JOBS = 1                          # -j N: compiles at once (precompile)
 CC = None                         # --cc ow2 (`make OW2=1`): the modular configuration built with Open Watcom 2 (tools/ow2.py)
+FIX = []                          # --fix SPEC (`make FIX=...`, phase 6): the switches turned on in the build's copy of include/fixes.h (tools/fixes.py)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import objdiff
 
@@ -268,19 +272,21 @@ def patch(image, le, rows):
     return bytes(out)
 
 def out_dir_of(config='exact', impl=None, perturb=None):
-    """build/ (exact), build/modular[-c][-pN], build/ow2 (--cc ow2)"""
+    """build/ (exact), build/modular[-c][-pN], build/ow2 (--cc ow2), build/modular-fix / build/ow2-fix (--fix)"""
     if config == 'exact': return os.path.join(ROOT, 'build')
-    if CC == 'ow2': return os.path.join(ROOT, 'build', 'ow2')
-    return os.path.join(ROOT, 'build', ('modular' if impl is None else 'modular-c') + ('-p' + perturb if perturb else ''))
+    if CC == 'ow2': return os.path.join(ROOT, 'build', 'ow2' + fixes.suffix(FIX))
+    return os.path.join(ROOT, 'build', ('modular' if impl is None else 'modular-c') + ('-p' + perturb if perturb else '') + fixes.suffix(FIX))
 
 def build(prog, cfg, config='exact', impl=None, perturb=None):
     d = PROGRAMS[prog]['dir']; out_dir = out_dir_of(config, impl, perturb)
     work = os.path.join(out_dir, d); cc = os.path.join(work, 'cc'); lk = os.path.join(work, 'link')
     for p in (cc, lk, os.path.join(cc, 'INC')): os.makedirs(p, exist_ok=True)
+    fixes.stamp(out_dir, FIX)
     tr = names.translator(d); hs = names.headers(); inc = hashlib.sha1()
     for f in sorted(os.listdir(os.path.join(ROOT, 'include'))):
         text = names.read(os.path.join(ROOT, 'include', f))
         if d in hs.get(f, ()): text = tr('include/' + f, text)                  # headers the program does not include: as they are
+        if f == 'fixes.h' and FIX: text = fixes.header_text(text, FIX)          # phase 6: the switches of --fix on
         open(os.path.join(cc, 'INC', f), 'wb').write(text.encode('latin-1')); inc.update(f.encode() + b'\0' + text.encode('latin-1'))
     if config == 'exact':
         pieces = [(k, n, n, a) for k, n, a in order(prog)]
@@ -347,7 +353,7 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
     image = loader + image[le:]                                    # bind
     if config == 'modular':                      # no alignment bytes: they are pinned for the exact layout only
         out = os.path.join(out_dir, prog); open(out, 'wb').write(image)
-        print('%s  %s  %d bytes  modular (gate b against the reference: make)' % (hashlib.sha1(image).hexdigest(), prog, len(image)))
+        print('%s  %s  %d bytes  %s' % (hashlib.sha1(image).hexdigest(), prog, len(image), 'modular FIX=%s (fixes on: no gate b)' % fixes.tag(FIX) if FIX else 'modular (gate b against the reference: make)'))
         return not bad
     rows = [(int(r['addr'], 16), int(r['byte'], 16)) for r in csv.DictReader(open(os.path.join(ROOT, 'link', d, 'alignfix.csv')))]
     image = patch(image, len(loader), rows)
@@ -376,7 +382,7 @@ def link_ow2(prog, cfg, opts, files, lk, out_dir):
     if hashlib.sha1(loader).hexdigest() != want['LOADER']: raise SystemExit('%s is not the expected loader (SHA-1 %s)' % (cfg['LOADER'], want['LOADER']))
     image = loader + image[le:]                                    # bind (what 4GWBIND did)
     out = os.path.join(out_dir, prog); open(out, 'wb').write(image)
-    print('%s  %s  %d bytes  Open Watcom 2 (gate e: make test OW2=1)' % (hashlib.sha1(image).hexdigest(), prog, len(image)))
+    print('%s  %s  %d bytes  Open Watcom 2%s (gate e: make test OW2=1)' % (hashlib.sha1(image).hexdigest(), prog, len(image), ' FIX=%s' % fixes.tag(FIX) if FIX else ''))
     return not bad
 
 def allow_entries():
@@ -390,6 +396,8 @@ if __name__ == '__main__':
     if '--perturb' in args: i = args.index('--perturb'); perturb = args[i + 1] or None; del args[i:i + 2]
     if '--config' in args: i = args.index('--config'); conf = args[i + 1]; del args[i:i + 2]
     if '--impl' in args: i = args.index('--impl'); impl = args[i + 1]; del args[i:i + 2]
+    if '--fix' in args: i = args.index('--fix'); FIX = fixes.parse(args[i + 1]); del args[i:i + 2]
+    if FIX and (conf != 'modular' or impl or perturb): raise SystemExit('--fix: only with --config modular, without --impl / --perturb')
     if '--cc' in args:
         i = args.index('--cc'); CC = args[i + 1] or None; del args[i:i + 2]
         if CC not in (None, 'ow2'): raise SystemExit('--cc ow2')

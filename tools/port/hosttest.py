@@ -12,6 +12,10 @@ usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--linear] [--all | --sui
              verdict is SKIP-HOST, with another verdict or passing a failure; summary line `tests (modular HOST ...)`
   --build    (`make HOST=1`) both whole programs with the fake backend (build_programs)
   --cc=clang the host compiler (default gcc; work directories build/port/host/<arch>-clang)
+  --fix=SPEC (phase 6, `make HOST=1 FIX=...`, `make test HOST=1 FIX=...`; tools/fixes.py) the switches of SPEC on in the
+             copy of include/fixes.h every program is compiled with; --suite runs the tests of tests/fixes.txt the set
+             selects too (expected files tests/expected-fix/) and holds the tests of tests/fix-expect.txt to their
+             verdicts (FIX-DIFF); work directories build/port/host/<arch>[-clang][-linear]-fix
   --linear   (lane 5.O, `make test HOST=1 VIDEO=linear`) the video of the SDL direct build: the VGA model with its
              linear storage (src/platform/host/vga.c PF_VGA_LINEAR, one byte per pixel) and the game's objects compiled
              with PF_VIDEO_LINEAR (the linear implementations of drawing routines, docs/refactor/native-inventory.md
@@ -50,7 +54,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 os.environ.setdefault('CONFIG', 'modular')
 import testrun as T
-import build, fragments, names
+import build, fragments, names, fixes
+FIX = []            # --fix=SPEC (phase 6, tools/fixes.py): the switches every Host of this process turns on (sdlprog.py, sdltest.py set it too)
 
 T.CONFIG = 'modular'; T.IMPL = 'c'
 sys.modules.setdefault('testrun', T)
@@ -101,10 +106,11 @@ def nm(path):
     return d, u
 
 class Host:
-    def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False, cc='gcc', linear=False):
+    def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False, cc='gcc', linear=False, fix=None):
         self.long32 = long32; self.gaps = gaps; self.compiler = cc; self.linear = linear
+        self.fix = list(FIX if fix is None else fix)        # phase 6: the switches on (the copy of include/fixes.h in INC)
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
-        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '')); self.cfg = T.config(); self.inc = {}
+        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '') + fixes.suffix(self.fix)); self.cfg = T.config(); self.inc = {}
     def cdrive(self):
         """an empty directory: drive C: of the DOS file model (src/platform/host/dosfs.c), as the DOS runs have one"""
         d = os.path.join(self.root, 'drive-c'); os.makedirs(d, exist_ok=True); return d
@@ -168,6 +174,7 @@ class Host:
         if prog in self.inc: return self.inc[prog]
         d = os.path.join(self.root, T.PDIR[prog], 'INC'); os.makedirs(d, exist_ok=True)
         T.copy_headers(prog, d)
+        fixes.write_header(d, self.fix)                     # phase 6: FIX= (no-op without)
         shutil.copy(os.path.join(T.TESTS, 't.h'), os.path.join(d, 't.h'))
         for f in os.listdir(os.path.join(T.TESTS, 'include')): shutil.copy(os.path.join(T.TESTS, 'include', f), os.path.join(d, f))
         if os.path.exists(os.path.join(d, 'STATE.H')):         # step 3.10: tests/state.h (copy_headers writes it as DOS sees it)
@@ -518,12 +525,17 @@ def load_list():
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     cc = next((f.split('=', 1)[1] for f in flags if f.startswith('--cc=')), 'gcc')
+    FIX[:] = fixes.parse(next((f.split('=', 1)[1] for f in flags if f.startswith('--fix=')), ''))
     h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags, cc, '--linear' in flags)
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
     T.reference.require()
-    if '--build' in flags: return 1 if build_programs(h) else 0
-    tests = {t.name: t for t in T.manifest()}; suite = '--suite' in flags; skips = host_skips(h.compiler) if suite else {}
+    if '--build' in flags:
+        fixes.stamp(h.root, h.fix); return 1 if build_programs(h) else 0
+    tests = {t.name: t for t in T.manifest() + (T.fix_manifest(h.fix) if h.fix else [])}; suite = '--suite' in flags; skips = host_skips(h.compiler) if suite else {}
+    fexp = fixes.expectations(h.fix) if suite else {}
+    for n, p in fexp:
+        if n not in tests: raise SystemExit('tests/fix-expect.txt: no test %s in the manifest' % n)
     for n, p in skips:
         if n not in tests: raise SystemExit('tests/host-skip.txt: no test %s in the manifest' % n)
     if suite and not h.cfg['GAMEDIR']: raise SystemExit('--suite: needs the game data (GAMEDIR), as make test')
@@ -557,16 +569,18 @@ def main():
                         if h.verbose:
                             for k in diff[:6]: notes.append('  expected: %s\n      got: %s' % (a[k] if k < len(a) else '(none)', b[k] if k < len(b) else '(none)'))
                     notes += shim
-            if (name, prog) in skips:
+            if (name, prog) in fexp:                 # phase 6: a test that pins a switched defect (tests/fix-expect.txt)
+                st, why = fixes.judge(st, (name, prog), fexp); notes = [why] + notes[:1]
+            elif (name, prog) in skips:
                 v, why = skips[name, prog]
                 if st == 'ok': st = 'FAIL'; notes = ['listed in tests/host-skip.txt but passes: remove the line']
                 elif st == v: st = 'SKIP-HOST'; notes = ['tests/host-skip.txt: ' + why] + notes[:1]
                 else: notes = ['tests/host-skip.txt lists %s, the verdict is %s' % (v, st)] + notes
             counts[st] = counts.get(st, 0) + 1
-            if st not in ('ok', 'SKIP-HOST'): bad += 1
+            if st not in ('ok', 'SKIP-HOST', 'FIX-DIFF', 'FIX-FAIL'): bad += 1
             line = '%-10s %-8s %s%s' % (st, name, prog, ('  ' + '; '.join(notes if h.verbose or st != 'ok' else [])) if notes and (h.verbose or st != 'ok') else '')
             print(line); lines.append(line); sys.stdout.flush()
-    summ = '%s (%s%s, %s %s%s%s%s%s) in %.0f s: %s' % ('tests' if suite else 'host tests', 'modular HOST ' if suite else '', h.arch, h.compiler, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', ' linear video' if h.linear else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
+    summ = '%s (%s%s, %s %s%s%s%s%s%s) in %.0f s: %s' % ('tests' if suite else 'host tests', 'modular HOST ' if suite else '', h.arch, h.compiler, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', ' linear video' if h.linear else '', (' FIX=' + fixes.tag(h.fix)) if h.fix else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
     print('\n' + summ)
     os.makedirs(h.root, exist_ok=True); open(os.path.join(h.root, 'summary.txt'), 'w').write('\n'.join(lines + ['', summ]) + '\n')
     return 1 if bad else 0

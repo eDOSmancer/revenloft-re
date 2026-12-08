@@ -46,6 +46,12 @@
 #                  build/sdl-direct-64[-clang].  make sdl-test [BACKEND=] [HOSTCC=] [SAN=1]:
 #                  the tests of that build (tools/port/sdltest.py; T=--unit: the unit tests and the backend contract only;
 #                  T=--rt: the real-time tests, lane 5.G)
+#   make FIX=B144,B200 | FIX=all   phase 6 (docs/REFACTOR.md 6.7 "Status: 6.A", docs/fixes.md, tools/fixes.py): the fixes of
+#                  original defects named turned on (every switch FIX_<id> of include/fixes.h is 0 by default; FIX=all: all of
+#                  them): the modular configuration with them, build/modular-fix (no gate b / b4); with OW2=1 build/ow2-fix,
+#                  with HOST=1 build/port/host/<arch>-fix, with SDL=1 build/sdl-direct-fix;  make test FIX=... [OW2=1 | HOST=1],
+#                  make sdl-test FIX=...: the tests on those builds, with the tests of tests/fixes.txt the set selects and the
+#                  verdicts of tests/fix-expect.txt;  make fix-check: switches, register, sources and tests agree
 #   J=N            DOSBox-X runs at once for builds and tests (default 6; J=1: one after the other as before);
 #   CACHE=0        do not take compiles / links from the tool cache build/cache (tools/cache.py)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
@@ -68,19 +74,24 @@ BACKENDOPT = $(if $(BACKEND),--backend=$(BACKEND))
 SANOPT = $(if $(SAN),--sanitize)
 BITS ?=
 BITSOPT = $(if $(filter 64,$(BITS)),--bits=64,$(if $(BITS),$(error BITS=64 or nothing)))
+FIX ?=
+FIXOPT = $(if $(FIX),--fix=$(FIX))
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --splits link/modular/splits.txt --prog
 GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
 ifneq ($(SDL),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT) $(BITSOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT) $(BITSOPT) $(FIXOPT)
 else ifneq ($(HOST),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT) $(FIXOPT)
 else ifneq ($(OW2),)
 all:
-	$(if $(IMPL)$(PERTURB),$(error OW2=1: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --cc ow2 -j $(J)
+	$(if $(IMPL)$(PERTURB),$(error OW2=1: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --cc ow2 $(if $(FIX),--fix $(FIX)) -j $(J)
+else ifneq ($(FIX),)
+all:
+	$(if $(IMPL)$(PERTURB),$(error FIX=: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --fix $(FIX) -j $(J)
 else
 all: reference phase3ref
 	$(PYTHON) tools/build.py all --config modular $(IMPLOPT) -j $(J)
@@ -173,9 +184,9 @@ T ?=
 #                        [T="name ..."]  expected files of modular-only tests from that build (without T=: every
 #                        modular-only test that can run there)
 test:
-	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite $(HOSTOPT) $(VIDEOOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(T))
+	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T))
 test-slow:
-	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(if $(OW2),--cc=ow2) $(T)
+	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T)
 goldens:
 ifeq ($(CONFIG),phase3)
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --goldens --config=phase3 $(T)
@@ -210,7 +221,7 @@ mutate-branches:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
-sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T) $(BACKENDOPT) $(HOSTOPT) $(SANOPT) $(BITSOPT)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
+sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T) $(BACKENDOPT) $(HOSTOPT) $(SANOPT) $(BITSOPT) $(FIXOPT)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
 audio-test: ; $(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(UPDATE),UPDATE=1)   # phase 5 lane 5.D: the portable audio engine src/platform/audio, four native builds, its tests (tests/audio/audio.mk); UPDATE=1 rewrites their expected files
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)
@@ -221,8 +232,9 @@ host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 
 #   make warn [WRITE=1]  the warnings gate of phase 4: every C file with the original compilers at -wx (DOSBox-X) and with
 #                        OW2 / gcc -m32 (tools/port/probe.py); fails if a file has more errors or warnings than in
 #                        docs/refactor/warn-baseline.csv; WRITE=1 lowers the baseline (integration branch only)
+fix-check: ; $(PYTHON) tools/fixes.py check   # phase 6: the switches of include/fixes.h, the register's column fix, the sources, tests/fixes.txt, docs/fixes.md (tools/fixes.py)
 warn: ; $(PYTHON) tools/refactor/warn.py -j $(J) $(if $(WRITE),--write)
 phase4-work: ; $(PYTHON) tools/refactor/phase4work.py write
 phase4-status: ; $(PYTHON) tools/refactor/phase4work.py status $(if $(filter 0,$(PROBE)),--no-probe,$(if $(PROBE),--probe))
-.PHONY: layout-audit sdl-test test test-slow goldens coverage coverage-gate phase4-check coverage-run mutate mutate-branches cref gates gates-quick phase4-work phase4-status warn host-test
+.PHONY: fix-check layout-audit sdl-test test test-slow goldens coverage coverage-gate phase4-check coverage-run mutate mutate-branches cref gates gates-quick phase4-work phase4-status warn host-test
 # --- end of tests ---------------------------------------------------------------------------------------------

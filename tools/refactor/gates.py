@@ -48,6 +48,7 @@ GATES = [
     ('build IMPL=c',    ['all', 'IMPL=c'],                           False, r'^gate b: '),
     ('build IMPL=c PERTURB=1', ['all', 'IMPL=c', 'PERTURB=1'],       False, r'^gate b: '),
     ('names-check',     ['names-check'],                             False, r'^(fragments check|names verify): '),
+    ('fix-check',       ['fix-check'],                               False, r'^fix check: '),   # phase 6 lane 6.A: the fix switches, all off by default (tools/fixes.py)
     ('layout-audit',    ['layout-audit'],                            False, r'^CODE\d: |^layout audit: '),   # lane 5.H: no access of the reference reaches bytes the modular layout moved, unless reviewed
     ('layers',          ['layers'],                                  False, r'^layers: '),
     ('test',            ['test'],                                    True,  r'^tests \('),
@@ -118,6 +119,18 @@ GATES = [
     ('layout-audit SDL direct 64 clang', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^host layout|^native backend'),
     ('sdl-test direct 64 clang', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:unit|e2e|sdl tests):?'),
     ('sdl-rt direct 64 clang', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:rt|sdl tests):'),
+    # phase 6 lane 6.A (docs/REFACTOR.md 6.7 "Status: 6.A", docs/fixes.md): every row above is the default build, every fix
+    # switch of include/fixes.h off; these build and test the configuration with all of them on (FIX=all): the DOS build
+    # (Watcom, its tests under DOSBox-X; Open Watcom 2 built), the host build and suite, the SDL direct program and its
+    # tests.  tests/fixes.txt adds the tests of the fixed behaviour (expected files written by hand), tests/fix-expect.txt
+    # holds the tests that pin an original behaviour a switch changes to their DIFF (a pass there fails)
+    ('build FIX',       ['all', 'FIX=all'],                          False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
+    ('test FIX',        ['test', 'FIX=all'],                         True,  r'^tests \('),
+    ('build OW2 FIX',   ['all', 'OW2=1', 'FIX=all'],                 False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
+    ('build HOST FIX',  ['all', 'HOST=1', 'FIX=all'],                False, r'^host program CODE\.\d'),
+    ('test HOST FIX',   ['test', 'HOST=1', 'FIX=all'],               True,  r'^tests \('),
+    ('build SDL direct FIX', ['all', 'SDL=1', 'BACKEND=direct', 'FIX=all'], False, r'^SDL program|^direct backend'),
+    ('sdl-test direct FIX', ['sdl-test', 'BACKEND=direct', 'FIX=all'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test'}
 
@@ -145,8 +158,8 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang'): return '; '.join(l for l in lines if 'bytes' in l)
-    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct FIX'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang', 'sdl-test direct FIX') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
@@ -292,6 +305,9 @@ def main():
         rc, c, dt, log = run('build', ['all'], jobs, GATES[0][3]); rows.append(('build', 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # names-check too: in phase 4 it reads gate b4's fresh verdicts
             g = next(x for x in GATES if x[0] == 'names-check')
+            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
+        if rc == 0:                                      # lane 6.A: the fix switches (seconds)
+            g = next(x for x in GATES if x[0] == 'fix-check')
             rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
         if rc == 0:                                      # lane 5.H: the layout audit of the modular build (seconds)
             g = next(x for x in GATES if x[0] == 'layout-audit')

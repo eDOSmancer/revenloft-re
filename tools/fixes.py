@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""The switches of the fixes of original defects (phase 6, docs/REFACTOR.md 6.7 "Status: 6.A", docs/fixes.md).
+
+usage: tools/fixes.py check          (`make fix-check`) the switches, the register, the sources and the tests agree
+       tools/fixes.py list           the switches of include/fixes.h, one per line
+
+One switch per defect of the register docs/refactor/original-bugs.md: the macro FIX_<id> (FIX_B144 for entry B144),
+defined to 0 in include/fixes.h.  A source file that has a fix includes "fixes.h" and keeps the original text in the
+#else branch, so that the default build's preprocessed text is the original's:
+
+    #if FIX_B144
+    ... the fix ...
+    #else
+    ... the original text, unchanged ...
+    #endif
+
+The build option FIX= (`make FIX=B144,B200`, `FIX=all`: every switch of include/fixes.h) turns the named switches on in
+the copy of include/fixes.h that the build hands its compiler (header_text: `#define FIX_B144 1`; no command-line
+option - the DOS command line has 127 characters), for every C file of the game and of the tests, in every build that
+takes it: the DOS build (`make FIX=...`, `make OW2=1 FIX=...`: build/modular-fix, build/ow2-fix; no gate b / b4 - the
+fixed functions differ from the reference by definition), its tests (`make test FIX=...`: build/test-fix), the host
+build and its tests (`make HOST=1 FIX=...`, `make test HOST=1 FIX=...`: build/port/host/<arch>-fix) and the SDL program
+(`make SDL=1 FIX=...`, `make sdl-test FIX=...`: build/sdl-direct-fix).  An id may be written B144 or B0144.  Every
+build of a FIX= set writes the set into its directory (FIX.TXT); a test run on it refuses another set.
+
+Tests of the FIX configurations (tools/refactor/testrun.py, tools/port/hosttest.py):
+  tests/fixes.txt      the tests of the fixed behaviour, in the format of tests/manifest.txt plus `fix=ID[,ID]`: run (in
+                       addition to the manifest's) when the FIX set holds every named switch; expected files written by
+                       hand under tests/expected-fix/<prog>/ (they cannot come from the reference, which has the defect)
+  tests/fix-expect.txt the tests of the manifest that pin the original behaviour of a switched defect:
+                       NAME PROGS VERDICT IDS REASON - in a FIX configuration whose set holds one of IDS the test must
+                       give VERDICT (DIFF: its expected file holds the original behaviour); a pass there fails (the line
+                       is stale).  Without such a switch the line has no effect.
+
+The check (`make fix-check`, a gate of make gates and gates-quick):
+  - include/fixes.h: every switch is `#ifndef FIX_<id>` / `#define FIX_<id> 0` / `#endif`, its id an entry of the
+    register; the register's column `fix` names exactly the switches of include/fixes.h;
+  - every FIX_ name in src/, include/ and tests/ is a switch of include/fixes.h, and every file that tests one includes
+    "fixes.h" (the macro would otherwise be 0 silently); every switch is tested in src/ (no dead switch);
+  - every switch has a test in tests/fixes.txt and a section in docs/fixes.md; every id of tests/fixes.txt and
+    tests/fix-expect.txt is a switch;
+  - the default build turns none on: include/fixes.h defines every switch 0, no FIX_ is defined on a command line
+    (no -dFIX_ / -DFIX_ in the build's inputs: link/, build.cfg, Makefile, tools/), the Makefile's FIX is empty by
+    default."""
+import os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HEADER = os.path.join(ROOT, 'include', 'fixes.h')
+REGISTER = os.path.join(ROOT, 'docs', 'refactor', 'original-bugs.md')
+TESTS = os.path.join(ROOT, 'tests', 'fixes.txt')
+EXPECT = os.path.join(ROOT, 'tests', 'fix-expect.txt')
+NOTES = os.path.join(ROOT, 'docs', 'fixes.md')
+ID = re.compile(r'B\d{3,4}$')
+
+def canon(x):
+    """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""
+    m = re.fullmatch(r'[Bb](\d+)', x.strip())
+    if not m: raise SystemExit('FIX=: %r is not a register id (B144, B0144)' % x)
+    return 'B%03d' % int(m.group(1))
+
+def known():
+    """the switches of include/fixes.h, in their order"""
+    if not os.path.exists(HEADER): return []
+    return re.findall(r'^#define\s+FIX_(B\d+)\s+0\s*$', open(HEADER, encoding='latin-1').read(), re.M)
+
+def parse(spec):
+    """the FIX= value: '' (none), 'all' or a comma list of ids -> the sorted list of switches; an id that is no switch
+    of include/fixes.h is an error"""
+    spec = (spec or '').strip()
+    if not spec: return []
+    have = known()
+    if spec == 'all': return sorted(have, key=lambda x: int(x[1:]))
+    out = sorted({canon(x) for x in spec.split(',') if x.strip()}, key=lambda x: int(x[1:]))
+    bad = [x for x in out if x not in have]
+    if bad: raise SystemExit('FIX=: no switch %s in include/fixes.h (switches: %s)' % (', '.join(bad), ', '.join(have) or 'none'))
+    return out
+
+def header_text(text, ids):
+    """the text of include/fixes.h with the switches ids on (the copy a FIX build gives its compiler)"""
+    for x in ids:
+        text, n = re.subn(r'^(#define\s+FIX_%s\s+)0(\s*)$' % x, r'\g<1>1\2', text, flags=re.M)
+        if n != 1: raise SystemExit('include/fixes.h: no `#define FIX_%s 0` line' % x)
+    return text
+
+def write_header(inc, ids):
+    """rewrite the copy of include/fixes.h in the include directory inc with the switches ids on (no-op without ids)"""
+    if not ids: return
+    p = os.path.join(inc, 'fixes.h')
+    open(p, 'w', encoding='latin-1', newline='').write(header_text(open(HEADER, encoding='latin-1', newline='').read(), ids))
+
+def suffix(ids): return '-fix' if ids else ''
+
+def tag(ids): return ','.join(ids)
+
+def stamp(d, ids):
+    """write the set of a FIX build into its directory d (FIX.TXT)"""
+    if ids:
+        os.makedirs(d, exist_ok=True); open(os.path.join(d, 'FIX.TXT'), 'w').write(tag(ids) + '\n')
+
+def require(d, ids, what):
+    """a run on the FIX build in d: its set must be ids"""
+    p = os.path.join(d, 'FIX.TXT'); have = open(p).read().strip() if os.path.exists(p) else ''
+    if have != tag(ids): raise SystemExit('%s was built with FIX=%s, not FIX=%s: build it with FIX=%s first' % (os.path.relpath(d, ROOT), have or '(none)', tag(ids), tag(ids)))
+
+def fix_tests():
+    """[(line number, line)] of tests/fixes.txt"""
+    if not os.path.exists(TESTS): return []
+    return [(k, l.split('#')[0].strip()) for k, l in enumerate(open(TESTS), 1) if l.split('#')[0].strip()]
+
+def test_ids(line):
+    m = re.search(r'(?:^|\s)fix=(\S+)', line)
+    return [canon(x) for x in m.group(1).split(',')] if m else []
+
+def selected(line, ids):
+    """a line of tests/fixes.txt runs in the FIX configuration ids when ids holds every switch it names"""
+    need = test_ids(line); return bool(need) and set(need) <= set(ids)
+
+def expectations(ids):
+    """{(name, prog): (verdict, reason)} of tests/fix-expect.txt for the set ids (the lines naming a switch of ids)"""
+    out = {}
+    if not os.path.exists(EXPECT): return out
+    last = None
+    for l in open(EXPECT):
+        if l.startswith('#') or not l.strip(): continue
+        if l[0].isspace():
+            if last: out[last] = (out[last][0], out[last][1] + ' ' + l.strip())
+            continue
+        w = l.split(None, 4); last = None
+        if len(w) < 5 or w[2] not in ('DIFF', 'FAIL'): raise SystemExit('tests/fix-expect.txt: NAME PROGS DIFF|FAIL IDS REASON expected: %s' % l.strip())
+        if set(canon(x) for x in w[3].split(',')) & set(ids):
+            for p in w[1].split(','): out[w[0], 'CODE.' + p] = (w[2], w[4].strip()); last = (w[0], 'CODE.' + p)
+    return out
+
+def judge(status, key, exp):
+    """the verdict of a test in a FIX configuration with the expectations exp: (status, note)"""
+    if key not in exp: return status, None
+    v, why = exp[key]
+    if status == 'ok': return 'FAIL', 'listed in tests/fix-expect.txt (%s expected) but passes: the line is stale' % v
+    if status == v: return 'FIX-' + v, 'tests/fix-expect.txt: ' + why
+    return status, 'tests/fix-expect.txt lists %s, the verdict is %s' % (v, status)
+
+# ------------------------------------------------------------------ the check
+def register_rows():
+    """{id: (sure, fix column)} of the register's table; the column `fix` is the last one"""
+    rows = {}; head = None
+    for l in open(REGISTER, encoding='utf-8'):
+        if l.startswith('| id |'): head = [c.strip() for c in l.strip().strip('|').split('|')]; continue
+        m = re.match(r'\| (B\d+) \|', l)
+        if m and head:
+            c = [x.strip() for x in l.rstrip('\n').rstrip().rstrip('|').split(' | ')]
+            rows[m.group(1)] = (c[head.index('sure')] if len(c) == len(head) else '?', c[-1] if len(c) == len(head) else None)
+    return head, rows
+
+def check():
+    errs = []
+    head, rows = register_rows()
+    if not head or head[-1] != 'fix': errs.append('docs/refactor/original-bugs.md: the table\'s last column is not `fix`')
+    bad = [i for i, (s, f) in rows.items() if f is None]
+    if bad: errs.append('docs/refactor/original-bugs.md: rows without the column count of the header: %s' % ' '.join(bad[:10]))
+    txt = open(HEADER, encoding='latin-1').read() if os.path.exists(HEADER) else ''
+    if not txt: errs.append('include/fixes.h missing')
+    have = known()
+    for x in have:
+        if not re.search(r'^#ifndef\s+FIX_%s\s*\n#define\s+FIX_%s\s+0\s*\n#endif' % (x, x), txt, re.M): errs.append('include/fixes.h: FIX_%s is not #ifndef / #define 0 / #endif' % x)
+        if x not in rows: errs.append('include/fixes.h: FIX_%s names no entry of the register' % x)
+    named = set(re.findall(r'\bFIX_(\w+)', txt))
+    if named - set(have): errs.append('include/fixes.h: FIX_ names that are not switches: %s' % ' '.join(sorted(named - set(have))))
+    if len(set(have)) != len(have): errs.append('include/fixes.h: a switch defined twice')
+    for i, (s, f) in rows.items():
+        want = 'FIX_' + i if i in have else ''
+        if f is not None and f not in ('', '-') and f != want: errs.append('register %s: column fix says %r, include/fixes.h %s' % (i, f, want or 'has no switch'))
+        if f in ('', '-') and want: errs.append('register %s: column fix is empty, include/fixes.h has %s' % (i, want))
+    used = {}
+    for top in ('src', 'include', 'tests'):
+        for dp, dn, fn in os.walk(os.path.join(ROOT, top)):
+            for f in fn:
+                if not f.endswith(('.c', '.h', '.asm', '.txt', '.inc')): continue
+                p = os.path.join(dp, f); r = os.path.relpath(p, ROOT).replace(os.sep, '/')
+                if r in ('include/fixes.h', 'tests/fixes.txt', 'tests/fix-expect.txt') or r.startswith(('tests/expected', 'include/README')): continue
+                t = open(p, encoding='latin-1').read(); names_ = set(re.findall(r'\bFIX_(B\d+)\b', t))
+                if not names_: continue
+                for n in names_ - set(have): errs.append('%s: FIX_%s is no switch of include/fixes.h' % (r, n))
+                if f.endswith(('.c', '.h')) and not re.search(r'^\s*#\s*include\s+"fixes\.h"', t, re.M): errs.append('%s: tests FIX_ switches without #include "fixes.h"' % r)
+                if r.startswith('src/'):
+                    for n in names_: used.setdefault(n, []).append(r)
+    for x in have:
+        if x not in used: errs.append('FIX_%s is tested in no file of src/ (a dead switch)' % x)
+    tested = set()
+    for k, l in fix_tests():
+        ids = test_ids(l)
+        if not ids: errs.append('tests/fixes.txt:%d: no fix= option' % k)
+        for x in ids:
+            if x not in have: errs.append('tests/fixes.txt:%d: %s is no switch' % (k, x))
+        tested |= set(ids)
+    for x in have:
+        if x not in tested: errs.append('FIX_%s has no test in tests/fixes.txt' % x)
+    if os.path.exists(EXPECT):
+        for l in open(EXPECT):
+            if l.startswith('#') or not l.strip() or l[0].isspace(): continue
+            w = l.split(None, 4)
+            for x in (w[3].split(',') if len(w) > 3 else []):
+                if canon(x) not in have: errs.append('tests/fix-expect.txt: %s names %s, no switch' % (w[0], x))
+    notes = open(NOTES, encoding='utf-8').read() if os.path.exists(NOTES) else ''
+    for x in have:
+        if not re.search(r'^## .*\bFIX_%s\b' % x, notes, re.M): errs.append('docs/fixes.md: no section for FIX_%s' % x)
+    for top in ('link', 'tools', 'build.cfg', 'Makefile'):
+        p = os.path.join(ROOT, top)
+        files = [os.path.join(dp, f) for dp, dn, fn in os.walk(p) for f in fn if '__pycache__' not in dp] if os.path.isdir(p) else [p]
+        for f in files:
+            if os.path.abspath(f) == os.path.abspath(__file__): continue
+            try: t = open(f, encoding='latin-1').read()
+            except OSError: continue
+            if re.search(r'-[dD]\s*FIX_', t): errs.append('%s: defines a FIX_ switch on a command line (a FIX build turns switches on in its copy of include/fixes.h)' % os.path.relpath(f, ROOT))
+    mk = open(os.path.join(ROOT, 'Makefile')).read()
+    if not re.search(r'^FIX \?=\s*$', mk, re.M): errs.append('Makefile: FIX is not empty by default (FIX ?=)')
+    for e in errs: print('  ' + e)
+    print('fix check: %s (%d switches: %s; register %d entries; %d fix tests)' % ('FAIL' if errs else 'OK', len(have), ' '.join(have) or 'none', len(rows), len(fix_tests())))
+    return 1 if errs else 0
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a[:1] == ['check']: sys.exit(check())
+    if a[:1] == ['list']: print('\n'.join(known())); sys.exit(0)
+    raise SystemExit(__doc__)

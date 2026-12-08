@@ -36,6 +36,12 @@ Configurations (--config=, or CONFIG=... in the environment; `make test` = modul
               batch lines run on the host); the programs run under DOSBox-X as before, against the same expected files.
               Work directories build/test-ow2/ (TROOT), verdicts build/test-ow2/results-modular-ow2.json; no goldens,
               no mutation runs from it
+  --fix=SPEC  (with modular; `make test FIX=...`, phase 6, tools/fixes.py) the objects of the FIX build, build/modular-fix
+              (`make FIX=...`; with --cc=ow2 build/ow2-fix), the drivers and fakes compiled with the same switches on (the
+              copy of include/fixes.h); the tests of the manifest and those of tests/fixes.txt the set selects (expected
+              files tests/expected-fix/, written by hand); a test of tests/fix-expect.txt whose switch is on must give
+              its listed verdict (FIX-DIFF; a pass fails: the line is stale).  Work directories build/test[-ow2]-fix/;
+              no goldens, mutation or coverage runs
   --impl=c[:OBJ,...]  (with modular; `make test IMPL=c`) the objects of the IMPL=c build, build/modular-c/<PROG>
               (`make IMPL=c`): a test that links an assembler object also links the C references that replace
               routines of it (link/IMPL.TXT), so the same expected files check the C versions; verdicts in
@@ -129,7 +135,7 @@ and the data regions of the linked modules for t_region() (from docs/refactor/gl
 import sys, os, re, csv, bisect, shutil, struct, time, hashlib, json, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build, dos, omflib, objdiff, twins, reference, cache, ow2
+import build, dos, omflib, objdiff, twins, reference, cache, ow2, fixes
 
 TESTS = os.path.join(ROOT, 'tests')
 PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
@@ -141,7 +147,11 @@ MOD = ('modular', 'phase3')                                   # the modular conf
 PERTURB = None                                                # --perturb=N: the layout-independence gate (perturb_files below)
 JOBS = 6                                                      # -j N: DOSBox-X runs at once (run_jobs below)
 OW2 = False                                                   # --cc=ow2: the Open Watcom 2 configuration (gate e, step 1)
-def TROOT(): return os.path.join(ROOT, 'build', 'test-ow2' if OW2 else 'test')   # the tests' work directories
+FIX = []                                                      # --fix=SPEC: phase 6, the fixes of FIX= on (tools/fixes.py)
+def TROOT(): return os.path.join(ROOT, 'build', ('test-ow2' if OW2 else 'test') + fixes.suffix(FIX))   # the tests' work directories
+def troot_path(a):
+    """a path of the manifest's form build/test/... (another test's run directory) in this configuration's TROOT"""
+    return os.path.relpath(TROOT(), ROOT).replace(os.sep, '/') + a[len('build/test'):] if a.startswith('build/test/') else a
 HOST = threading.Lock()                                       # held by a job except while its DOSBox-X runs (dos.hold)
 
 def perturb_files(d, variant):
@@ -157,8 +167,8 @@ def bdir(prog, config=None):
     if config == 'reference': return reference.prog_dir(prog)
     if config == 'phase3':
         import phase3ref; return phase3ref.prog_dir(prog)
-    if config == 'modular' and OW2: return os.path.join(ROOT, 'build', 'ow2', PDIR[prog])
-    return os.path.join(ROOT, 'build', *(['modular' + ('-c' if IMPL else '')] if config == 'modular' else []), PDIR[prog])
+    if config == 'modular' and OW2: return os.path.join(ROOT, 'build', 'ow2' + fixes.suffix(FIX), PDIR[prog])
+    return os.path.join(ROOT, 'build', *(['modular' + ('-c' if IMPL else '') + fixes.suffix(FIX)] if config == 'modular' else []), PDIR[prog])
 
 def impl_crefs(prog):
     """{assembler object: [C reference objects that replace routines of it]} of the IMPL=c build (link/IMPL.TXT)"""
@@ -501,6 +511,7 @@ class Test:
         self.modonly = 'modular-only' in self.opt
         self.timeout = int(self.opt.get('timeout', 30))
         self.program = self.source == 'program'
+        self.fix = fixes.test_ids(line)                 # tests/fixes.txt: the switches the test needs on (phase 6)
 
 def manifest():
     out = []
@@ -508,6 +519,17 @@ def manifest():
         l = l.split('#')[0].strip()
         if l: out.append(Test(l, k))
     if len({t.name for t in out}) != len(out): raise SystemExit('tests/manifest.txt: duplicate test name')
+    return out
+
+def fix_manifest(ids=None):
+    """the tests of tests/fixes.txt (phase 6, tools/fixes.py): every one, or those the FIX set ids selects"""
+    out = []
+    for k, l in fixes.fix_tests():
+        t = Test(l, k)
+        if not t.fix: raise SystemExit('tests/fixes.txt:%d: no fix= option' % k)
+        if ids is None or fixes.selected(l, ids): out.append(t)
+    names_ = {t.name for t in manifest()}
+    if any(t.name in names_ for t in out) or len({t.name for t in out}) != len(out): raise SystemExit('tests/fixes.txt: a test name of tests/manifest.txt or a duplicate')
     return out
 
 # ---------------------------------------------------------------- object files, map, image
@@ -1492,6 +1514,7 @@ def copy_headers(prog, dst):
     for f in os.listdir(os.path.join(ROOT, 'include')):
         if f.endswith('.h') and PDIR[prog] in hs.get(f, ()): nm.write(os.path.join(dst, f), htr('include/' + f, nm.read(os.path.join(ROOT, 'include', f))))
         else: shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(dst, f))
+    fixes.write_header(dst, FIX)                         # phase 6: the switches of FIX= on (no-op without)
     st = os.path.join(TESTS, 'state.h')                  # step 3.10: the state accessors, translated like the drivers
     if os.path.exists(st): nm.write(os.path.join(dst, 'STATE.H'), original_names('state.h', nm.read(st), prog))
 
@@ -1751,6 +1774,7 @@ def run_jobs(plan, cfg, verbose, hints, tm):
 
 # ---------------------------------------------------------------- goldens
 def expected_path(t, prog):
+    if getattr(t, 'fix', None): return os.path.join(TESTS, 'expected-fix', PDIR[prog].lower(), t.name + '.txt')   # phase 6: written by hand
     return os.path.join(TESTS, 'expected-local' if t.data else 'expected', PDIR[prog].lower(), t.name + '.txt')
 
 def body(txt): return [l.rstrip() for l in txt.replace('\r\n', '\n').splitlines() if not l.startswith('#')]
@@ -1816,7 +1840,7 @@ def ow2_skips():
             last = (w[0], 'CODE.' + w[1]); out[last] = w[2].strip()
     return out
 
-def results_path(config): return os.path.join(TROOT(), 'results-%s%s%s%s.json' % (config, '-c' if IMPL and config == 'modular' else '', '-ow2' if OW2 and config == 'modular' else '', '-perturb%s' % PERTURB if PERTURB else ''))
+def results_path(config): return os.path.join(TROOT(), 'results-%s%s%s%s%s.json' % (config, '-c' if IMPL and config == 'modular' else '', '-ow2' if OW2 and config == 'modular' else '', '-perturb%s' % PERTURB if PERTURB else '', '-fix' if FIX else ''))
 
 def record(verdicts, tests):
     """merge this run's verdicts into build/test/results-<CONFIG>.json: {test: {prog: {status, files, expected}}}"""
@@ -1835,7 +1859,7 @@ def record(verdicts, tests):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     goldens = '--goldens' in flags; verbose = '-v' in flags
-    global CONFIG, IMPL, PERTURB, JOBS, OW2
+    global CONFIG, IMPL, PERTURB, JOBS, OW2, FIX
     for k, a in enumerate(sys.argv[1:]):
         if a.startswith(('-j', '--jobs=')):
             v = a.split('=', 1)[1] if a.startswith('--jobs=') else a[2:] or (sys.argv[k + 2] if k + 2 < len(sys.argv) else '')
@@ -1858,6 +1882,11 @@ def main():
         OW2 = True; MAKE['modular'] = 'make OW2=1'
         if CONFIG != 'modular' or IMPL or PERTURB or goldens or '--mutate' in flags or any(a.startswith('--mutate-branches') for a in flags) or '--cover' in flags:
             raise SystemExit('--cc=ow2: only with --config=modular; no IMPL, PERTURB, goldens, mutation or coverage runs (the expected files come from the reference)')
+    FIX = fixes.parse(next((a.split('=', 1)[1] for a in flags if a.startswith('--fix=')), ''))
+    if FIX:                                              # phase 6: the FIX build (tools/fixes.py), its own work directories
+        MAKE['modular'] = 'make %sFIX=%s' % ('OW2=1 ' if OW2 else '', fixes.tag(FIX))
+        if CONFIG != 'modular' or IMPL or PERTURB or goldens or '--mutate' in flags or any(a.startswith('--mutate-branches') for a in flags) or '--cover' in flags:
+            raise SystemExit('--fix: only with --config=modular; no IMPL, PERTURB, goldens, mutation or coverage runs')
     sys.modules.setdefault('testrun', sys.modules[__name__])   # relink.py imports `testrun`: this module, not a second copy with
                                                                # its own CONFIG (that copy took CONFIG from the environment only)
     if CONFIG not in CONFIGS: raise SystemExit('--config=' + '|'.join(CONFIGS))
@@ -1865,7 +1894,7 @@ def main():
     only = next((a.split('=', 1)[1] for a in flags if a.startswith('--prog=')), None)
     cfg = config()
     if '--calibrate' in flags: reference.require(); calibrate(cfg); return 0
-    tests = manifest()
+    tests = manifest() + (fix_manifest(FIX) if FIX else [])
     mb = next((a.split('=', 1)[1] for a in flags if a.startswith('--mutate-branches=')), None)
     if mb:
         if not args: raise SystemExit('--mutate-branches=FUNC: name the tests')
@@ -1888,7 +1917,7 @@ def main():
             for t in sel:
                 for e in (str(t.opt['setup']).split(',') if t.opt.get('setup') not in (None, True) else []):
                     m = re.match(r'build/test/(CODE[12])/run/([^/]+)/', e.split('>')[0])
-                    if m and not os.path.exists(os.path.join(TROOT(), e.split('>')[0][len('build/test/'):])):
+                    if m and not os.path.exists(os.path.join(ROOT, troot_path(e.split('>')[0]))):
                         p = next((x for x in tests if x.name.upper() == m.group(2).upper()), None)
                         if p is not None and p.name not in have and p not in more:
                             print('%s needs %s (its setup file %s is missing): %s is run as well' % (t.name, p.name, e.split('>')[0], p.name)); more.append(p)
@@ -1905,6 +1934,7 @@ def main():
     reference.require()                                  # data stub sizes and contents, goldens: the reference's
     for p in ('CODE.1', 'CODE.2'):
         if not os.path.exists(os.path.join(bdir(p), 'link', 'CODE.MAP')): raise SystemExit('%s missing: run %s first' % (os.path.relpath(bdir(p), ROOT), MAKE[CONFIG]))
+    if FIX: fixes.require(os.path.dirname(bdir('CODE.1')), FIX, 'the FIX build')
     t0 = time.time(); res = {}; skipped = []; modskip = []; plan = []; p3skip = []
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
@@ -1934,6 +1964,9 @@ def main():
     if cache.enabled() and sum(cache.stats().values()): print('tool cache (build/cache, CACHE=0 to bypass): %(hit)d runs taken from it, %(miss)d run, %(skip)d not cacheable' % cache.stats())
     print()
     bad = 0; counts = {}; verdicts = {}; skips = ow2_skips() if OW2 else {}
+    fexp = fixes.expectations(FIX) if FIX else {}        # phase 6: tests/fix-expect.txt, the tests that pin a switched defect
+    for n, p in fexp:
+        if n not in {t.name for t in manifest()}: raise SystemExit('tests/fix-expect.txt: no test %s in the manifest' % n)
     for n, p in skips:
         if n not in {t.name for t in manifest()}: raise SystemExit('tests/ow2-skip.txt: no test %s in the manifest' % n)
     for t in tests:
@@ -1959,11 +1992,14 @@ def main():
                         if verbose:
                             for k in diff[:10]: problems.append('  expected: %s\n      got: %s' % (a[k] if k < len(a) else '(none)', b[k] if k < len(b) else '(none)'))
                     elif b[-1:] != ['PASSED']: status = 'FAIL'; problems = ['last line is not PASSED']
-                if OW2 and (t.name, prog) in skips:
+                if OW2 and (t.name, prog) in skips and not (t.name, prog) in fexp:
                     if status == 'ok': status = 'FAIL'; problems = ['listed in tests/ow2-skip.txt but passes: remove the line']
                     elif status == 'DIFF': status = 'SKIP-OW2'; problems = ['tests/ow2-skip.txt: ' + skips[t.name, prog]] + problems[:1]
+            if (t.name, prog) in fexp:
+                status, note = fixes.judge(status, (t.name, prog), fexp)
+                problems = [note] + problems[:1]
             counts[status] = counts.get(status, 0) + 1; verdicts[t.name, prog] = status
-            if status not in ('ok', 'written', 'SKIP-OW2'): bad += 1
+            if status not in ('ok', 'written', 'SKIP-OW2', 'FIX-DIFF', 'FIX-FAIL'): bad += 1
             print('%-12s %-8s %s%s' % (status, t.name, prog, ('  ' + '; '.join(problems)) if problems else ''))
     for t, prog in skipped:
         print('%-12s %-8s %s  needs the game files: set GAMEDIR in build.cfg [tests]' % ('SKIPPED', t.name, prog)); counts['SKIPPED'] = counts.get('SKIPPED', 0) + 1
@@ -1978,7 +2014,7 @@ def main():
             a, b = body(open(expected_path(t, 'CODE.1')).read()), body(open(expected_path(t, 'CODE.2')).read())
             n = sum(1 for k in range(max(len(a), len(b))) if (a[k:k + 1]) != (b[k:k + 1]))
             if verbose or n: print('twin %-8s CODE.1 / CODE.2 expected files differ in %d lines' % (t.name, n))
-    print('\n%s (%s) in %.0f s: %s' % ('goldens' if goldens else 'tests', CONFIG + (' OW2' if OW2 else '') + (' IMPL=' + IMPL if IMPL else '') + (' PERTURB=' + PERTURB if PERTURB else ''), time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
+    print('\n%s (%s) in %.0f s: %s' % ('goldens' if goldens else 'tests', CONFIG + (' OW2' if OW2 else '') + (' FIX=' + fixes.tag(FIX) if FIX else '') + (' IMPL=' + IMPL if IMPL else '') + (' PERTURB=' + PERTURB if PERTURB else ''), time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
     return 1 if bad else 0
 
 if __name__ == '__main__': sys.exit(main())

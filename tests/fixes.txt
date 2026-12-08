@@ -1,0 +1,5 @@
+# The tests of the fixed behaviour (phase 6, docs/fixes.md; tools/fixes.py): the format of tests/manifest.txt plus
+# fix=ID[,ID] - run by `make test FIX=...`, `make test HOST=1 FIX=...` when the set holds every switch named.  The
+# expected files are written by hand (tests/expected-fix/<prog>/<name>.txt): the reference has the defect.
+#   NAME      PROGS SOURCE            OPTIONS
+fx_b099   1,2   fixes/t_fxheap.c  link=src/platform/common/heap.c stubs fix=B099

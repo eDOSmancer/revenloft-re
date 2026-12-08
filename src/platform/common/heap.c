@@ -18,6 +18,7 @@ extern void pf_dos_print(char *);
 #define MEM_MAGIC_ALLOCATED  0x12345678
 #define MEM_MAGIC_FREED      0xabcdef98
 /* @modular CODE1 CODE2 */
+#include "fixes.h"
 /* step 3.13: the fatal paths ask for the text mode, the exit, the fatal message and the warning through the
    platform's host table (include/pf_host.h; the engine registers gfx_set_mode, sys_exit, sys_fatal, ui_msgbox) */
 extern void pf_host_set_mode(int), pf_host_exit(int), pf_host_fatal(char *), pf_host_warn(char *, int);
@@ -79,7 +80,12 @@ void *pf_mem_alloc(int size)
    allocation marker with "Attempt to free unalloc ptr."; otherwise marks the header as freed and frees it.
    NOTE (original behaviour): the NULL test looks at ptr - 10, so it can never trigger for ptr == 0
    (the header address is then non-zero). */
+#if FIX_B099
+/* FIX_B099 (docs/fixes.md): the NULL test on the pointer itself */
+void pf_mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!ptr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
+#else
 void pf_mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(hdr + 6) == 0xabcdef98) pf_host_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(hdr + 6) != 0x12345678) { pf_host_fatal("Attempt to free unalloc ptr."); return; } *(int *)(hdr + 6) = 0xabcdef98; free(hdr); } }
+#endif
 /* @fragment CODE2:m40d80:16 */
 
 /* Frees a block from pf_mem_alloc, checking the header magic word: a double free ("Attempt to free dealloc ptr.") or a
@@ -90,7 +96,11 @@ void pf_mem_free(void *ptr) { char *hdr = (char *)ptr - 10; if (!hdr) { pf_host_
 void pf_mem_free(void *block)
 {
     char *header = (char *)block - MEM_HEADER_SIZE;
+#if FIX_B099
+    if (block == 0) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; }   /* FIX_B099 (docs/fixes.md) */
+#else
     if (header == 0) { pf_host_warn("Memory Warning: Attempt to free NULL pointer", 0); return; }
+#endif
     if (*(int *)(header + MEM_MAGIC_OFFSET) == MEM_MAGIC_FREED) { pf_host_fatal("Attempt to free dealloc ptr."); return; }
     if (*(int *)(header + MEM_MAGIC_OFFSET) != MEM_MAGIC_ALLOCATED) { pf_host_fatal("Attempt to free unalloc ptr."); return; }
     *(int *)(header + MEM_MAGIC_OFFSET) = MEM_MAGIC_FREED;

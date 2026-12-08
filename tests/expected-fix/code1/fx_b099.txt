@@ -1,0 +1,8 @@
+# fx_b099: expected output of the fix test, written by hand (docs/fixes.md FIX_B099)
+fix.B099 switch on                           1
+free(0) warnings                             1
+free(0) fatal errors                         0
+free(0) message: Memory Warning: Attempt to free NULL pointer
+free(block) warnings                         0
+free(block) fatal errors                     0
+PASSED

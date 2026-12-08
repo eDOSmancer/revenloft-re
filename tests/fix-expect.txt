@@ -1,0 +1,5 @@
+# The tests of tests/manifest.txt that pin the original behaviour of a switched defect (phase 6, tools/fixes.py):
+#   NAME PROGS VERDICT IDS REASON
+# In a FIX configuration whose set holds one of IDS (comma-separated register ids) the test must give VERDICT (DIFF:
+# its expected file holds the original behaviour the switch changes); a pass there fails (the line is stale).
+# Indented lines continue the reason.
