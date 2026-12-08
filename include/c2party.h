@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2PARTY_H
 #define _C2PARTY_H
+#include "p32.h"
 extern void advance_drain_level(int);
 extern void advance_drain_level_hp(int,int,int);
 extern void advance_gain_level_hp(int,int,int);
@@ -57,12 +58,12 @@ extern int party_status_icon(int);
 extern void party_swap_members(int);
 extern void party_teleport(int,int,int,int,int,int);
 extern int party_wears_body_armour(int);
-extern char*g_fmt_gains_level;
-extern char*g_fmt_loses_level;
+extern P32T(char) g_fmt_gains_level;
+extern P32T(char) g_fmt_loses_level;
 extern int g_handover_ident_bits;
 extern short g_handover_items[22];
-extern char*g_msg_disease;
-extern char*g_msg_poison;
+extern P32T(char) g_msg_disease;
+extern P32T(char) g_msg_poison;
 extern int g_party_last_col;
 extern int g_party_last_row;
 extern int g_party_prev_col;

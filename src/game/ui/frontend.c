@@ -48,8 +48,8 @@ void front_manual_word_check(void)
 {
     struct eng_event ev;
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
-    if (g_cfg->intro_done == 1) return;
-    g_cfg->intro_done = 1;
+    if (P32_GET(g_cfg)->intro_done == 1) return;
+    P32_GET(g_cfg)->intro_done = 1;
     rng_seed_from_ticks(clock_boot_ticks());
     cursor_hide();
     gfx_clear_both_pages();
@@ -77,9 +77,9 @@ void front_manual_word_check(void)
     do {
         quiz_index = (unsigned)rng_next() * 0x33 >> 15;
         memset(typed, 0, sizeof(typed));
-        sprintf(g_text_buf, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[quiz_index].page, g_manual_quiz[quiz_index].heading, g_manual_quiz[quiz_index].ordinal);
+        sprintf(g_text_buf, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[quiz_index].page, P32_GET(g_manual_quiz[quiz_index].heading), P32_GET(g_manual_quiz[quiz_index].ordinal));
         redraw = 1;
-        typed[0] = *g_manual_quiz[quiz_index].answer;
+        typed[0] = *P32_GET(g_manual_quiz[quiz_index].answer);
         do {
             if (redraw) {
                 if (!palette_loaded) {
@@ -111,7 +111,7 @@ void front_manual_word_check(void)
                 }
             }
         } while (key != KEY_ENTER);
-        if (!strcmp(typed, g_manual_quiz[quiz_index].answer)) break;
+        if (!strcmp(typed, P32_GET(g_manual_quiz[quiz_index].answer))) break;
         attempts++;
     } while (attempts < 3);
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
@@ -330,7 +330,7 @@ void front_intro_and_title(void)
     g_saved_opt_sound = g_opt_sound;
     g_opt_music = 1;
     g_opt_sound = 1;
-    if (!g_cfg->intro_done) {
+    if (!P32_GET(g_cfg)->intro_done) {
         memset(g_palette, 0, PALETTE_BYTES);
         gfx_set_palette(g_palette);
         pal_load(g_palette, 0, 0, "COLORS", 0x100);

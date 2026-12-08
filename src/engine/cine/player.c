@@ -45,21 +45,21 @@ extern int g_cine_handle, g_cine_pos;
 
 /* cine_read_u8: next byte of the chunk buffer. */
 
-unsigned char cine_read_u8(void) { int i = g_cine_pos++; return g_cine_buf[i]; }
+unsigned char cine_read_u8(void) { int i = g_cine_pos++; return P32_GET(g_cine_buf)[i]; }
 
 extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_read_u16, cine_read_u32: next 16-bit / 32-bit little-endian value of the chunk buffer. */
 
-unsigned short cine_read_u16(void) { unsigned short *ptr = (unsigned short *)(g_cine_buf + g_cine_pos); g_cine_pos += 2; return *ptr; }
+unsigned short cine_read_u16(void) { unsigned short *ptr = (unsigned short *)(P32_GET(g_cine_buf) + g_cine_pos); g_cine_pos += 2; return *ptr; }
 
 extern int g_cine_handle, g_cine_pos;
 
 
 
 
-int cine_read_u32(void) { int *ptr = (int *)(g_cine_buf + g_cine_pos); g_cine_pos += 4; return *ptr; }
+int cine_read_u32(void) { int *ptr = (int *)(P32_GET(g_cine_buf) + g_cine_pos); g_cine_pos += 4; return *ptr; }
 
 extern int g_cine_handle, g_cine_pos;
 
@@ -69,13 +69,13 @@ extern int g_cine_handle, g_cine_pos;
    to be installed after the frame (g_cine_palette_dirty).
    The compiler expands cine_read_bytes into cine_read_palette, and cine_read_palette into cine_run_command (case 0),
    but only one level deep: the nested call stays a call. */
-extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
-void cine_read_bytes(void *dst, int count) { memmove(dst, g_cine_buf + g_cine_pos, count); g_cine_pos += count; }
+extern P32T(uchar) g_cine_buf; extern unsigned char g_cine_palette_dirty; extern int g_cine_pos;
+void cine_read_bytes(void *dst, int count) { memmove(dst, P32_GET(g_cine_buf) + g_cine_pos, count); g_cine_pos += count; }
 
 extern int g_cine_handle, g_cine_pos;
 
 
-extern unsigned char *g_cine_buf, g_cine_palette_dirty; extern int g_cine_pos;
+extern P32T(uchar) g_cine_buf; extern unsigned char g_cine_palette_dirty; extern int g_cine_pos;
 
 void cine_read_palette(void)
 {
@@ -90,7 +90,7 @@ extern int g_cine_handle, g_cine_pos;
    chunk buffer and put each row to the current draw page.  A control byte below 0x80 is followed by that many plus one
    literal bytes, a byte above 0x80 by one byte repeated 0x101 minus the control byte times; 0x80 itself is skipped. */
 extern void gfx_put_linear_row(unsigned char *, int, int, int, int);
-extern unsigned char *g_cine_buf; extern int g_cine_pos, g_draw_page;
+extern P32T(uchar) g_cine_buf; extern int g_cine_pos, g_draw_page;
 void cine_decode_rle_frame(void)
 {
     int row, filled, count; unsigned char ctrl, *dst, value;
@@ -98,17 +98,17 @@ void cine_decode_rle_frame(void)
         dst = g_text_buf;
         filled = 0;
         do {
-            ctrl = g_cine_buf[g_cine_pos++];
+            ctrl = P32_GET(g_cine_buf)[g_cine_pos++];
             if (ctrl < 0x80) {
                 count = ctrl + 1;
                 filled += count;
-                memmove(dst, g_cine_buf + g_cine_pos, count);
+                memmove(dst, P32_GET(g_cine_buf) + g_cine_pos, count);
                 dst += count;
                 g_cine_pos += count;
             } else if (ctrl > 0x80) {
                 count = 0x101 - ctrl;
                 filled += count;
-                value = g_cine_buf[g_cine_pos++];
+                value = P32_GET(g_cine_buf)[g_cine_pos++];
                 while (count) {
                     *dst++ = value;
                     count--;
@@ -193,7 +193,7 @@ void cine_run_command(void)
     int data_len; unsigned short cmd; short word1, param, word0; short *words;
     pf_file_read(&cmd, 2, g_cine_handle);
     pf_file_read(&data_len, 4, g_cine_handle);
-    pf_file_read(g_cine_buf, data_len, g_cine_handle);
+    pf_file_read(P32_GET(g_cine_buf), data_len, g_cine_handle);
     g_cine_pos = 0;
     switch (cmd) {
     case 0: cine_read_palette(); break;
@@ -204,7 +204,7 @@ void cine_run_command(void)
     case 8: g_cine_timed = 1; cine_copy_planar_picture(g_draw_page); break;
     case 5:
         /* data: music group, song number (played as song + 1); in the "no survivors" ending scene group 0x15 becomes 0x30 */
-        words = (short *)g_cine_buf;
+        words = (short *)P32_GET(g_cine_buf);
         word0 = *words++;
         g_cine_pos = 4;
         word1 = *words;
@@ -218,19 +218,19 @@ void cine_run_command(void)
         break;
     case 6:
         /* data: sound effect number (relative to the UI sound base); three effects are suppressed */
-        param = ((short *)g_cine_buf)[0];
+        param = ((short *)P32_GET(g_cine_buf))[0];
         g_cine_pos = 2;
         if (param == 3 || param == 0xf || param == 0x88) break;
         snd_sfx_queue(param + gd->snd_base_ui, 0xff, 0, 1);
         break;
     case 9:
-        param = ((short *)g_cine_buf)[0];
+        param = ((short *)P32_GET(g_cine_buf))[0];
         g_cine_pos = 2;
         snd_play_voice(param);
         break;
     case 7:
         /* data: caption index (0 = none), font number */
-        words = (short *)g_cine_buf;
+        words = (short *)P32_GET(g_cine_buf);
         param = *words++;
         word0 = *words;
         g_cine_pos = 4;
@@ -296,7 +296,7 @@ int cine_play_frames(void)
 
 /* cine_open_file: open scene file n (install path\CINEnn.ANM) and return the handle, rewound to the start.  If the
    file is missing: reload the standard palette and abort the program with "<path>...Cannot Find". */
-extern char *g_cannot_find;
+extern P32T(char) g_cannot_find;
 int cine_open_file(int scene)
 {
     char name[11] = "CINE00.ANM"; int fh;
@@ -309,7 +309,7 @@ int cine_open_file(int scene)
     if (fh == -1) {
         pal_load(g_palette, 0, 0, "COLORS", 0x100);
         gfx_set_palette(g_palette);
-        strcat(g_text_buf, g_cannot_find);
+        strcat(g_text_buf, P32_GET(g_cannot_find));
         sys_fatal(g_text_buf);
     }
     pf_file_seek(0, 0, fh);
@@ -361,7 +361,7 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
     g_cine_resume_pos = 0;
     g_cine_handle = fd;
     g_cine_data_start = pf_file_seek(0, 1, fd);
-    g_cine_buf = pf_mem_alloc(CINE_BUF_SIZE);
+    P32_SET(g_cine_buf, pf_mem_alloc(CINE_BUF_SIZE));
     *scene_io = mode;
     *out_group = group;
     *out_song = song;
@@ -380,7 +380,7 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
    started its own music). */
 void cine_end(int scene, int group, int song, int tempo, int volume)
 {
-    pf_mem_free(g_cine_buf);
+    pf_mem_free(P32_GET(g_cine_buf));
     pf_file_close(g_cine_handle);
     g_cine_story_ops.closed(scene);
     snd_sfx_stop();

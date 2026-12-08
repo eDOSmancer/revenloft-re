@@ -51,7 +51,7 @@
 int party_wears_body_armour(int member)
 {
     int body_item = g->party[member].inv[SLOT_BODY];
-    return body_item != -1 && gw->item_types[body_item].cls == ITEM_CLASS_ARMOUR;
+    return body_item != -1 && P32_GET(gw->item_types)[body_item].cls == ITEM_CLASS_ARMOUR;
 }
 
 /* party_effective_hp: Hit points of the member as the health bars show them: current hit points plus the two pools
@@ -73,8 +73,8 @@ int item_armour_enchant_bonus(int item)
 {
     int cls;
     if (item == -1) return 0;
-    cls = gw->item_types[item].cls;
-    if (cls >= ITEM_CLASS_SHIELD && cls <= ITEM_CLASS_CLOAK) return -gw->item_types[item].enchantment;
+    cls = P32_GET(gw->item_types)[item].cls;
+    if (cls >= ITEM_CLASS_SHIELD && cls <= ITEM_CLASS_CLOAK) return -P32_GET(gw->item_types)[item].enchantment;
     return 0;
 }
 
@@ -86,7 +86,7 @@ int item_armour_ac_value(int item)
 {
     int value;
     if (item == -1) return 0;
-    value = gw->item_types[item].ac_bonus;
+    value = P32_GET(gw->item_types)[item].ac_bonus;
     value += item_armour_enchant_bonus(item);
     return value;
 }
@@ -197,7 +197,7 @@ extern void gfx_draw_res(int, int, int, int, int);
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
     if (g_detect_magic_count) {
-        if (gw->item_types[item].enchantment || gw->item_types[item].magic) { gfx_draw_res_remap(0, x, y, sprite, 1, g_status_tint_5); return; }
+        if (P32_GET(gw->item_types)[item].enchantment || P32_GET(gw->item_types)[item].magic) { gfx_draw_res_remap(0, x, y, sprite, 1, g_status_tint_5); return; }
     }
     gfx_draw_res(0, x, y, sprite, 1);
 }
@@ -217,9 +217,9 @@ int item_container_holds(short container, short item)
 {
     int k; short *slots; struct container_type *ct;
     if (container == item) return 1;
-    if (gw->item_types[container].cls == ITEM_CLASS_CONTAINER) {
-        ct = &g_container_types[gw->item_types[container].sub];
-        slots = ct->slots;
+    if (P32_GET(gw->item_types)[container].cls == ITEM_CLASS_CONTAINER) {
+        ct = &g_container_types[P32_GET(gw->item_types)[container].sub];
+        slots = P32_GET(ct->slots);
         for (k = 0; k < ct->capacity; slots++, k++)
             if (*slots != -1 && item_container_holds(*slots, item)) return 1;
     }
@@ -233,9 +233,9 @@ int item_container_holds(short container, short item)
 int item_container_remove(short container, short item)
 {
     short *slots; int k; int type;
-    if (gw->item_types[container].cls == ITEM_CLASS_CONTAINER) {
-        type = gw->item_types[container].sub;
-        slots = g_container_types[type].slots;
+    if (P32_GET(gw->item_types)[container].cls == ITEM_CLASS_CONTAINER) {
+        type = P32_GET(gw->item_types)[container].sub;
+        slots = P32_GET(g_container_types[type].slots);
         for (k = 0; k < g_container_types[type].capacity; slots++, k++) {
             if (*slots != -1) {
                 if (*slots == item) {
@@ -307,15 +307,15 @@ int item_container_weight(int type)
 {
     unsigned short weight = 0; int k; short *slots; struct item_type *it;
     if (type != 0x14) {
-        for (k = 0, slots = g_container_types[type].slots; k < g_container_types[type].capacity; slots++, k++) {
+        for (k = 0, slots = P32_GET(g_container_types[type].slots); k < g_container_types[type].capacity; slots++, k++) {
             if (*slots != -1) {
-                it = &gw->item_types[*slots];
+                it = &P32_GET(gw->item_types)[*slots];
                 weight += it->weight;
                 if (it->cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(it->sub);
             }
         }
     } else {
-        weight = gw->item_types[0x50].weight;
+        weight = P32_GET(gw->item_types)[0x50].weight;
     }
     return weight;
 }
@@ -354,19 +354,19 @@ void inventory_draw_title_bar(char *text)
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
-  extern char *g_charges_label; extern unsigned char g_desc_msg_active; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
+  extern P32T(char) g_charges_label; extern unsigned char g_desc_msg_active; extern P32T(void) g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern char *str_long_to_dec(int);
 void inventory_describe_item(int item, int identified)
 {
     struct item_type *it; int min_damage, max_damage; unsigned short weight; char unused_text[4];
-    gfx_put_block(g_desc_bar_save, 0x62, 0, 0x10, 0x140);
+    gfx_put_block(P32_GET(g_desc_bar_save), 0x62, 0, 0x10, 0x140);
     if (g_desc_msg_active) {
         inventory_draw_title_bar(g_text_buf);
         return;
     }
     res_string_get(unused_text, 0x3f); /* NOTE (original behaviour): string 0x3f is fetched into a local buffer that is never used */
     if (item == -1) return;
-    it = &gw->item_types[item];
+    it = &P32_GET(gw->item_types)[item];
     strcpy(g_text_buf, it->name);
     if (it->enchantment && identified) {
         strcat(g_text_buf, " +");
@@ -411,7 +411,7 @@ void inventory_describe_item(int item, int identified)
             strcat(g_text_buf, str_int_to_dec(g_container_types[it->sub].max_weight));
         }
     } else if ((it->sub || item == 0x4a) && identified) { /* item 0x4a shows its charges even when it has none */
-        strcat(g_text_buf, g_charges_label);
+        strcat(g_text_buf, P32_GET(g_charges_label));
         strcat(g_text_buf, str_int_to_dec(cmbt->item_charges[it->sub]));
     }
     rng_seed(item);
@@ -429,8 +429,8 @@ int party_carried_weight(int member)
     for (k = 0; k < INV_SLOTS; k++) {
         item = g->party[member].inv[k];
         if (item != -1) {
-            sum += gw->item_types[item].weight;
-            if (gw->item_types[item].cls == ITEM_CLASS_CONTAINER) sum += item_container_weight(gw->item_types[item].sub);
+            sum += P32_GET(gw->item_types)[item].weight;
+            if (P32_GET(gw->item_types)[item].cls == ITEM_CLASS_CONTAINER) sum += item_container_weight(P32_GET(gw->item_types)[item].sub);
         }
     }
     return sum / 2;
@@ -667,12 +667,12 @@ void inventory_draw_open_container(int member, int part)
     case 3:
         kind += 9;
         gfx_draw_resource_picture(0xce, g_panel_y, kind, 2);
-        slots = ct->slots;
+        slots = P32_GET(ct->slots);
         for (k = 0; k < ct->capacity; k++) {
             x = k / ct->slots_per_col * 0x22 + 0xdb;
             y = member * 80 + ct->slot_y0 + k % ct->slots_per_col * 0x12;
             gfx_rect_fill(x, y, 0x20, 0x10, 0);
-            if (slots[k] != -1) inventory_draw_item_icon(x, y, gw->item_types[slots[k]].icon, slots[k]);
+            if (slots[k] != -1) inventory_draw_item_icon(x, y, P32_GET(gw->item_types)[slots[k]].icon, slots[k]);
         }
         break;
     }
@@ -694,23 +694,23 @@ void inventory_draw_paper_doll(int member)
     unsigned char *sprite_data;
     small_race = party_race_is_medium(member) ^ 1;
     gfx_draw_resource_picture(0x72, g_panel_y, pm->sex + small_race * 2 + 5, 2);
-    if (pm->inv[SLOT_KEY] >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, gw->item_types[6].icon + gd->res_base_item_icons, 6); /* key slot: always the key sprite of item 6 */
+    if (pm->inv[SLOT_KEY] >= 0) inventory_draw_item_icon(small_race * 0x15 + 0x72, g_panel_y, P32_GET(gw->item_types)[6].icon + gd->res_base_item_icons, 6); /* key slot: always the key sprite of item 6 */
     if (pm->inv[SLOT_BODY] >= 0) {
         item = pm->inv[SLOT_BODY];
-        inventory_draw_item_icon(0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons + small_race, item);
+        inventory_draw_item_icon(0x72, g_panel_y, P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons + small_race, item);
     }
     if (pm->inv[SLOT_AMULET] >= 0) {
         item = pm->inv[SLOT_AMULET];
-        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons, item);
+        inventory_draw_item_icon(small_race * 0x13 + 0x72, g_panel_y, P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons, item);
     }
     if (pm->inv[SLOT_HEAD] >= 0) {
         item = pm->inv[SLOT_HEAD];
-        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons, item);
+        inventory_draw_item_icon(small_race * 0x14 + 0x72, g_panel_y, P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons, item);
     }
     if (pm->inv[SLOT_GLOVES] >= 0) {
         /* the glove slot: drawn at the top and, mirrored, at the bottom of the doll */
         item = pm->inv[SLOT_GLOVES];
-        sprite = gw->item_types[item].icon + gd->res_base_item_icons;
+        sprite = P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons;
         sprite_data = res_get(sprite, 1);
         x = small_race * 0x12 + 0x72;
         inventory_draw_item_icon(x, g_panel_y, sprite, item);
@@ -721,19 +721,19 @@ void inventory_draw_paper_doll(int member)
     if (pm->inv[SLOT_RING0] >= 0) {
         gfx_rect_fill(0xf8, g_panel_y + 3, 0x20, 0x10, 0);
         item = pm->inv[SLOT_RING0];
-        inventory_draw_item_icon(0xf8, g_panel_y + 3, gw->item_types[item].icon, item);
+        inventory_draw_item_icon(0xf8, g_panel_y + 3, P32_GET(gw->item_types)[item].icon, item);
     }
     if (pm->inv[SLOT_RING1] >= 0) {
         gfx_rect_fill(0xf8, g_panel_y + 0x3d, 0x20, 0x10, 0);
         item = pm->inv[SLOT_RING1];
-        inventory_draw_item_icon(0xf8, g_panel_y + 0x3d, gw->item_types[item].icon, item);
+        inventory_draw_item_icon(0xf8, g_panel_y + 0x3d, P32_GET(gw->item_types)[item].icon, item);
     }
     if (pm->inv[SLOT_HAND0] >= 0) {
         x = small_race * 0x12 + 0x72;
-        if (item_is_key(pm->inv[SLOT_HAND0])) inventory_draw_item_icon(x, g_panel_y, gw->item_types[6].icon + gd->res_base_item_icons + 1, 6);
+        if (item_is_key(pm->inv[SLOT_HAND0])) inventory_draw_item_icon(x, g_panel_y, P32_GET(gw->item_types)[6].icon + gd->res_base_item_icons + 1, 6);
         else {
             item = pm->inv[SLOT_HAND0];
-            inventory_draw_item_icon(x, g_panel_y, gw->item_types[item].icon + gd->res_base_item_icons, item);
+            inventory_draw_item_icon(x, g_panel_y, P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons, item);
         }
     }
     if (pm->inv[SLOT_HAND1] >= 0) {
@@ -742,10 +742,10 @@ void inventory_draw_paper_doll(int member)
             /* the off hand: drawn mirrored at the bottom of the doll (a key shows the key sprite) */
             if (item_is_key(pm->inv[SLOT_HAND1])) {
                 item = 6;
-                sprite = gw->item_types[6].icon + gd->res_base_item_icons + 1;
+                sprite = P32_GET(gw->item_types)[6].icon + gd->res_base_item_icons + 1;
             } else {
                 item = pm->inv[SLOT_HAND1];
-                sprite = gw->item_types[item].icon + gd->res_base_item_icons;
+                sprite = P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons;
             }
             sprite_data = res_get(sprite, 1);
             gfx_image_mirror(0, sprite_data);
@@ -807,8 +807,8 @@ void inventory_draw_pack_grid(int member)
     for (k = 0; k < 0xc; k++) {
         item = inv[k];
         if (item != -1) {
-            if (item == ITEM_SPELL_BOOK) gfx_draw_res(0, 0x127, g_panel_y, gw->item_types[item].icon, 1);
-            else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, g_panel_y + 5 + k % 4 * 0x12, gw->item_types[item].icon, item);
+            if (item == ITEM_SPELL_BOOK) gfx_draw_res(0, 0x127, g_panel_y, P32_GET(gw->item_types)[item].icon, 1);
+            else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, g_panel_y + 5 + k % 4 * 0x12, P32_GET(gw->item_types)[item].icon, item);
         }
     }
     inventory_draw_paper_doll(member);
@@ -835,7 +835,7 @@ void inventory_redraw_member(int member)
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save;
+extern int g_draw_page, g_panel_y; extern P32T(void) g_desc_bar_save;
 void inventory_enter(void)
 {
     int member;
@@ -844,8 +844,8 @@ void inventory_enter(void)
         g_panel_y = member * 0x50;
         inventory_redraw_member(member);
     }
-    g_desc_bar_save = eng_mem_alloc(0x1400);
-    gfx_get_block(g_desc_bar_save, 0x62, 0, 0x10, 0x140);
+    P32_SET(g_desc_bar_save, eng_mem_alloc(0x1400));
+    gfx_get_block(P32_GET(g_desc_bar_save), 0x62, 0, 0x10, 0x140);
     inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
     inventory_show_item_cursor(pnt->cursor.held_item, pnt->cursor.held_identified);
     ui_click_flush();
@@ -881,7 +881,7 @@ int container_accepts_kind(unsigned outer_kind, int inner_kind)
 int container_put_item(int member, int slot, int item, int identified)
 {
     int type, index;
-    type = gw->item_types[g->party[member].inv[slot]].sub;
+    type = P32_GET(gw->item_types)[g->party[member].inv[slot]].sub;
     index = container_put_slot(type, item);   /* the rules (src/game/items/invrules.c, lane 4.U4) */
     if (index == -1) return 0;
     gfx_set_draw_page(g_draw_page);
@@ -909,17 +909,17 @@ int member_scribe_scroll(int member, int scroll)
     quest_flag_set(0xba);
     outcome = member_scribe_check(member, scroll, &spell_level, &index);   /* the rule (src/game/spells/scribe.c, lane 4.U4) */
     if (outcome == SCRIBE_NOT_UNDERSTOOD) {
-        sprintf(g_text_buf, g_scribe_not_understood);
+        sprintf(g_text_buf, P32_GET(g_scribe_not_understood));
     } else if (outcome == SCRIBE_NEW) {
         res_string_get(g_text_buf, 0x42 + spell_level * 10 + index);   /* spell names: strings 0x42 + level * 10 + index */
-        strcat(g_text_buf, g_spell_scribed);
+        strcat(g_text_buf, P32_GET(g_spell_scribed));
         g_desc_msg_active = 1;
         g_desc_msg_until = clock_ticks() + 0x36;
         inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
         member_learn_spell(member, spell_level, index);
         return 1;
     } else {
-        sprintf(g_text_buf, g_spell_already_known);
+        sprintf(g_text_buf, P32_GET(g_spell_already_known));
     }
     g_desc_msg_active = 1;
     g_desc_msg_until = clock_ticks() + 0x36;
@@ -966,7 +966,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
     }
     if (held_item != -1 || slot_item != -1) {
         gfx_set_draw_page(g_draw_page);
-        if (held_item != -1 && slot_item != -1 && gw->item_types[slot_item].cls == ITEM_CLASS_CONTAINER && mode && container_put_item(member, slot, held_item, held_identified)) {
+        if (held_item != -1 && slot_item != -1 && P32_GET(gw->item_types)[slot_item].cls == ITEM_CLASS_CONTAINER && mode && container_put_item(member, slot, held_item, held_identified)) {
             inventory_draw_ac_badge(member);
             inventory_describe_item(-1, 0);
             inventory_show_item_cursor(-1, 0);
@@ -977,7 +977,7 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
             x = slot / 4 * 0x22 + 0x129;
             y = g_panel_y + 5 + slot % 4 * 0x12;
             gfx_rect_fill(x, y, 0x20, 0x10, 0);
-            if (held_item != -1) inventory_draw_item_icon(x, y, gw->item_types[held_item].icon, pm->inv[slot]);
+            if (held_item != -1) inventory_draw_item_icon(x, y, P32_GET(gw->item_types)[held_item].icon, pm->inv[slot]);
         } else inventory_draw_paper_doll(member);
         inventory_draw_ac_badge(member);
         inventory_describe_item(slot_item, slot_identified);
@@ -1045,7 +1045,7 @@ int inventory_click_container(int member, int x, int y, int mode)
             if (row < ct->slots_per_col) {
                 slot = (x - 0xdb) / 0x22 * ct->slots_per_col + row;
                 if (slot < ct->capacity) {
-                    old_item = ct->slots[slot];
+                    old_item = P32_GET(ct->slots)[slot];
                     old_identified = container_slot_identified(type, slot);
                     if ((held != -1 || old_item != -1) && container_exchange_fits(type, g_open_container[member].item, old_item, held)) {
                         gfx_set_draw_page(g_draw_page);
@@ -1158,9 +1158,9 @@ int inventory_click_doll(int member, int x, int y, int click)
     if (held != -1) slot = member_doll_slot_for_item(member, held, y);   /* the rule (src/game/items/invrules.c, lane 4.U4) */
     else {
         for (k = 0; k < 10; k++) {
-            if (x >= g_doll_hotspots[k].x0 && x <= g_doll_hotspots[k].x1 && y >= g_doll_hotspots[k].y0 && y <= g_doll_hotspots[k].y1 && (click & g_doll_hotspots[k].mask)
-                && pm->inv[g_doll_hotspots[k].slot] != -1) {
-                slot = g_doll_hotspots[k].slot;
+            if (x >= P32_GET(g_doll_hotspots)[k].x0 && x <= P32_GET(g_doll_hotspots)[k].x1 && y >= P32_GET(g_doll_hotspots)[k].y0 && y <= P32_GET(g_doll_hotspots)[k].y1 && (click & P32_GET(g_doll_hotspots)[k].mask)
+                && pm->inv[P32_GET(g_doll_hotspots)[k].slot] != -1) {
+                slot = P32_GET(g_doll_hotspots)[k].slot;
                 break;
             }
         }
@@ -1169,10 +1169,10 @@ int inventory_click_doll(int member, int x, int y, int click)
     slot_item = pm->inv[slot];
     if ((unsigned)slot_item >= ITEM_SPELL_FIRST && (unsigned)slot_item <= ITEM_SPELL_LAST) return 0;
     if (slot == SLOT_HAND1 || slot == SLOT_HAND0) {
-        if (slot == SLOT_HAND1 && gw->item_types[slot_item].cls == ITEM_CLASS_CONTAINER) inventory_close_container_anim(member);
+        if (slot == SLOT_HAND1 && P32_GET(gw->item_types)[slot_item].cls == ITEM_CLASS_CONTAINER) inventory_close_container_anim(member);
         inventory_swap_hand_slot(member, slot, 0);
-        if (slot == SLOT_HAND1 && gw->item_types[held].cls == ITEM_CLASS_CONTAINER)   /* B061: held is -1 with an empty hand (item -1 read) */
-            inventory_open_container_anim(member, g_container_types[gw->item_types[held].sub].kind, gw->item_types[held].sub, held);
+        if (slot == SLOT_HAND1 && P32_GET(gw->item_types)[held].cls == ITEM_CLASS_CONTAINER)   /* B061: held is -1 with an empty hand (item -1 read) */
+            inventory_open_container_anim(member, g_container_types[P32_GET(gw->item_types)[held].sub].kind, P32_GET(gw->item_types)[held].sub, held);
     } else {
         if (slot == SLOT_GLOVES) party_glove_item_effects(member, slot_item, held);
         inventory_swap_hand_slot(member, slot, 1);
@@ -1356,7 +1356,7 @@ void inventory_show_ailments(int member)
 
 
 extern int g_panel_y; 
-extern void *g_desc_bar_save;
+extern P32T(void) g_desc_bar_save;
 /* mode_has_no_right_button: local helper of inventory_panel_click: true when the right button is not part of the click mode. */
 static int mode_has_no_right_button(int mode)
 {
@@ -1376,8 +1376,8 @@ void inventory_panel_click(int x, int y, int mode)
     g_panel_y = member * 0x50;
     y -= g_panel_y;
     if (g->party[member].status & MEMBER_GONE) goto done;
-    if (!party_race_is_medium(member)) g_doll_hotspots = (struct doll_hotspot *)g_doll_hotspots_small;
-    else g_doll_hotspots = (struct doll_hotspot *)g_doll_hotspots_medium;
+    if (!party_race_is_medium(member)) P32_SET(g_doll_hotspots, (struct doll_hotspot *)g_doll_hotspots_small);
+    else P32_SET(g_doll_hotspots, (struct doll_hotspot *)g_doll_hotspots_medium);
     if (g_open_container[member].kind != -1 && x >= 0xdb && x <= 0x11f && y >= 5 && y <= 0x4d) {
         if (inventory_click_container(member, x, y, mode)) return;
     }
@@ -1407,7 +1407,7 @@ void inventory_panel_click(int x, int y, int mode)
     if (x >= 0x2b && x <= 0x40 && y >= 0x44 && y <= 0x4d && (mode & CLICK_LEFT)) inventory_show_effects(member);
 done:
     if (mode & CLICK_RIGHT) {
-        eng_mem_free(g_desc_bar_save);
+        eng_mem_free(P32_GET(g_desc_bar_save));
         view_redraw_screen();
         mouse_poll_move_input();
     }

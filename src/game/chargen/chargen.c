@@ -190,8 +190,8 @@ void chargen_draw_cards(void)
     int card;
     for (card = 0; card < 9; card++) {
         if (cg->card_state[card].next_sprite == -1) continue;
-        if (cg->step == 0 && cg->card_state[card].next_sprite == 1) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, cg->card_sprites[card]);
-        else if (card == 7 && cg->card_state[card].next_sprite != 0x14) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, cg->card_sprites[CARD_SPRITE_STATS]);
+        if (cg->step == 0 && cg->card_state[card].next_sprite == 1) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, P32_GET(cg->card_sprites[card]));
+        else if (card == 7 && cg->card_state[card].next_sprite != 0x14) gfx_draw_image(0, g_card_pos[card].x, g_card_pos[card].y, P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
         else if (IS_FACE_SPRITE(cg->card_state[card].next_sprite)) {
             gfx_draw_res(0, g_card_pos[card].x, g_card_pos[card].y, 0x14, 7);
             gfx_draw_res_remap(0, g_card_pos[card].x + 0x15, g_card_pos[card].y, cg->card_state[card].next_sprite, 1, cg->grey_tables);
@@ -238,27 +238,27 @@ void chargen_flip_cards(int lo, int hi)
             next = cg->card_state[k].next_sprite;
             if (next == -1) continue;
             if (next == shown) {
-                if (k == 7 && next != 0x14) gfx_draw_image(0, x, y, cg->card_sprites[CARD_SPRITE_STATS]);
+                if (k == 7 && next != 0x14) gfx_draw_image(0, x, y, P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
                 else if (IS_FACE_SPRITE(shown)) {
                     gfx_draw_res(0, x, y, 0x14, 7);
                     gfx_draw_res_remap(0, x + 0x15, y, next, 1, cg->grey_tables);
                 } else gfx_draw_res_remap(0, x, y, next, 7, cg->fade_tables);
             } else if (card_phase == 0) {
-                if (!cg->step && shown == 1) gfx_draw_image(0, x, y, cg->card_sprites[k]);
+                if (!cg->step && shown == 1) gfx_draw_image(0, x, y, P32_GET(cg->card_sprites[k]));
                 else if (IS_FACE_SPRITE(shown)) {
                     gfx_draw_res(0, x, y, 0x14, 7);
                     gfx_draw_res_remap(0, x + 0x15, y, shown, 1, cg->grey_tables);
-                } else if (k == 7 && shown != 0x15) gfx_draw_image(0, x, y, cg->card_sprites[CARD_SPRITE_OLD_STATS]);
+                } else if (k == 7 && shown != 0x15) gfx_draw_image(0, x, y, P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS]));
                 else gfx_draw_res(0, x, y, shown, 7);
             } else if (card_phase > 0 && card_phase < 6) {
                 scale = 6 - card_phase;
                 gfx_draw_res(0, x, y, k + RES_CARD_BACK, 7);
-                if (!cg->step && shown == 1) gfx_draw_sprite_scaled(0, scale, 10, 1, 1, cg->card_sprites[k], x, y + 0x18 - (scale * 48 + 3) / 6 / 2);
+                if (!cg->step && shown == 1) gfx_draw_sprite_scaled(0, scale, 10, 1, 1, P32_GET(cg->card_sprites[k]), x, y + 0x18 - (scale * 48 + 3) / 6 / 2);
                 else if (IS_FACE_SPRITE(shown)) {
                     y = y + 0x18 - (scale * 48 + 3) / 6 / 2;
                     gfx_draw_sprite_scaled(0, scale, 10, 1, 1, res_get(0x14, 7), x, y);
                     gfx_draw_sprite_scaled(1, scale, 10, 1, 1, res_get(shown, 1), x + 0x15, y);
-                } else if (k == 7 && shown != 0x15) gfx_draw_sprite_scaled(0, scale, 10, 1, 1, cg->card_sprites[CARD_SPRITE_OLD_STATS], x, y + 0x18 - (scale * 48 + 3) / 6 / 2);
+                } else if (k == 7 && shown != 0x15) gfx_draw_sprite_scaled(0, scale, 10, 1, 1, P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS]), x, y + 0x18 - (scale * 48 + 3) / 6 / 2);
                 else gfx_draw_sprite_scaled(0, scale, 10, 1, 1, res_get(shown, 7), x, y + 0x18 - (scale * 48 + 3) / 6 / 2);
             } else {
                 y_mid = y + 0x18;
@@ -268,15 +268,15 @@ void chargen_flip_cards(int lo, int hi)
                 } else if (card_phase > 6 && card_phase < 12) {
                     scale = 6 - (12 - card_phase);
                     gfx_draw_res(0, x, y, k + RES_CARD_BACK, 7);
-                    if (!cg->step && next == 1) gfx_draw_sprite_scaled(0, scale, 6, 1, 1, cg->card_sprites[k], x, y_mid - (scale * 48 + 3) / 6 / 2);
-                    else if (k == 7 && next != 0x14) gfx_draw_sprite_scaled(0, scale, 6, 1, 1, cg->card_sprites[CARD_SPRITE_STATS], x, y_mid - (scale * 48 + 3) / 6 / 2);
+                    if (!cg->step && next == 1) gfx_draw_sprite_scaled(0, scale, 6, 1, 1, P32_GET(cg->card_sprites[k]), x, y_mid - (scale * 48 + 3) / 6 / 2);
+                    else if (k == 7 && next != 0x14) gfx_draw_sprite_scaled(0, scale, 6, 1, 1, P32_GET(cg->card_sprites[CARD_SPRITE_STATS]), x, y_mid - (scale * 48 + 3) / 6 / 2);
                     else if (IS_FACE_SPRITE(next)) {
                         gfx_draw_sprite_scaled(0, scale, 6, 1, 1, res_get(0x14, 7), x, y_mid - (scale * 48 + 3) / 6 / 2);
                         gfx_draw_sprite_scaled(1, scale, 6, 1, 1, res_get(next, 1), x + 0x15, y_mid - (scale * 48 + 3) / 6 / 2);
                     } else gfx_draw_sprite_scaled(0, scale, 6, 1, 1, res_get(next, 7), x, y_mid - (scale * 48 + 3) / 6 / 2);
                 } else if (card_phase >= 12) {
-                    if (!cg->step && next == 1) gfx_draw_image(0, x, y, cg->card_sprites[k]);
-                    else if (k == 7 && next != 0x14) gfx_draw_image(0, x, y, cg->card_sprites[CARD_SPRITE_STATS]);
+                    if (!cg->step && next == 1) gfx_draw_image(0, x, y, P32_GET(cg->card_sprites[k]));
+                    else if (k == 7 && next != 0x14) gfx_draw_image(0, x, y, P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
                     else if (IS_FACE_SPRITE(next)) {
                         gfx_draw_res(0, x, y, 0x14, 7);
                         gfx_draw_res_remap(0, x + 0x15, y, next, 1, cg->grey_tables);
@@ -386,7 +386,7 @@ void chargen_setup_screen(int sheet_step, int card0_sprite, int card1_sprite, in
     cg->card_state[4].next_sprite = card4_sprite; cg->card_state[5].next_sprite = card5_sprite; cg->card_state[6].next_sprite = card6_sprite; cg->card_state[7].next_sprite = card7_sprite;
     cg->card_state[8].next_sprite = card8_sprite; cg->card_state[CARD_CAPTION_BOTTOM].next_sprite = bottom_caption; cg->card_state[CARD_CAPTION_SECOND].next_sprite = second_caption;
     if (text_index == -1) g_chargen_msg[0] = 0;
-    else if (text_index == TEXT_CLICK_ACCEPT) strcpy(g_chargen_msg, g_msg_click_accept);
+    else if (text_index == TEXT_CLICK_ACCEPT) strcpy(g_chargen_msg, P32_GET(g_msg_click_accept));
     else chargen_text_load(g_chargen_msg, text_index);
     chargen_deal_cards(sheet_step);
     for (k = 0; k < 9; k++)
@@ -411,8 +411,8 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
         gfx_set_draw_page(g_draw_page);
         for (k = 0; k < 9; k++) {
             if (k == picked || cg->card_state[k].next_sprite == -1) continue;
-            if (!cg->step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, cg->card_sprites[k], cg->fade_tables + frame * 256);
-            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, cg->card_sprites[CARD_SPRITE_STATS], cg->fade_tables + frame * 256);
+            if (!cg->step) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, P32_GET(cg->card_sprites[k]), cg->fade_tables + frame * 256);
+            else if (k == 7) gfx_draw_image_remap(0, g_card_pos[k].x, g_card_pos[k].y, P32_GET(cg->card_sprites[CARD_SPRITE_STATS]), cg->fade_tables + frame * 256);
             else if (IS_FACE_SPRITE(cg->card_state[k].next_sprite)) {
                 gfx_draw_res_remap(0, g_card_pos[k].x, g_card_pos[k].y, 0x14, 7, cg->fade_tables + frame * 256);
                 gfx_draw_image_remap(0, g_card_pos[k].x + 0x15, g_card_pos[k].y, res_get(cg->card_state[k].next_sprite, 1), cg->grey_tables + frame * 256);
@@ -472,13 +472,13 @@ void chargen_pick_card_anim(int picked, int target_x, int target_y, int sheet_st
 void chargen_build_member_cards(void)
 {
     void *screen_save;
-    if (cg->card_sprites[CARD_SPRITE_MEMBER]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_MEMBER]);
-        cg->card_sprites[CARD_SPRITE_MEMBER] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_MEMBER], 0);
     }
-    if (cg->card_sprites[CARD_SPRITE_MEMBER + 1]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_MEMBER + 1]);
-        cg->card_sprites[CARD_SPRITE_MEMBER + 1] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER + 1])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER + 1]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_MEMBER + 1], 0);
     }
     gfx_set_draw_page(g_draw_page);
     screen_save = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
@@ -490,7 +490,7 @@ void chargen_build_member_cards(void)
         gfx_draw_res(0, 0x15, 0, cg->party[0].face + cg->face_res_base + cg->party[0].sex * FACES_PER_SEX, 1);
         text_draw_centred(2, 0, NAME_FIELD_WIDTH, cg->party[0].name, 0);
     }
-    cg->card_sprites[CARD_SPRITE_MEMBER] = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
+    P32_SET(cg->card_sprites[CARD_SPRITE_MEMBER], gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff));
     if (!cg->made[1]) {
         chargen_text_load(cg->text_buf, 0);
         chargen_draw_card_label(0, 0, CARD_WIDTH, CARD_HEIGHT, cg->text_buf, 0, cg->fade_tables);
@@ -499,7 +499,7 @@ void chargen_build_member_cards(void)
         gfx_draw_res(0, 0x15, 0, cg->party[1].face + cg->face_res_base + cg->party[1].sex * FACES_PER_SEX, 1);
         text_draw_centred(2, 0, NAME_FIELD_WIDTH, cg->party[1].name, 0);
     }
-    cg->card_sprites[CARD_SPRITE_MEMBER + 1] = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
+    P32_SET(cg->card_sprites[CARD_SPRITE_MEMBER + 1], gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff));
     gfx_draw_image(0, 0, 0, screen_save);
     res_sprite_free(screen_save);
 }
@@ -573,13 +573,13 @@ void chargen_step_select_member(void)
             done = 1;
         }
     } while (!done);
-    if (cg->card_sprites[CARD_SPRITE_MEMBER]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_MEMBER]);
-        cg->card_sprites[CARD_SPRITE_MEMBER] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_MEMBER], 0);
     }
-    if (cg->card_sprites[CARD_SPRITE_MEMBER + 1]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_MEMBER + 1]);
-        cg->card_sprites[CARD_SPRITE_MEMBER + 1] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER + 1])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_MEMBER + 1]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_MEMBER + 1], 0);
     }
 }
 
@@ -1063,11 +1063,11 @@ void chargen_enter_name(void)
     cursor_flip_page(g_draw_page);
     g_draw_page ^= 1;
     chargen_edit_name(0x93, NAME_MAX_CHARS);
-    if (cg->card_sprites[CARD_SPRITE_STATS]) res_sprite_free(cg->card_sprites[CARD_SPRITE_STATS]);
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_STATS])) res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
     gfx_set_draw_page(g_draw_page);
     gfx_draw_res(0, 0x5b, 0x88, 0x14, 7);
     text_draw_centred(0x93, 0x88, NAME_FIELD_WIDTH, cg->party[cg->slot].name, 0);
-    cg->card_sprites[CARD_SPRITE_STATS] = gfx_grab_sprite(0x5b, 0x88, CARD_WIDTH, CARD_HEIGHT, 0xff);
+    P32_SET(cg->card_sprites[CARD_SPRITE_STATS], gfx_grab_sprite(0x5b, 0x88, CARD_WIDTH, CARD_HEIGHT, 0xff));
     cg->card_state[7].old_sprite = 0;
     cg->card_state[7].next_sprite = 1;
     chargen_pick_card_anim(-1, -1, -1, -1);
@@ -1355,16 +1355,16 @@ void chargen_edit_attributes(void)
     saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     gfx_rect_fill(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
     chargen_draw_stat_panel(0, 0);
-    if (cg->card_sprites[CARD_SPRITE_OLD_STATS]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_OLD_STATS]);
-        cg->card_sprites[CARD_SPRITE_OLD_STATS] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_OLD_STATS], 0);
     }
-    if (cg->card_sprites[CARD_SPRITE_STATS]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_STATS]);
-        cg->card_sprites[CARD_SPRITE_STATS] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_STATS])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_STATS], 0);
     }
-    cg->card_sprites[CARD_SPRITE_STATS] = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
-    cg->card_sprites[CARD_SPRITE_OLD_STATS] = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
+    P32_SET(cg->card_sprites[CARD_SPRITE_STATS], gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff));
+    P32_SET(cg->card_sprites[CARD_SPRITE_OLD_STATS], gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff));
     gfx_draw_image(0, 0, 0, saved);
     res_sprite_free(saved);
     cg->card_state[6].old_sprite = cg->card_state[6].next_sprite;
@@ -1390,18 +1390,18 @@ void chargen_step_review(void)
     saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
     gfx_rect_fill(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
     chargen_draw_stat_panel(0, 0);
-    cg->card_sprites[CARD_SPRITE_STATS] = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
+    P32_SET(cg->card_sprites[CARD_SPRITE_STATS], gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff));
     gfx_draw_image(0, 0, 0, saved);
     res_sprite_free(saved);
     chargen_setup_screen(5, -1, -1, -1, -1, -1, -1, 0x16, 2, 0x2e, 0xe, -1, TEXT_CLICK_ACCEPT);
     do {
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x5b, 0x88, cg->card_sprites[CARD_SPRITE_STATS]);
+        gfx_draw_image(0, 0x5b, 0x88, P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
         gfx_draw_res(0, 0x5b, 0xbd, 0x2e, 7);
         cursor_flip_page(g_draw_page);
         g_draw_page ^= 1;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x5b, 0x88, cg->card_sprites[CARD_SPRITE_STATS]);
+        gfx_draw_image(0, 0x5b, 0x88, P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
         gfx_draw_res(0, 0x5b, 0xbd, 0x2e, 7);
         cursor_flip_page(g_draw_page);
         g_draw_page ^= 1;
@@ -1413,14 +1413,14 @@ void chargen_step_review(void)
                 chargen_pick_card_anim(-1, -1, -1, -1);
                 cg->step--;
             } else if (choice == 7) {
-                if (cg->card_sprites[CARD_SPRITE_OLD_STATS]) res_sprite_free(cg->card_sprites[CARD_SPRITE_OLD_STATS]);
-                cg->card_sprites[CARD_SPRITE_OLD_STATS] = cg->card_sprites[CARD_SPRITE_STATS];
+                if (P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS])) res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS]));
+                P32_SET(cg->card_sprites[CARD_SPRITE_OLD_STATS], P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
                 chargen_roll_character();
                 gfx_set_draw_page(g_draw_page);
                 saved = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
                 gfx_rect_fill(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xfe);
                 chargen_draw_stat_panel(0, 0);
-                cg->card_sprites[CARD_SPRITE_STATS] = gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff);
+                P32_SET(cg->card_sprites[CARD_SPRITE_STATS], gfx_grab_sprite(0, 0, CARD_WIDTH, CARD_HEIGHT, 0xff));
                 gfx_draw_image(0, 0, 0, saved);
                 res_sprite_free(saved);
                 cg->card_state[6].old_sprite = cg->card_state[6].next_sprite;
@@ -1443,7 +1443,7 @@ void chargen_step_review(void)
                 gfx_rect_copy(g_draw_page ^ 1, 5, 0, 5, 0, 0x14, 0x140);
                 cursor_show();
                 chargen_edit_attributes();
-                strcpy(g_chargen_msg, g_msg_click_accept);
+                strcpy(g_chargen_msg, P32_GET(g_msg_click_accept));
                 gfx_set_draw_page(g_draw_page);
                 gfx_draw_res(0, 5, 0, 0x2a, 7);
                 text_draw_centred(5, 0, 0x140, g_chargen_msg, 1);
@@ -1454,13 +1454,13 @@ void chargen_step_review(void)
             }
         } while (!result);
     } while (!--result); /* result 1: show the cards again, 2: leave the screen */
-    if (cg->card_sprites[CARD_SPRITE_OLD_STATS]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_OLD_STATS]);
-        cg->card_sprites[CARD_SPRITE_OLD_STATS] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_OLD_STATS]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_OLD_STATS], 0);
     }
-    if (cg->card_sprites[CARD_SPRITE_STATS]) {
-        res_sprite_free(cg->card_sprites[CARD_SPRITE_STATS]);
-        cg->card_sprites[CARD_SPRITE_STATS] = 0;
+    if (P32_GET(cg->card_sprites[CARD_SPRITE_STATS])) {
+        res_sprite_free(P32_GET(cg->card_sprites[CARD_SPRITE_STATS]));
+        P32_SET(cg->card_sprites[CARD_SPRITE_STATS], 0);
     }
 }
 
@@ -1519,7 +1519,7 @@ void chargen_title_animation(void)
     gfx_set_draw_page(g_draw_page);
     gfx_draw_resource_picture(0, 0, 0x1b, 7);
     gfx_draw_resource_picture(0xc8, 0, 0x1c, 7);
-    cg->title_sprite = gfx_grab_sprite(0xe5, 0, 0xaa, 0x50, 0xff);
+    P32_SET(cg->title_sprite, gfx_grab_sprite(0xe5, 0, 0xaa, 0x50, 0xff));
     chargen_draw_title_sign(0, 2);
     gfx_draw_res(0, 0x15f, 0x74, 0x31, 7);
     gfx_page_duplicate(g_draw_page ^ 1);
@@ -1527,7 +1527,7 @@ void chargen_title_animation(void)
     g_draw_page ^= 1;
     for (j = 0x31; j <= 0x3d; j++) res_get(j, 7);
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_image(0, 0xe5, 0, cg->title_sprite);
+    gfx_draw_image(0, 0xe5, 0, P32_GET(cg->title_sprite));
     backdrop = gfx_grab_sprite(0x96, 0x8c, 0xe2, 0x68, 0xff);
     for (pass = 0; pass < 2; pass++) {
         for (j = 0; j < 10; j++) {
@@ -1535,7 +1535,7 @@ void chargen_title_animation(void)
             gfx_set_draw_page(g_draw_page);
             gfx_draw_image(0, 0x96, 0x8c, backdrop);
             gfx_draw_res(0, 0x96, 0x8c, logo_frames[pass * 5 + j / 2], 7);
-            gfx_draw_image(0, 0xe5, 0, cg->title_sprite);
+            gfx_draw_image(0, 0xe5, 0, P32_GET(cg->title_sprite));
             chargen_draw_title_sign(sign_pos, sign_vel);
             gfx_set_show_page(g_draw_page);
             g_draw_page ^= 1;
@@ -1553,7 +1553,7 @@ void chargen_title_animation(void)
             gfx_draw_image(0, 0x96, 0x8c, backdrop);
             if (pass == 0) gfx_draw_res(0, 0x15f, 0x95, 0x32, 7);
             else gfx_draw_res(0, 0x15f, 0xb2, 0x33, 7);
-            gfx_draw_image(0, 0xe5, 0, cg->title_sprite);
+            gfx_draw_image(0, 0xe5, 0, P32_GET(cg->title_sprite));
             chargen_draw_title_sign(sign_pos, sign_vel);
             gfx_set_show_page(g_draw_page);
             g_draw_page ^= 1;
@@ -1568,7 +1568,7 @@ void chargen_title_animation(void)
     res_release(0x33, 7);
     for (j = 0x34; j <= 0x3a; j++) res_release(j, 7);
     res_sprite_free(backdrop);
-    res_sprite_free(cg->title_sprite);
+    res_sprite_free(P32_GET(cg->title_sprite));
 }
 
 /* Runs character creation: the title animation, then the screens one after the other (g_step_table[g_chargen_step]) until
@@ -1583,7 +1583,7 @@ int chargen_main_loop(void)
     cursor_show();
     do {
         if (cg->step == CHARGEN_STEP_DONE) cg->step = 0;
-        (*g_step_table[cg->step])();
+        (*P32_GET(g_step_table[cg->step]))();
         while (cursor_poll_buttons());
     } while (cg->slot != -1);
     if (cg->made[0] && cg->made[1]) return CHARGEN_EXIT_PLAY;
@@ -1661,13 +1661,13 @@ void chargen_build_grey_tables(void)
 void chargen_load_init(void)
 {
     int fd = res_init_open("INIT");
-    if (fd == -1) sys_fatal(g_err_open_init);
+    if (fd == -1) sys_fatal(P32_GET(g_err_open_init));
     g_cursor_res_base = res_init_read_entry(0, fd);
     cg->face_res_base = res_init_read_entry(2, fd);
     cg->sfx_base = res_init_read_entry(0xb, fd);
     res_init_close(fd);
     fd = res_text_open("T");
-    if (fd == -1) sys_fatal(g_err_open_text);
+    if (fd == -1) sys_fatal(P32_GET(g_err_open_text));
     snd_music_set_res_type(5);
     snd_sfx_set_res_type(6);
     cg->text_fd = fd;

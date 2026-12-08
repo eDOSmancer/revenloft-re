@@ -135,14 +135,14 @@ void view_redraw_screen(void)
     res_release(gd->res_base_hud + 1 + g_palette_set * 3, 0);
     res_release(gd->res_base_hud + 2 + g_palette_set * 3, 0);
     if (g_frame_recapture) {
-        if (g_frame_strip_left) {
-            res_sprite_free(g_frame_strip_left);
-            res_sprite_free(g_frame_strip_right);
-            res_sprite_free(gw->msgline_saved_rect);
+        if (P32_GET(g_frame_strip_left)) {
+            res_sprite_free(P32_GET(g_frame_strip_left));
+            res_sprite_free(P32_GET(g_frame_strip_right));
+            res_sprite_free(P32_GET(gw->msgline_saved_rect));
         }
-        g_frame_strip_left = gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
-        g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
-        gw->msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
+        P32_SET(g_frame_strip_left, gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff));
+        P32_SET(g_frame_strip_right, gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff));
+        P32_SET(gw->msgline_saved_rect, gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff));
     }
     pnl->portrait_dirty[0] = 1;
     pnl->portrait_dirty[1] = 1;
@@ -184,7 +184,7 @@ void game_pause(void)
     char *s;
     g_world_active = 0;
     clock_state_push(0);
-    s = g_msg_game_paused;
+    s = P32_GET(g_msg_game_paused);
     g_msg_expire_tick = clock_ticks() + 0x5a;
     strcpy(gh->msg_text, s);
     pnl->msg_pending = 1;
@@ -267,7 +267,7 @@ void game_main_loop(void)
             if (pf_shift_state(3)) save_quick_load();
             break;
         case 0x54:
-            sprintf(g_text_buf, g_fmt_time_of_day, gvr->time_of_day >> 16, ((gvr->time_of_day >> 16) + 1) % 24);
+            sprintf(g_text_buf, P32_GET(g_fmt_time_of_day), gvr->time_of_day >> 16, ((gvr->time_of_day >> 16) + 1) % 24);
             g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(gh->msg_text, g_text_buf);
             pnl->msg_pending = 1;
@@ -362,29 +362,29 @@ void sys_check_disk_space(void)
     unsigned free;
     if (pf_disk_free(&free) == 0) {
         if (free < 0x200000) {
-            pf_dos_print(g_msg_disk_low_1);
-            pf_dos_print(g_msg_disk_low_2);
-            pf_dos_print(g_msg_disk_low_3);
+            pf_dos_print(P32_GET(g_msg_disk_low_1));
+            pf_dos_print(P32_GET(g_msg_disk_low_2));
+            pf_dos_print(P32_GET(g_msg_disk_low_3));
             exit(1);
         }
         if (free < 0x306000) {
-            pf_dos_print(g_msg_disk_warn_1);
-            pf_dos_print(g_msg_disk_warn_2);
-            pf_dos_print(g_msg_disk_warn_3);
-            pf_dos_print(g_msg_disk_warn_4);
-            pf_dos_print(g_msg_disk_warn_5);
-            pf_dos_print(g_msg_disk_warn_6);
-            pf_dos_print(g_msg_press_any_key);
+            pf_dos_print(P32_GET(g_msg_disk_warn_1));
+            pf_dos_print(P32_GET(g_msg_disk_warn_2));
+            pf_dos_print(P32_GET(g_msg_disk_warn_3));
+            pf_dos_print(P32_GET(g_msg_disk_warn_4));
+            pf_dos_print(P32_GET(g_msg_disk_warn_5));
+            pf_dos_print(P32_GET(g_msg_disk_warn_6));
+            pf_dos_print(P32_GET(g_msg_press_any_key));
             eng_next_event(&ev, ENG_EVENT_WAIT);
         }
     } else {
-        pf_dos_print(g_msg_disk_unknown_1);
-        pf_dos_print(g_msg_disk_unknown_2);
-        pf_dos_print(g_msg_disk_unknown_3);
-        pf_dos_print(g_msg_disk_unknown_4);
-        pf_dos_print(g_msg_disk_unknown_5);
-        pf_dos_print(g_msg_disk_unknown_6);
-        pf_dos_print(g_msg_disk_unknown_7);
+        pf_dos_print(P32_GET(g_msg_disk_unknown_1));
+        pf_dos_print(P32_GET(g_msg_disk_unknown_2));
+        pf_dos_print(P32_GET(g_msg_disk_unknown_3));
+        pf_dos_print(P32_GET(g_msg_disk_unknown_4));
+        pf_dos_print(P32_GET(g_msg_disk_unknown_5));
+        pf_dos_print(P32_GET(g_msg_disk_unknown_6));
+        pf_dos_print(P32_GET(g_msg_disk_unknown_7));
         eng_next_event(&ev, ENG_EVENT_WAIT);
     }
 }
@@ -398,7 +398,7 @@ void game_init(int arg)
     cine_story_register(); pointer_register(); scene_ops_register();   /* step 3.9z: the game's hooks into the engine */
     clock_set_tick_hook(clock_tick_hook);   /* before sys_init installs the timer interrupt: every tick runs the hook */
     sys_init("RES", 0xb);
-    if (!g_cfg->intro_done) sys_check_disk_space();
+    if (!P32_GET(g_cfg)->intro_done) sys_check_disk_space();
     ui_set_msgbox_style("Ravenloft", 1, 0x3c);
     gfx_set_mode(3);
     memset(g_palette, 0, 0x300);
@@ -437,8 +437,8 @@ void game_init(int arg)
 void game_exit(int code)
 {
     mouse_refresh_cursor();
-    pf_mem_free(g_sintab_block_a);
-    pf_mem_free(g_sintab_block_b);
+    pf_mem_free(P32_GET(g_sintab_block_a));
+    pf_mem_free(P32_GET(g_sintab_block_b));
     sintab_free();
     sys_shutdown_devices();
     if (code != 10 && code != 12) gfx_set_mode(0xff);

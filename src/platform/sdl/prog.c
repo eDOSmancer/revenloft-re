@@ -35,6 +35,55 @@ void pfm_prog_exit(int code)
     _exit(code & 0xff);
 }
 
+#if defined(__LP64__)
+/* lane 5.U, the 64-bit build (docs/refactor/bits64-inventory.md section 4 item 2): every address the game sees lies
+   below 2 GB - it keeps pointers in 4-byte slots (include/p32.h) and in ints.  The image is linked without PIE; the
+   game's heap, its thread's stack and the direct backend's DOS blocks come from one arena mapped there (MAP_32BIT),
+   reserved once, committed as it is touched.  The heap's blocks: power-of-two classes with a free list each (what a
+   run frees is used again by the next run: no growth over program runs). */
+#include <sys/mman.h>
+#define LOW_ARENA ((size_t)768 << 20)
+static unsigned char *low_top, *low_end;
+static void *low_free_list[40];
+void *pfm_low_alloc(size_t n)                   /* permanent, 16-aligned */
+{
+    void *p;
+    if (!low_top) {
+        p = mmap(0, LOW_ARENA, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT | MAP_NORESERVE, -1, 0);
+        if (p == MAP_FAILED) { perror("ravenloft: the low memory arena (MAP_32BIT)"); _exit(2); }
+        low_top = p; low_end = low_top + LOW_ARENA;
+    }
+    n = (n + 15) & ~(size_t)15;
+    if ((size_t)(low_end - low_top) < n) return 0;
+    p = low_top; low_top += n;
+    return p;
+}
+void *pfm_low_malloc(size_t n)               /* a block of the arena, given back by pfm_low_free */
+{
+    unsigned k = 5; size_t *b;
+    while (((size_t)1 << k) < n + 16) k++;
+    if (low_free_list[k]) { b = low_free_list[k]; low_free_list[k] = *(void **)(b + 2); }
+    else if (!(b = pfm_low_alloc((size_t)1 << k))) return 0;
+    b[0] = k;
+    return b + 2;
+}
+void pfm_low_free(void *p)
+{
+    size_t *b = (size_t *)p - 2;
+    *(void **)(b + 2) = low_free_list[b[0]]; low_free_list[b[0]] = b;
+}
+void p32_fault(const void *p)                   /* include/p32.h: an address that does not fit a slot */
+{
+    fprintf(stderr, "ravenloft: a pointer stored in a 4-byte slot does not fit: %p\n", p);
+    abort();
+}
+#define PROG_MALLOC pfm_low_malloc
+#define PROG_FREE pfm_low_free
+#else
+#define PROG_MALLOC malloc
+#define PROG_FREE free
+#endif
+
 /* the program's heap (lane 5.G): tools/port/sdlprog.py renames the program's malloc / free / realloc / calloc to these;
    each block is on the run's list, and what the run has not freed is freed at its end */
 struct blk { struct blk *next, *prev; size_t size; unsigned pad; };     /* 16 bytes: the user block stays 16-aligned */
@@ -42,7 +91,7 @@ static struct blk heap = { &heap, &heap, 0, 0 };
 static unsigned long heap_blocks, heap_bytes;
 void *pfm_malloc(size_t n)
 {
-    struct blk *b = malloc(sizeof *b + (n ? n : 1));
+    struct blk *b = PROG_MALLOC(sizeof *b + (n ? n : 1));
     if (!b) return 0;
     b->size = n; b->next = heap.next; b->prev = &heap; heap.next->prev = b; heap.next = b;
     heap_blocks++; heap_bytes += n;
@@ -55,7 +104,7 @@ void pfm_free(void *p)
     b = (struct blk *)p - 1;
     b->prev->next = b->next; b->next->prev = b->prev;
     heap_blocks--; heap_bytes -= b->size;
-    free(b);
+    PROG_FREE(b);
 }
 void *pfm_calloc(size_t n, size_t z) { void *p = (z && n > (size_t)-1 / z) ? 0 : pfm_malloc(n * z); if (p) memset(p, 0, n * z); return p; }
 void *pfm_realloc(void *p, size_t n)

@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2INV_H
 #define _C2INV_H
+#include "p32.h"
 extern void debug_pick_item(void);
 extern int inventory_click_container(int,int,int,int);
 extern int inventory_click_doll(int,int,int,int);
@@ -30,7 +31,7 @@ extern void inventory_show_item_cursor_rect(unsigned,unsigned,int,int,int,int);
 extern void inventory_show_load(int);
 extern void inventory_swap_hand_slot(int,int,int);
 extern void inventory_toggle_sheet(int,int);
-extern void*g_desc_bar_save;
+extern P32T(void) g_desc_bar_save;
 extern unsigned char g_desc_msg_active;
 extern unsigned g_desc_msg_until;
 #ifdef TEST_CODE2   /* lane 4.A1d: the original names for the test drivers (a member of g_panels in the product: include/c2state.h) */
@@ -42,7 +43,7 @@ extern int g_panel_selected;
 extern int g_panel_y;
 /* 4.T3b: the hot spots of the paper doll and the sheet modes of the members (inventory_data.c) */
 struct doll_hotspot { int slot, mask, x0, y0, x1, y1; };   /* a slot of the paper doll: its click mask and box */
-extern struct doll_hotspot *g_doll_hotspots;     /* the table of the current member's size */
+extern P32S(doll_hotspot) g_doll_hotspots;     /* the table of the current member's size */
 extern char g_doll_hotspots_medium[240];         /* 10 struct doll_hotspot each */
 extern char g_doll_hotspots_small[240];
 #ifdef TEST_CODE2   /* lane 4.A1d: the original names for the test drivers (a member of g_panels in the product: include/c2state.h) */

@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2CINE_H
 #define _C2CINE_H
+#include "p32.h"
 extern void cine_apply_column_delta(int);
 extern void cine_begin(int*,int*,int*,int*,int*);
 extern void cine_copy_planar_picture(int);
@@ -20,8 +21,8 @@ extern void cine_run_command(void);
 extern void cine_step_sequence(void);
 extern int cine_stream_pos(void);
 extern void cine_unpack_rle_frame(int);
-extern char*g_cannot_find;
-extern unsigned char*g_cine_buf;
+extern P32T(char) g_cannot_find;
+extern P32T(uchar) g_cine_buf;
 extern int g_cine_caption_font;
 extern int g_cine_caption_on;
 extern int g_cine_data_start;

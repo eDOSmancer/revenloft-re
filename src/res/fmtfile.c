@@ -80,7 +80,7 @@ int level_fmt_write(void *data, int length, int fd) { return pf_file_write(data,
    and, when their length is below LEVEL_NOTES_LIMIT, the notes.  NOTE (original behaviour, B740): a section offset is
    read into a variable that a short read leaves unassigned (the original's stack word); not probed. */
 extern void *pf_mem_alloc(int size);
-void level_fmt_get_work_fixtures(int fd, short *count, struct placed_object **fixtures)
+void level_fmt_get_work_fixtures(int fd, short *count, P32S(placed_object) *fixtures)
 {
     int offset;
     pf_file_seek(1 + LEVEL_SEC_FIXTURES * 4, 0, fd);
@@ -88,8 +88,8 @@ void level_fmt_get_work_fixtures(int fd, short *count, struct placed_object **fi
     pf_file_seek(offset, 0, fd);
     pf_file_read(count, 2, fd);
     if (*count) {
-        *fixtures = pf_mem_alloc(*count * FMT_OBJECT_SIZE);
-        level_fmt_get_objects(fd, *fixtures, *count);
+        P32_SET(*fixtures, pf_mem_alloc(*count * FMT_OBJECT_SIZE));
+        level_fmt_get_objects(fd, P32_GET(*fixtures), *count);
     }
 }
 void level_fmt_get_work_automap(int fd, short *width, short *height, unsigned char *cells, unsigned char *notes)

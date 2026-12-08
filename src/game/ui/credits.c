@@ -21,13 +21,13 @@ void credits_alloc_lines(void)
 {
     int i;
     for (i = 0; i < 17; i++) {
-        g_credits_lines[i] = eng_mem_alloc(CREDITS_LINE_SIZE);
-        memset(g_credits_lines[i], 0, CREDITS_LINE_SIZE);
+        P32_SET(g_credits_lines[i], eng_mem_alloc(CREDITS_LINE_SIZE));
+        memset(P32_GET(g_credits_lines[i]), 0, CREDITS_LINE_SIZE);
     }
 }
 
 /* Frees the 17 line buffers (credits_run frees them inline instead; this helper is not called). */
-void credits_free_lines(void) { int k; for (k = 0; k < 17; k++) eng_mem_free(g_credits_lines[k]); }
+void credits_free_lines(void) { int k; for (k = 0; k < 17; k++) eng_mem_free(P32_GET(g_credits_lines[k])); }
 
 /* Scrolls the line buffers up by one and loads the text of credits line (line_no mod 192) into the last
    buffer (resource string 0x371 + line number). */
@@ -35,8 +35,8 @@ void credits_scroll_in_line(int line_no)
 {
     int k;
     line_no %= 0xc0;
-    for (k = 0; k < 16; k++) strcpy(g_credits_lines[k], g_credits_lines[k + 1]);
-    res_string_get(g_credits_lines[16], line_no + 0x371);
+    for (k = 0; k < 16; k++) strcpy(P32_GET(g_credits_lines[k]), P32_GET(g_credits_lines[k + 1]));
+    res_string_get(P32_GET(g_credits_lines[16]), line_no + 0x371);
 }
 
 /* Scroll position scroll (in pixels of a 16 px line height). Every 16 pixels the buffers are scrolled up and the
@@ -50,10 +50,10 @@ void credits_draw_lines(int scroll, int draw)
     if (draw) {
         line = scroll / 16;
         for (k = 0; k < 17; k++, line++) {
-            half_width = text_width(g_credits_lines[k], 5) / 2;
+            half_width = text_width(P32_GET(g_credits_lines[k]), 5) / 2;
             x = 0xa0 - half_width;
             y = 0x52 - scroll % 16 + k * 16;
-            text_draw_at(y, x, g_credits_lines[k], 5);
+            text_draw_at(y, x, P32_GET(g_credits_lines[k]), 5);
             if (g_credits_underline[line % 0xc0]) gfx_vline(y + 12, x, half_width * 2 + 1, 0x1b);
         }
     }
@@ -100,7 +100,7 @@ void credits_run(void)
         scroll %= 0xc00;
         clock_wait_ticks(1, 0);
     }
-    for (k = 0; k < 0x11; k++) eng_mem_free(g_credits_lines[k]);
+    for (k = 0; k < 0x11; k++) eng_mem_free(P32_GET(g_credits_lines[k]));
     snd_music_fade_out(0x9c4);
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
     snd_music_wait_fade();

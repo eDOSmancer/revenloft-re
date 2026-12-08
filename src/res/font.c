@@ -30,12 +30,12 @@ void *res_font_load(struct res_header *res, int fd)
         quit_was_enabled = 1;
         res_host_quit_disable();
     }
-    trailer = (short *)(res->data + res->len - SPRITE_FILE_HEADER_SIZE);
+    trailer = (short *)(P32_GET(res->data) + res->len - SPRITE_FILE_HEADER_SIZE);
     block = pf_mem_alloc(*trailer + FONT_WIDTHS_OFFSET);
-    for (i = 0, src = res->data; i < *trailer; i++, src++) block[i + FONT_WIDTHS_OFFSET] = *src;
+    for (i = 0, src = P32_GET(res->data); i < *trailer; i++, src++) block[i + FONT_WIDTHS_OFFSET] = *src;
     trailer_res = *res;
     trailer_res.len = SPRITE_FILE_HEADER_SIZE;
-    trailer_res.data = (char *)trailer;
+    P32_SET(trailer_res.data, (char *)trailer);
     *(struct sprite_set **)block = res_sprite_load(&trailer_res, fd);
     if (quit_was_enabled) res_host_quit_enable();
     return block;
@@ -72,12 +72,12 @@ void *res_font_load(struct res_header *res, int fd)
         res_host_quit_disable();
         quit_was_enabled = 1;
     }
-    trailer = (short *)(res->len + res->data - 8);
+    trailer = (short *)(res->len + P32_GET(res->data) - 8);
     block = pf_mem_alloc(*trailer + 4);
-    src = res->data; for (i = 0; i < *trailer; i++, src++) block[i + 4] = *src;
+    src = P32_GET(res->data); for (i = 0; i < *trailer; i++, src++) block[i + 4] = *src;
     trailer_res = *res;
     trailer_res.len = 8;
-    trailer_res.data = (char *)trailer;
+    P32_SET(trailer_res.data, (char *)trailer);
     *(struct sprite_set **)block = res_sprite_load(&trailer_res, fd);
     if (quit_was_enabled) res_host_quit_enable();
     return block;

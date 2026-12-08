@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1ENG_H
 #define _C1ENG_H
+#include "p32.h"
 extern void pagestack_pop(void);
 extern void sys_beep(void);
 extern void sys_exit(int);
@@ -18,11 +19,11 @@ extern void sys_set_idle_hook(void (*)(void));
 extern void sys_shutdown(int);
 extern void sys_shutdown_devices(void);
 extern int g_frame_mark_tick;
-extern char *g_game_title;
+extern P32T(char) g_game_title;
 extern unsigned char g_msgbox_colour;
 extern unsigned char g_pagestack_depth;
 extern unsigned char g_sys_flags;
-extern void (*g_sys_idle_hook)(void);
+extern P32_FN(g_sys_idle_hook, void, (void), void);
 extern unsigned char g_sys_quit_prompt_busy;
 extern int g_ui_font_index;
 /* 4.T2b: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
@@ -38,7 +39,7 @@ extern void input_drain(void);
 /* 4.H: the configuration block (sys_data.c; records.h) and the hooks of step 3.13 (engtick.c, hostreg.c, sysesc.c,
    hwevent.c, mouse.c, queue.c) */
 struct game_config;
-extern struct game_config *g_cfg;
+extern P32S(game_config) g_cfg;
 extern void clock_set_tick_hook(void (*)(void));
 extern void clock_on_tick(void);
 extern void sys_register_hooks(void);

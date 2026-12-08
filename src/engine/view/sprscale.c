@@ -104,7 +104,7 @@ static void restore_skip(unsigned char *b, int n)
 /* L_000469d8 (see the planar text) */
 static void draw_columns(unsigned char *pic, unsigned long shade)
 {
-    unsigned char *b = s_sprite_scaler_table, *rec = s_sprite_column_ptr, *dst, *end, *start, *src, keep; int k;
+    unsigned char *b = P32_GET(s_sprite_scaler_table), *rec = P32_GET(s_sprite_column_ptr), *dst, *end, *start, *src, keep; int k;
     dst = pf_video_page_pixels(vid->draw_page)
           + 4L * (long)(s_sprite_row_offset * 0x50 + g_sintab_param5 + (s_sprite_run_col >> 2));
     k = (s_sprite_run_col & 3) * 8 + s_sprite_run_len;
@@ -138,7 +138,7 @@ static void draw_columns(unsigned char *pic, unsigned long shade)
    g_sintab_block_a_part, by run_col & 3 and run_len; a zero middle / last mask leaves that byte out). */
 static void draw_columns(unsigned char *pic, unsigned long shade)
 {
-    unsigned char *b = s_sprite_scaler_table, *rec = s_sprite_column_ptr, *dst, *end, *start, *src, keep; int k;
+    unsigned char *b = P32_GET(s_sprite_scaler_table), *rec = P32_GET(s_sprite_column_ptr), *dst, *end, *start, *src, keep; int k;
     dst = (unsigned char *)(VPAGE(vid->draw_page)
                             + (unsigned long)(s_sprite_row_offset * 0x50 + g_sintab_param5 + (s_sprite_run_col >> 2)));
     k = (s_sprite_run_col & 3) * 8 + s_sprite_run_len;
@@ -223,16 +223,16 @@ void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut,
     t -= half >> 1;
     k = (int)shade + shade_add;
     if (k > g_sintab_shade_max) s_sprite_shade_word = shade = 0;
-    else s_sprite_shade_word = shade = gd->shade_table[k];
+    else s_sprite_shade_word = shade = P32_GET(gd->shade_table)[k];
     if (shade > 0x808) s_sprite_shade_word = 0x808;
     rows = t << 2;
-    s_sprite_scaler_table = (*(unsigned char *(*)[])&g->tiles.tile_data)[t];
+    P32_SET(s_sprite_scaler_table, (unsigned char *)P32_GET(g->tiles.tile_data[t]));
     if (cut == 0) {
         top = s_sprite_row_offset + ((int)(0x100 - rows) >> 1) + (int)(rows >> 3);
         n = 0x80;
         top += (int)rows;
-        if (top > 0x100) n = bottom_cut_line(s_sprite_scaler_table, top - 0x100);
-        cut_lines(s_sprite_scaler_table, n);
+        if (top > 0x100) n = bottom_cut_line(P32_GET(s_sprite_scaler_table), top - 0x100);
+        cut_lines(P32_GET(s_sprite_scaler_table), n);
     } else {
         top = s_sprite_row_offset + (int)(rows >> 3) + ((int)(0x100 - rows) >> 1);
         if (top <= 0) return;
@@ -241,13 +241,13 @@ void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut,
         s_sprite_row_offset -= (int)half;
         top = n - (int)half;
         n = -1;
-        if (top < 0) n = top_skip_lines(s_sprite_scaler_table, (int)(0UL - (unsigned long)top));
-        if (n >= 0) skip_lines(s_sprite_scaler_table, n);
+        if (top < 0) n = top_skip_lines(P32_GET(s_sprite_scaler_table), (int)(0UL - (unsigned long)top));
+        if (n >= 0) skip_lines(P32_GET(s_sprite_scaler_table), n);
     }
     p = (unsigned char *)res_get(pic, 3) + 2;
-    s_sprite_scaler_table -= 0x204;
-    b = s_sprite_scaler_table;
-    s_sprite_column_ptr = p;
+    P32_ADD(s_sprite_scaler_table, -(0x204));
+    b = P32_GET(s_sprite_scaler_table);
+    P32_SET(s_sprite_column_ptr, p);
     /* picture: +0 width W (centre column W / 2), +2 first column, +4 last column, +10 offsets (from p) of the
        columns first .. last.  Left half: columns W / 2 - 1 down to first, screen columns leftwards from col. */
     k = *(unsigned short *)p >> 1;
@@ -256,7 +256,7 @@ void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut,
     ofs = ((k - 1 - first) << 1) + 0xa;
     for (;;) {
         if (--k < first || s_sprite_run_col <= 0) break;
-        s_sprite_column_ptr = p + *(unsigned short *)(p + ofs);
+        P32_SET(s_sprite_column_ptr, p + *(unsigned short *)(p + ofs));
         ofs -= 2;
         s_sprite_run_len = SCALE(b, k);
         if (s_sprite_run_len == 0) continue;
@@ -298,7 +298,7 @@ void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut,
         if (++k >= stop) break;
         s_sprite_run_col += s_sprite_run_len;
         if (s_sprite_run_col >= g_sintab_param1) break;
-        s_sprite_column_ptr = p + *(unsigned short *)(p + ofs);
+        P32_SET(s_sprite_column_ptr, p + *(unsigned short *)(p + ofs));
         ofs += 2;
         s_sprite_run_len = SCALE(b, k);
         if (s_sprite_run_len == 0) continue;
@@ -325,6 +325,6 @@ void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut,
         for (e = s_sprite_run_col; HEIGHT(e) >= depth; e++) { s_sprite_run_col++; s_sprite_run_len--; }
         draw_run(p);
     }
-    if (cut == 0) restore_cut(s_sprite_scaler_table, n);
-    else if (n >= 0) restore_skip(s_sprite_scaler_table, n);
+    if (cut == 0) restore_cut(P32_GET(s_sprite_scaler_table), n);
+    else if (n >= 0) restore_skip(P32_GET(s_sprite_scaler_table), n);
 }

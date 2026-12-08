@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2WORLD_H
 #define _C2WORLD_H
+#include "p32.h"
 extern void door_anim_step(void);
 extern void door_play_sound(unsigned char*);
 extern void fixture_show_picture(int);
@@ -38,7 +39,7 @@ extern short g_cell_ring2[16];
 extern int g_fixture_type_count;
 #endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern unsigned char*g_fixture_types;
+extern P32T(uchar) g_fixture_types;
 #endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_item_type_count;
@@ -49,16 +50,16 @@ extern int g_missile_count;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_missile_type_count;
 #endif
-extern char*g_missile_unload_error;
+extern P32T(char) g_missile_unload_error;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern int g_monster_type_count;
 extern short g_move_intent_a;
 extern short g_move_intent_b;
 #endif
-extern char*g_msg_stepping_off;
-extern char*g_msg_stepping_on;
+extern P32T(char) g_msg_stepping_off;
+extern P32T(char) g_msg_stepping_on;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern void *g_msgline_saved_rect;
+extern P32T(void) g_msgline_saved_rect;
 #endif
 extern int g_party_cell_saved;
 #ifdef TEST_CODE2   /* lane 4.A1d: the original name for the test drivers (a member of a state object in the product: include/c2state.h, c1state.h) */
@@ -107,7 +108,7 @@ extern short g_lock_wall_types[24];
 /* 4.T3a: multi-type symbols of the world (2), one declaration each (docs/refactor/phase4-lanes.md) */
 struct click_box { short x0, y0, x1, y1; };   /* a click box of interact_click in game screen coordinates */
 extern struct click_box g_click_boxes[22];
-struct inventory_messages { char *inventory_full; char *you_pick_up; };   /* the two messages of picking an item up: one object of two pointers in the original (interact_data.c) */
+struct inventory_messages { P32T(char) inventory_full; P32T(char) you_pick_up; };   /* the two messages of picking an item up: one object of two pointers in the original (interact_data.c) */
 extern struct inventory_messages g_msg_inventory_full;
 /* 4.T3a: the first resource / sound numbers of the loaded tables (res_init_read_entry) */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
@@ -120,10 +121,10 @@ extern unsigned char g_spellpanel_open;
 #endif
 /* 4.T3a: the shade table, one word (a pair of shades) per distance step (res_sintab_load reads it, the sky code rebuilds it) */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern unsigned short *g_shade_table;
+extern P32T(ushort) g_shade_table;
 #endif
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern unsigned char *g_missile_types;   /* the missile type records, 7 bytes each (res_load_missile_types) */
+extern P32T(uchar) g_missile_types;   /* the missile type records, 7 bytes each (res_load_missile_types) */
 #endif
 extern int door_try_toggle(int,int,unsigned char*);
 #endif

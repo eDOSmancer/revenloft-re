@@ -73,7 +73,7 @@ int pf_boot_ticks(void) { return (int)pfn_day_ticks(); }
 #include "c2state.h"
 #endif
 struct mouse_record g_mouse_driver;
-extern short *g_mouse_state;
+extern P32T(short) g_mouse_state;
 short *pf_mouse_reset(void)
 {
     int buttons;
@@ -83,9 +83,9 @@ short *pf_mouse_reset(void)
     pfn_point();
     return &g_mouse_driver.present;
 }
-int pf_mouse_present(void) { return *g_mouse_state; }
-int pf_mouse_is_swift(void) { return g_mouse_state[2] == 1; }
-int pf_mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
+int pf_mouse_present(void) { return *P32_GET(g_mouse_state); }
+int pf_mouse_is_swift(void) { return P32_GET(g_mouse_state)[2] == 1; }
+int pf_mouse_button_count(void) { if (*P32_GET(g_mouse_state)) return P32_GET(g_mouse_state)[1]; return 0; }
 int pf_mouse_query_swift(void) { return 0; }
 void pf_mouse_set_pos(int row, int col) { if (pf_mouse_present()) { pfn_point(); pfn_mouse_set(col * 2, row); } }
 void pf_mouse_set_range_x(int lo, int hi) { if (pf_mouse_present()) { pfn_point(); pfn_mouse_range_x(lo, hi); } }

@@ -80,7 +80,7 @@ void level_init_neighbour_offsets(void)
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
 void level_write_checked(void *data, int length, int file)
 {
-    if (level_fmt_write(data, length, file) != length) sys_fatal(g_msg_no_work_space);
+    if (level_fmt_write(data, length, file) != length) sys_fatal(P32_GET(g_msg_no_work_space));
 }
 
 /* Save the live state of level level_no to its work file work\levNNN.dat (created afresh).  Layout, in
@@ -101,27 +101,27 @@ void level_save_work(int level_no)
     g_level_work_path[10] = level_no % 10 + '0';
     g_level_work_path[9] = (level_no - level_no / 100 * 100) / 10 + '0';
     file = level_fmt_create(g_level_work_path);
-    if (file == -1) sys_fatal(g_msg_work_open_error);
+    if (file == -1) sys_fatal(P32_GET(g_msg_work_open_error));
     level_fmt_begin(&writer, file, level_write_checked);
     level_fmt_put_header(&writer, &gd->level_header);
     level_fmt_put_map(&writer, g->level_map, gd->level_header.width, gd->level_header.height);
     for (col = 0; col < gd->level_header.width; col++) {
         count = 0;
-        if (g_level_col_wall_objects[col])
-            while (g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE] || *(int *)&g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE + 1] & 0x10) count++;
-        level_fmt_put_cell_list(&writer, g_level_col_wall_objects[col], count);
+        if (P32_GET(g_level_col_wall_objects[col]))
+            while (P32_GET(g_level_col_wall_objects[col])[count * COLUMN_ENTRY_SIZE] || *(int *)&P32_GET(g_level_col_wall_objects[col])[count * COLUMN_ENTRY_SIZE + 1] & 0x10) count++;
+        level_fmt_put_cell_list(&writer, P32_GET(g_level_col_wall_objects[col]), count);
     }
     level_fmt_put_byte(&writer, &g_doors_moving);
     for (col = 0; col < gd->level_header.width; col++) {
         count = 0;
-        if (g_level_col_doors[col])
-            while (g_level_col_doors[col][count * COLUMN_ENTRY_SIZE]) count++;
-        level_fmt_put_cell_list(&writer, g_level_col_doors[col], count);
+        if (P32_GET(g_level_col_doors[col]))
+            while (P32_GET(g_level_col_doors[col])[count * COLUMN_ENTRY_SIZE]) count++;
+        level_fmt_put_cell_list(&writer, P32_GET(g_level_col_doors[col]), count);
     }
     level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)gh->monsters, gd->level_header.n_monsters, 0);
     level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, gw->fixtures, gd->level_header.n_fixtures, 1);
     level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, g->floor_items, gd->level_header.n_floor_items, 0);
-    level_fmt_put_scripts(&writer, g_level_trigger_scripts);
+    level_fmt_put_scripts(&writer, P32_GET(g_level_trigger_scripts));
     level_fmt_put_automap_size(&writer, gd->level_header.width, gd->level_header.height);
     automap_build_cells();
     level_fmt_put_automap_cells(&writer, g_automap_cells, gd->level_header.width * gd->level_header.height);
@@ -223,7 +223,7 @@ void level_set_monster_presence(void)
                 if (quest_flag_test(0x25)) {
                     monster_table[i].type = 1;
                     monster_table[i].flags = 0x10000000;
-                    monster_table[i].hp = dice_roll(gw->monster_types[monster_table[i].type].hit_dice, 8, 0, 0);
+                    monster_table[i].hp = dice_roll(P32_GET(gw->monster_types)[monster_table[i].type].hit_dice, 8, 0, 0);
                 }
                 break;
             case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) absent = 1; break;
@@ -257,7 +257,7 @@ void level_set_monster_presence(void)
 #pragma pack(1)
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
 #pragma pack()
-extern int g_sky_last_hour, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char *g_msg_no_levels_dat;
+extern int g_sky_last_hour, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern P32T(char) g_msg_no_levels_dat;
 
 
 extern int snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void);
@@ -330,7 +330,7 @@ int level_open(int level_no, int *from_levels_dat)
         level_fmt_seek_work(file);
     } else {
         file = level_fmt_open(levels_file_name);
-        if (file == -1) sys_fatal(g_msg_no_levels_dat);
+        if (file == -1) sys_fatal(P32_GET(g_msg_no_levels_dat));
         level_fmt_seek_pristine(file, level_no);
         *from_levels_dat = 1;
     }
@@ -351,22 +351,22 @@ void level_read(int file, int from_levels_dat)
     memset(level_map_words, 0, MAP_BYTES);
     for (k = 0; k < gd->level_header.height; k++) level_fmt_get_map_row(file, (unsigned short *)level_map_words + gd->level_header.width * k, gd->level_header.width);
     for (k = 0; k < MAX_MAP_WIDTH; k++) {
-        if (g_level_col_wall_objects[k]) {
-            eng_mem_free(g_level_col_wall_objects[k]);
-            g_level_col_wall_objects[k] = 0;
+        if (P32_GET(g_level_col_wall_objects[k])) {
+            eng_mem_free(P32_GET(g_level_col_wall_objects[k]));
+            P32_SET(g_level_col_wall_objects[k], 0);
         }
     }
     memset(g_level_col_wall_objects, 0, gd->level_header.width * 4);
     for (k = 0; k < MAX_MAP_WIDTH; k++) {
-        if (g_level_col_doors[k]) {
-            eng_mem_free(g_level_col_doors[k]);
-            g_level_col_doors[k] = 0;
+        if (P32_GET(g_level_col_doors[k])) {
+            eng_mem_free(P32_GET(g_level_col_doors[k]));
+            P32_SET(g_level_col_doors[k], 0);
         }
     }
     memset(g_level_col_doors, 0, gd->level_header.width * 4);
-    if (g_level_trigger_scripts) {
-        eng_mem_free(g_level_trigger_scripts);
-        g_level_trigger_scripts = 0;
+    if (P32_GET(g_level_trigger_scripts)) {
+        eng_mem_free(P32_GET(g_level_trigger_scripts));
+        P32_SET(g_level_trigger_scripts, 0);
     }
     door_count = 0;
     if (from_levels_dat == 1) { struct level_file_record rec;
@@ -374,8 +374,8 @@ void level_read(int file, int from_levels_dat)
         for (k = door_count; k < gd->level_header.width; k++) {
             level_fmt_get_count(file, &count);
             if (count) {
-                g_level_col_wall_objects[k] = eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
-                memset(g_level_col_wall_objects[k], 0, (count + 1) * COLUMN_ENTRY_SIZE);
+                P32_SET(g_level_col_wall_objects[k], eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE));
+                memset(P32_GET(g_level_col_wall_objects[k]), 0, (count + 1) * COLUMN_ENTRY_SIZE);
                 cursor = door_scratch + door_count * COLUMN_ENTRY_SIZE;
                 for (j = 0, out_off = 0; j < count; j++) {
                     level_fmt_get_cell_objects(file, entry, 1);
@@ -384,7 +384,7 @@ void level_read(int file, int from_levels_dat)
                         memmove(cursor, entry, COLUMN_ENTRY_SIZE);
                         cursor += 10;
                     } else {
-                        memmove(g_level_col_wall_objects[k] + out_off, entry, COLUMN_ENTRY_SIZE);
+                        memmove(P32_GET(g_level_col_wall_objects[k]) + out_off, entry, COLUMN_ENTRY_SIZE);
                         out_off += 10;
                     }
                 }
@@ -394,12 +394,12 @@ void level_read(int file, int from_levels_dat)
             count = 0;
             for (j = 0; j < door_count; j++) if ((door_scratch + j * COLUMN_ENTRY_SIZE)[5] == k) count++;
             if (count) {
-                g_level_col_doors[k] = eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
-                memset(g_level_col_doors[k], 0, (count + 1) * COLUMN_ENTRY_SIZE);
+                P32_SET(g_level_col_doors[k], eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE));
+                memset(P32_GET(g_level_col_doors[k]), 0, (count + 1) * COLUMN_ENTRY_SIZE);
                 for (j = 0, out_off = 0, cursor = door_scratch; j < count; cursor += 10) {
                     if (cursor[5] == k) {
                         j++;
-                        memmove(g_level_col_doors[cursor[5]] + out_off, cursor, COLUMN_ENTRY_SIZE);
+                        memmove(P32_GET(g_level_col_doors[cursor[5]]) + out_off, cursor, COLUMN_ENTRY_SIZE);
                         out_off += 10;
                     }
                 }
@@ -422,18 +422,18 @@ void level_read(int file, int from_levels_dat)
         for (k = door_count; k < gd->level_header.width; k++) {
             level_fmt_get_count(file, &count);
             if (count) {
-                g_level_col_wall_objects[k] = eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
-                memset(g_level_col_wall_objects[k], 0, (count + 1) * COLUMN_ENTRY_SIZE);
-                level_fmt_get_cell_objects(file, g_level_col_wall_objects[k], count);
+                P32_SET(g_level_col_wall_objects[k], eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE));
+                memset(P32_GET(g_level_col_wall_objects[k]), 0, (count + 1) * COLUMN_ENTRY_SIZE);
+                level_fmt_get_cell_objects(file, P32_GET(g_level_col_wall_objects[k]), count);
             }
         }
         level_fmt_get_byte(file, &g_doors_moving);
         for (k = 0; k < gd->level_header.width; k++) {
             level_fmt_get_count(file, &count);
             if (count) {
-                g_level_col_doors[k] = eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
-                memset(g_level_col_doors[k], 0, (count + 1) * COLUMN_ENTRY_SIZE);
-                level_fmt_get_cell_objects(file, g_level_col_doors[k], count);
+                P32_SET(g_level_col_doors[k], eng_mem_alloc((count + 1) * COLUMN_ENTRY_SIZE));
+                memset(P32_GET(g_level_col_doors[k]), 0, (count + 1) * COLUMN_ENTRY_SIZE);
+                level_fmt_get_cell_objects(file, P32_GET(g_level_col_doors[k]), count);
             }
         }
         level_fmt_get_objects(file, (struct placed_object *)monster_table, gd->level_header.n_monsters);
@@ -443,8 +443,8 @@ void level_read(int file, int from_levels_dat)
     }
     level_set_monster_presence();
     if (g_opt_step_movement) mon_snap_to_grid();
-    g_level_trigger_scripts = eng_mem_alloc(TRIGGER_SCRIPTS_SIZE);
-    level_fmt_get_scripts(file, g_level_trigger_scripts);
+    P32_SET(g_level_trigger_scripts, eng_mem_alloc(TRIGGER_SCRIPTS_SIZE));
+    level_fmt_get_scripts(file, P32_GET(g_level_trigger_scripts));
     level_fmt_skip_automap_size(file);
     level_fmt_get_automap_cells(file, g_automap_cells, gd->level_header.width * gd->level_header.height);
     level_fmt_get_notes_length(file, &k);
@@ -462,14 +462,14 @@ void level_place_monster(int k, const struct level_file_record *rec)
     monster_table[k].row_cell = rec->row_cell;
     monster_table[k].row_frac = rec->row_frac;
     monster_table[k].type = rec->type;
-    monster_table[k].flags = MTYPE_MONSTER_FLAGS(&gw->monster_types[rec->type]);
+    monster_table[k].flags = MTYPE_MONSTER_FLAGS(&P32_GET(gw->monster_types)[rec->type]);
     monster_table[k].facing = rec->facing;
     monster_table[k].timer = 0;
     monster_table[k].state = 0;
     monster_table[k].frame = 0;
     monster_table[k].mode = 0;
     monster_table[k].cell = monster_table[k].row_cell * gd->level_header.width + monster_table[k].col_cell;
-    if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll(gw->monster_types[(unsigned short)monster_table[k].type].hit_dice, 8, 0, 0);
+    if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll(P32_GET(gw->monster_types)[(unsigned short)monster_table[k].type].hit_dice, 8, 0, 0);
     else monster_table[k].hp = 0;
     if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
 }

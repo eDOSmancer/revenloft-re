@@ -2,6 +2,7 @@
    callers therefore save EBX around them). */
 #ifndef _SND_H
 #define _SND_H
+#include "p32.h"
 extern int  pf_audio_digital_status(int);          /* status of a playing sample/sequence */
 extern void pf_audio_stop_digital(int);
 extern void pf_audio_start_sequence(int, int);
@@ -31,8 +32,8 @@ extern void pf_audio_release_sequence(int, int);
 extern int g_snd_sfx_ready, g_snd_sfx_driver, g_snd_music_ready, g_snd_music_driver, g_snd_cur_handle, g_snd_cur_song, g_snd_music_tempo;
 extern unsigned short g_snd_sfx_buf_sel;
 extern int g_snd_sfx_q0_id, g_snd_sfx_q1_id, g_snd_sfx_q0_prio, g_snd_sfx_q1_prio, g_snd_timbre_cache_size, g_snd_state_size, g_snd_cur_group, g_snd_music_res_type, g_snd_music_alt_offset;
-extern unsigned char g_snd_timbres_loaded, g_snd_music_enabled; extern void *g_snd_timbre_bank, *g_snd_seq_buf;
-extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern struct game_config *g_cfg;
+extern unsigned char g_snd_timbres_loaded, g_snd_music_enabled; extern P32T(void) g_snd_timbre_bank; extern P32T(void) g_snd_seq_buf;
+extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern P32S(game_config) g_cfg;
 extern void snd_sfx_play(int), snd_music_start(int), snd_music_start_fade_in(int, int), pf_mem_free(void *);
 #include <string.h>   /* memmove */
 extern int pf_audio_register_sequence(int, void *, int, void *, int), pf_audio_timbre_request(int, int);

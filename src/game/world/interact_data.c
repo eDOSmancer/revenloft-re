@@ -28,7 +28,7 @@
 #include "c2world.h"
 #include "story.h"
 #include "world.h"
-extern unsigned char g_opt_step_movement;   extern char *g_msg_stepping_on, *g_msg_stepping_off;
+extern unsigned char g_opt_step_movement;   extern P32T(char) g_msg_stepping_on; extern P32T(char) g_msg_stepping_off;
 #include <stdlib.h>
 #include "world.h"
 #include "world.h"
@@ -56,9 +56,9 @@ extern int g_draw_page;
 #undef ring_next
 
 /* Initialised data of the module. */
-char *g_msg_stepping_on = "Stepping Mode On";
-char *g_msg_stepping_off = "Stepping Mode Off";
-struct inventory_messages g_msg_inventory_full = { "NOT ENOUGH SPACE IN INVENTORY.", "You pick up " };
+P32T(char) g_msg_stepping_on = P32_INIT("Stepping Mode On");
+P32T(char) g_msg_stepping_off = P32_INIT("Stepping Mode Off");
+struct inventory_messages g_msg_inventory_full = { P32_INIT("NOT ENOUGH SPACE IN INVENTORY."), P32_INIT("You pick up ") };
 unsigned char g_ui_screen = 0;
 /* Click boxes (x0, y0, x1, y1) in game screen coordinates; the index is the case number of interact_click; ends with -1. */
 struct click_box g_click_boxes[22] = {

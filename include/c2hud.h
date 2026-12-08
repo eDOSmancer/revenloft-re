@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2HUD_H
 #define _C2HUD_H
+#include "p32.h"
 extern void hud_draw_hand_button(int,int,int);
 extern void hud_draw_party_panels(int);
 extern void hud_draw_view_frame(void);
@@ -12,8 +13,8 @@ extern void hud_msg_expire(void);
 extern void hud_msg_update(void);
 extern void hud_party_say(int,int);
 extern unsigned char g_frame_recapture;
-extern void *g_frame_strip_left;
-extern void *g_frame_strip_right;
+extern P32T(void) g_frame_strip_left;
+extern P32T(void) g_frame_strip_right;
 extern int g_msg_expire_tick;
 #ifdef TEST_CODE2   /* lane 4.A1: the original global for the test drivers (a member of g_panels in the product: include/c2state.h) */
 extern unsigned char g_msg_pending;   /* lane 5.L */

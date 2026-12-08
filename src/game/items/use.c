@@ -65,7 +65,7 @@ int party_member_can_act(int member)
 int item_is_weapon(unsigned item)
 {
     if (item >= ITEM_SPELL_FIRST && item <= ITEM_SPELL_LAST) return 1;
-    if (((unsigned char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_BLUNT || ((unsigned char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_EDGED || ((unsigned char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_THROWN) return 1;
+    if (((unsigned char *)P32_GET(gw->item_types))[P32_IDX(item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS)] == ITEM_CLASS_BLUNT || ((unsigned char *)P32_GET(gw->item_types))[P32_IDX(item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS)] == ITEM_CLASS_EDGED || ((unsigned char *)P32_GET(gw->item_types))[P32_IDX(item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS)] == ITEM_CLASS_THROWN) return 1;
     if (item == ITEM_BOW) return 1;
     return 0;
 }
@@ -103,7 +103,7 @@ int item_is_throwable(int item)
     if (item == 0x57) return 1;
     if (item == 0x59) return 1;
     if (item == 0x5a) return 1;
-    cls = (unsigned char)((char *)gw->item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS];
+    cls = (unsigned char)((char *)P32_GET(gw->item_types))[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS];
     if (cls == ITEM_CLASS_ARROW) return 1;
     if (cls == ITEM_CLASS_BULLET) return 1;
     return 0;
@@ -487,18 +487,18 @@ void item_shoot_bow(int member)
 {
     int container_type, k, quiver;
     quiver = g->party[member].inv[SLOT_KEY];
-    if (quiver == -1) { hud_msg_post(g_msg_no_quiver); return; }
+    if (quiver == -1) { hud_msg_post(P32_GET(g_msg_no_quiver)); return; }
     container_type = ITEMS[quiver].sub;
     for (k = 0; k < g_container_types[container_type].capacity; k++) {
-        if (g_container_types[container_type].slots[k] != -1) {
+        if (P32_GET(g_container_types[container_type].slots)[k] != -1) {
             snd_sfx_queue(gd->snd_base_world + 8, 0xff, 1, 2);
-            thrown_item_throw(g_container_types[container_type].slots[k], container_slot_identified(container_type, k), THROW_DIR_AHEAD, member);
-            g_container_types[container_type].slots[k] = -1;
+            thrown_item_throw(P32_GET(g_container_types[container_type].slots)[k], container_slot_identified(container_type, k), THROW_DIR_AHEAD, member);
+            P32_GET(g_container_types[container_type].slots)[k] = -1;
             container_set_slot_identified(container_type, k, 0);
             break;
         }
     }
-    if (k == g_container_types[container_type].capacity) hud_msg_post(g_msg_no_arrows);
+    if (k == g_container_types[container_type].capacity) hud_msg_post(P32_GET(g_msg_no_arrows));
 }
 
 /* Fires the sling in hand `slot ^ 1` of party member `member` (the sling item is `sling_item`); the ammunition is
@@ -522,7 +522,7 @@ void item_fire_sling(int member, int sling_item, int slot)
             container_type = ITEMS[held_item].sub;
             if (g_container_types[container_type].kind == 3) {
                 for (k = 0; k < g_container_types[container_type].capacity; k++) {
-                    stone_id = g_container_types[container_type].slots[k];
+                    stone_id = P32_GET(g_container_types[container_type].slots)[k];
                     if (stone_id != -1) {
                         found = 1;
                         ammo_item = stone_id;
@@ -554,14 +554,14 @@ void item_fire_sling(int member, int sling_item, int slot)
                 return;
             }
             if (source == -1) return;
-            g_container_types[container_type].slots[source] = -1;
+            P32_GET(g_container_types[container_type].slots)[source] = -1;
             container_set_slot_identified(container_type, source, 0);
             return;
         }
-        hud_msg_post(g_msg_no_stones);
+        hud_msg_post(P32_GET(g_msg_no_stones));
         return;
     }
-    hud_msg_post(g_msg_need_sling_stone);
+    hud_msg_post(P32_GET(g_msg_need_sling_stone));
 }
 
 /* Rod of rebirth: removes the first fixture of type 0x9b that stands on a map cell with flag 0x40 (compacting the
@@ -685,17 +685,17 @@ void spell_cast_from_scroll(int spell, int member, int hand)
     name_string = spell + 0x42;
     member_name = g->party[member].name;
     if (result == 1) {
-        sprintf(g_text_buf, g_spell_msg_casts, member_name);
+        sprintf(g_text_buf, P32_GET(g_spell_msg_casts), member_name);
         res_string_get((unsigned char *)g_text_buf + strlen(g_text_buf), name_string);
         hud_msg_post(g_text_buf);
     } else if (result == 0) {
-        hud_msg_post(g_spell_msg_fails);
+        hud_msg_post(P32_GET(g_spell_msg_fails));
     } else if (result == -2) {
-        sprintf(g_text_buf, g_spell_msg_casts, member_name);
+        sprintf(g_text_buf, P32_GET(g_spell_msg_casts), member_name);
         res_string_get((unsigned char *)g_text_buf + strlen(g_text_buf), name_string);
         hud_msg_post(g_text_buf);
     } else {
-        hud_msg_post(g_spell_msg_aborted);
+        hud_msg_post(P32_GET(g_spell_msg_aborted));
         g->party[member].inv[SLOT_HAND0 + hand] = saved_item;
         party_set_slot_identified(member, hand + 0xe, saved_identified);
     }
@@ -743,12 +743,12 @@ void member_rearm_hand(int member, int hand, int item)
 void item_potion_heal(int member, int hand, short amount)
 {
     if (!member_needs_healing(member)) {
-        sprintf(g_text_buf, g_fmt_no_healing_needed, g->party[member].name);
+        sprintf(g_text_buf, P32_GET(g_fmt_no_healing_needed), g->party[member].name);
         hud_msg_post(g_text_buf);
         return;
     }
     snd_sfx_queue(gd->snd_base_world + 2, 0xff, 1, 1);
-    sprintf(g_text_buf, g_fmt_feels_better, g->party[member].name);
+    sprintf(g_text_buf, P32_GET(g_fmt_feels_better), g->party[member].name);
     hud_msg_post(g_text_buf);
     member_heal(member, amount);
     hud_clear_hand(member, hand);
@@ -1009,8 +1009,8 @@ void item_use_hand(int member, int hand, int target)
                 spell_apply_cure(-1, member, member);
                 pnl->portrait_dirty[member] = 1;
             }
-            if (cured) sprintf(g_text_buf, g_fmt_feels_better, g->party[member].name);
-            else sprintf(g_text_buf, g_fmt_no_ointment_needed, g->party[member].name);
+            if (cured) sprintf(g_text_buf, P32_GET(g_fmt_feels_better), g->party[member].name);
+            else sprintf(g_text_buf, P32_GET(g_fmt_no_ointment_needed), g->party[member].name);
             hud_msg_post(g_text_buf);
             break;
         case 0x7e: case 0x80: case 0x85: case 0x86:

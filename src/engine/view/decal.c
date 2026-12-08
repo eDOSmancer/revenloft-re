@@ -21,7 +21,7 @@ extern unsigned char g_decal_near_valid[32];
 #define DECAL_CEILING_LAST_ROW   0x83
 #define DECAL_WINDOW_RADIUS      0xf     /* cells either side of the party that are scanned */
 
-extern int g_sintab_tile_count, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
+extern int g_sintab_tile_count, g_quad_clip_row_min, g_quad_clip_row_max; extern P32T(char) g_quad_texture;
 
 
 /* Draws one decal.  corner_rows[0..3] are the screen rows and corner_dists[0..3] the projected distances (1/8 steps,
@@ -49,15 +49,15 @@ void decal_draw_square(int *corner_rows, int *corner_dists, struct cell_object *
     }
     if (!marker->back) {
         if (g_opt_floors) {
-            g_quad_texture = res_get(marker->pic + *g_view_scene.res_base_textures, 4);
-            g_quad_texture += 2;
+            P32_SET(g_quad_texture, res_get(marker->pic + *g_view_scene.res_base_textures, 4));
+            P32_ADD(g_quad_texture, 2);
             g_quad_clip_row_min = DECAL_FLOOR_FIRST_ROW;
             g_quad_clip_row_max = DECAL_FLOOR_LAST_ROW;
             view_draw_decal_quad(floor_quad);
         }
     } else if (g_opt_ceiling) {
-        g_quad_texture = res_get(marker->pic + *g_view_scene.res_base_textures, 4);
-        g_quad_texture += 2;
+        P32_SET(g_quad_texture, res_get(marker->pic + *g_view_scene.res_base_textures, 4));
+        P32_ADD(g_quad_texture, 2);
         g_quad_clip_row_min = DECAL_CEILING_FIRST_ROW;
         g_quad_clip_row_max = DECAL_CEILING_LAST_ROW;
         view_draw_decal_quad(ceiling_quad);

@@ -44,7 +44,7 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #include "world.h"
 #include <string.h>
 #include <stdio.h>
- extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted; 
+ extern P32T(char) g_spell_msg_casts; extern P32T(char) g_spell_msg_fails; extern P32T(char) g_spell_msg_aborted; 
 extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int); 
 #include "chars.h"
 extern unsigned char party_slot_identified(int, int); extern void party_set_slot_identified(int, int, int);
@@ -57,11 +57,11 @@ extern unsigned char party_slot_identified(int, int); extern void party_set_slot
 
 
 /* string and format data of this module (_DATA 0005d8c0-0005d8e0) */
-char *g_msg_no_quiver = "YOU DO NOT HAVE A QUIVER EQUIPPED";
-char *g_msg_no_arrows = "YOU DO NOT HAVE ANY ARROWS IN YOUR QUIVER";
-char *g_msg_no_stones = "YOU HAVE NO STONES IN YOUR POUCH";
-char *g_msg_need_sling_stone = "YOU MUST HOLD A SLING STONE OR SLING POUCH IN THE OTHER HAND.";
-char *g_fmt_no_healing_needed = "%s does not need healing.";
-char *g_fmt_feels_better = "%s feels better.";
-char *g_fmt_no_ointment_needed = "%s does not need keoghtom's ointment";
+P32T(char) g_msg_no_quiver = P32_INIT("YOU DO NOT HAVE A QUIVER EQUIPPED");
+P32T(char) g_msg_no_arrows = P32_INIT("YOU DO NOT HAVE ANY ARROWS IN YOUR QUIVER");
+P32T(char) g_msg_no_stones = P32_INIT("YOU HAVE NO STONES IN YOUR POUCH");
+P32T(char) g_msg_need_sling_stone = P32_INIT("YOU MUST HOLD A SLING STONE OR SLING POUCH IN THE OTHER HAND.");
+P32T(char) g_fmt_no_healing_needed = P32_INIT("%s does not need healing.");
+P32T(char) g_fmt_feels_better = P32_INIT("%s feels better.");
+P32T(char) g_fmt_no_ointment_needed = P32_INIT("%s does not need keoghtom's ointment");
 /* ---- end of module data _DATA */

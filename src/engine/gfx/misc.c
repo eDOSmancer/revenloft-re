@@ -34,7 +34,7 @@ void gfx_put_linear_row(unsigned char *src, int row, int col4, int count, int pa
 /* the picture's four planes (0x5000 bytes each, the frame's plane-major format) to the pixels from 4 * 0xff0 on */
 void cine_copy_planar_picture(int page)
 {
-    unsigned char *s = g_cine_buf, *d = pf_video_page_pixels(page) + 0xff0UL * 4UL; unsigned long n; int plane;
+    unsigned char *s = P32_GET(g_cine_buf), *d = pf_video_page_pixels(page) + 0xff0UL * 4UL; unsigned long n; int plane;
     for (plane = 0; plane < 4; plane++)
         for (n = 0; n < 0x5000UL; n++) d[n * 4UL + (unsigned long)plane] = *s++;
     VMAPMASK(8);
@@ -60,7 +60,7 @@ void gfx_put_linear_row(unsigned char *src, int row, int col4, int count, int pa
    plane p with map mask 1 << p (left at 8) */
 void cine_copy_planar_picture(int page)
 {
-    unsigned char *s = g_cine_buf; vbyte *d; unsigned long base = VPAGE(page) + 0xff0UL, n; int plane;
+    unsigned char *s = P32_GET(g_cine_buf); vbyte *d; unsigned long base = VPAGE(page) + 0xff0UL, n; int plane;
     for (plane = 0; plane < 4; plane++) {
         VMAPMASK((unsigned char)(1 << plane));
         d = (vbyte *)base;
@@ -69,8 +69,8 @@ void cine_copy_planar_picture(int page)
 }
 #endif
 
-static unsigned long cine_u16(void) { unsigned long v = *(unsigned short *)(g_cine_buf + g_cine_pos); g_cine_pos += 2; return v; }
-static unsigned long cine_u8(void) { unsigned long v = g_cine_buf[g_cine_pos]; g_cine_pos++; return v; }
+static unsigned long cine_u16(void) { unsigned long v = *(unsigned short *)(P32_GET(g_cine_buf) + g_cine_pos); g_cine_pos += 2; return v; }
+static unsigned long cine_u8(void) { unsigned long v = P32_GET(g_cine_buf)[g_cine_pos]; g_cine_pos++; return v; }
 
 #if defined(PF_VIDEO_LINEAR)
 /* lane 5.O, linear (see gfx_put_linear_row): the runs down column x of the page's pixels */
@@ -122,7 +122,7 @@ void cine_apply_column_delta(int page)
    g_text_buf until a row has 320 pixels or more (the excess stays in g_text_buf), each row put on the page */
 void cine_unpack_rle_frame(int page)
 {
-    unsigned char *s = g_cine_buf + g_cine_pos, *d, v; long n; unsigned long c; int row = 0;
+    unsigned char *s = P32_GET(g_cine_buf) + g_cine_pos, *d, v; long n; unsigned long c; int row = 0;
     do {
         n = 0; d = (unsigned char *)g_text_buf;
         do {

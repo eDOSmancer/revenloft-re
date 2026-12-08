@@ -42,7 +42,7 @@ char *str_shift_chars(char *str, char k)
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
    Also makes that font current (g_text_font). */
 
-int text_width(char *s, int font) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s) { width += (g_text_font + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; } return width; }
+int text_width(char *s, int font) { int width; P32_SET(g_text_font, res_get(font, 0)); width = 0; if (s) while (*s) { width += (P32_GET(g_text_font) + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; } return width; }
 /* @fragment CODE2:m3f960:27 */
 
 /* Returns the width in pixels of the string s in font number font (sum of the glyph widths; 0 for a null string).
@@ -50,81 +50,81 @@ int text_width(char *s, int font) { int width; g_text_font = res_get(font, 0); w
 int text_width(char *s, int font)
 {
     int width;
-    g_text_font = res_get(font, 0);
+    P32_SET(g_text_font, res_get(font, 0));
     width = 0;
-    if (s) while (*s) { width += g_text_font[(signed char)*s + FONT_WIDTHS_OFFSET]; s++; }
+    if (s) while (*s) { width += P32_GET(g_text_font)[(signed char)*s + FONT_WIDTHS_OFFSET]; s++; }
     return width;
 }
 /* @fragment CODE1:m172d0:29 */
 
 /* Like text_width, but only the first n characters count. */
-int text_width_n(char *s, int font, int n) { int width; g_text_font = res_get(font, 0); width = 0; if (s) while (*s && n) { width += (g_text_font + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; n--; } return width; }
+int text_width_n(char *s, int font, int n) { int width; P32_SET(g_text_font, res_get(font, 0)); width = 0; if (s) while (*s && n) { width += (P32_GET(g_text_font) + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; n--; } return width; }
 /* @fragment CODE2:m3f960:28 */
 
 /* Like text_width, but only the first n characters count. */
 int text_width_n(char *s, int font, int n)
 {
     int width;
-    g_text_font = res_get(font, 0);
+    P32_SET(g_text_font, res_get(font, 0));
     width = 0;
-    if (s) while (*s && n) { width += g_text_font[(signed char)*s++ + FONT_WIDTHS_OFFSET]; n--; }
+    if (s) while (*s && n) { width += P32_GET(g_text_font)[(signed char)*s++ + FONT_WIDTHS_OFFSET]; n--; }
     return width;
 }
 /* @fragment CODE1:m172d0:30 */
 
 /* Returns the width in pixels of character c in font number font (also makes that font current). */
-int text_char_width(signed char c, int font) { unsigned char *font_data = res_get(font, 0); g_text_font = font_data; return font_data[c + FONT_WIDTHS_OFFSET]; }
+int text_char_width(signed char c, int font) { unsigned char *font_data = res_get(font, 0); P32_SET(g_text_font, font_data); return font_data[c + FONT_WIDTHS_OFFSET]; }
 /* @fragment CODE2:m3f960:29 */
 
 /* Returns the width in pixels of character c in font number font. */
 int text_char_width(char c, int font)
 {
-    g_text_font = res_get(font, 0);
-    return g_text_font[(signed char)c + FONT_WIDTHS_OFFSET];
+    P32_SET(g_text_font, res_get(font, 0));
+    return P32_GET(g_text_font)[(signed char)c + FONT_WIDTHS_OFFSET];
 }
 /* @fragment CODE1:m172d0:31 */
 
 /* Selects font number font and returns its glyph height (the 16-bit value at offset 4 of its sprite set). */
-int text_font_height(int font) { g_text_font = res_get(font, 0); return (*(unsigned short **)g_text_font)[2]; }
+int text_font_height(int font) { P32_SET(g_text_font, res_get(font, 0)); return (*(unsigned short **)P32_GET(g_text_font))[2]; }
 /* @fragment CODE2:m3f960:30 */
 
 /* Returns the glyph height of the font (the 16-bit value at offset 4 of its sprite set). */
 int text_font_height(int font)
 {
-    g_text_font = res_get(font, 0);
-    return *(unsigned short *)(*(char **)g_text_font + 4);
+    P32_SET(g_text_font, res_get(font, 0));
+    return *(unsigned short *)(*(char **)P32_GET(g_text_font) + 4);
 }
 /* @fragment CODE1:m172d0:32 */
 
 /* Draws character c at the text position (g_text_row, g_text_col) in font number font, remapped to the text colour
    (g_text_colour) when that is nonzero, and advances the column by the glyph width. */
-void text_draw_char(int c, int font) { g_text_font = res_get(font, 0); if (g_text_colour) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour); else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(void **)g_text_font); g_text_col += *(g_text_font + FONT_WIDTHS_OFFSET + (signed char)c); }
+void text_draw_char(int c, int font) { P32_SET(g_text_font, res_get(font, 0)); if (P32_GET(g_text_colour)) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour)); else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(void **)P32_GET(g_text_font)); g_text_col += *(P32_GET(g_text_font) + FONT_WIDTHS_OFFSET + (signed char)c); }
 /* @fragment CODE2:m3f960:31 */
 
 /* Draws character c at the text position (g_text_row, g_text_col) in font number font, remapped to colour
    g_text_colour when that is nonzero, and advances the column by the glyph width. */
 void text_draw_char(int c, int font)
 {
-    g_text_font = res_get(font, 0);
-    if (g_text_colour) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-    else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(void **)g_text_font);
-    g_text_col += g_text_font[(signed char)c + FONT_WIDTHS_OFFSET];
+    P32_SET(g_text_font, res_get(font, 0));
+    if (P32_GET(g_text_colour)) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour));
+    else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(void **)P32_GET(g_text_font));
+    g_text_col += P32_GET(g_text_font)[(signed char)c + FONT_WIDTHS_OFFSET];
 }
 /* @fragment CODE1:m172d0:33 */
 
 /* Draws the string s at the text position in font number font in the current text colour; the position advances
    along the string. */
-void text_draw_string(char *s, int font) { g_text_font = res_get(font, 0); if (s) while (*s) { if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour); else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font); g_text_col += (g_text_font + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; } }
+void text_draw_string(char *s, int font) { P32_SET(g_text_font, res_get(font, 0)); if (s) while (*s) { if (P32_GET(g_text_colour)) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour)); else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font)); g_text_col += (P32_GET(g_text_font) + FONT_WIDTHS_OFFSET)[(signed char)*s]; s++; } }
 /* @fragment CODE2:m3f960:32 */
 
 /* Draws the string s at the text position (g_text_row, g_text_col) in the current text colour; the position advances along the string. */
 void text_draw_string(char *s, int font)
 {
-    g_text_font = res_get(font, 0);
+    P32_SET(g_text_font, res_get(font, 0));
     if (s) while (*s) {
-        if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font);
-        g_text_col += g_text_font[(signed char)*s + FONT_WIDTHS_OFFSET];
+        if (P32_GET(g_text_colour)) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour));
+        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font));
+        g_text_col += P32_GET(g_text_font)[(signed char)*s + FONT_WIDTHS_OFFSET];
         s++;
     }
 }
@@ -133,11 +133,11 @@ void text_draw_string(char *s, int font)
 /* Draws at most max_chars characters of the string s (like text_draw_string). */
 void text_draw_string_n(char *s, int font, int max_chars)
 {
-    g_text_font = res_get(font, 0);
+    P32_SET(g_text_font, res_get(font, 0));
     if (s) while (*s && max_chars) {
-        if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font);
-        g_text_col += *(g_text_font + FONT_WIDTHS_OFFSET + (signed char)*s);
+        if (P32_GET(g_text_colour)) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour));
+        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font));
+        g_text_col += *(P32_GET(g_text_font) + FONT_WIDTHS_OFFSET + (signed char)*s);
         s++;
         max_chars--;
     }
@@ -147,11 +147,11 @@ void text_draw_string_n(char *s, int font, int max_chars)
 /* Draws at most n characters of the string s (like text_draw_string). */
 void text_draw_string_n(char *s, int font, int max_chars)
 {
-    g_text_font = res_get(font, 0);
+    P32_SET(g_text_font, res_get(font, 0));
     if (s) while (*s && max_chars) {
-        if (g_text_colour) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)g_text_font);
-        g_text_col += g_text_font[(signed char)*s + FONT_WIDTHS_OFFSET];
+        if (P32_GET(g_text_colour)) gfx_draw_image_remap((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour));
+        else gfx_draw_image((signed char)*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font));
+        g_text_col += P32_GET(g_text_font)[(signed char)*s + FONT_WIDTHS_OFFSET];
         s++;
         max_chars--;
     }
@@ -165,7 +165,7 @@ void text_set_pos(int row, int col) { g_text_row = row; g_text_col = col; }
 
 /* Draws the string s in font number font on `row`, centred in the span of span_width pixels that starts at column
    `left`. */
-void text_draw_centred(int row, int left, int span_width, char *s, int font) { if (s) { g_text_font = res_get(font, 0); g_text_row = row; g_text_col = left + ((span_width - text_width(s, font)) >> 1); text_draw_string(s, font); } }
+void text_draw_centred(int row, int left, int span_width, char *s, int font) { if (s) { P32_SET(g_text_font, res_get(font, 0)); g_text_row = row; g_text_col = left + ((span_width - text_width(s, font)) >> 1); text_draw_string(s, font); } }
 /* @fragment CODE2:m3f960:35 */
 
 /* Draws the string s in font number font on row, centred in the span of width pixels that starts at column left. */
@@ -173,7 +173,7 @@ void text_draw_centred(int row, int left, int span_width, char *s, int font)
 {
     int text_w;
     if (s) {
-        g_text_font = res_get(font, 0);
+        P32_SET(g_text_font, res_get(font, 0));
         g_text_row = row;
         text_w = text_width(s, font);
         g_text_col = left + ((span_width - text_w) >> 1);
@@ -196,7 +196,7 @@ int text_get_col(void) { return g_text_col; }
 /* @fragment CODE1:m172d0:39 CODE2:m3f960:40 */
 
 /* Sets the text colour: the remap table the glyphs are drawn through (0 = draw the glyphs unchanged). */
-void text_set_colour(unsigned char *colour) { g_text_colour = colour; }
+void text_set_colour(unsigned char *colour) { P32_SET(g_text_colour, colour); }
 /* @fragment CODE1:m172d0:40 */
 
 /* Draws the string s so that it ends at column right_col (right-aligned) on `row`; nothing for a null string. */
@@ -228,15 +228,15 @@ void text_draw_at(int row, int col, char *s, int font)
 void text_draw_clipped(int row, int col, unsigned char *s, int font, int room)
 {
     text_set_pos(row, col);
-    g_text_font = res_get(font, 0);
+    P32_SET(g_text_font, res_get(font, 0));
     if (s) {
-        room -= g_text_font[*s + FONT_WIDTHS_OFFSET];
+        room -= P32_GET(g_text_font)[*s + FONT_WIDTHS_OFFSET];
         while (*s && room > 0) {
-            if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-            else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
-            g_text_col += (g_text_font + FONT_WIDTHS_OFFSET)[*s];
+            if (P32_GET(g_text_colour)) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour));
+            else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font));
+            g_text_col += (P32_GET(g_text_font) + FONT_WIDTHS_OFFSET)[*s];
             s++;
-            room -= g_text_font[*s + FONT_WIDTHS_OFFSET];
+            room -= P32_GET(g_text_font)[*s + FONT_WIDTHS_OFFSET];
         }
     }
 }
@@ -248,14 +248,14 @@ void text_draw_clipped(int y, int x, unsigned char *s, int font, int room)
 {
     g_text_row = y;
     g_text_col = x;
-    g_text_font = res_get(font, 0);
+    P32_SET(g_text_font, res_get(font, 0));
     if (s == 0) return;
-    room -= g_text_font[*s + FONT_WIDTHS_OFFSET];
+    room -= P32_GET(g_text_font)[*s + FONT_WIDTHS_OFFSET];
     while (*s && room > 0) {
-        if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)g_text_font, g_text_colour);
-        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)g_text_font);
-        g_text_col += g_text_font[*s + FONT_WIDTHS_OFFSET];
-        room -= g_text_font[s[1] + FONT_WIDTHS_OFFSET];
+        if (P32_GET(g_text_colour)) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font), P32_GET(g_text_colour));
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(void **)P32_GET(g_text_font));
+        g_text_col += P32_GET(g_text_font)[*s + FONT_WIDTHS_OFFSET];
+        room -= P32_GET(g_text_font)[s[1] + FONT_WIDTHS_OFFSET];
         s++;
     }
 }

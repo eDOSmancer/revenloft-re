@@ -63,7 +63,8 @@ struct pfn_display {
     unsigned char dac[256][3];          /* the palette: 6-bit red, green, blue */
     unsigned char dac_part[3];          /* an entry's components written so far (it changes with its third) */
     int dac_index, dac_count;           /* the entry the next component goes to, the components it has */
-    unsigned long start;                /* the first pixel shown (the shown page * its size) */
+    unsigned start;                     /* the first pixel shown (the shown page * its size; not `long`: video.c is compiled
+                                           with the game's 32-bit long in the 64-bit build, lane 5.U) */
     unsigned line_cmp;                  /* the scan line from which pixel 0 on is shown (the split row * 2) */
     int rep;                            /* scan lines a row of pixels is shown: 1 (400 rows) or 2 (200 rows) */
     int graphics;                       /* 0: text mode (nothing of the pixels shown) */

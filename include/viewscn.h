@@ -9,20 +9,21 @@
 #ifndef _VIEWSCN_H
 #define _VIEWSCN_H
 
+#include "p32.h"
 struct level_header; struct monster; struct monster_type; struct placed_object; struct item_type; struct party_member;
 
 struct view_scene {
     struct level_header *level;         /* the level header: map size, the list counts, sky, ceiling and floor */
     unsigned short *map;                /* the map, one cell word per square (struct map_cell; width 128) */
     struct monster *monsters;           /* the level's monsters (level->n_monsters of them) */
-    struct monster_type **monster_types;    /* the monster type table (its pointer) */
+    P32S(monster_type) *monster_types;      /* the monster type table (its pointer) */
     struct placed_object *fixtures;     /* doors and wall objects (level->n_fixtures) */
-    unsigned char **fixture_types;      /* the fixture type records, 7 bytes each (OBJECT_TYPE_SIZE; its pointer) */
+    P32T(uchar) *fixture_types;          /* the fixture type records, 7 bytes each (OBJECT_TYPE_SIZE; its pointer) */
     struct placed_object *floor_items;  /* the items on the floor (level->n_floor_items) */
-    struct item_type **item_types;      /* the item type table (its pointer) */
+    P32S(item_type) *item_types;        /* the item type table (its pointer) */
     struct placed_object *missiles;     /* the missiles in flight (*missile_count of them) */
     int *missile_count;
-    unsigned char **missile_types;      /* the missile type records, 7 bytes each (its pointer) */
+    P32T(uchar) *missile_types;          /* the missile type records, 7 bytes each (its pointer) */
     int *party_x, *party_y;             /* the party position, 16.16 (the cell in the high half) */
     struct party_member *party;         /* the four character records */
     int *res_base_hud;                  /* the first resource of the HUD pictures (INIT) */

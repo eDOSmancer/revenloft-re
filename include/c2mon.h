@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2MON_H
 #define _C2MON_H
+#include "p32.h"
 extern int mon_cannot_see_party(int);
 extern int mon_nearest_hostile_dist(void);
 extern int mon_pick_heading(int,int,int,int);
@@ -17,6 +18,6 @@ extern int mon_respawn_random_cell(int);
 /* 4.H: the monster type table (NPCS.DAT, struct monster_type of records.h; the pointer defined in interact_data.c) */
 struct monster_type;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern struct monster_type *g_monster_types;
+extern P32S(monster_type) g_monster_types;
 #endif
 #endif

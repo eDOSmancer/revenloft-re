@@ -42,12 +42,15 @@ DIRECT = '--backend=direct' in sys.argv[1:]
 CC = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--cc=')), 'gcc')
 CXX = 'clang++' if CC == 'clang' else 'g++'
 SAN = '--sanitize' in sys.argv[1:]
+# lane 5.U: --bits=64 tests the 64-bit build (sdlprog.py --bits=64: build/sdl-direct-64[-clang]); its unit tests are the
+# 32-bit ones (the shared layer's code is the same C)
+B64 = '--bits=64' in sys.argv[1:]
 SANF = ['-fsanitize=address,undefined', '-fsanitize-recover=all', '-fno-omit-frame-pointer'] if SAN else []
 SANG = SANF + ((['-mllvm', '-asan-globals=0'] if CC == 'clang' else ['--param', 'asan-globals=0']) if SAN else [])
 if SAN:      # every finding reported, the run goes on (as -fsanitize-recover=all is meant); no leak report at the exit
     os.environ.setdefault('ASAN_OPTIONS', 'halt_on_error=0:detect_leaks=0')
     os.environ.setdefault('UBSAN_OPTIONS', 'halt_on_error=0')
-BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-clang' if CC == 'clang' else '')
+BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-clang' if CC == 'clang' else '')
 EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', BUILD, 'ravenloft'))
 if os.environ.get('RAVENLOFT_EXE') or BUILD != 'sdl': OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
@@ -127,29 +130,32 @@ MX_NAMES = ['pf_video_set_mode', 'pf_video_set_text_mode', 'pf_video_fill_rect',
             'pf_video_blit_remap', 'pf_video_blit_clip', 'pf_video_blit_shaded_clip', 'pf_video_sprite_remap', 'pf_video_draw_pixel',
             'pf_video_put_pixel', 'pf_video_pixel_address', 'pf_video_page_pixels', 'pf_video_address_pixels']
 
-def vidnat(d, verbose):
+def vidnat(d, verbose, bits64=False):
     """tests/sdl/t_vidnat.c, per program: src/platform/video/vga_modex.c (the game's flags, PF_VIDEO_LINEAR; public names
     renamed mx_*) on the VGA model with its linear storage (src/platform/host/vga.c PF_VGA_LINEAR; its linear services
     renamed mx_* too) against src/platform/native/video.c on display.c, driven with the same random calls; every pixel,
     the picture, the palette, the shown page, the held sections compared after each call, and the map mask / read map
-    scrambled before each mode-X call (lane 5.T)"""
+    scrambled before each mode-X call (lane 5.T).  bits64 (lane 5.U, `make sdl-test BITS=64`): everything -m64, the game's
+    flags and video.c / vga.c with the 64-bit build's (the game's 32-bit long, the slot types)"""
     import hosttest as H, testrun as T
-    h = H.Host(cc=CC); log = []; ok = True
+    h = H.Host(cc=CC, m64=bits64); log = []; ok = True
+    W = '-m64' if bits64 else '-m32'; G64 = ['-DPORT_LONG32', '-DPF_P32_SLOTS'] if bits64 else []
+    os.makedirs(h.root, exist_ok=True)          # a host configuration whose build was never made (lane 5.U: x86_64-clang)
     sh_ = h.dosshim(log)
     if not sh_: print('BUILD-FAIL t_vidnat: dosshim %s' % log[-1:]); return False
     for prog in ('CODE.1', 'CODE.2'):
         k = prog[-1]; dd = os.path.join(d, 'vidnat%s' % k); os.makedirs(dd, exist_ok=True); objs = []
         o = os.path.join(dd, 't_vidnat.o')
-        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-misleading-indentation'] + SANF +
+        p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-misleading-indentation'] + SANF +
                ['-DPROG=%s' % k, '-I', P('src/platform/native'), '-I', P('src/platform/sdl'), '-c', P('tests/sdl/t_vidnat.c'), '-o', o])
         if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
         objs.append(o)
         fn = os.path.join(dd, 'vga_modex.c'); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, 'src/platform/video/vga_modex.c'))
         o = os.path.join(dd, 'vga_modex.o')
-        if not h.cc(h.cflags(prog, True) + SANG + ['-DPF_VIDEO_LINEAR'], fn, o, log): print('BUILD-FAIL t_vidnat: %s' % log[-1:]); return False
+        if not h.cc(h.cflags(prog, True) + SANG + ['-DPF_VIDEO_LINEAR'] + G64, fn, o, log): print('BUILD-FAIL t_vidnat: %s' % log[-1:]); return False
         objs.append(o)
         o = os.path.join(dd, 'vga.o')
-        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w', '-DPF_VGA_LINEAR'] + SANF + ['-c', P('src/platform/host/vga.c'), '-o', o])
+        p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-w', '-DPF_VGA_LINEAR'] + SANF + (['-include', P('tools/port/compat.h'), '-DPORT_LONG32'] if bits64 else []) + ['-c', P('src/platform/host/vga.c'), '-o', o])
         if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
         objs.append(o)
         import csv
@@ -161,14 +167,14 @@ def vidnat(d, verbose):
                 if new in MX_NAMES: cmd += ['--redefine-sym', '%s=mx_%s' % (n, new)]
                 elif new != n: cmd += ['--redefine-sym', '%s=%s' % (n, new)]
             if sh(cmd + [o]).returncode: print('BUILD-FAIL t_vidnat: objcopy'); return False
-        for f, extra in (('src/platform/native/video.c', ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include')]),
+        for f, extra in (('src/platform/native/video.c', ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include')] + G64),
                          ('src/platform/native/display.c', ['-I', P('src/platform/sdl')])):
             o = os.path.join(dd, os.path.basename(f)[:-2] + '.o'); objs.append(o)
-            p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter'] + SANF + extra +
+            p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter'] + SANF + extra +
                    ['-I', P('src/platform/native'), '-c', P(f), '-o', o])
             if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
         exe = os.path.join(dd, 't_vidnat')
-        p = sh([CC, '-m32', '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition'] + SANF)
+        p = sh([CC, W, '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition'] + SANF)
         if p.returncode: print('BUILD-FAIL t_vidnat: %s' % p.stderr.strip()[-800:]); return False
         p = sh([exe], timeout=600)
         out = p.stdout.strip().splitlines()
@@ -665,7 +671,10 @@ def main():
     a = sys.argv[1:]; verbose = '-v' in a
     want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ['--unit', '--e2e']
     t0 = time.time(); res = {}
-    if '--unit' in want: res['unit'] = unit(verbose) & contract(verbose)
+    if '--unit' in want and B64:                # lane 5.U: the 64-bit build's own unit test (t_vidnat at 64 bits); t_sdl and
+        d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)      # the contract are the 32-bit rows'
+        res['unit'] = vidnat(d, verbose, bits64=True)
+    elif '--unit' in want: res['unit'] = unit(verbose) & contract(verbose)
     if '--e2e' in want: res['e2e'] = e2e(verbose)
     if '--rt' in want: res['rt'] = rt(verbose)
     ok = all(res.values())

@@ -54,10 +54,10 @@ void automap_note_remove(struct automap_note *note)
    shows another level's; nothing when a copy is kept already. */
 void automap_notes_stash(void)
 {
-    if (g_automap_saved_notes.data == 0) {
+    if (P32_GET(g_automap_saved_notes.data) == 0) {
         g_automap_saved_notes.size = automap_notes_tail() - g_automap_notes;
-        g_automap_saved_notes.data = eng_mem_alloc(g_automap_saved_notes.size);
-        memmove(g_automap_saved_notes.data, g_automap_notes, g_automap_saved_notes.size);
+        P32_SET(g_automap_saved_notes.data, eng_mem_alloc(g_automap_saved_notes.size));
+        memmove(P32_GET(g_automap_saved_notes.data), g_automap_notes, g_automap_saved_notes.size);
     }
 }
 
@@ -65,8 +65,8 @@ void automap_notes_stash(void)
 void automap_notes_restore(void)
 {
     memset(g_automap_notes, 0, sizeof g_automap_notes);
-    memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
-    eng_mem_free(g_automap_saved_notes.data);
-    g_automap_saved_notes.data = 0;
+    memmove(g_automap_notes, P32_GET(g_automap_saved_notes.data), g_automap_saved_notes.size);
+    eng_mem_free(P32_GET(g_automap_saved_notes.data));
+    P32_SET(g_automap_saved_notes.data, 0);
     g_automap_saved_notes.size = 0;
 }

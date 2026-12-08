@@ -298,7 +298,7 @@ void npc_leave_farewell(int slot)
 {
     int npc;
     for (npc = 0; npc < 10; npc++) {
-        if (strcmp(g_named_npc_table[npc].name, g->party[slot].name) == 0) {
+        if (strcmp(P32_GET(g_named_npc_table[npc].name), g->party[slot].name) == 0) {
             if (!(g->party[slot].status & MEMBER_DEAD)) {
                 g_speech_voice = g_named_npc_table[npc].voice;
                 hud_party_say(slot, g_named_npc_table[npc].say_string);
@@ -359,7 +359,7 @@ int dialogue_choose_member_to_drop(void)
     }
     gfx_page_show_back();
     ui_draw_stone_frame(g_draw_page, 0xf, 0x40, 0x32, 0xc0);
-    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, g_drop_member_prompt, 1);
+    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, P32_GET(g_drop_member_prompt), 1);
     dialogue_draw_party_panel();
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
@@ -550,9 +550,9 @@ void item_count_in_container(short container, short item)
 {
     int k, kind; short *slot;
     if (container == item) { g_piece_count++; return; }
-    if (gw->item_types[container].cls == ITEM_CLASS_CONTAINER) {
-        kind = gw->item_types[container].sub;
-        slot = g_container_types[kind].slots;
+    if (P32_GET(gw->item_types)[container].cls == ITEM_CLASS_CONTAINER) {
+        kind = P32_GET(gw->item_types)[container].sub;
+        slot = P32_GET(g_container_types[kind].slots);
         for (k = 0; k < g_container_types[kind].capacity; slot++, k++)
             if (*slot != -1) item_count_in_container(*slot, item);
     }
@@ -952,7 +952,7 @@ void dialogue_start_encounter(int encounter)
 #undef POS_CENTRE_OF
 
 /* Initialised data of the module. */
-char *g_drop_member_prompt = "You need to drop one of your party members.  Who will it be?";
+P32T(char) g_drop_member_prompt = P32_INIT("You need to drop one of your party members.  Who will it be?");
 unsigned char g_dialogue_in_call = 0;
 int g_dialogue_member_greyed[4] = { 0 };
 int g_dialogue_script_base = 0;
@@ -969,16 +969,16 @@ unsigned char g_dialogue_done = 0;
 unsigned char g_dialogue_abort = 0;
 unsigned char g_dialogue_menu_active = 0;
 struct named_npc g_named_npc_table[10] = {
-    "GLORIANNA", 0x181, 0x43,
-    "VELIKA", 0x231, 0x9e,
-    "MISCHA", 0x171, 0x3d,
-    "VUKO", 0x18b, 0x48,
-    "TATIAN", 0x136, 0x22,
-    "IRMGARDE", 0x198, 0x4f,
-    "ANSHELM", 0x1a2, 0x54,
-    "RYSZARD", 0x23c, 0xa3,
-    "VLADISLAV", 0x20f, 0,
-    "FHALKEN", 0x148, 0x2b
+    P32_INIT("GLORIANNA"), 0x181, 0x43,
+    P32_INIT("VELIKA"), 0x231, 0x9e,
+    P32_INIT("MISCHA"), 0x171, 0x3d,
+    P32_INIT("VUKO"), 0x18b, 0x48,
+    P32_INIT("TATIAN"), 0x136, 0x22,
+    P32_INIT("IRMGARDE"), 0x198, 0x4f,
+    P32_INIT("ANSHELM"), 0x1a2, 0x54,
+    P32_INIT("RYSZARD"), 0x23c, 0xa3,
+    P32_INIT("VLADISLAV"), 0x20f, 0,
+    P32_INIT("FHALKEN"), 0x148, 0x2b
 };
 /* @modular CODE2 */
 /* script_dialogue_op: the rule part of the dialogue script interpreter (lane 4.U3; script_step above reads the opcode

@@ -148,7 +148,7 @@ def build(h, t, prog):
     notes.append('%d C units, %d stubs (%s%s), %d data stubs' % (len(units), len(code), ' '.join(code[:8]), ' ...' if len(code) > 8 else '', len(data)))
     return d, notes
 
-def data_layout(prog, d, objs, script=True, fixtures=(), distances=True):
+def data_layout(prog, d, objs, script=True, fixtures=(), distances=True, native=()):
     """the data of the game's objects in the order of the DOS build's map (build/modular-c/<PROG>/link/CODE.MAP), each
     object (a section of its own: -fdata-sections) with alignment 1, as the original compilers lay data out: no gap the
     original has not.  The sources read across objects in places (STANDIN views such as (&g_move_limit)[axis], whose
@@ -161,10 +161,13 @@ def data_layout(prog, d, objs, script=True, fixtures=(), distances=True):
     follow the object as BYTE() lines with the modular image's values, so that every placed object lies at its map
     offset from the first (5.J: B162's rows past g_encumbrance_limits read 6 bytes off without them).  An object larger
     here than its distance to the next one cannot be kept and is reported (layout.txt); tools/refactor/layoutaudit.py
-    --host checks the executable."""
+    --host checks the executable.
+    native (lane 5.U, the 64-bit SDL build): objects of the refactor (none of the reference image) that hold native
+    pointers there: not placed in the map's order (the bytes of the modular image keep their place); the program's
+    linker script puts them behind the ordered objects, inside the program's data block."""
     writable_rodata(objs)
     mp = T.mapinfo(prog, os.path.join(T.bdir(prog), 'link', 'CODE.MAP'))
-    order = [n for n, (s_, off, z) in sorted(mp.items(), key=lambda x: x[1][1]) if s_ == 2]
+    order = [n for n, (s_, off, z) in sorted(mp.items(), key=lambda x: x[1][1]) if s_ == 2 and n not in native]
     want = set(order); have = set(); bysecs = {}
     size = {}
     def sections(o):

@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1RES_H
 #define _C1RES_H
+#include "p32.h"
 extern void lzss_put_byte(char);
 extern void lzss_unpack(void);
 extern void res_close_files(void);
@@ -37,16 +38,16 @@ extern unsigned char g_lzss_done;
 extern int g_lzss_sprite_index;
 extern int g_lzss_row_len;
 extern int g_lzss_sprite_set;
-extern char*g_lzss_dst;
+extern P32T(char) g_lzss_dst;
 extern int g_lzss_row_fill;
-extern unsigned char*g_lzss_sprite_hdr;
-extern char*g_lzss_row_buf;
+extern P32T(uchar) g_lzss_sprite_hdr;
+extern P32T(char) g_lzss_row_buf;
 extern int g_res_group_count;
-extern void (*g_res_load_hook)(int, int);
+extern P32_FN(g_res_load_hook, void, (int, int), void_int_int);
 extern unsigned char g_rle_left;
-extern unsigned char*g_rle_ptr;
+extern P32T(uchar) g_rle_ptr;
 extern int g_stream_left;
-extern unsigned char*g_stream_ptr;
+extern P32T(uchar) g_stream_ptr;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern volatile unsigned char g_lzss_sprite_mode;
 extern unsigned char g_stream_buf[1024];
@@ -56,7 +57,7 @@ extern void res_sprite_free(void *);
 extern void res_font_free(void **);
 extern void lzss_unpack_start(int, void *, void *, int, unsigned char);
 extern void res_sprite_merge_strips(unsigned char *);
-extern struct res_group *g_res_groups;
+extern P32S(res_group) g_res_groups;
 /* 4.T4: the loaders that take the resource header (struct res_header, records.h), one declaration each */
 struct res_header; struct sprite_set;
 extern void res_read_entry(struct res_header *, int, int, int);

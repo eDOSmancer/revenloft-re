@@ -69,6 +69,6 @@ void chargen_assign_start_equipment(void)
     if (chargen_class_combo(0) == chargen_class_combo(1) && cg->party[0].race == cg->party[1].race) {
         pm = &cg->party[1];
         for (slot = 0; slot < START_PACK_SLOTS; slot++)
-            if (cg->item_types[pm->inv[slot] * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) pm->inv[slot] = -1;
+            if (P32_GET(cg->item_types)[pm->inv[slot] * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) pm->inv[slot] = -1;
     }
 }

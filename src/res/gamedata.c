@@ -28,8 +28,8 @@ void res_load_monster_types(void)
     int handle = pf_file_open_read("NPCS.DAT");
     pf_file_read(&gd->monster_type_count, 4, handle);
     if (gd->monster_type_count) {
-        gw->monster_types = pf_mem_alloc(gd->monster_type_count * 0x45);
-        pf_file_read(gw->monster_types, gd->monster_type_count * 0x45, handle);
+        P32_SET(gw->monster_types, pf_mem_alloc(gd->monster_type_count * 0x45));
+        pf_file_read(P32_GET(gw->monster_types), gd->monster_type_count * 0x45, handle);
         pf_file_close(handle);
     }
 }
@@ -40,8 +40,8 @@ void res_load_fixture_types(int fd)
 {
     pf_file_read(&gd->fixture_type_count, 2, fd);
     if (gd->fixture_type_count) {
-        gw->fixture_types = pf_mem_alloc(gd->fixture_type_count * 7);
-        pf_file_read(gw->fixture_types, gd->fixture_type_count * 7, fd);
+        P32_SET(gw->fixture_types, pf_mem_alloc(gd->fixture_type_count * 7));
+        pf_file_read(P32_GET(gw->fixture_types), gd->fixture_type_count * 7, fd);
     }
 }
 
@@ -52,8 +52,8 @@ void res_load_item_types(void)
     int handle = pf_file_open_read("OBJECTS.DAT");
     pf_file_read(&gd->item_type_count, 4, handle);
     if (gd->item_type_count) {
-        gw->item_types = pf_mem_alloc(gd->item_type_count * 0x41);
-        pf_file_read(gw->item_types, gd->item_type_count * 0x41, handle);
+        P32_SET(gw->item_types, pf_mem_alloc(gd->item_type_count * 0x41));
+        pf_file_read(P32_GET(gw->item_types), gd->item_type_count * 0x41, handle);
         pf_file_close(handle);
     }
 }
@@ -63,8 +63,8 @@ void res_load_missile_types(int fd)
 {
     pf_file_read(&gd->missile_type_count, 2, fd);
     if (gd->missile_type_count) {
-        gw->missile_types = pf_mem_alloc(gd->missile_type_count * 7);
-        pf_file_read(gw->missile_types, gd->missile_type_count * 7, fd);
+        P32_SET(gw->missile_types, pf_mem_alloc(gd->missile_type_count * 7));
+        pf_file_read(P32_GET(gw->missile_types), gd->missile_type_count * 7, fd);
     }
 }
 
@@ -75,14 +75,14 @@ void res_load_sky_sets(int fd)
     short set_count; int k, object_count;
     pf_file_read(&set_count, 2, fd);
     if (set_count) {
-        g_sky_sets = pf_mem_alloc(set_count * 4);
+        P32_SET(g_sky_sets, pf_mem_alloc(set_count * 4));
         for (k = 0; k < set_count; k++) {
             g_sky_tile_base[k] = 0;
             object_count = 0;
             pf_file_read(&g_sky_tile_base[k], 2, fd);
             pf_file_read(&object_count, 2, fd);
-            g_sky_sets[k] = pf_mem_alloc(object_count * 8);
-            pf_file_read(g_sky_sets[k], object_count * 8, fd);
+            P32_GET(g_sky_sets)[k] = pf_mem_alloc(object_count * 8);
+            pf_file_read(P32_GET(g_sky_sets)[k], object_count * 8, fd);
         }
     }
 }

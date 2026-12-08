@@ -28,7 +28,7 @@
 extern void sys_fatal(char *); extern unsigned char g_pagestack_depth;
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *pf_mouse_read_status(void);
 extern int g_res_group_count;
-extern unsigned char g_sys_flags; extern void (*g_res_load_hook)(int, int), (*g_sys_idle_hook)(void);
+extern unsigned char g_sys_flags; extern P32_FN(g_res_load_hook, void, (int, int), void_int_int); extern P32_FN(g_sys_idle_hook, void, (void), void);
 extern int pf_file_open_read(const char *); extern void sys_fatal(char *), pf_file_close(int);
 #pragma pack(1)
 #pragma pack()
@@ -67,8 +67,8 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 
 /* Selects the UI font (resource `font_index` of group 0, locked while in use; the previous one is unlocked), the game
    title shown in the quit prompt and the colour of message boxes. */
-extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern char *g_game_title; extern unsigned char g_msgbox_colour;
-void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); g_game_title = title; g_msgbox_colour = colour; }
+extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern P32T(char) g_game_title; extern unsigned char g_msgbox_colour;
+void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); P32_SET(g_game_title, title); g_msgbox_colour = colour; }
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2ail.h"
@@ -86,27 +86,27 @@ extern int pf_key_pending(void);
 extern void pf_file_close(int);
 #include <string.h>
 #include "records.h"
-extern struct res_group *g_res_groups; extern int g_res_group_count; 
+extern P32S(res_group) g_res_groups; extern int g_res_group_count; 
 void res_open_files(char *name, int group_count);
 extern void pf_file_seek_entry(int, int);
 void res_load(int idx, int grp);
 #include <stdlib.h>
-extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32T(short) g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
-extern unsigned g_dos_error_code; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern int g_ui_font_index; extern P32T(short) g_mouse_state; extern int _argc; extern char **_argv;
 extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_range_y(int, int);
 /* @fragment CODE2:m3e340:75 */
 
-extern int g_ui_font_index; extern char *g_game_title; extern struct res_group *g_res_groups; extern unsigned char g_msgbox_colour;
+extern int g_ui_font_index; extern P32T(char) g_game_title; extern P32S(res_group) g_res_groups; extern unsigned char g_msgbox_colour;
 /* Selects the UI font (resource font_index of group 0, locked while in use; the previous one is unlocked), the game title
    shown in the quit prompt and the colour of message boxes. */
 void ui_set_msgbox_style(char *title, int font_index, char colour)
 {
-    if (g_ui_font_index != -1) { if (g_res_groups->entries[g_ui_font_index].state) g_res_groups->entries[g_ui_font_index].locked = 0; }
+    if (g_ui_font_index != -1) { if (P32_GET(P32_GET(g_res_groups)->entries)[g_ui_font_index].state) P32_GET(P32_GET(g_res_groups)->entries)[g_ui_font_index].locked = 0; }
     g_ui_font_index = font_index;
     res_load(font_index, 0);
-    if (g_res_groups->entries[g_ui_font_index].state) g_res_groups->entries[g_ui_font_index].locked = 1;
-    g_game_title = title;
+    if (P32_GET(P32_GET(g_res_groups)->entries)[g_ui_font_index].state) P32_GET(P32_GET(g_res_groups)->entries)[g_ui_font_index].locked = 1;
+    P32_SET(g_game_title, title);
     g_msgbox_colour = colour;
 }
 /* @modular CODE1 */
@@ -166,12 +166,12 @@ int ui_msgbox(char *msg, int mode)
 /* @modular CODE2 */
 #include "snd.h"
 extern void snd_music_shutdown(void), snd_sfx_shutdown(void), pf_irq_uninstall(void);
-extern int g_snd_music_ready, g_snd_sfx_ready; extern struct res_group *g_res_groups;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern P32S(res_group) g_res_groups;
 #include <string.h>
 extern void app_exit_hook(void);
-extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32T(char) g_game_title;
 extern void app_exit_hook(void);
-extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
+extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32T(char) g_game_title;
  extern void gfx_set_mode(int), app_exit_hook(void);
 extern int g_ui_font_index; extern unsigned char g_sys_flags;
 /* @fragment CODE2:m3e340:80 */

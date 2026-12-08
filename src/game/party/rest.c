@@ -213,13 +213,13 @@ void rest_party(void)
     struct eng_event ev;
     int ask;
     if (rest_blocked()) {
-        strcpy(g_text_buf, g_rest_too_many_monsters);
+        strcpy(g_text_buf, P32_GET(g_rest_too_many_monsters));
         hud_msg_post(g_text_buf);
         hud_msg_draw();
         return;
     }
     rest_begin(&rs);
-    if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ui_confirm_dialogue(g_rest_heal_prompt);
+    if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ui_confirm_dialogue(P32_GET(g_rest_heal_prompt));
     do {
         if (rest_finished(&rs)) break;
         rest_step_time(&rs);
@@ -233,7 +233,7 @@ void rest_party(void)
                 combat_damage_member(rs.member, rs.damage);
                 continue;
             }
-            if (!ui_confirm_dialogue(ask == REST_ASK_POISON ? g_rest_poisoned_prompt : g_rest_diseased_prompt)) {
+            if (!ui_confirm_dialogue(ask == REST_ASK_POISON ? P32_GET(g_rest_poisoned_prompt) : P32_GET(g_rest_diseased_prompt))) {
                 clock_set(g_game_clock);
                 return;
             }
@@ -246,7 +246,7 @@ void rest_party(void)
         hud_draw_party_panels(1);
         if (rs.time_up) {
             while (rest_relearn_next(&rs, &learned)) {
-                sprintf(g_text_buf, g_rest_learned_fmt, g->party[learned.member].name);
+                sprintf(g_text_buf, P32_GET(g_rest_learned_fmt), g->party[learned.member].name);
                 res_string_get(g_text_buf + strlen(g_text_buf), learned.string_id);
                 hud_msg_post(g_text_buf);
                 hud_msg_draw();
@@ -264,8 +264,8 @@ void rest_party(void)
             spellpanel_build_list(pnl->spellpanel_member[1], (unsigned char)g->party[pnl->spellpanel_member[1]].spell_level_shown);
         }
     }
-    if (rs.minute / MINUTES_PER_HOUR) sprintf(g_text_buf, g_rest_hours_fmt, rs.minute / MINUTES_PER_HOUR, rs.minute % MINUTES_PER_HOUR);
-    else sprintf(g_text_buf, g_rest_minutes_fmt, rs.minute % MINUTES_PER_HOUR);
+    if (rs.minute / MINUTES_PER_HOUR) sprintf(g_text_buf, P32_GET(g_rest_hours_fmt), rs.minute / MINUTES_PER_HOUR, rs.minute % MINUTES_PER_HOUR);
+    else sprintf(g_text_buf, P32_GET(g_rest_minutes_fmt), rs.minute % MINUTES_PER_HOUR);
     hud_msg_post(g_text_buf);
     hud_msg_draw();
     clock_set(g_game_clock);

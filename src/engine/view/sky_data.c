@@ -1,6 +1,8 @@
+/* @modular CODE2 */
+#include "p32.h"   /* lane 5.U: the slot declarations below (P32) */
 /* @fragment CODE2:m414b0:1 */
 /* Uninitialised data of this module. */
-struct SKY **g_sky_sets;
+P32SP(SKY) g_sky_sets;
 short g_sky_tile_base[10];
 /* BSS end */
 /* @modular CODE2 */

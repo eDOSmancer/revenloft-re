@@ -98,7 +98,7 @@ void cursor_set_held_item(short item, unsigned char identified)
     pnt->cursor.held_identified = 0;
     pnt->cursor.sprite = pnt->cursor.held_item = item;
     if (item != -1) {
-        pnt->cursor.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+        pnt->cursor.sprite = *(short *)(((char *)P32_GET(gw->item_types)) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
         pnt->cursor.held_identified = identified;
         image = res_get(pnt->cursor.sprite, 1);
         memmove(pnt->item_image, image, CURSOR_IMAGE_SIZE);
@@ -144,7 +144,7 @@ void gfx_page_show_with_item(int page, short item, unsigned char identified)
             pnt->cursor.held_item = item;
             pnt->cursor.sprite = item;
             if (item != -1) {
-                pnt->cursor.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+                pnt->cursor.sprite = *(short *)(((char *)P32_GET(gw->item_types)) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
                 image = res_get(pnt->cursor.sprite, 1);
                 memmove(pnt->item_image, image, CURSOR_IMAGE_SIZE);
             }
@@ -185,7 +185,7 @@ void gfx_page_copy_region_with_item(int page, short item, unsigned char identifi
             pnt->cursor.held_item = item;
             pnt->cursor.sprite = item;
             if (item != -1) {
-                pnt->cursor.sprite = *(short *)(((char *)gw->item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
+                pnt->cursor.sprite = *(short *)(((char *)P32_GET(gw->item_types)) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
                 image = res_get(pnt->cursor.sprite, 1);
                 memmove(pnt->item_image, image, CURSOR_IMAGE_SIZE);
             }

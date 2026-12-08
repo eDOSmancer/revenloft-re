@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2VIEW_H
 #define _C2VIEW_H
+#include "p32.h"
 extern void decal_draw_all(void);
 extern int fixture_type_is_two_layer(int);
 extern void shade_build_fog(int);
@@ -42,7 +43,7 @@ extern int g_plane_row_step;
 extern int g_plane_start_offset;
 extern int g_quad_clip_row_max;
 extern int g_quad_clip_row_min;
-extern char*g_quad_texture;
+extern P32T(char) g_quad_texture;
 extern int g_see_illusions_count;
 extern unsigned char g_shade_level;
 extern int g_sky_last_hour;
@@ -66,7 +67,7 @@ extern void view_project_point(int,int,short*,unsigned short*);
 struct screen_point { int x, y; };   /* a corner of a decal quadrilateral on the screen (view_draw_decal_quad) */
 extern void view_draw_decal_quad(struct screen_point*);
 struct SKY { short id, ang, w, y; };   /* a sky object of a sky set (view_draw_sky) */
-extern struct SKY**g_sky_sets;
+extern P32SP(SKY) g_sky_sets;
 extern short g_sky_tile_base[10];
 /* 4.H: the draw lists, one per page (sprites_data.c; struct draw_entry: records.h) */
 #include "records.h"

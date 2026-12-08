@@ -106,7 +106,7 @@ static void work_done(void) { if (lockstep) work_log(); work_clear(); }
 
 static int run(int prog)
 {
-    char arg[16], name[8], line[64]; char *av[3]; int rc;
+    char arg[24], name[8], line[64]; char *av[3]; int rc;
     snprintf(arg, sizeof arg, "%lu", (unsigned long)block);
     snprintf(name, sizeof name, "code.%d", prog);
     av[0] = name; av[1] = arg; av[2] = 0;
@@ -244,7 +244,13 @@ int main(int argc, char **argv)
     {   /* SIGUSR1 (the machine's interrupt) goes to the game's thread only */
         sigset_t s; sigemptyset(&s); sigaddset(&s, SIGUSR1); pthread_sigmask(SIG_BLOCK, &s, 0);
     }
-    pthread_attr_init(&at); pthread_attr_setstacksize(&at, 16u << 20);
+    pthread_attr_init(&at);
+#if defined(__LP64__)                           /* lane 5.U: the game's stack below 2 GB (prog.c pfm_low_alloc) */
+    { extern void *pfm_low_alloc(size_t n); void *stk = pfm_low_alloc(16u << 20);
+      if (!stk || pthread_attr_setstack(&at, stk, 16u << 20)) { fprintf(stderr, "ravenloft: no stack below 2 GB\n"); return 1; } }
+#else
+    pthread_attr_setstacksize(&at, 16u << 20);
+#endif
     if (pthread_create(&t, &at, game, 0)) { perror("pthread_create"); return 1; }
     pfsdl_loop();
     pthread_join(t, 0);

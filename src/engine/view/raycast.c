@@ -159,7 +159,7 @@ next_col:
     SCR(8)++;
     if ((u32)g_sintab_param1 <= (u32)SCR(8)) return;
     a = ((int *)g_sintab_table_400)[SCR(8)] + SCR(0x20);
-    t = g_sintab_block_b;
+    t = P32_GET(g_sintab_block_b);
     s_hit_see_through = 0;
     s_cast_unused_a = 0;
     if (a < 0) { a += 0xe10; goto q3; }
@@ -280,8 +280,8 @@ void view_cast(void)
     i = 0; n = s_map_cell_count;
     do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
     SCR(0x20) = (long)((u32)gvr->party_facing * 10UL);
-    cam->view_sin = (int)((long *)g_sintab_block_a)[gvr->party_facing];
-    cam->view_cos = (int)((long *)g_sintab_block_a)[gvr->party_facing + 0x5a];
+    cam->view_sin = (int)((long *)P32_GET(g_sintab_block_a))[gvr->party_facing];
+    cam->view_cos = (int)((long *)P32_GET(g_sintab_block_a))[gvr->party_facing + 0x5a];
     d = fixed_mul_trig(cam->view_scale, cam->view_cos);
     cam->ray_origin_y = (int)((u32)gw->party_y - (u32)d);
     SCR(0x18) = (long)((u32)cam->ray_origin_y & 0xffffUL);
@@ -373,12 +373,12 @@ static void draw_run(u32 *slot)
     px = pf_video_page_pixels(vid->draw_page);
     h = *(u32 *)((unsigned char *)(*(int (*)[])&gv->columns) + (u32)SCR(4) * 0x1cUL);
     half = (h & 0xfff8UL) >> 1;
-    sh = gd->shade_table[0];
+    sh = P32_GET(gd->shade_table)[0];
     if (SCR(0xc) < 0x242 || SCR(0xc) > 0x24d) {
         sh = g_view_far_shade;
         if (!((long)half > g_sintab_shade_max)) {
             v = s_run_shade_val & 0xffUL;
-            sh = ((u32)gd->shade_table[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
+            sh = ((u32)P32_GET(gd->shade_table)[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
             if (sh & 0x8000UL) sh &= 0x00ffUL;      /* ah < 0: 0 */
             if (sh & 0x0080UL) sh &= 0xff00UL;      /* al < 0: 0 */
         }
@@ -471,12 +471,12 @@ static void draw_run(u32 *slot)
     dst = VPAGE(vid->draw_page);
     h = *(u32 *)((unsigned char *)(*(int (*)[])&gv->columns) + (u32)SCR(4) * 0x1cUL);
     half = (h & 0xfff8UL) >> 1;
-    sh = gd->shade_table[0];
+    sh = P32_GET(gd->shade_table)[0];
     if (SCR(0xc) < 0x242 || SCR(0xc) > 0x24d) {
         sh = g_view_far_shade;
         if (!((long)half > g_sintab_shade_max)) {
             v = s_run_shade_val & 0xffUL;
-            sh = ((u32)gd->shade_table[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
+            sh = ((u32)P32_GET(gd->shade_table)[half] - (v << 8 | v)) & 0xffffUL;   /* sub ax, bx (bh = bl) */
             if (sh & 0x8000UL) sh &= 0x00ffUL;      /* ah < 0: 0 */
             if (sh & 0x0080UL) sh &= 0xff00UL;      /* al < 0: 0 */
         }
@@ -624,7 +624,7 @@ void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *v
     if ((u32)size >= (u32)g_sintab_tile_count) return;
     v = gv->scale_table[size];
     if (v == 0) return;
-    t = (unsigned short *)((unsigned char *)(*(unsigned char *(*)[])&g->tiles.tile_data)[size] - 0x102);
+    t = (unsigned short *)((unsigned char *)P32_GET(g->tiles.tile_data[size]) - 0x102);
     base = (long)(((u32)v >> 3) + 0x84UL - ((u32)v >> 1));
     sum = 0; k = 0;
     for (;;) {

@@ -82,7 +82,7 @@ int combat_member_attack_roll(int member, struct monster *monster, struct monste
     if (MONSTER_FLAG_WORD(monster) & 8) return 1;
     bonus = 0;
     roll_bonus = 0;
-    if (item != -1) { item_off = item * ITEM_TYPE_SIZE; bonus = (unsigned char)((char *)gw->item_types)[item_off + ITEM_OFS_ENCHANT]; }
+    if (item != -1) { item_off = item * ITEM_TYPE_SIZE; bonus = (unsigned char)((char *)P32_GET(gw->item_types))[item_off + ITEM_OFS_ENCHANT]; }
     if (use_strength) bonus -= party_strength_hit_bonus(member);
     result = party_encumbrance_level(member);
     if (result == 2) bonus++;
@@ -112,7 +112,7 @@ int combat_apply_resistance(int damage, struct monster_type *monster_type, int i
     unsigned immunity = MTYPE_WORD_31(monster_type);
     unsigned weapon_kind; unsigned char *item_rec;
     if (item != -1) {
-        item_rec = ((unsigned char *)gw->item_types) + item * ITEM_TYPE_SIZE;
+        item_rec = ((unsigned char *)P32_GET(gw->item_types)) + item * ITEM_TYPE_SIZE;
         weapon_kind = item_rec[0x2f];
         if (item_rec[0x37]) weapon_kind = 0xb;
     } else weapon_kind = ITEM_CLASS_BLUNT;
@@ -318,7 +318,7 @@ void combat_monster_attack(struct monster *monster, struct monster_type *monster
         spell_effect_expire(blow.target, 6);        /* the target's Stoneskin took the blow: used up (its message) */
         /* fall through: then as a miss */
     case MSTRIKE_MISSED:
-        sprintf(g_text_buf, g_fmt_monster_misses, gw->monster_types[monster->type].name);
+        sprintf(g_text_buf, P32_GET(g_fmt_monster_misses), P32_GET(gw->monster_types)[monster->type].name);
         hud_msg_post(g_text_buf);
         /* fall through: the miss sound */
     case MSTRIKE_NOBODY:
@@ -378,7 +378,7 @@ int combat_pick_target(unsigned member)
 /* @fragment CODE2:m1c704:5 */
 
 extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
-extern char *g_fmt_gains_level; 
+extern P32T(char) g_fmt_gains_level; 
 
 /* Awards `xp` experience points to the party: the amount is divided among the members who can act (rounded), and each member's
    share among its classes (rounded, at least 1 per class). The class level is the first row of g_xp_table whose threshold (in
@@ -413,7 +413,7 @@ void party_award_xp(int xp)
                     if (pm->cls[0] == CLASS_PALADIN) spellbook_init_paladin(member, new_level);
                     else spellbook_init_cleric(member, new_level);
                 }
-                sprintf(g_text_buf, g_fmt_gains_level, pm->name);
+                sprintf(g_text_buf, P32_GET(g_fmt_gains_level), pm->name);
                 hud_msg_post(g_text_buf);
                 advance_gain_level_hp(member, class_slot, new_level);
             }
@@ -496,10 +496,10 @@ int mon_respawn_random_cell(int monster)
         (*(struct monster_view (*)[])&gh->monsters)[monster].col.part.frac = 0x8000;
         (*(struct monster_view (*)[])&gh->monsters)[monster].row.part.whole = row;
         (*(struct monster_view (*)[])&gh->monsters)[monster].cell = cell;
-        (*(struct monster_view (*)[])&gh->monsters)[monster].hp = dice_roll(gw->monster_types[(*(struct monster_view (*)[])&gh->monsters)[monster].type].hit_dice, 6, 0, 0);
+        (*(struct monster_view (*)[])&gh->monsters)[monster].hp = dice_roll(P32_GET(gw->monster_types)[(*(struct monster_view (*)[])&gh->monsters)[monster].type].hit_dice, 6, 0, 0);
         (*(struct monster_view (*)[])&gh->monsters)[monster].b1 = 0;
         (*(struct monster_view (*)[])&gh->monsters)[monster].b6 = 0;
-        (*(struct monster_view (*)[])&gh->monsters)[monster].ai = *(struct monster_ai *)&MTYPE_MONSTER_FLAGS(&gw->monster_types[(*(struct monster_view (*)[])&gh->monsters)[monster].type]);
+        (*(struct monster_view (*)[])&gh->monsters)[monster].ai = *(struct monster_ai *)&MTYPE_MONSTER_FLAGS(&P32_GET(gw->monster_types)[(*(struct monster_view (*)[])&gh->monsters)[monster].type]);
         (*(struct monster_view (*)[])&gh->monsters)[monster].timer = 0;
         return 1;
     }
@@ -544,7 +544,7 @@ void combat_damage_monster(struct monster *monster, struct monster_type *monster
         snd_music_play_fade(gd->level_header.music, 1, 0x9c4);
         break;
     }
-    type_rec = &gw->monster_types[monster->type];
+    type_rec = &P32_GET(gw->monster_types)[monster->type];
     if (type_rec->snd_death) snd_sfx_queue(type_rec->snd_death + gd->snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(gd->snd_base_world, 0xff, 0, 1);
     combat_monster_remove(monster, monster_index);
@@ -593,10 +593,10 @@ int party_attack(int member, int hand, unsigned weapon, int target)
     if (blow.hit) {
         mon = &gh->monsters[blow.monster];
         if (blow.sfx != -1) snd_sfx_queue(gd->snd_base_combat + blow.sfx, 0xff, 0, 0);
-        combat_damage_monster(mon, &gw->monster_types[mon->type], blow.monster, blow.damage, 0);
+        combat_damage_monster(mon, &P32_GET(gw->monster_types)[mon->type], blow.monster, blow.damage, 0);
     } else {
         if (blow.monster != -1) {
-            sprintf(g_text_buf, g_fmt_member_misses, g->party[member].name, gw->monster_types[gh->monsters[blow.monster].type].name);
+            sprintf(g_text_buf, P32_GET(g_fmt_member_misses), g->party[member].name, P32_GET(gw->monster_types)[gh->monsters[blow.monster].type].name);
             hud_msg_post(g_text_buf);
         }
         snd_sfx_queue(gd->snd_base_world + 9, 0xff, 1, 1);

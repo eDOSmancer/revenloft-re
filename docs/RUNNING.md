@@ -25,6 +25,8 @@ and no model of the PC.  Other builds of the same program:
     make sdl-test BACKEND=machine    # (--irq sync or signal)
     make SDL=1 HOSTCC=clang          # build/sdl-direct-clang/ravenloft (make sdl-test HOSTCC=clang)
     make SDL=1 SAN=1                 # build/sdl-san-direct/ravenloft: with AddressSanitizer / UBSan (make sdl-test SAN=1)
+    make SDL=1 BITS=64               # build/sdl-direct-64/ravenloft: a 64-bit program (HOSTCC=clang too; make sdl-test BITS=64);
+                                     # needs the 64-bit SDL3 only - the game keeps its 32-bit data model (docs/refactor/bits64-inventory.md)
 
 ## Start
 

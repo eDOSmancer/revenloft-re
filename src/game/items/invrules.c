@@ -51,7 +51,7 @@ int member_doll_slot_for_item(int member, int held, int y)
 {
     struct party_member *pm = &g->party[member];
     int slot = -1;
-    switch (gw->item_types[held].cls) {
+    switch (P32_GET(gw->item_types)[held].cls) {
     case ITEM_CLASS_HELM: slot = SLOT_HEAD; break;
     case ITEM_CLASS_ARMOUR:
         slot = SLOT_BODY;
@@ -78,14 +78,14 @@ int container_window_accepts(int kind, int held)
 {
     if (held != -1) {
         switch (kind) {
-        case CONTAINER_KIND_BULLETS: if (gw->item_types[held].cls != ITEM_CLASS_BULLET) return 0; break;
-        case CONTAINER_KIND_SCROLLS: if (gw->item_types[held].cls != ITEM_CLASS_SCROLL) return 0; break;
-        case CONTAINER_KIND_KEYS: if (gw->item_types[held].cls != ITEM_CLASS_KEY) return 0; break;
-        case CONTAINER_KIND_ARROWS: if (gw->item_types[held].cls != ITEM_CLASS_ARROW) return 0; break;
+        case CONTAINER_KIND_BULLETS: if (P32_GET(gw->item_types)[held].cls != ITEM_CLASS_BULLET) return 0; break;
+        case CONTAINER_KIND_SCROLLS: if (P32_GET(gw->item_types)[held].cls != ITEM_CLASS_SCROLL) return 0; break;
+        case CONTAINER_KIND_KEYS: if (P32_GET(gw->item_types)[held].cls != ITEM_CLASS_KEY) return 0; break;
+        case CONTAINER_KIND_ARROWS: if (P32_GET(gw->item_types)[held].cls != ITEM_CLASS_ARROW) return 0; break;
         }
     }
-    if (kind >= 2 || held == -1 || gw->item_types[held].grip < 2)
-        if (held == -1 || gw->item_types[held].cls != ITEM_CLASS_CONTAINER || g_container_types[gw->item_types[held].sub].kind != kind) return 1;
+    if (kind >= 2 || held == -1 || P32_GET(gw->item_types)[held].grip < 2)
+        if (held == -1 || P32_GET(gw->item_types)[held].cls != ITEM_CLASS_CONTAINER || g_container_types[P32_GET(gw->item_types)[held].sub].kind != kind) return 1;
     return 0;
 }
 
@@ -96,14 +96,14 @@ int container_window_accepts(int kind, int held)
 int container_exchange_fits(int type, int container_item, int old_item, int held)
 {
     int weight = item_container_weight(type);
-    weight -= gw->item_types[container_item].weight;
+    weight -= P32_GET(gw->item_types)[container_item].weight;
     if (old_item != -1) {
-        if (gw->item_types[old_item].cls == ITEM_CLASS_CONTAINER) weight -= item_container_weight(gw->item_types[old_item].sub);
-        weight -= gw->item_types[old_item].weight;
+        if (P32_GET(gw->item_types)[old_item].cls == ITEM_CLASS_CONTAINER) weight -= item_container_weight(P32_GET(gw->item_types)[old_item].sub);
+        weight -= P32_GET(gw->item_types)[old_item].weight;
     }
     if (held != -1) {
-        if (gw->item_types[held].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(gw->item_types[held].sub);
-        weight += gw->item_types[held].weight;
+        if (P32_GET(gw->item_types)[held].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(P32_GET(gw->item_types)[held].sub);
+        weight += P32_GET(gw->item_types)[held].weight;
     }
     return weight <= g_container_types[type].max_weight * 2;
 }
@@ -111,7 +111,7 @@ int container_exchange_fits(int type, int container_item, int old_item, int held
 /* Puts an item (with its identified flag) into slot `slot` of the container type `type`. */
 void container_slot_store(int type, int slot, int item, int identified)
 {
-    g_container_types[type].slots[slot] = item;
+    P32_GET(g_container_types[type].slots)[slot] = item;
     container_set_slot_identified(type, slot, identified);
 }
 
@@ -130,23 +130,23 @@ int container_put_slot(int type, int item)
     struct container_type *ct = &g_container_types[type];
     if (item != -1) {
         switch (ct->kind) {
-        case CONTAINER_KIND_BULLETS: if (gw->item_types[item].cls != ITEM_CLASS_BULLET) return -1; break;
-        case CONTAINER_KIND_SCROLLS: if (gw->item_types[item].cls != ITEM_CLASS_SCROLL) return -1; break;
-        case CONTAINER_KIND_KEYS: if (gw->item_types[item].cls != ITEM_CLASS_KEY) return -1; break;
-        case CONTAINER_KIND_ARROWS: if (gw->item_types[item].cls != ITEM_CLASS_ARROW) return -1; break;
+        case CONTAINER_KIND_BULLETS: if (P32_GET(gw->item_types)[item].cls != ITEM_CLASS_BULLET) return -1; break;
+        case CONTAINER_KIND_SCROLLS: if (P32_GET(gw->item_types)[item].cls != ITEM_CLASS_SCROLL) return -1; break;
+        case CONTAINER_KIND_KEYS: if (P32_GET(gw->item_types)[item].cls != ITEM_CLASS_KEY) return -1; break;
+        case CONTAINER_KIND_ARROWS: if (P32_GET(gw->item_types)[item].cls != ITEM_CLASS_ARROW) return -1; break;
         }
     }
-    if (ct->kind >= 2 || item == -1 || !gw->item_types[item].grip) {
-        if (item != -1 && gw->item_types[item].cls == ITEM_CLASS_CONTAINER && item != 0x50 && !container_accepts_kind(ct->kind, g_container_types[gw->item_types[item].sub].kind)) return -1;
+    if (ct->kind >= 2 || item == -1 || !P32_GET(gw->item_types)[item].grip) {
+        if (item != -1 && P32_GET(gw->item_types)[item].cls == ITEM_CLASS_CONTAINER && item != 0x50 && !container_accepts_kind(ct->kind, g_container_types[P32_GET(gw->item_types)[item].sub].kind)) return -1;
         if (ct->kind == CONTAINER_KIND_SCROLLS && (item == 0x114 || item == 0x115 || item == 0x128)) return -1;
         for (index = 0; index < ct->capacity; index++)
-            if (ct->slots[index] == -1) break;
+            if (P32_GET(ct->slots)[index] == -1) break;
         if (index == ct->capacity) return -1;
         weight = item_container_weight(type);
-        weight -= gw->item_types[type].weight;
+        weight -= P32_GET(gw->item_types)[type].weight;
         if (item != -1) {
-            if (gw->item_types[item].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(gw->item_types[item].sub);
-            weight += gw->item_types[item].weight;
+            if (P32_GET(gw->item_types)[item].cls == ITEM_CLASS_CONTAINER) weight += item_container_weight(P32_GET(gw->item_types)[item].sub);
+            weight += P32_GET(gw->item_types)[item].weight;
         }
         if (weight > ct->max_weight * 2) return -1;
         return index;

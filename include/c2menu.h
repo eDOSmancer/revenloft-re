@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2MENU_H
 #define _C2MENU_H
+#include "p32.h"
 extern void game_menu(void);
 extern void options_drag_click_speed(void);
 extern void options_drag_distancing(void);
@@ -18,9 +19,9 @@ extern int rest_cast_cure(int,int,int,int,int*,int*,int);
 extern void rest_count_unlearned(int,int*,int*);
 extern void rest_party(void);
 extern int rest_wandering_monster(void);
-extern char*g_game_opt_name;
-extern char*g_max;
-extern char*g_min;
+extern P32T(char) g_game_opt_name;
+extern P32T(char) g_max;
+extern P32T(char) g_min;
 extern unsigned char g_opt_ceiling;
 extern unsigned char g_opt_distancing;
 extern unsigned char g_opt_double_click_speed;
@@ -32,17 +33,17 @@ extern unsigned char g_opt_sound;
 extern unsigned char g_opt_sprite_dither;
 extern unsigned char g_opt_step_movement;
 extern unsigned char g_opt_tail[4];
-extern char*g_options_save_failed;
-extern char*g_quit_prompt;
-extern char*g_rest_diseased_prompt;
+extern P32T(char) g_options_save_failed;
+extern P32T(char) g_quit_prompt;
+extern P32T(char) g_rest_diseased_prompt;
 extern int g_rest_enclosed;
-extern char*g_rest_heal_prompt;
-extern char*g_rest_hours_fmt;
-extern char*g_rest_learned_fmt;
-extern char*g_rest_minutes_fmt;
-extern char*g_rest_poisoned_prompt;
-extern char*g_rest_too_many_monsters;
+extern P32T(char) g_rest_heal_prompt;
+extern P32T(char) g_rest_hours_fmt;
+extern P32T(char) g_rest_learned_fmt;
+extern P32T(char) g_rest_minutes_fmt;
+extern P32T(char) g_rest_poisoned_prompt;
+extern P32T(char) g_rest_too_many_monsters;
 /* 4.T3b: the labels of the game menu and the options screen (menu_data.c) */
-extern char *g_menu_entries[8];
-extern char *g_option_labels[10];
+extern P32T(char) g_menu_entries[8];
+extern P32T(char) g_option_labels[10];
 #endif

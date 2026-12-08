@@ -1435,6 +1435,10 @@ compilers' output and do not apply to it; they stay as they are for the configur
 Row 2, native with the fake backend, is one since lane 5.C (6.6 "Status: 5.C"): `make HOST=1` (both programs, gcc -m32;
 `HOSTCC=clang`), `make test HOST=1` (the suite natively, the same expected files, tests/host-skip.txt), rows `build
 HOST`, `test HOST`.
+Row 3, 64-bit, is one since lane 5.U (6.6 "Status: 5.U"): `make SDL=1 BITS=64 [HOSTCC=clang]`, the direct SDL program
+with LP64 code and the game's 32-bit data model kept (pointer storage as 4-byte slots below 2 GB, include/p32.h; the
+saved formats were already serialised field by field); rows `build SDL direct 64`, `layout-audit SDL direct 64`,
+`sdl-test direct 64`, `sdl-rt direct 64` and the same with clang.
 
 A static assertion per file-format record (`sizeof(struct PC) == 0x248`, `sizeof(struct LEV) == 0x2a4`, 22, 10, 0x41,
 0x45, 28, 9, 530, 2049) goes in at phase 1 and stays for ever.
@@ -5000,6 +5004,42 @@ the planar renderers of the view on the linear interface.**
 - *Item 5 (note).*  The engine code in CODE.2's ail.asm would move by splitting the assembler file at the boundary
   with the image kept byte-identical (native-inventory.md section 9, "Result (lane 5.T)").
 - Gate b4 unchanged (the DOS build compiles none of the changed engine texts differently); *Defects:* none registered.
+
+**Status: 5.U (branch `refactor-5u` from refactor-int 413fc473; 2026-12-08): the 64-bit build of the SDL direct program,
+the last step of 5.10 (owner's decision of 2026-11-29).**
+- *Inventory* (docs/refactor/bits64-inventory.md sections 1 - 3, measured by compiling every unit of the direct program
+  `-m32` and `-m64`): `long` 290 lines in 31 files (all 32-bit quantities); pointer / integer casts of different size 13
+  (248 with a 32-bit `long`); implicit pointer / int conversions 0 (phase 4 typed them); data objects holding pointers
+  168 (148 of the original, 20 of the refactor); 25 struct types with 80 pointer members (the state objects game_state,
+  world_state, world_data, chargen_state among them); the record checks container_type, res_header, sintab_masks and
+  the state checks fail under `-m64`; RES_ENTRY_SIZE allocates the 9-byte cache entry by number; heap header, launcher
+  block, machine code as data, assembler: 0 in the direct program; adjacent.txt pairs that read pointer storage (B162,
+  the world_state pairs, B1102 through the state objects); addresses above 4 GB the game would see (heap, stack, argv).
+- *Design* (section 4): the game keeps its 32-bit data model, its code is LP64.  Stored pointers are 4-byte slots
+  holding an address below 2 GB (include/p32.h: P32T(T) / P32S / P32SP / P32_FN declare, P32_GET / P32_SET / P32_ADD /
+  P32_POSTINC / P32_INIT / P32_IDX access - the plain C for the original compilers, Open Watcom 2 and the 32-bit host
+  builds); `long` is 32 bits in the game's objects; the program's memory (heap arena, the game thread's stack, the
+  direct backend's DOS blocks) lies below 2 GB (MAP_32BIT); initialised slots come from the 32-bit compile of the same
+  source; the refactor's own native objects lie behind the ordered data.  So the layout, the bytes the out-of-bounds
+  defects read and the saved files are those of the 32-bit builds, and the layout audit applies unchanged.  Widening
+  (native pointers, 64-bit layouts) was measured and not chosen: it moves the bytes behind 168 objects and 25 types,
+  gives 157 new audit candidates to review, and breaks B162 / B1102's targets for good.
+- *Implementation* (section 5): about 1300 lines in 117 files converted mechanically; the DOS objects unchanged (gate
+  b / b4: CODE1 397 / CODE2 722 equivalent, 0 different); sdlprog.py --bits=64 with a storage check (every data object
+  of the original the same size in both compiles: 0 / 0 not converted); layoutaudit.py --bits64.  Found by running:
+  three pointer objects defined by assembler data (g_quad_texture, s_sprite_scaler_table, s_sprite_column_ptr), and
+  B1120's index -1 in an unsigned (item_is_weapon: the 32-bit wrap; P32_IDX).
+- *Tests* (gcc and clang, 64-bit): the e2e lock-step scenarios 10 of 10 and chars against the same fake runs and
+  expected files (CHARS, the save slots, WORK, SAVE.DAT byte for byte), the real-time tests, the layout audit (703
+  objects at their DOS map distances, 35 adjacent pairs).  New gate rows `build SDL direct 64`, `layout-audit SDL direct
+  64`, `sdl-test direct 64`, `sdl-rt direct 64` and the clang four; gates-quick builds and audits the gcc one.
+- *Merge of 5.V:* the 64-bit rows pass its 11 scenarios (every program run compared with the DOS runs of the
+  original, slsave1 / slload1 included), gcc and clang.
+- *Merge of 5.T:* video.c per program with the game's widths; t_vidnat runs at 64 bits too (`sdl-test direct 64` =
+  unit + e2e) and found struct pfn_display's `start` read as 4 bytes by video.c and 8 by display.c (now `unsigned`).
+- *Left:* t_sdl.c and the backend contract (t_contract.c) run 32-bit only; no 64-bit sanitizer build;
+  wraps and assembler-defined pointers no test reaches would show only at run time (p32_fault or a crash).  No defect
+  registered (B1120 found again).
 
 **Status: 5.V (branch `refactor-5v` from refactor-int e0b9fd6f; 2026-12-08): the original under DOSBox-X as the
 reference of every SDL lock-step scenario; a save to a numbered slot; the engine code out of ail.asm.**

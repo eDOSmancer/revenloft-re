@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2ENG_H
 #define _C2ENG_H
+#include "p32.h"
 extern void app_exit_hook(void);
 extern void clock_set(int);
 extern void clock_state_pop(void);
@@ -82,7 +83,7 @@ extern unsigned char g_cursor_shown_count[2];
 #endif
 extern int g_draw_page;
 extern unsigned g_frame_mark_tick;
-extern char*g_game_title;
+extern P32T(char) g_game_title;
 extern short g_menu_request;
 extern short g_mouse_pointer_mode;
 extern int g_mouse_saved_col;
@@ -105,18 +106,18 @@ extern unsigned char g_pagestack_depth;
 extern int g_palette_set;
 extern int g_sky_last_facing;
 extern unsigned char g_sys_flags;
-extern void(*g_sys_idle_hook)(void);
+extern P32_FN(g_sys_idle_hook, void, (void), void);
 extern unsigned char g_sys_quit_prompt_busy;
 extern int g_turn_accum;
 extern unsigned char g_ui_colour_map[256];
 extern int g_ui_font_index;
 extern int g_ui_saved_panel_left;
 extern int g_ui_saved_panel_right;
-extern void*g_ui_saved_strips[10];
+extern P32T(void) g_ui_saved_strips[10];
 extern unsigned char g_view_fog_limit;
 extern int g_view_overlay_mode;
 extern unsigned char g_view_scratch_c6f4[60];
-extern void*g_view_side_image;
+extern P32T(void) g_view_side_image;
 extern int g_view_subcell_col;
 extern int g_view_subcell_row;
 extern short g_view_zone_active;
@@ -173,7 +174,7 @@ extern void input_post_quit(void);
 extern void input_post_space(void);
 /* 4.H: the configuration block (sys_data.c; records.h; also in snd.h) */
 struct game_config;
-extern struct game_config *g_cfg;
+extern P32S(game_config) g_cfg;
 /* 4.V2: the waits of src/engine/core/wait.c (moved from the platform by 4.M1) */
 extern void mouse_wait_click_or_key(void);
 extern void mouse_wait_release(void);

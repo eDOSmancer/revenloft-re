@@ -42,7 +42,7 @@ extern int g_draw_page, g_speech_voice; extern short g_move_panel_active, g_view
 #include "records.h"
 #include "chars.h"
 #include <string.h>
- extern char *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick;
+ extern P32T(char) g_msg_poison; extern P32T(char) g_msg_disease; extern int g_msg_expire_tick;
 #include "world.h"
 #include "world.h"
 #include "world.h"
@@ -58,7 +58,7 @@ void view_render_scene(void), view_render_finish(void);
 #include "world.h"
 
 
-  extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern void *g_view_side_image;
+  extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky; extern P32T(void) g_view_side_image;
 /* world_step_and_render: src/game/world/frame.c (lane 4.M1) */
 /* @modular CODE2 */
 #include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
@@ -90,7 +90,7 @@ void view_render_scene(void)
         else view_fill_ceiling(g_view_scene.level->ceiling_tex);
     } else if (g_opt_ceiling) {
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(g_view_scene.level->scenery_right + *g_view_scene.res_base_textures, 4);
+            P32_SET(g_view_side_image, res_get(g_view_scene.level->scenery_right + *g_view_scene.res_base_textures, 4));
             g_plane_direction = 1;
             g_plane_row_step = 0x50;
             g_plane_start_offset = 0x148;
@@ -102,7 +102,7 @@ void view_render_scene(void)
     if (g_opt_floors) {
         g_plane_row_count = 0x100 - (b + g_plane_row_count);
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(g_view_scene.level->scenery_left + *g_view_scene.res_base_textures, 4);
+            P32_SET(g_view_side_image, res_get(g_view_scene.level->scenery_left + *g_view_scene.res_base_textures, 4));
             g_plane_direction = -1;
             g_plane_row_step = -0x50;
             g_plane_start_offset = 0x50f8;

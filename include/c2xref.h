@@ -9,6 +9,7 @@
 #ifndef _C2XREF_H
 #define _C2XREF_H
 
+#include "p32.h"
 /* src/res/x86/lzss.asm (CODE.1 a1db80, CODE.2 a476f0) */
 extern void lzss_unpack(void);
 extern unsigned short stream_get_byte(void);
@@ -30,7 +31,7 @@ extern void cine_copy_planar_picture(int page);
 extern void cine_apply_column_delta(int page);
 extern void cine_unpack_rle_frame(int page);
 extern void view_draw_compass(void);
-extern unsigned char *g_cine_buf;
+extern P32T(uchar) g_cine_buf;
 extern int g_cine_pos;
 extern char g_text_buf[];                          /* the type of c2eng.h */
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
@@ -89,8 +90,8 @@ struct screen_point;
 extern void view_draw_decal_quad(struct screen_point *quad);   /* the type of c2view.h */
 extern void view_build_plane_table(void);
 extern void view_draw_textured_plane(void);
-extern char *g_quad_texture;                       /* the types of c2view.h / c2eng.h */
-extern void *g_view_side_image;
+extern P32T(char) g_quad_texture;                       /* the types of c2view.h / c2eng.h */
+extern P32T(void) g_view_side_image;
 extern int g_quad_clip_row_min, g_quad_clip_row_max, g_view_subcell_row, g_view_subcell_col;
 extern int g_plane_row_step, g_plane_start_offset, g_plane_direction, g_plane_row_count;
 extern signed char g_view_row_shade[];             /* 128 bytes; g_view_row_shade_rev (128) lies in front of it */
@@ -117,7 +118,7 @@ extern int g_ray_aux_x, g_ray_aux_y, g_ray_max_depth;
 #endif
 extern int g_see_illusions_count;
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
-extern unsigned short *g_shade_table;   /* c2world.h */
+extern P32T(ushort) g_shade_table;   /* c2world.h */
 #endif
 extern struct sintab_masks g_sintab_block_a_part;   /* 4.T4: records.h */
 extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
@@ -132,7 +133,7 @@ extern int s_sprite_row_offset, s_sprite_run_len, s_sprite_run_col;
 extern unsigned char s_scaler_saved_bytes[];        /* 128 */
 extern unsigned short s_scaler_saved_words[];       /* 128 */
 extern unsigned char s_run_mask_first, s_run_mask_mid, s_run_mask_last;
-extern unsigned char *s_sprite_scaler_table, *s_sprite_column_ptr;
+extern P32T(uchar) s_sprite_scaler_table; extern P32T(uchar) s_sprite_column_ptr;
 extern unsigned long s_sprite_shade_word;
 
 /* step 4.C1: the mouse driver callback of the mouse part of src/engine/gfx/x86/misc.asm (CODE.2 a373e7); its C

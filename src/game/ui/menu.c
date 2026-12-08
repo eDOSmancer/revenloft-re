@@ -1,7 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2lib.h"
-extern void *g_ui_saved_strips[10];
+extern P32T(void) g_ui_saved_strips[10];
 extern char g_save_path[160];
 extern char g_save_name_edit[80];
 #include "codes.h"
@@ -113,10 +113,10 @@ void spellbook_palette_dim(int palette_res)
 
 /* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file (res_options_write);
    shows an error message box (g_options_save_failed) when the file cannot be reopened for writing. */
-extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
+extern P32T(char) g_game_opt_name; extern P32T(char) g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
-    if (res_options_write(g_game_opt_name, &g_opt_double_click_speed) == -1) ui_msgbox(g_options_save_failed, 0x36);
+    if (res_options_write(P32_GET(g_game_opt_name), &g_opt_double_click_speed) == -1) ui_msgbox(P32_GET(g_options_save_failed), 0x36);
 }
 
 /* Reads the 14 option bytes from GAME.OPT (if the file exists; res_options_read) and applies them: the palette intensity (copied to
@@ -126,8 +126,8 @@ extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern unsigned char g_opt_sound, g_opt_music, g_opt_palette_intensity; extern int g_palette_set;
 void options_load(void)
 {
-    if (res_options_read(g_game_opt_name, &g_opt_double_click_speed)) {
-        g_cfg->brightness = g_opt_palette_intensity;
+    if (res_options_read(P32_GET(g_game_opt_name), &g_opt_double_click_speed)) {
+        P32_GET(g_cfg)->brightness = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
         snd_sfx_set_enabled(g_opt_sound);
@@ -146,7 +146,7 @@ void options_draw(void)
     gfx_set_draw_page(g_draw_page);
     row = 0; label_pos = 0x17; handle_pos = 0xf;
     do {
-        text_draw_at(label_pos, 0xf, g_option_labels[row], 1);
+        text_draw_at(label_pos, 0xf, P32_GET(g_option_labels[row]), 1);
         switch (row) {
         case OPT_CLICK_SPEED: gfx_draw_res(0, handle_pos, g_opt_double_click_speed * 10 + 0x78, gd->res_base_hud + 0x40, 0); break;
         case OPT_FLOORS: gfx_draw_res(g_opt_floors + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0); break;
@@ -169,7 +169,7 @@ void options_draw(void)
    shows the page.  NOTE: the tile drawing calls take (x, y) but the first loop variable named y runs over the
    400 pixel width and x over the 320 pixel height. */
 #include "world.h"
-extern char *g_min, *g_max;
+extern P32T(char) g_min; extern P32T(char) g_max;
 void options_draw_background(void)
 {
     int x, y, row;
@@ -192,14 +192,14 @@ void options_draw_background(void)
     gfx_draw_frame(0xf, 0x78, 0x18, 0x89, 0x3d);
     gfx_draw_frame(0xa5, 0x78, 0x18, 0xaf, 0x3d);
     gfx_draw_frame(0xff, 0x78, 0x18, 0xbb, 0x3d);
-    text_draw_at(0x17, 0x7c, g_min, 1);
-    text_draw_at(0xad, 0x7c, g_min, 1);
-    text_draw_at(0x107, 0x7c, g_min, 1);
-    text_draw_right(0x17, 0xfc, g_max, 1);
-    text_draw_right(0xad, 0x122, g_max, 1);
-    text_draw_right(0x107, 0x12d, g_max, 1);
+    text_draw_at(0x17, 0x7c, P32_GET(g_min), 1);
+    text_draw_at(0xad, 0x7c, P32_GET(g_min), 1);
+    text_draw_at(0x107, 0x7c, P32_GET(g_min), 1);
+    text_draw_right(0x17, 0xfc, P32_GET(g_max), 1);
+    text_draw_right(0xad, 0x122, P32_GET(g_max), 1);
+    text_draw_right(0x107, 0x12d, P32_GET(g_max), 1);
     for (row = 0, x = 0xf; row < 10; row++, x += 0x1e)
-        g_ui_saved_strips[row] = gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff);
+        P32_SET(g_ui_saved_strips[row], gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff));
     options_draw();
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
@@ -219,7 +219,7 @@ void options_drag_click_speed(void)
         g_opt_double_click_speed = value;
         value *= 10;
         gfx_set_draw_page(g_draw_page);
-        gfx_image_blit(0, 0xf, 0x78, g_ui_saved_strips[OPT_CLICK_SPEED]);
+        gfx_image_blit(0, 0xf, 0x78, P32_GET(g_ui_saved_strips[OPT_CLICK_SPEED]));
         gfx_draw_res(1, 0xf, value + 0x78, gd->res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xf, 0x78, 0x19, 0xc8);
     }
@@ -237,10 +237,10 @@ void options_drag_palette(void)
         if (value == g_opt_palette_intensity) continue;
         g_opt_palette_intensity = value;
         gfx_set_draw_page(g_draw_page);
-        gfx_image_blit(0, 0xff, 0x78, g_ui_saved_strips[OPT_PALETTE]);
+        gfx_image_blit(0, 0xff, 0x78, P32_GET(g_ui_saved_strips[OPT_PALETTE]));
         gfx_draw_res(1, 0xff, value * 10 + 0x78, gd->res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
-        g_cfg->brightness = g_opt_palette_intensity;
+        P32_GET(g_cfg)->brightness = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
     }
@@ -262,7 +262,7 @@ void options_drag_distancing(void)
         if (value != g_opt_distancing) {
             g_opt_distancing = value;
             gfx_set_draw_page(g_draw_page);
-            gfx_image_blit(0, 0xa5, 0x78, g_ui_saved_strips[OPT_DISTANCING]);
+            gfx_image_blit(0, 0xa5, 0x78, P32_GET(g_ui_saved_strips[OPT_DISTANCING]));
             gfx_draw_res(1, 0xa5, value + 0x78, gd->res_base_hud + 0x40, 0);
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
@@ -314,7 +314,7 @@ void options_screen(void)
         gfx_page_show_back();
         g_draw_page ^= 1;
     }
-    for (strip = 0; strip < 9; strip++) res_sprite_free(g_ui_saved_strips[strip]);
+    for (strip = 0; strip < 9; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
 }
 /* @modular CODE2 */
 /* @fragment CODE2:m13a78:10 */
@@ -393,7 +393,7 @@ void ui_msg_panel(char *text)
 
 
 extern short g_menu_request; extern unsigned char g_level_save_inhibit, g_frame_recapture;
-extern char *g_restore_failed, *g_save_no_space, *g_quit_prompt;
+extern P32T(char) g_restore_failed; extern P32T(char) g_save_no_space; extern P32T(char) g_quit_prompt;
 void game_menu(void)
 {
     int entry, hover_entry, highlighted, previous_entry, redraw, saved_screen, held_item_saved, held_flag_saved;
@@ -417,7 +417,7 @@ void game_menu(void)
             highlighted = pnt->mouse.y / MENU_ROW_HEIGHT;
             for (entry = 0; entry < 8; entry++) {
                 gfx_draw_res(highlighted == entry, 0, entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
-                text_draw_centred(0x1b, entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[entry], 1);
+                text_draw_centred(0x1b, entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, P32_GET(g_menu_entries[entry]), 1);
             }
             redraw = 0;
             gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
@@ -429,9 +429,9 @@ void game_menu(void)
             highlighted = hover_entry;
             gfx_set_draw_page(g_draw_page);
             gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
-            text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[previous_entry], 1);
+            text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, P32_GET(g_menu_entries[previous_entry]), 1);
             gfx_draw_res(1, 0, hover_entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
-            text_draw_centred(0x1b, hover_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[hover_entry], 1);
+            text_draw_centred(0x1b, hover_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, P32_GET(g_menu_entries[hover_entry]), 1);
             gfx_page_copy_region(g_draw_page, 0, previous_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
             gfx_page_copy_region(g_draw_page, 0, hover_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
         }
@@ -440,9 +440,9 @@ void game_menu(void)
         highlighted = pnt->mouse.y / MENU_ROW_HEIGHT;
         gfx_set_draw_page(g_draw_page);
         gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
-        text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[previous_entry], 1);
+        text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, P32_GET(g_menu_entries[previous_entry]), 1);
         gfx_draw_res(2, 0, highlighted * MENU_ROW_HEIGHT, gd->res_base_hud + 0x49, 0);
-        text_draw_centred(0x1b, highlighted * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[highlighted], 1);
+        text_draw_centred(0x1b, highlighted * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, P32_GET(g_menu_entries[highlighted]), 1);
         gfx_page_copy_region(g_draw_page, 0, previous_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
         gfx_page_copy_region(g_draw_page, 0, highlighted * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
         switch (pnt->mouse.y / MENU_ROW_HEIGHT) {
@@ -489,7 +489,7 @@ void game_menu(void)
             automap_screen(0);
             break;
         case MENU_LOAD:
-            if (save_screen_load() == 1) ui_msg_panel(g_restore_failed);
+            if (save_screen_load() == 1) ui_msg_panel(P32_GET(g_restore_failed));
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
             res_sprite_free(menu_strip);
@@ -500,7 +500,7 @@ void game_menu(void)
             g_level_save_inhibit = 0;
             level_save_work(g_level);
             g_level_save_inhibit = 1;
-            if (save_screen_save() == 1) ui_msg_panel(g_save_no_space);
+            if (save_screen_save() == 1) ui_msg_panel(P32_GET(g_save_no_space));
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
             res_sprite_free(menu_strip);
@@ -508,7 +508,7 @@ void game_menu(void)
             redraw = 1;
             break;
         case MENU_QUIT:
-            if (ui_confirm_dialogue(g_quit_prompt)) {
+            if (ui_confirm_dialogue(P32_GET(g_quit_prompt))) {
                 game_exit(-1);
                 break;
             }

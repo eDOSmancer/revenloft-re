@@ -3,6 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2AMAP_H
 #define _C2AMAP_H
+#include "p32.h"
 extern void automap_build_cells(void);
 extern void automap_centre_on_party(void);
 extern void automap_click(int,int,int);
@@ -58,7 +59,7 @@ extern unsigned char g_automap_print_glyphs[23];
 #endif
 extern short g_automap_saved_fixture_count;
 struct placed_object;
-extern struct placed_object*g_automap_saved_fixtures;   /* 4.H: the fixtures saved with the automap (records.h) */
+extern P32S(placed_object) g_automap_saved_fixtures;   /* 4.H: the fixtures saved with the automap (records.h) */
 extern struct automap_notes g_automap_saved_notes;
 extern unsigned char g_automap_scroll_cmd;
 extern unsigned char g_automap_show_notes;

@@ -44,19 +44,19 @@
 /* @fragment CODE2:m38210:5 */
 extern void pf_file_close(int);
 /* @fragment CODE1:m1b060:6 CODE2:m38210:6 */
-extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
+extern P32T(void) g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 void snd_music_load_timbres(void)
 {
     char msg[256]; char name[32]; int size; int fh;
     strcpy(name, "SAMPLE.AD");
     size = pf_file_size(name);
-    g_snd_timbre_bank = pf_mem_alloc(size);
+    P32_SET(g_snd_timbre_bank, pf_mem_alloc(size));
     fh = pf_file_open_read(name);
     if (fh == -1) {
         sprintf(msg, "Timber file \"%s\" not found\n", name);
         sys_fatal(msg);
     }
-    pf_file_read(g_snd_timbre_bank, size, fh);
+    pf_file_read(P32_GET(g_snd_timbre_bank), size, fh);
     pf_file_close(fh);
     g_snd_timbres_loaded = 1;
 }
@@ -97,7 +97,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 {
     int fd; int k; int j; int i; void *file_image; void *driver_code;
     if (g_snd_music_ready) return;
-    if ((g_snd_seq_buf = pf_dosmem_alloc(SND_SEQ_BUF_SIZE, &g_snd_seq_buf_seg, &g_snd_seq_buf_sel)) == 0) return;
+    if ((P32_SET(g_snd_seq_buf, pf_dosmem_alloc(SND_SEQ_BUF_SIZE, &g_snd_seq_buf_seg, &g_snd_seq_buf_sel))) == 0) return;
     fd = pf_file_open_read(name);
     if (fd == -1) {
         pf_dosmem_free(g_snd_seq_buf_sel);
@@ -138,7 +138,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
     g_snd_state_size = pf_audio_state_table_size(g_snd_music_driver);
     if (g_snd_state_size)
         for (k = 0; k < SND_SONG_SLOTS; k++)
-            if ((g_snd_state_buf[k] = pf_dosmem_alloc(g_snd_state_size, &g_snd_state_buf_seg[k], &g_snd_state_buf_sel[k])) == 0) {
+            if ((P32_SET(g_snd_state_buf[k], pf_dosmem_alloc(g_snd_state_size, &g_snd_state_buf_seg[k], &g_snd_state_buf_sel[k]))) == 0) {
                 if (!g_snd_sfx_ready) pf_audio_shutdown(0);
                 for (j = 0; j < k; j++) pf_dosmem_free(g_snd_state_buf_sel[j]);
                 pf_dosmem_free(g_snd_seq_buf_sel);
@@ -146,16 +146,16 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
             }
     g_snd_timbre_cache_size = pf_audio_timbre_cache_size(g_snd_music_driver);
     if (g_snd_timbre_cache_size) {
-        if ((g_snd_timbre_cache = pf_dosmem_alloc(g_snd_timbre_cache_size, &g_snd_timbre_cache_seg, &g_snd_timbre_cache_sel)) == 0) {
+        if ((P32_SET(g_snd_timbre_cache, pf_dosmem_alloc(g_snd_timbre_cache_size, &g_snd_timbre_cache_seg, &g_snd_timbre_cache_sel))) == 0) {
             if (!g_snd_sfx_ready) pf_audio_shutdown(0);
             for (j = 0; j < SND_SONG_SLOTS; j++) pf_dosmem_free(g_snd_state_buf_sel[i]);
             pf_dosmem_free(g_snd_seq_buf_sel);
             return;
         }
-        pf_audio_define_timbre_cache(g_snd_music_driver, g_snd_timbre_cache, g_snd_timbre_cache_size);
+        pf_audio_define_timbre_cache(g_snd_music_driver, P32_GET(g_snd_timbre_cache), g_snd_timbre_cache_size);
     }
-    g_snd_cfg = g_cfg;
-    if (g_cfg->mode && g_cfg->mode != 3) snd_music_load_timbres();
+    P32_SET(g_snd_cfg, P32_GET(g_cfg));
+    if (P32_GET(g_cfg)->mode && P32_GET(g_cfg)->mode != 3) snd_music_load_timbres();
     g_snd_music_ready = 1;
 }
 /* @fragment CODE2:m38210:11 */
@@ -180,7 +180,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 {
     int fd; int k; int j; int i; void *file_image; void *driver_code;
     if (g_snd_music_ready) return;
-    if ((g_snd_seq_buf = pf_dosmem_alloc(0xc800, &g_snd_seq_buf_seg, &g_snd_seq_buf_sel)) == 0) return;
+    if ((P32_SET(g_snd_seq_buf, pf_dosmem_alloc(0xc800, &g_snd_seq_buf_seg, &g_snd_seq_buf_sel))) == 0) return;
     fd = pf_file_open_read(name);
     if (fd == -1) {
         pf_dosmem_free(g_snd_seq_buf_sel);
@@ -221,7 +221,7 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
     g_snd_state_size = pf_audio_state_table_size(g_snd_music_driver);
     if (g_snd_state_size)
         for (k = 0; k < SND_SONG_SLOTS; k++)
-            if ((g_snd_state_buf[k] = pf_dosmem_alloc(g_snd_state_size, &g_snd_state_buf_seg[k], &g_snd_state_buf_sel[k])) == 0) {
+            if ((P32_SET(g_snd_state_buf[k], pf_dosmem_alloc(g_snd_state_size, &g_snd_state_buf_seg[k], &g_snd_state_buf_sel[k]))) == 0) {
                 if (!g_snd_sfx_ready) pf_audio_shutdown(0);
                 for (j = 0; j < k; j++) pf_dosmem_free(g_snd_state_buf_sel[j]);
                 pf_dosmem_free(g_snd_seq_buf_sel);
@@ -229,24 +229,24 @@ void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
             }
     g_snd_timbre_cache_size = pf_audio_timbre_cache_size(g_snd_music_driver);
     if (g_snd_timbre_cache_size) {
-        if ((g_snd_timbre_cache = pf_dosmem_alloc(g_snd_timbre_cache_size, &g_snd_timbre_cache_seg, &g_snd_timbre_cache_sel)) == 0) {
+        if ((P32_SET(g_snd_timbre_cache, pf_dosmem_alloc(g_snd_timbre_cache_size, &g_snd_timbre_cache_seg, &g_snd_timbre_cache_sel))) == 0) {
             if (!g_snd_sfx_ready) pf_audio_shutdown(0);
             for (j = 0; j < SND_SONG_SLOTS; j++) pf_dosmem_free(g_snd_state_buf_sel[i]);
             pf_dosmem_free(g_snd_seq_buf_sel);
             return;
         }
-        pf_audio_define_timbre_cache(g_snd_music_driver, g_snd_timbre_cache, g_snd_timbre_cache_size);
+        pf_audio_define_timbre_cache(g_snd_music_driver, P32_GET(g_snd_timbre_cache), g_snd_timbre_cache_size);
     }
-    g_snd_cfg = g_cfg;
-    if (g_snd_cfg->mode && g_snd_cfg->mode != 3) snd_music_load_timbres();
+    P32_SET(g_snd_cfg, P32_GET(g_cfg));
+    if (P32_GET(g_snd_cfg)->mode && P32_GET(g_snd_cfg)->mode != 3) snd_music_load_timbres();
     g_snd_music_ready = 1;
 }
 /* @fragment CODE1:m1b060:12 */
 
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
 #pragma aux pf_audio_release_driver modify [eax ebx ecx edx];
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
-void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); pf_audio_release_driver(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { pf_mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern P32T(void) g_snd_timbre_bank;
+void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); pf_audio_release_driver(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { pf_mem_free(P32_GET(g_snd_timbre_bank)); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
 /* @fragment CODE2:m38210:12 */
 
 #include "snd.h"
@@ -255,7 +255,7 @@ void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop()
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
@@ -269,7 +269,7 @@ void snd_music_shutdown(void)
         if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel);
         if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]);
         pf_dosmem_free(g_snd_seq_buf_sel);
-        if (g_snd_timbres_loaded) { pf_mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; }
+        if (g_snd_timbres_loaded) { pf_mem_free(P32_GET(g_snd_timbre_bank)); g_snd_timbres_loaded = 0; }
         g_snd_music_ready = 0;
     }
 }
@@ -277,7 +277,7 @@ void snd_music_shutdown(void)
 
 /* Look up the timbre (bank, patch) in the directory at the start of the timbre bank: 6-byte entries (patch, bank,
    32-bit offset), ended by bank -1. Returns the address of the timbre data, or 0 when it is not in the file. */
-char *snd_music_find_timbre(unsigned short bank, unsigned short patch) { int k; signed char *entry, *directory = g_snd_timbre_bank; for (k = 0; (entry = directory + k * TIMBRE_ENTRY_SIZE)[1] != -1; k++) if (entry[1] == bank && entry[0] == patch) return *(int *)(entry + 2) + (char *)g_snd_timbre_bank; return 0; }
+char *snd_music_find_timbre(unsigned short bank, unsigned short patch) { int k; signed char *entry, *directory = P32_GET(g_snd_timbre_bank); for (k = 0; (entry = directory + k * TIMBRE_ENTRY_SIZE)[1] != -1; k++) if (entry[1] == bank && entry[0] == patch) return *(int *)(entry + 2) + (char *)P32_GET(g_snd_timbre_bank); return 0; }
 /* @fragment CODE2:m38210:13 */
 
 /* Look up the timbre (bank, patch) in the directory at the start of the timbre bank: 6-byte entries (patch, bank,
@@ -285,8 +285,8 @@ char *snd_music_find_timbre(unsigned short bank, unsigned short patch) { int k; 
 char *snd_music_find_timbre(unsigned short bank, unsigned short patch)
 {
     signed char *entry;
-    for (entry = ((signed char *)g_snd_timbre_bank); entry[1] != -1; entry += 6)
-        if (entry[1] == bank && entry[0] == patch) return (char *)((signed char *)g_snd_timbre_bank) + *(int *)(entry + 2);
+    for (entry = ((signed char *)P32_GET(g_snd_timbre_bank)); entry[1] != -1; entry += 6)
+        if (entry[1] == bank && entry[0] == patch) return (char *)((signed char *)P32_GET(g_snd_timbre_bank)) + *(int *)(entry + 2);
     return 0;
 }
 /* @fragment CODE1:m1b060:14 */
@@ -338,7 +338,7 @@ void snd_music_free_block(void *block) { if (g_snd_music_ready && block) pf_mem_
 
 /* Music volume as sent to the driver: the user volume (0..100), scaled to 90% (rounded) when the configured music
    device (config word +0x32) is 3. */
-int snd_music_volume_scaled(void) { int volume; g_snd_cfg = g_cfg; if (g_cfg->mode == 3) volume = (g_snd_music_volume * 0x5a + 0x32) / 100; else volume = g_snd_music_volume; return volume; }
+int snd_music_volume_scaled(void) { int volume; P32_SET(g_snd_cfg, P32_GET(g_cfg)); if (P32_GET(g_cfg)->mode == 3) volume = (g_snd_music_volume * 0x5a + 0x32) / 100; else volume = g_snd_music_volume; return volume; }
 /* @fragment CODE2:m38210:16 */
 
 /* Music volume as sent to the driver: the user volume (0..100), scaled to 90% (rounded) when the configured music
@@ -346,8 +346,8 @@ int snd_music_volume_scaled(void) { int volume; g_snd_cfg = g_cfg; if (g_cfg->mo
 
 int snd_music_volume_scaled(void)
 {
-    g_snd_cfg = g_cfg;
-    if (g_cfg->mode == 3) return (g_snd_music_volume * 0x5a + 0x32) / 100;
+    P32_SET(g_snd_cfg, P32_GET(g_cfg));
+    if (P32_GET(g_cfg)->mode == 3) return (g_snd_music_volume * 0x5a + 0x32) / 100;
     return g_snd_music_volume;
 }
 /* @fragment CODE1:m1b060:17 */
@@ -360,7 +360,7 @@ void snd_music_load_song(int k)
 {
     unsigned short request, bank, patch; char *timbre;
     if (g_snd_music_ready && !g_snd_song_loaded[k]) {
-        g_snd_song_handle[k] = pf_audio_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0);
+        g_snd_song_handle[k] = pf_audio_register_sequence(g_snd_music_driver, P32_GET(g_snd_seq_buf), k, P32_GET(g_snd_state_buf[k]), 0);
         if (g_snd_song_handle[k] != -1) {
             if (g_snd_timbres_loaded) {
                 while ((request = pf_audio_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) {
@@ -384,7 +384,7 @@ void snd_music_load_song(int k)
 {
     unsigned short bank, patch; int request; char *timbre;
     if (g_snd_music_ready && g_snd_song_loaded[k] == 0) {
-        g_snd_song_handle[k] = pf_audio_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0);
+        g_snd_song_handle[k] = pf_audio_register_sequence(g_snd_music_driver, P32_GET(g_snd_seq_buf), k, P32_GET(g_snd_state_buf[k]), 0);
         if (g_snd_song_handle[k] != -1) {
             if (g_snd_timbres_loaded) {
                 while ((request = (unsigned short)pf_audio_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) {
@@ -439,7 +439,7 @@ void snd_music_release_all(void) { int k, status; if (g_snd_music_ready) { for (
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Release every loaded song slot whose sequence is not currently playing (status 0 = free, 2 = done) and mark all
@@ -510,8 +510,8 @@ void snd_music_start(int k)
     g_snd_cur_song = k;
     g_snd_cur_handle = g_snd_song_handle[k];
     if (g_snd_cur_handle == -1 || k == -1) return;
-    g_snd_cfg = g_cfg;
-    if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+    P32_SET(g_snd_cfg, P32_GET(g_cfg));
+    if (P32_GET(g_cfg)->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
     pf_audio_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0);
@@ -545,8 +545,8 @@ void snd_music_start_fade_in(int k, int fade_time)
     pf_audio_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0);
     pf_audio_start_sequence(g_snd_music_driver, g_snd_cur_handle);
     pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
-    g_snd_cfg = g_cfg;
-    if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+    P32_SET(g_snd_cfg, P32_GET(g_cfg));
+    if (P32_GET(g_cfg)->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, fade_time);
 }
@@ -594,15 +594,15 @@ void snd_music_switch(int k, int fade_time)
         snd_music_start_fade_in(k, fade_time);
         return;
     }
-    g_snd_cfg = g_cfg;
-    if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+    P32_SET(g_snd_cfg, P32_GET(g_cfg));
+    if (P32_GET(g_cfg)->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
     pf_audio_resume_sequence(g_snd_music_driver, g_snd_cur_handle);
     if (fade_time) {
         pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
-        g_snd_cfg = g_cfg;
-        if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+        P32_SET(g_snd_cfg, P32_GET(g_cfg));
+        if (P32_GET(g_cfg)->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
         else vol = g_snd_music_volume;
         pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, fade_time);
         return;
@@ -621,9 +621,9 @@ void snd_music_play(int group, int song)
         snd_music_stop();
         snd_music_release_all();
         if (g_snd_cur_group != group) {
-            if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
+            if (P32_GET(g_cfg)->mode == 3 || P32_GET(g_cfg)->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
             else res_data = res_get(group, g_snd_music_res_type);
-            memmove(g_snd_seq_buf, res_data + 1, *res_data);
+            memmove(P32_GET(g_snd_seq_buf), res_data + 1, *res_data);
             g_snd_cur_group = group;
         }
         snd_music_start(song);
@@ -642,9 +642,9 @@ void snd_music_play(int group, int song)
         snd_music_stop();
         snd_music_release_all();
         if (g_snd_cur_group != group) {
-            if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
+            if (P32_GET(g_cfg)->mode == 3 || P32_GET(g_cfg)->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
             else res_data = res_get(group, g_snd_music_res_type);
-            memmove(g_snd_seq_buf, res_data + 1, *res_data);
+            memmove(P32_GET(g_snd_seq_buf), res_data + 1, *res_data);
             g_snd_cur_group = group;
         }
         snd_music_start(song);
@@ -704,7 +704,7 @@ void snd_music_fade_out(int fade_time) { int status; if (g_snd_music_ready && g_
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Fade the current song out over `fade_time` (driver ticks); a song that is not playing is just forgotten. */
@@ -740,8 +740,8 @@ void snd_music_fade_to_song(int k, int fade_time)
 /* @fragment CODE1:m1b060:31 */
 
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
-extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
-void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(g_snd_seq_buf, res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
+extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern P32T(void) g_snd_seq_buf;
+void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (P32_GET(g_cfg)->mode == 3 || P32_GET(g_cfg)->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(P32_GET(g_snd_seq_buf), res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
 /* @fragment CODE2:m38210:31 */
 
 /* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
@@ -752,9 +752,9 @@ void snd_music_play_fade(int group, int song, int fade_time)
         snd_music_stop();
         snd_music_release_all();
         if (g_snd_cur_group != group) {
-            if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
+            if (P32_GET(g_cfg)->mode == 3 || P32_GET(g_cfg)->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
             else res_data = res_get(group, g_snd_music_res_type);
-            memmove(g_snd_seq_buf, res_data + 1, *res_data);
+            memmove(P32_GET(g_snd_seq_buf), res_data + 1, *res_data);
             g_snd_cur_group = group;
         }
         snd_music_start_fade_in(song, fade_time);
@@ -777,7 +777,7 @@ void snd_music_wait_fade(void) { int status; if (g_snd_music_ready && g_snd_cur_
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Wait until the fade-out of the current song has finished (volume 0), then stop it. */
@@ -813,8 +813,8 @@ void snd_music_set_volume(int volume)
     if (g_snd_music_volume == volume) return;
     g_snd_music_volume = volume;
     if (g_snd_music_ready && g_snd_cur_song != -1 && pf_audio_sequence_volume(g_snd_music_driver, g_snd_cur_handle) == 0x64) {
-        g_snd_cfg = g_cfg;
-        if (g_cfg->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
+        P32_SET(g_snd_cfg, P32_GET(g_cfg));
+        if (P32_GET(g_cfg)->mode == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
         else vol = g_snd_music_volume;
         pf_audio_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
     }
@@ -837,7 +837,7 @@ void snd_music_set_tempo(int tempo)
 #pragma aux pf_audio_format_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_play_voc_file modify [eax ebx ecx edx];
 #pragma aux pf_audio_start_digital modify [eax ebx ecx edx];
-extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+extern P32T(void) g_snd_sfx_buf; extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
 void snd_sfx_play(int);
 
 /* Set the music tempo (percent, 100 = as composed); applied to the current song at once. */

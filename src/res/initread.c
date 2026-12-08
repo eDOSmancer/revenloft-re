@@ -48,13 +48,13 @@ void res_text_load(int fd, int index, char *buf)
 /* Reads the item type table of the file `name` (a 4-byte count into *count, then RES_ITEM_TYPE_BYTES bytes per type
    into a block allocated for them, *types).  NOTE (original behaviour): the file is closed only when the count is
    not 0. */
-void res_item_types_load(const char *name, int *count, unsigned char **types)
+void res_item_types_load(const char *name, int *count, P32T(uchar) *types)
 {
     int fd = pf_file_open_read((char *)name);
     pf_file_read(count, 4, fd);
     if (*count) {
-        *types = pf_mem_alloc(*count * RES_ITEM_TYPE_BYTES);
-        pf_file_read(*types, *count * RES_ITEM_TYPE_BYTES, fd);
+        P32_SET(*types, pf_mem_alloc(*count * RES_ITEM_TYPE_BYTES));
+        pf_file_read(P32_GET(*types), *count * RES_ITEM_TYPE_BYTES, fd);
         pf_file_close(fd);
     }
 }
