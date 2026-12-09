@@ -65,12 +65,7 @@ extern void sys_check_disk_space(void);
 extern void pf_critical_error_install(void);
 extern unsigned g_dos_error_code;
 extern unsigned char g_irq_installed;
-extern volatile unsigned char g_kbd_held_count;
-extern volatile unsigned char g_kbd_key;
-extern unsigned char g_kbd_last_move_key;
 extern volatile unsigned char g_kbd_port61;
-extern unsigned char g_kbd_shift;
-extern volatile unsigned char g_kbd_space_flag;
 extern short g_mouse_cb_buttons;
 extern short g_mouse_cb_col;
 extern short g_mouse_cb_row;
@@ -98,8 +93,6 @@ extern P32T(char) g_msg_press_any_key;
 extern volatile int g_ticks;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern char g_cwd_saved[81];
-extern int g_kbd_code_table[89];
-extern unsigned char g_kbd_held_keys[12];
 extern void *pf_mem_alloc(int);
 extern short *pf_mouse_reset(void);
 extern void pf_dos_print(char *);
@@ -124,4 +117,8 @@ extern void pf_video_set_palette(unsigned char *, int, int);
 /* 4.T4: the DOS backend's records, one declaration each (docs/refactor/phase4-lanes.md) */
 extern struct find_t g_dos_find_buf;   /* the search record of pf_find_first / pf_find_next (<dos.h>) */
 extern int pf_file_write(void *, unsigned, int);
+/* lane 5.X: the pointer's column range in pixels (include/pf_input.h): the DOS driver counts x in half pixels */
+#if !defined(PF_MOUSE_PIXELS)
+#define pf_mouse_set_cols(lo, hi) pf_mouse_set_range_x((lo) * 2, (hi) * 2)
+#endif
 #endif

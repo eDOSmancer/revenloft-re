@@ -8,6 +8,7 @@ extern short g_cursor_drawn_x;
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
+#include "pf_input.h"                  /* pf_mouse_set_cols (lane 5.X) */
 #define CURSOR_MAX_X 0x18f /* last x (driver vertical range 0..399) */
 #define CURSOR_MAX_Y 0x13f /* last y (320 columns) */
 #include "pfcodes.h"
@@ -23,11 +24,11 @@ void mouse_install_handler(int event_mask);
 void cursor_get_state(short *out_x, short *out_y, short *out_buttons) { *out_x = g_cursor.x; *out_y = g_cursor.y; *out_buttons = g_cursor.buttons; }
 
 /* Initialises the pointer when a mouse is present: sets the driver ranges (vertical 0..CURSOR_MAX_X,
-   horizontal 0..0x27e), centres the pointer, takes its position from the status record, resets the draw
+   columns 0..0x13f), centres the pointer, takes its position from the status record, resets the draw
    state, copies the cursor image (resource base + 0x2f) into g_cursor, sets the full-screen clip and
    installs the event handler for all events (mask 0xffff). g_cursor.on records whether a mouse exists. */
 extern void pf_mouse_set_range_y(int, int), pf_mouse_set_range_x(int, int), pf_mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *pf_mouse_read_status(void); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
-void cursor_init(void) { short *status; void *image; if (g_cursor.on = pf_mouse_present()) { pf_mouse_set_range_y(0, CURSOR_MAX_X); pf_mouse_set_range_x(0, 0x27e); pf_mouse_set_pos(0xc8, 0xa0); status = pf_mouse_read_status(); g_cursor_drawn_x = g_cursor.x = status[3]; g_cursor_drawn_y = g_cursor.y = status[2]; g_cursor_draw_depth = 0; g_cursor.buttons = 0; g_cursor_drawn_buttons = 0; g_cursor_save.pg = g_vmode_show_page; image = res_get(g_cursor_res_base + 0x2f, 0); memmove(g_cursor.img, image, CURSOR_IMAGE_SIZE); gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y); mouse_install_handler(0xffff); } }
+void cursor_init(void) { short *status; void *image; if (g_cursor.on = pf_mouse_present()) { pf_mouse_set_range_y(0, CURSOR_MAX_X); pf_mouse_set_cols(0, 0x13f); pf_mouse_set_pos(0xc8, 0xa0); status = pf_mouse_read_status(); g_cursor_drawn_x = g_cursor.x = status[3]; g_cursor_drawn_y = g_cursor.y = status[2]; g_cursor_draw_depth = 0; g_cursor.buttons = 0; g_cursor_drawn_buttons = 0; g_cursor_save.pg = g_vmode_show_page; image = res_get(g_cursor_res_base + 0x2f, 0); memmove(g_cursor.img, image, CURSOR_IMAGE_SIZE); gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y); mouse_install_handler(0xffff); } }
 
 /* Removes the cursor from the screen if it is drawn and resets the mouse driver (only with a mouse). */
 extern short g_cursor_draw_depth;

@@ -65,8 +65,6 @@ extern void pf_critical_error_install(void);
 extern void pf_video_set_text_mode(void);
 extern unsigned char g_irq_installed;
 extern volatile unsigned char g_kbd_port61;
-extern unsigned char g_kbd_shift;
-extern unsigned char g_kbd_space_flag;
 extern unsigned char*g_mouse_rm_buf;
 extern unsigned g_mouse_rm_seg;
 extern unsigned short g_mouse_rm_sel;
@@ -74,11 +72,6 @@ extern P32T(short) g_mouse_state;
 extern volatile int g_ticks;
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern char g_cwd[89];
-extern int g_kbd_code_table[89];
-extern volatile unsigned char g_kbd_held_keys[24];
-extern volatile unsigned char g_kbd_held_count;
-extern volatile unsigned char g_kbd_key;
-extern volatile unsigned char g_kbd_last_move_key;
 extern int pf_dosmem_free(int);
 extern int pf_drive_set(int);
 extern int pf_file_read(void *, unsigned, int);
@@ -99,4 +92,8 @@ extern void pf_video_read_rect(unsigned char *, int, int, int, int);
 extern void pf_video_write_rect(unsigned char *, int, int, int, int);
 extern int pf_video_set_mode(int, unsigned char *);
 extern void pf_video_set_palette(unsigned char *, int, int);
+/* lane 5.X: the pointer's column range in pixels (include/pf_input.h): the DOS driver counts x in half pixels */
+#if !defined(PF_MOUSE_PIXELS)
+#define pf_mouse_set_cols(lo, hi) pf_mouse_set_range_x((lo) * 2, (hi) * 2)
+#endif
 #endif

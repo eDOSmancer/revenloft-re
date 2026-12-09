@@ -12,6 +12,7 @@ extern int g_frame_mark_tick;
 #include "c1res.h"
 #include "c1snd.h"
 #include "c1text.h"
+#include "pf_input.h"                  /* pf_mouse_set_cols (lane 5.X) */
 /* System services of the title / character creation program (the CODE.1 copy of the engine module that CODE.2
    has too): the mouse state accessors, picture drawing helpers, the page stack, frame timing and waiting,
    number-to-string, the RESn resource manager (groups of resource files with a table of 9-byte entries; load on
@@ -50,6 +51,7 @@ extern unsigned g_frame_mark_tick;
 #include "c2res.h"
 #include "c2snd.h"
 #include "c2text.h"
+#include "pf_input.h"                  /* pf_mouse_set_cols (lane 5.X) */
 /* System services of the engine: the mouse state accessors, picture drawing helpers, the page stack, frame timing and
    waiting, number-to-string, the RESn resource manager (groups of resource files with a table of 9-byte entries; load
    on demand, lock, evict the least recently used), start-up and shutdown of the devices, the message box, fatal
@@ -76,7 +78,7 @@ extern unsigned g_frame_mark_tick;
 #define SOUND_CFG_SIZE 0x3b             /* bytes read from sound.cfg */
 #define CONFIG_LOADED_FLAG 0x64         /* config bytes set once sound.cfg has been read */
 #define CONFIG_FLAG_66 0x66
-#define MOUSE_X_MAX 0x27e
+#define MOUSE_COL_MAX 0x13f            /* the pointer's last column (lane 5.X: pixel units, include/pf_input.h) */
 #define MOUSE_Y_MAX 0xc7
 #define PAGE_STACK_SIZE 10
 #include <stdlib.h>
@@ -240,7 +242,7 @@ extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, 
 /* Start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts, seeds
    the random generator, finds the configuration block (a block passed by the launcher as a decimal address on the
    command line, else an empty 0x100-byte block; the sound configuration is read from sound.cfg when the launcher
-   gave none), resets the mouse (range 0 .. 0x27e by 0 .. 0xc7), initialises the music and sound-effect drivers
+   gave none), resets the mouse (columns 0 .. 0x13f by rows 0 .. 0xc7), initialises the music and sound-effect drivers
    unless the device code at +8 is 0x71 (none), and opens the resource files res_name0.. (res_count of them) when
    res_name is not 0.
    Configuration words used: +0 .. +6 music io / irq / dma / drq, +8 music device code, +0x0a .. +0x10 sound-effect
@@ -275,7 +277,7 @@ void sys_init(char *res_name, int res_count)
         if (words[10]) snd_sfx_init((char *)(words + 0x12), words[5], words[6], words[7], words[8]);
         snd_music_init((char *)words + 0x16, words[0], words[1], words[2], words[3]);
     }
-    pf_mouse_set_range_x(0, MOUSE_X_MAX);
+    pf_mouse_set_cols(0, MOUSE_COL_MAX);
     pf_mouse_set_range_y(0, MOUSE_Y_MAX);
     if (res_name) res_open_files(res_name, res_count);
 }
@@ -287,7 +289,7 @@ extern void pf_irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, 
 /* Game start-up: sets the screen defaults, installs the critical-error handler and the keyboard / timer interrupts,
    seeds the random generator, finds the configuration block (a block passed by the launcher as a decimal address on the
    command line, else an empty 0x100-byte block; the sound configuration is read from sound.cfg when the launcher
-   gave none), resets the mouse (range 0 .. 0x27e by 0 .. 0xc7), initialises the music and sound-effect drivers unless
+   gave none), resets the mouse (columns 0 .. 0x13f by rows 0 .. 0xc7), initialises the music and sound-effect drivers unless
    the device code at +8 is 0x71 (none), and opens the resource files res_name0.. (res_count of them) when res_name is not 0. */
 void sys_init(char *res_name, int res_count)
 {
@@ -318,7 +320,7 @@ void sys_init(char *res_name, int res_count)
         if (SW(0x14)) snd_sfx_init(config + 0x24, SW(0xa), SW(0xc), SW(0xe), SW(0x10));
         snd_music_init(config + 0x16, SW(0), SW(2), SW(4), SW(6));
     }
-    pf_mouse_set_range_x(0, 0x27e);
+    pf_mouse_set_cols(0, 0x13f);
     pf_mouse_set_range_y(0, 0xc7);
     if (res_name) res_open_files(res_name, res_count);
 }

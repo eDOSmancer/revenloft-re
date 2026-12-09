@@ -5,13 +5,26 @@
    programs include may only hold names that mean one symbol (names.py check); this header declares the portable
    functions made in phase 3.  Present
    wrappers: pf_key_wait, pf_key_peek, pf_key_pending, pf_key_is_down, pf_shift_state, pf_key_take_space,
-   pf_key_clear_held, pf_key_restore_last; pf_mouse_reset, pf_mouse_read_status, pf_mouse_set_pos, pf_mouse_set_range_x /
-   pf_mouse_set_range_y, pf_mouse_query_swift, pf_rm_int33 (mouse_wait_release, mouse_wait_click_or_key: the engine's, c1eng.h /
+   pf_key_clear_held, pf_key_restore_last; pf_mouse_reset, pf_mouse_read_status, pf_mouse_set_pos, pf_mouse_set_cols
+   (below; lane 5.X) / pf_mouse_set_range_y, pf_mouse_query_swift, pf_rm_int33 (mouse_wait_release, mouse_wait_click_or_key: the engine's, c1eng.h /
    c2eng.h). */
 #ifndef PF_INPUT_H
 #define PF_INPUT_H
 
 extern void pf_mouse_get_motion(int *drow, int *dcol);     /* the motion counters since the last read (mouse look) */
+
+/* The pointer's horizontal range in pixel columns, lo .. hi (lane 5.X).  The interface's mouse units are the screen's:
+   pf_mouse_set_pos(row, column), pf_mouse_read_status's row and column, pf_mouse_set_range_y's rows and the event the
+   engine gets (pf_host_mouse: row, column); this is the column range.  The DOS mouse driver counts x in half pixels
+   (0 .. 639 in the 320-pixel modes), so on the DOS backend (and every build that links it or the fake: the original
+   compilers, Open Watcom 2, the host and machine builds) the call is the driver-unit wrapper pf_mouse_set_range_x with
+   both ends doubled - the constants the original passes, the same code: that macro is in c1pf.h / c2pf.h, the
+   per-program headers that declare the wrapper (its name is a symbol of each program).  The direct backend
+   (PF_MOUSE_PIXELS, defined for its game objects by tools/port/sdlprog.py through tools/port/hosttest.py) implements it
+   in src/platform/native/native.c, its one place of the conversion to the driver resolution it emulates. */
+#if defined(PF_MOUSE_PIXELS)
+extern void pf_mouse_set_cols(int lo, int hi);
+#endif
 extern void pf_mouse_install_callback(int event_mask);     /* the driver calls the platform's callback stub, which
                                                               enters pf_mouse_event_callback, for the events in the mask */
 

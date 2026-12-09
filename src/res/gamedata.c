@@ -81,8 +81,8 @@ void res_load_sky_sets(int fd)
             object_count = 0;
             pf_file_read(&g_sky_tile_base[k], 2, fd);
             pf_file_read(&object_count, 2, fd);
-            P32_GET(g_sky_sets)[k] = pf_mem_alloc(object_count * 8);
-            pf_file_read(P32_GET(g_sky_sets)[k], object_count * 8, fd);
+            P32_SET(P32_GET(g_sky_sets)[k], pf_mem_alloc(object_count * 8));   /* a stored pointer (lane 5.X: a slot in 64 bits) */
+            pf_file_read(P32_GET(P32_GET(g_sky_sets)[k]), object_count * 8, fd);
         }
     }
 }

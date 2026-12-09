@@ -178,4 +178,13 @@ extern P32S(game_config) g_cfg;
 /* 4.V2: the waits of src/engine/core/wait.c (moved from the platform by 4.M1) */
 extern void mouse_wait_click_or_key(void);
 extern void mouse_wait_release(void);
+/* lane 5.X: the key state of the engine's input layer (src/engine/input/keystate_data.c, written by kbd_on_key, read by
+   the readers of keyread.c), declared with the engine since lane 5.M moved it there - before, in c2pf.h */
+extern volatile unsigned char g_kbd_held_count;
+extern volatile unsigned char g_kbd_key;
+extern unsigned char g_kbd_last_move_key;
+extern unsigned char g_kbd_shift;
+extern volatile unsigned char g_kbd_space_flag;
+extern int g_kbd_code_table[89];
+extern unsigned char g_kbd_held_keys[12];
 #endif

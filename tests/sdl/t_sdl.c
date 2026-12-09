@@ -15,6 +15,11 @@
 #include "machine.h"
 #include "pfa.h"
 
+#if defined(__LP64__)
+/* lane 5.X: the 64-bit unit test links src/platform/sdl/prog.c for the low arena of the direct backend's blocks; the C
+   start-up globals it sets for a program run, which the program defines (tools/port/host/dosshim.c) */
+int _argc; char **_argv;
+#endif
 static int checks, failed;
 static void check(int ok, const char *what) { checks++; if (!ok) { failed++; printf("FAIL %s\n", what); } }
 static void checkl(long got, long want, const char *what)
@@ -407,6 +412,11 @@ static void t_direct(void)
     /* blocks: zeroed, the extent from an address inside, freed */
     p = pfn_block_alloc(500, &h); check(p != 0, "a block");
     if (p) { checkl(((unsigned char *)p)[499], 0, "zeroed"); checkl((long)pfm_dos_block_size((char *)p + 12), 500, "extent: 500 rounded to 512, less the 12 in front"); }
+#if defined(__LP64__)
+    /* lane 5.X: the 64-bit build keeps the blocks in the low arena (src/platform/sdl/prog.c pfm_low_malloc): the game
+       stores their addresses in 4-byte slots and ints (docs/refactor/bits64-inventory.md section 4) */
+    check(p && (unsigned long)p + 512 < 0x80000000UL, "64-bit: the block below 2 GB");
+#endif
     p = pfn_block_alloc(8, &h2); checkl(pfn_block_free(h2), 0, "freed"); checkl(pfn_block_free(h2), -1, "freed twice: error");
     checkl((long)pfm_dos_block_size(&b), 0, "not in a block: 0");
     /* the delivery mode: sync only; the signal is refused, the safety net does nothing */

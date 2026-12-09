@@ -22,6 +22,11 @@
 #define SPRITE_SET_HEADER_SIZE   8      /* size, count, width, height / 8, flags; data follows */
 #define SPRITE_FLAG_KEY          0x80   /* header byte 7: a key colour byte follows the header */
 #define FONT_WIDTHS_OFFSET       4      /* glyph width table of a font block starts after the sprite set pointer */
+/* the font block's sprite set pointer, its first 4 bytes: a stored pointer (include/p32.h - the plain
+   *(struct sprite_set **)block for the original compilers and the 32-bit builds, a 4-byte slot in the 64-bit build,
+   where a native pointer there overwrote the first widths; lane 5.X); p32.h is included by the user */
+#define FONT_SPRITE_SET(block)          P32_GET(*(P32S(sprite_set) *)(block))
+#define FONT_SET_SPRITE_SET(block, set) P32_SET(*(P32S(sprite_set) *)(block), set)
 #define STREAM_BUFFER_SIZE       0x400  /* the byte stream reads its file in 1 KB blocks */
 
 /* resource numbers relative to g_res_base_hud */

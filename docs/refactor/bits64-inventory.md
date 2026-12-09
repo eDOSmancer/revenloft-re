@@ -196,6 +196,7 @@ Found by running (not visible to the compile-time finders):
 | 15 | pointer objects defined by an assembler object's data (DATA.s, 4 bytes) and declared in C as pointers | 3 (g_quad_texture, s_sprite_scaler_table, s_sprite_column_ptr) | slots |
 | 16 | an address plus an unsigned 32-bit offset that the original lets wrap (an index of -1 in an unsigned: B1120's item_is_weapon(-1)) | 1 | `P32_IDX` (a signed offset in the 64-bit build, the expression itself in 32 bits) |
 | 17 | a data-only unit holding a native object of the refactor (sprops.c g_res_sprite_ops) | 1 | the 64-bit object, slots spliced |
+| 18 | (lane 5.X, by the 64-bit sanitizer build) a pointer stored into a heap block through a cast or a typed pointer to pointer, the block laid out as in DOS: the font block's sprite set (its first 4 bytes, the widths behind: `*(struct sprite_set **)block` in font.c, read as `*(void **)` / `*(char **)` / `*(unsigned short **)` in text.c, automap.c, inventory.c and res_font_free's `void **`) and the elements of g_sky_sets (allocated 4 bytes each, written as native pointers) | 2 kinds, 29 accesses (25 of the font block, 4 of the sky sets) | slots: rescodes.h FONT_SPRITE_SET / FONT_SET_SPRITE_SET; P32SP's elements are slots (p32.h) |
 
 Results (gcc and clang): the storage check 0 / 0, `make layout-audit SDL=1 BITS=64`: 703 objects at their DOS map
 distances, 35 adjacent pairs, PASS; `make sdl-test BITS=64 T=--e2e`: the lock-step scenarios against the same fake
@@ -213,6 +214,28 @@ display.c (now `unsigned`: the same type in the 32-bit builds).
 After the merge of lane 5.V: `make sdl-test BITS=64` passes its 11 scenarios (each program run also against the DOS
 integration runs of the original; slsave1 / slload1), gcc and clang.
 
-Not done: t_sdl.c and the backend contract (t_contract.c) are built 32-bit only (the 64-bit rows run t_vidnat, the
+Not done (lane 5.U): t_sdl.c and the backend contract (t_contract.c) are built 32-bit only (the 64-bit rows run t_vidnat, the
 e2e and the rt tests); a sanitizer build in 64 bits (SAN=1 BITS=64); the classes 15 / 16 are found by running, so a
 wrap or an assembler-defined pointer that no test reaches would show only as a fault (p32_fault, or a crash).
+
+Lane 5.X (docs/REFACTOR.md 6.6 "Status: 5.X"):
+- *t_sdl and the contract at 64 bits.*  `make sdl-test BITS=64` (gcc and clang) builds tests/sdl/t_sdl.c with t_vgalin and
+  t_vidnat -m64 (the direct backend's events.c / display.c, map.c, the sound interface and the audio engine, ymfm, the DOS
+  name layer; src/platform/sdl/prog.c for the low arena of the DOS blocks, whose address below 2 GB is a new check) and the
+  backend contract with its direct variant -m64 (the game's units with the 64-bit build's flags and their 32-bit twins,
+  sdlprog.bits64_twin; native.c / video.c / t_contract.c with the slot types; the refactor's native objects behind the
+  ordered data; a stored pointer not converted fails the row) against the machine variant of the 32-bit build, the reference
+  (the DOS backend has no 64-bit build): CODE.1 186 / CODE.2 191 lines identical, 23 / 26 hand checks.
+- *The 64-bit sanitizer build* `make SDL=1 BITS=64 SAN=1` (build/sdl-san-direct-64; ASan / UBSan recoverable, the game's
+  objects without global redzones, as the 32-bit one) and `make sdl-test BITS=64 SAN=1`: unit, contract and the 11
+  scenarios pass.  Its first run found class 18 (table above): the font block's glyph sprite set stored as an 8-byte
+  pointer into the 4 bytes ahead of the width table (the widths of the characters 0 .. 3 overwritten; no test shows them)
+  and the sky sets' elements written as 8-byte pointers into a block of 4 bytes per set (the block's slack took them).
+  Fixed at the cause: both are slots now (the DOS objects the same but their line records).  sdltest.py san_report lists
+  every report of the scenarios by site and fails the 64-bit row on a misaligned load / store of a pointer type (a
+  native pointer in the DOS layout) or any AddressSanitizer error; run on the first run's reports it names the 15 sites of
+  class 18.  After the fix: 797 reports at 65 sites in the scenarios' 13 runs, none of the two classes; the unit tests
+  none; the contract's direct variant 7 per program (the checked heap's 6-byte header read as an int, B1064's presses
+  looked up behind the code table).  Left as reports (not judged, not skip-listed): the misaligned accesses of the packed
+  DOS records and the views that read past an object, as the 32-bit sanitizer build has them (native-inventory.md
+  section 10).

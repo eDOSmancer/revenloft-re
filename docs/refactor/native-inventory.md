@@ -95,7 +95,7 @@ Programs: 1 = CODE.1, 2 = CODE.2.  Users: the directories under src/ whose objec
 | `pf_mouse_read_status` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
 | `pf_mouse_reset` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
 | `pf_mouse_set_pos` | mouse.c | 1 2 | engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
-| `pf_mouse_set_range_x` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
+| `pf_mouse_set_range_x` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c); lane 5.X: the engine calls pf_mouse_set_cols (pixels), on DOS a macro of this; native.c has pf_mouse_set_cols only |
 | `pf_mouse_set_range_y` | mouse.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mouse.c) |
 | `pf_mouse_is_swift` | mousedrv.c | 1 2 | engine/input | native.c: the DOS file's C again (mousedrv.c) |
 | `pf_mouse_present` | mousedrv.c | 1 2 | engine/core engine/gfx engine/input | native.c: the DOS file's C again (mousedrv.c) |
@@ -297,10 +297,17 @@ library's DOS calls), item 6 (mouse units: kept by decision), item 7, the plane-
 of the resources that the direct video reads as such - not a VGA dependency), the unit tests misc / floor setting the
 Mode X page address themselves (section 9 item 2).  (The engine code inside CODE.2's ail.asm, section 9 item 5: moved
 out by lane 5.W.)
+Lane 5.X (section 9, "Result (lane 5.X)"): item 1's declarations moved (done); item 6 done (the interface's mouse units
+are the screen's); item 3 stays per backend, and the unit tests misc / floor keep their page address - each with the
+reason given there; items 7 and the sprite format as before.
 
 1. The key state machine: done - readers, key state and key events in src/engine/input, the DOS backend keeps the
-   shells and the tick count.  Left: the declarations of the key state are still in c1pf.h / c2pf.h (the platform
-   interface's headers; code-neutral to move), and the names stay pf_key_* (kept: section 3).
+   shells and the tick count.  The declarations of the key state (g_kbd_held_keys, g_kbd_held_count, g_kbd_key,
+   g_kbd_last_move_key, g_kbd_shift, g_kbd_space_flag, g_kbd_code_table) moved by lane 5.X from c1pf.h / c2pf.h to the
+   engine's c1eng.h / c2eng.h (keyread.c, keystate_data.c and hwevent.c include them; every DOS object the same but its
+   line records; their area in names/CODE<n>.csv is engine:input, which decls.py gen maps to c<n>eng.h).  The readers' names stay pf_key_* and their declarations stay in c1pf.h / c2pf.h: they are what the
+   game calls through the interface, and the fake backend of the integration tests defines them in the engine's place
+   (section 3); g_kbd_port61 is the DOS backend's (irq_data.c).
 2. The checked heap: done (src/platform/common/heap.c).  pf_mem_largest and the DOS-memory blocks stay per backend.
 3. The file wrappers: the handle wrappers are shared (src/platform/common/fileio.c); the searches (pf_find_first /
    next / attr, pf_file_size, pf_find_open / more), the drives, the directories and pf_disk_free are the same text in
@@ -326,7 +333,8 @@ out by lane 5.W.)
    the direct backend keeps them; a pixel-based pf_mouse API would change the engine's calls.  Lane 5.T: kept, for the
    reason of section 9 item 3 - the units are converted in one place per direction (map.c, the event entry), and
    pixel units at the interface would change the callers' code in the DOS build (engine code under the phase-4
-   procedure) with no change of behaviour.
+   procedure) with no change of behaviour.  Lane 5.X: done without a change of the DOS build (section 9, "Result
+   (lane 5.X)" item 3) - the one call in driver units, the column range, is pf_mouse_set_cols in pixels.
 7. pf_mouse_event_callback, pf_mouse_present & co. (mousedrv.c) are logic, but CODE.2's callback carries a register
    pragma for the assembler stub (`modify exact [eax gs]`): written again in native.c, not moved.
 
@@ -425,6 +433,9 @@ engine's calls (code of the DOS build: phase-4 procedure for every caller) for n
 is in one place per direction and documented in include/pf_video.h: the window to driver units in
 src/platform/sdl/map.c (pfm_window_to_unit / pfm_unit_to_range), driver units to the engine's pixels in the event
 entry (pf_mouse_event_callback: row = y, column = x >> 1; DOS: mousedrv.c, direct: native.c).
+Lane 5.X: the statement above was true of one call only - pf_mouse_set_pos, pf_mouse_read_status, pf_mouse_set_range_y and
+the event the engine gets already speak rows and columns; the column range (pf_mouse_set_range_x(0, 0x27e)) was the
+driver's.  It is pf_mouse_set_cols(lo, hi) in pixel columns now (section 9, "Result (lane 5.X)" item 3).
 
 **4. vga_modex.c.**  Lane 5.O kept it in src/platform/dos; lane 5.S moved it to src/platform/video (the owner's
 approval of 2026-12-07, below).  It is the DOS implementation's C twin (the cref of vga_modex.asm)
@@ -627,6 +638,54 @@ register, writes a plane or knows the window.
   objects as it assembled the one; the host and SDL programs build these routines from their C references
   (src/engine/view/vmath.c, sprscale.c) and link nothing of src/thirdparty/ail, as before.
 
+**Result (lane 5.X).**  The leftovers of lanes 5.S, 5.T and 5.U (docs/REFACTOR.md 6.6 "Status: 5.X").
+- *The untested paths (5.S, 5.T).*  The scaled sprite's third byte column: a new unit test vsprwide
+  (tests/engine/view/x86/t_vsprw.c; vsprite, its expected file and its records untouched) with one synthetic tile whose
+  source columns are 5, 6 and 7 screen columns wide, so that runs start at every column phase and reach a third byte
+  column (both halves, dither, the edges, occlusion, the top cut, page 1); its expected file from the reference (the
+  original assembler; 25 cases, the masks of 3-byte runs among them), ok in the modular, IMPL=c, planar and linear host
+  configurations.  5.S's survivor is killed in both texts: the planar `dst + 2` -> `dst + 1` (IMPL=c under DOSBox-X and
+  the planar host: vsprwide 24 lines differ) and the linear `dst + 8` -> `dst + 4` (linear host: 24 of 28 lines); vsprite
+  passes both mutants, as lane 5.S found.  The 16-bit row count of video.c's shaded clipped blit: t_vidnat calls both clipped
+  blits with 0x10003 rows after its random sequence (the shaded one draws 3 rows a plane, the plain one 0x10003).
+  Lane 5.T's survivor (`r = shaded ? r & 0xffff : r` -> `r = r`) is killed now in both programs (CODE.1 and CODE.2: 2
+  differences each, pixels and picture of the long shaded blit); the unmutated run: 60003 calls, 0 differences.
+- *Item 3, mouse units.*  Of the interface's mouse calls only one spoke the driver's units: the column range
+  (pf_mouse_set_range_x(0, 0x27e), sys.c twice, cursor.c, mouse.c); positions, the status, the vertical range and the
+  event the engine gets were rows and columns already.  It is pf_mouse_set_cols(0, 0x13f) now, in pixel columns
+  (include/pf_input.h).  For the DOS backend and every build that links it or the fake (the original compilers, Open
+  Watcom 2, the host and machine builds) c1pf.h / c2pf.h define it as pf_mouse_set_range_x((lo) * 2, (hi) * 2): the
+  constants the original passes, so the same code (every DOS object the same but its line records, tools/refactor/
+  objdiff.py; gate b4 CODE1 397 / CODE2 722 equivalent); the macro sits in the per-program headers because the wrapper's
+  name is a symbol of each program (names check).  The direct backend's game objects get PF_MOUSE_PIXELS
+  (tools/port/hosttest.py, with PF_VIDEO_NATIVE) and call native.c's pf_mouse_set_cols, the one place where it meets the
+  driver resolution events.c emulates; native.c has no pf_mouse_set_range_x any more, and sdlprog.py direct_check fails
+  on a game object that references it (`mouse in screen units`).  The contract sets the range through
+  pf_mouse_set_cols on both variants (the same lines).  Behaviour unchanged: the scenarios and the real-time rows.
+- *Item 4, searches, drives, directories.*  Stay per backend.  The text the two share is the call of the C library's DOS
+  functions (_dos_findfirst / _dos_findnext with struct find_t, _dos_setdrive / _dos_getdrive, _dos_getdiskfree with
+  struct diskfree_t, mkdir, chdir); what is behind those calls on the host - drive letters, case, 8.3 names, FCB
+  requests - is already in one place, the DOS-name layer src/platform/host/dosfs.c.  Moving the text to
+  src/platform/common makes every one of those calls an `open` mark (phase4work.scope_of: DOS constructs are `dos`
+  only in src/platform/dos, src/thirdparty/ail and src/platform/video; common is built by the DOS build and scanned),
+  so it raises the exit number; the direct program cannot compile the DOS backend's file instead (direct_check: no object
+  of src/platform/dos); and an interface beneath (a neutral search API) changes the DOS objects: CODE.1's and CODE.2's
+  pf_find_first .. pf_drive_get are the original's functions in their modules, with the search records g_find_record /
+  g_dos_find_buf as the modules' data (B163's neighbour), so a call through another function is another relocation
+  target for gate b4, and the native side would still be the same few lines over other names.
+- *Item 5, the key state's declarations.*  Moved from c1pf.h / c2pf.h to c1eng.h / c2eng.h (section 7 item 1).
+- *Item 6, the unit tests misc / floor.*  Left: an additional test through the interface does not close the gap.  The
+  unit harness runs on the Mode X backends only (DOS under DOSBox-X, the planar and linear host configurations on the
+  VGA model), and there pf_video_page_base (src/platform/dos/vpage.c) returns exactly the address the two tests write,
+  0xa0000 + page * 0x8000 - a test that took it from the interface would hand the routines the same value on every
+  configuration it can run in, and would have to be modular-only (tag phase3 and the reference have no vpage.c).  The
+  value that differs, the direct build's handle (page << 16 plus the view's byte column offsets, turned into pixels by
+  video.c's pf_video_address_pixels), exists only in the direct program, which the unit harness does not build; it is
+  shown by t_vidnat (handle + offset against the mode-X address + offset, pages 0 / 1, random offsets 0 .. 7FFFh) and by the
+  lock-step scenarios' screens (floor, ceiling and compass in every game screen, against the fake runs and the DOS
+  runs).  The test drivers cannot be reused with the page from the interface without changing them (the harness
+  compiles the driver alone as TEST.C, so a second driver cannot include the first), which would stale their records.
+
 ## 10. Not covered
 
 The direct backend has no signal: a stretch without an entry point delays events (section 4).  Only Linux was run
@@ -643,3 +702,8 @@ B1101, B800, B134 again; the views that read neighbours by layout (the 1-based c
 references, g_move_limit) and the misaligned accesses of packed records (the DOS layout); the store hook's cast
 in src/engine/gfx/sprops.c (pf_video_sprite_store_chunky's unsigned parameters through an int-typed pointer: clang's
 function check, phase-4 cast class, open).
+Lane 5.X: the 64-bit build has its sanitizer build too (`make SDL=1 BITS=64 SAN=1`, gate rows `build SDL direct 64 san`,
+`sdl-test direct 64 san`): unit, contract and the 11 scenarios pass; it found two native pointers stored in the DOS
+layout (fixed; docs/refactor/bits64-inventory.md class 18) and otherwise the reports of the 32-bit one (the packed
+records' misaligned accesses, the views that read past an object, the registered defects); the 64-bit row fails on a
+misaligned pointer access or an AddressSanitizer error in the scenarios (sdltest.py san_report).

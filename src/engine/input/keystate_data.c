@@ -18,8 +18,10 @@ unsigned char g_kbd_held_keys[12];
    its initialised data (B1064: a press of 59h..80h is looked up behind it, in what the link put there). */
 /* @modular CODE1 */
 #include "c1pf.h"
+#include "c1eng.h"                     /* the key state's declarations (lane 5.X: with the engine) */
 /* @modular CODE2 */
 #include "c2pf.h"
+#include "c2eng.h"                     /* the key state's declarations (lane 5.X: with the engine) */
 /* @fragment CODE1:m17f50:25 */
 volatile unsigned char g_kbd_last_move_key = 0;
 /* @fragment CODE2:m40700:26 */

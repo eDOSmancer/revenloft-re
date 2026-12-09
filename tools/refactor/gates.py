@@ -109,15 +109,21 @@ GATES = [
     # lane 5.U: the 64-bit build of the direct program (build/sdl-direct-64[-clang]; docs/refactor/bits64-inventory.md):
     # every stored pointer a 4-byte slot (the build fails on one not converted), the layout at the DOS map's distances,
     # t_vidnat at 64 bits (the direct video against the mode-X model), the lock-step scenarios against the fake runs and the
-    # real-time tests (t_sdl and the contract are the 32-bit rows': the shared layer's C is the same)
+    # real-time tests (lane 5.X: t_sdl with t_vgalin / t_vidnat, and the backend contract - the direct variant 64-bit against
+    # the 32-bit machine variant - at 64 bits too); lane 5.X: the 64-bit sanitizer build (ASan / UBSan) and its tests
     ('build SDL direct 64', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64'], False, r'^SDL program|^direct backend|^64-bit CODE'),
     ('layout-audit SDL direct 64', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64'], False, r'^host layout|^native backend'),
-    ('sdl-test direct 64', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64'], False, r'^(?:unit|e2e|sdl tests):?'),
+    ('sdl-test direct 64', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
     ('sdl-rt direct 64', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64'], False, r'^(?:rt|sdl tests):'),
     ('build SDL direct 64 clang', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^SDL program|^direct backend|^64-bit CODE'),
     ('layout-audit SDL direct 64 clang', ['layout-audit', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^host layout|^native backend'),
-    ('sdl-test direct 64 clang', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:unit|e2e|sdl tests):?'),
+    ('sdl-test direct 64 clang', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
     ('sdl-rt direct 64 clang', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'HOSTCC=clang'], False, r'^(?:rt|sdl tests):'),
+    # lane 5.X: the 64-bit build with AddressSanitizer / UBSan (build/sdl-san-direct-64; recoverable, every report listed by
+    # site): its unit tests, contract and lock-step scenarios; no native pointer in the DOS layout and no AddressSanitizer
+    # error in the scenarios (sdltest.py san_report)
+    ('build SDL direct 64 san', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'SAN=1'], False, r'^SDL program|^direct backend|^64-bit CODE'),
+    ('sdl-test direct 64 san', ['sdl-test', 'T=--unit --e2e', 'BACKEND=direct', 'BITS=64', 'SAN=1'], False, r'^(?:unit|e2e|contract|sanitizers|sdl tests):?'),
     # lane 6.B (docs/REFACTOR.md 6.7 "Status: 6.B"): the build without the DOS toolchain - the facts of the DOS build the gcc
     # direct builds used are the committed ones (link/sdl, tools/port/sdlfacts.py), the 64-bit program built from them alone
     # is the normal one but the masked library bytes, and the tests that need neither game data nor the DOS build (the
@@ -153,7 +159,7 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL standalone 64'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64'): return '; '.join(l for l in lines if 'bytes' in l)
     if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):

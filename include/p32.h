@@ -7,7 +7,8 @@
    DOS layout.
      P32T(T)          a stored T *, T one of the names of the list below (char, uchar = unsigned char, short, ushort,
                      int, void)
-     P32S(tag)       a stored struct tag *;  P32SP(tag): a stored struct tag **
+     P32S(tag)       a stored struct tag *;  P32SP(tag): a stored struct tag ** whose elements are stored pointers too
+                     (an array of P32S(tag): each element read with P32_GET, written with P32_SET; lane 5.X)
      P32_FN(name, ret, params, sig)  the declarator of a stored function pointer `ret (*name) params`; sig names the
                      function type in the list (void: void (void); void_int_int: void (int, int))
    In the 64-bit build each slot type is a named union (the same type in every declaration of an object); using it as
@@ -25,7 +26,8 @@ P32_UNION(p32_s_res_group, struct res_group); P32_UNION(p32_s_res_entry, struct 
 P32_UNION(p32_s_game_config, struct game_config); P32_UNION(p32_s_placed_object, struct placed_object);
 P32_UNION(p32_s_LSP, struct LSP); P32_UNION(p32_s_doll_hotspot, struct doll_hotspot);
 P32_UNION(p32_s_monster_type, struct monster_type); P32_UNION(p32_s_item_type, struct item_type);
-P32_UNION(p32_sp_SKY, struct SKY *);
+P32_UNION(p32_s_SKY, struct SKY); P32_UNION(p32_sp_SKY, union p32_s_SKY);   /* lane 5.X: the elements are slots */
+P32_UNION(p32_s_sprite_set, struct sprite_set);    /* lane 5.X: the font block's glyph sprite set (rescodes.h) */
 union __attribute__((packed)) p32_f_void { unsigned int p32_v; void (*p32_t[0])(void); };
 union __attribute__((packed)) p32_f_void_int_int { unsigned int p32_v; void (*p32_t[0])(int, int); };
 #define P32T(T)              union p32_##T
