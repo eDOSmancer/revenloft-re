@@ -3,15 +3,54 @@
 The SDL3 program runs the game - the title and character creation (CODE.1) and the game (CODE.2) - as one native
 program on Linux, from your own copy of the game's files. Nothing of the game is in this repository.
 
+## Drop-in: the program in the game's folder
+
+1. Install the DOS game as usual (or copy an installed game folder from another computer: the names may be in any case).
+   The folder holds `CODE.1`, `CODE.2`, `R.EXE`, `INFO.DAT`, `RES0` ...
+2. Copy `ravenloft` (and, from a release archive, `libSDL3.so.0` beside it) into that folder.
+3. Start `ravenloft` there, with no arguments (a double click, or `./ravenloft`).
+
+The game's CD is found by itself, in this order: `--cd DIR|IMAGE` or `RAVENLOFT_CD`; in the game folder a sub-directory
+holding the CD's files (any name, e.g. `CD`, with `RLOFT` inside), then a CD image (`.iso`, a cue sheet `.cue` or GOG's
+`.ins` with its `.bin` / `.gog`, read in place - nothing is unpacked into the folder); then the drive the installer wrote
+into `INFO.DAT` (Windows: `E:` and every CD-ROM drive) or a mounted CD (`/media`, `/run/media`, `/mnt`, `/cdrom`).
+Without a CD the game starts as the DOS game does with an empty drive (it stops with "Unable to open resource file"
+when its resource files are on the CD); the program says on stderr where it looked.
+
+The game folder is found the same way: `--game DIR`, else the program's own folder, else the current folder, else
+`RAVENLOFT_GAME`.  If none holds the game, the program names the files it looked for and the places.
+
+The game writes its saves (`SAVE00` .. `SAVE10`), `WORK` and `AUTOMAPS` in the folder, byte for byte as the DOS game
+does: the folder stays usable by the DOS game (DOSBox) and the other way round.
+
+Settings: the options below on the command line, or one per line without the dashes in an optional `RAVENLOFT.INI` in
+the game folder (`scale 3`, `fullscreen`, `aspect 4:3`, `opl2`, `no-sound`, `cd CD-IMAGE.ISO`); the command line wins.
+Alt+Enter switches between the window and full screen.  The defaults: a window of twice the game's size that can be
+resized (whole-number steps; `aspect 4:3` for the monitor's picture), music on the emulated OPL3 and the digital effects.
+
 ## What you need
 
 - the installed game directory of the DOS release (the files `RES0` .. `RES8`, `LEVELS.DAT`, `INFO.DAT`, `SAMPLE.AD`,
   `A32*.DLL`, `SAVE00` ...), writable: the game writes its saves, `WORK` and `AUTOMAPS` there, as under DOS;
-- the CD's files (a mounted CD or ISO image, or a copy of its files): the speech and the CD check read them;
+- the CD's files (a mounted CD, a CD image, or a copy of its files): the resource files `RES9` .. `RES12`, the films and
+  the speech are read from it;
 - to build: gcc and g++ with 32-bit support (`gcc -m32`), SDL 3 with its 32-bit library (`pkg-config sdl3`; on
   Arch-based systems the 64-bit package plus `lib32-sdl3`), python3, and the repository's DOS build set up as
   README.md describes (`make reference`, `make IMPL=c`): the program is built from the same objects as the host build
-  and takes the assembler modules' data from the reference image.
+  and takes the assembler modules' data from the reference image.  The 64-bit program builds without that, below.
+
+## Build without the DOS toolchain
+
+    make SDL=1 BITS=64 STANDALONE=1    # build/sdl-direct-64-standalone/ravenloft
+    make ci-test BITS=64 STANDALONE=1  # the tests that need no game data
+
+needs only gcc / g++, python3 and the 64-bit SDL 3 (no Watcom compiler, no DOSBox-X, no game files): what the build
+takes from the DOS build - the object list, the maps' data order, the assembler objects' data, the gap bytes between
+objects - is committed in `link/sdl/` (tools/port/sdlfacts.py).  The program is the one `make SDL=1 BITS=64` builds but
+the bytes of the Watcom C library's variables between the game's objects, which the repository does not hold (they are
+zero; `make sdl-compare`).  After a change of the game's sources, the DOS build's side is brought up to date with
+`make SDL=1 && make SDL=1 BITS=64 && make sdl-facts` (`make sdl-facts-check` fails until then).  The GitHub workflows
+(`.github/workflows/ci.yml` on every push, `release.yml` on a tag `v*`) build it this way.
 
 ## Build
 
@@ -32,8 +71,9 @@ and no model of the PC.  Other builds of the same program:
 
     build/sdl-direct/ravenloft --game /path/to/game --cd /path/to/cd
 
-or with `RAVENLOFT_GAME` and `RAVENLOFT_CD` in the environment. The CD's directory is mounted at the drive letter that
-the game's `INFO.DAT` names (the installer wrote it there).
+or with `RAVENLOFT_GAME` and `RAVENLOFT_CD` in the environment, or with no arguments from the game's folder (above).
+The CD (a directory or an image) is mounted at the drive letter that the game's `INFO.DAT` names (the installer wrote
+it there).
 
 Options:
 
@@ -44,6 +84,9 @@ Options:
 | `--fullscreen` | full screen |
 | `--opl2` | music on an OPL2 (Ad Lib / Sound Blaster) instead of the OPL3 of the Sound Blaster Pro 2 |
 | `--no-sound` | no sound device (as "none" in the DOS set-up) |
+| `--cd DIR\|IMAGE` | the CD's files or its image (default: found, see "Drop-in") |
+| `--no-cd` | no CD, as an empty CD drive |
+| `--game DIR` | the installed game (default: found, see "Drop-in") |
 | `--sound-cfg` | the sound configuration of the game's own `SOUND.CFG` instead of this program's (FM music, Sound Blaster digital effects); music devices other than FM play as FM |
 | `--irq sync` / `--irq signal` | how the timer, keyboard and mouse interrupts reach the game: at the game's next call into the platform (`sync`, the default and the only mode of the direct backend; on the machine build a signal only as a safety net for an interrupt that waited 20 ms) or, on the machine build (`BACKEND=machine`), by a POSIX signal that interrupts it wherever it is (`signal`, Linux); also `RAVENLOFT_IRQ` |
 

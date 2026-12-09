@@ -57,7 +57,8 @@ OUT = os.path.join(ROOT, 'build', 'sdl')
 SDLDIR = 'src/platform/sdl'
 SHARED_C = ['src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/prog.c', 'src/platform/sdl/sdl.c',
             'src/platform/sdl/audio.c', 'src/platform/sdl/pfaudio_core.c', 'src/platform/sdl/script.c', 'src/app/sdl/main.c',
-            'src/platform/host/vga.c', 'src/platform/host/dosfs.c']
+            'src/platform/host/vga.c', 'src/platform/host/dosfs.c',
+            'src/app/sdl/locate.c', 'src/platform/host/isofs.c']     # lane 6.B: the game and its CD found; a CD image read
 AUDIO_C = ['pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c']
 YMFM = ['ymfm_opl.cpp', 'ymfm_adpcm.cpp', 'ymfm_pcm.cpp']
 # lane 5.K: the direct backend (--backend=direct)
@@ -127,13 +128,18 @@ HOOKED = ['pf_ticks', 'pf_input_poll', 'pf_key_pending', 'pf_key_peek', 'pf_key_
 # reported, the run goes on).  The game's objects without ASan's global redzones: their data stays laid out as the DOS
 # map has it (the sources read across objects there, the original's behaviour); heap, stack and UB checks stay on.
 SAN = []
+STANDALONE = []                                 # lane 6.B: --standalone, the DOS build's facts from link/sdl (tools/port/sdlfacts.py)
 def san_flags(cc, game):
     if not SAN: return []
     f = ['-fsanitize=address,undefined', '-fsanitize-recover=all', '-fno-omit-frame-pointer']
     if game: f += ['-mllvm', '-asan-globals=0'] if cc == 'clang' else ['--param', 'asan-globals=0']
     return f
 
+# lane 6.B: the repository's path out of the program (__FILE__ of the shared layer's asserts, the debug information): the
+# same program from every checkout (tools/port/sdlfacts.py compare: a clean clone's standalone build against this one)
+PREFIX_MAP = ['-ffile-prefix-map=%s=.' % ROOT]
 def run(cmd, log, **kw):
+    if os.path.basename(cmd[0]) in ('gcc', 'g++', 'clang', 'clang++') and '-c' in cmd: cmd = cmd[:1] + PREFIX_MAP + cmd[1:]
     if SAN and os.path.basename(cmd[0]) in ('gcc', 'g++', 'clang', 'clang++') and '-c' in cmd: cmd = cmd[:1] + san_flags('clang' if 'clang' in cmd[0] else 'gcc', False) + cmd[1:]
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
     if p.returncode: log.append('%s: %s' % (os.path.basename(cmd[0]), (p.stderr or p.stdout).strip()[-600:]))
@@ -288,7 +294,7 @@ def bits64_twin(h, prog, fn, o, signed, extra, log):
     s32 = os.path.splitext(o)[0] + '.32.s'
     fl = h32.cflags(prog, True, signed) + extra + ['-fdata-sections', '-g0', '-fno-asynchronous-unwind-tables']
     if h.compiler == 'clang': fl = [f for f in fl if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin'] + ['-fno-addrsig']
-    p = subprocess.run([h.compiler] + fl + ['-S', fn, '-o', s32], capture_output=True, text=True, errors='replace')
+    p = subprocess.run([h.compiler] + PREFIX_MAP + fl + ['-S', fn, '-o', s32], capture_output=True, text=True, errors='replace')
     if p.returncode: log.append('%s (32-bit twin): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
     t32 = open(s32, encoding='latin-1').read()
     o32 = os.path.splitext(o)[0] + '.32.o'
@@ -310,7 +316,7 @@ def bits64_twin(h, prog, fn, o, signed, extra, log):
     s64 = os.path.splitext(o)[0] + '.64.s'
     fl64 = h.cflags(prog, True, signed) + extra + ['-fdata-sections'] + B64_GAME
     if h.compiler == 'clang': fl64 = [f for f in fl64 if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin'] + ['-fno-addrsig']
-    p = subprocess.run([h.compiler] + fl64 + ['-S', fn, '-o', s64], capture_output=True, text=True, errors='replace')
+    p = subprocess.run([h.compiler] + PREFIX_MAP + fl64 + ['-S', fn, '-o', s64], capture_output=True, text=True, errors='replace')
     if p.returncode: log.append('%s (64-bit assembly): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
     secs64, order64, glob64 = _sections_s(open(s64, encoding='latin-1').read())
     ren = lambda l: re.sub(r'\.L([A-Za-z_.0-9]+)', r'.L32_\1', l)     # local labels (gcc .LCn, clang .L.str.n)
@@ -437,7 +443,7 @@ def ail_check(prog, objs, srcof, bad):
 
 def shared_objects(h, log, cc):
     d = os.path.join(OUT, 'shared'); os.makedirs(d, exist_ok=True); out = []
-    inc = ['-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'native'), '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-I', os.path.join(ROOT, 'tools', 'port', 'include')] + sdl_cflags()
+    inc = ['-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'native'), '-I', os.path.join(ROOT, 'src', 'platform', 'host'), '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-I', os.path.join(ROOT, 'tools', 'port', 'include')] + sdl_cflags()
     for f in SHARED_C:
         if NATIVE and f == 'src/platform/sdl/machine.c': f = 'src/platform/native/events.c'
         if NATIVE and f == 'src/platform/host/vga.c': f = 'src/platform/native/display.c'    # lane 5.T: no VGA model
@@ -467,14 +473,20 @@ def shared_objects(h, log, cc):
 
 def build(cc='gcc', verbose=False):
     t0 = time.time(); log = []
+    import sdlfacts                             # lane 6.B: the DOS build's facts recorded (or, --standalone, replayed)
+    if STANDALONE: sdlfacts.replay(T, HP); rec = None
+    else:
+        for p in ('CODE.1', 'CODE.2'):
+            if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
+        T.reference.require()
+        rec = sdlfacts.Recorder(T, HP); rec.install()
     h = H.Host(cc=cc, linear=bool(NATIVE), m64=bool(BITS64))   # lane 5.O: the direct build's game objects with PF_VIDEO_LINEAR
     h.native = bool(NATIVE)                     # lane 5.T: and PF_VIDEO_NATIVE (no VGA: include/vram.h)
+    cc1 = h.cc                                  # lane 6.B: no checkout path in the objects (PREFIX_MAP)
+    h.cc = lambda flags, src, obj, log: cc1(PREFIX_MAP + flags, src, obj, log)
     if SAN:                                     # the game's objects and the glue: sanitizer flags without global redzones
         cc0 = h.cc
         h.cc = lambda flags, src, obj, log: cc0(flags + (san_flags(cc, True) if src.endswith('.c') else []), src, obj, log)
-    for p in ('CODE.1', 'CODE.2'):
-        if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
-    T.reference.require()
     if not subprocess.run(['pkg-config', '--exists', 'sdl3']).returncode == 0: raise SystemExit('SDL3 not found (pkg-config sdl3)')
     os.makedirs(OUT, exist_ok=True)
     sh = shared_objects(h, log, cc)
@@ -500,7 +512,8 @@ def build(cc='gcc', verbose=False):
                 print('64-bit %s: %d data objects not converted, %d native objects of the refactor (%s)' % (p, len(STORAGE64.get(p, [])), len(NATIVE64.get(p, ())), ' '.join(sorted(NATIVE64.get(p, ())))))
             if any(STORAGE64.values()): print('SDL program: BUILD-FAIL  pointer storage not converted (include/p32.h)'); return 1
         # the shared layer: the machine's definitions ahead of dosshim's (the first definition wins)
-        lk = ['g++' if cc == 'gcc' else 'clang++', M(), '-no-pie', '-o', exe, rels['CODE.1'], rels['CODE.2']] + main_o + \
+        # lane 6.B: -rpath $ORIGIN - a libSDL3.so.0 beside the program first (the release archive's, tools/ci/package.sh)
+        lk = ['g++' if cc == 'gcc' else 'clang++', M(), '-no-pie', '-Wl,-rpath,$ORIGIN', '-o', exe, rels['CODE.1'], rels['CODE.2']] + main_o + \
              [o for o in shared if o not in main_o] + [dosshim, '-Wl,--allow-multiple-definition'] + (['-fsanitize=address,undefined'] if SAN else []) + ['-L' + x for x in lib32] + ['-lSDL3', '-lm', '-lpthread']
         p_ = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if not p_.returncode: break
@@ -518,8 +531,9 @@ def build(cc='gcc', verbose=False):
         print('SDL program %s: %d code stubs (%s), %d data stubs' % (p, len(extra[p][0]), ' '.join(extra[p][0][:10]), len(extra[p][1])))
     if NATIVE and any(extra[p][0] for p in extra):   # lane 5.T: every function the direct program calls is defined (a stub ends the run)
         print('direct backend: FAIL code stubs %s' % ' '.join(n for p in extra for n in extra[p][0])); return 1
+    if rec: print('SDL program: the DOS build\'s facts it used in %s (tools/port/sdlfacts.py)' % os.path.relpath(rec.save(OUT), ROOT))
     print('SDL program: %s %d bytes (%s %s, SDL3 %s, %s backend%s, %.0f s)' % (os.path.relpath(exe, ROOT), os.path.getsize(exe), cc, M(),
-          subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), 'direct' if NATIVE else 'machine', ', FIX=' + H.fixes.tag(H.FIX) if H.FIX else '', time.time() - t0))
+          subprocess.run(['pkg-config', '--modversion', 'sdl3'], capture_output=True, text=True).stdout.strip(), 'direct' if NATIVE else 'machine', ', FIX=' + H.fixes.tag(H.FIX) if H.FIX else '', time.time() - t0) + (' [standalone: the committed facts link/sdl, no DOS build]' if STANDALONE else ''))
     return 0
 
 if __name__ == '__main__':
@@ -531,6 +545,9 @@ if __name__ == '__main__':
         if not NATIVE: raise SystemExit('--bits=64: the direct backend only')
         BITS64.append(1); OUT += '-64'
     H.FIX[:] = H.fixes.parse(next((x.split('=', 1)[1] for x in a if x.startswith('--fix=')), ''))
+    if '--standalone' in a:                      # lane 6.B: build/sdl-direct[-64]-standalone, no DOS build needed
+        if not NATIVE or '--sanitize' in a: raise SystemExit('--standalone: the direct backend only, no --sanitize')
+        STANDALONE.append(1); OUT += '-standalone'
     if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-clang' if cc == 'clang' else ''))   # lane 5.X: build/sdl-san-direct-64[-clang]
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     OUT += H.fixes.suffix(H.FIX)                 # phase 6: build/sdl-direct-fix

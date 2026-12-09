@@ -25,7 +25,14 @@
      --aspect 4:3    show the 4:3 picture of a VGA monitor (default: square pixels, integer scaling)
      --fullscreen    --opl2 (Ad Lib / Sound Blaster FM instead of OPL3)   --no-sound   --sound-cfg (the game's SOUND.CFG)
    For the tests (tools/port/sdltest.py): --lockstep SCRIPT (src/platform/sdl/script.c), --block OFF:VAL,...
-   (configuration bytes, hex), --only N (one run of CODE.N). */
+   (configuration bytes, hex), --only N (one run of CODE.N).
+   Lane 6.B, the drop-in program (docs/RUNNING.md): with no --game the game directory is the program's own directory,
+   else the current directory, else RAVENLOFT_GAME - the first that holds the installed game (src/app/sdl/locate.c); with
+   no --cd the CD is found (a sub-directory or a CD image in the game directory - src/platform/host/isofs.c reads the
+   image - or the drive / mount point INFO.DAT names); --no-cd runs without one, as the DOS program with an empty drive.
+   An optional RAVENLOFT.INI in the game directory holds options, one per line without the dashes ("scale 3",
+   "fullscreen", "aspect 4:3", "opl2", "no-sound", "sound-cfg", "cd PATH"); the command line wins.  Alt+Enter switches
+   between the window and full screen (src/platform/sdl/sdl.c). */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,7 +43,11 @@
 #include <signal.h>
 #include <sys/stat.h>
 #include <dirent.h>
+#include <errno.h>
+#include <SDL3/SDL.h>
 #include "machine.h"
+#include "locate.h"
+#include "isofs.h"
 
 struct pfm_prog { int (*entry)(int, char **); unsigned char *start, *end, *copy; };
 extern int pfm_prog_run(int prog, struct pfm_prog *p, int argc, char **argv);
@@ -76,7 +87,7 @@ static void sound_block(int opl2)
    FCB delete (int 21h 13h) with drive 0 and eleven '?', chdir ".." - here on the DOS-name layer the game's own calls use
    (src/platform/host/dosfs.c, drive D: the game directory).  In lock step the files are logged first (the tests compare
    what CODE.2 left there, as `file after CODE.1` does for CHARS, which the launcher deletes too). */
-extern int port_chdir(const char *path);
+extern int port_chdir(const char *path), port_mkdir(const char *path), port_unlink(const char *path);
 extern void fcb_delete(const char *fcb);
 static void work_log(void)
 {
@@ -157,11 +168,11 @@ static void *game(void *arg)
                 rc = run(2);
                 work_done();                            /* R.EXE: after every run of CODE.2 */
                 if (rc == 10) rc = run(1);
-                else if (rc == 12) { unlink("CHARS"); rc = 10; }
+                else if (rc == 12) { port_unlink("CHARS"); rc = 10; }
             }
         }
         work_clear();                               /* R.EXE: and at the end, before CHARS goes */
-        if (!only) unlink("CHARS");
+        if (!only) port_unlink("CHARS");
     }
     }
     exit_code = rc;
@@ -188,44 +199,122 @@ static void write_stats(void)
 
 static void usage(void)
 {
-    fprintf(stderr, "usage: ravenloft [--game DIR] [--cd DIR] [--scale N] [--aspect 4:3] [--fullscreen] [--opl2] [--no-sound] [--sound-cfg] [--irq sync|signal]\n"
-                    "  (or RAVENLOFT_GAME / RAVENLOFT_CD in the environment; docs/RUNNING.md)\n");
+    fprintf(stderr, "usage: ravenloft [--game DIR] [--cd DIR|IMAGE] [--no-cd] [--scale N] [--aspect 4:3] [--fullscreen] [--opl2] [--no-sound] [--sound-cfg] [--irq sync|signal]\n"
+                    "  with no --game: the program's directory, the current directory, RAVENLOFT_GAME; with no --cd: found (RAVENLOFT_CD);\n"
+                    "  RAVENLOFT.INI in the game directory: the same options, one per line, without the dashes (docs/RUNNING.md)\n");
     exit(2);
+}
+
+/* lane 6.B: the program's own directory (SDL's base path, without its trailing separator), or 0 */
+static char *exe_dir(void)
+{
+    const char *b = SDL_GetBasePath(); char *d; size_t n;
+    if (!b || !*b) return 0;
+    d = strdup(b); n = strlen(d);
+    while (n > 1 && (d[n - 1] == '/' || d[n - 1] == '\\')) d[--n] = 0;
+    return d;
+}
+
+/* lane 6.B: RAVENLOFT.INI of the game directory (any case): its lines as options ("scale 3" -> --scale 3); returns the
+   number of words put into av (at most max), the words allocated */
+static int ini_options(const char *gamedir, char **av, int max)
+{
+    char p[1100], line[512]; FILE *f; int n = 0;
+    if (!pfl_resolve(gamedir, "RAVENLOFT.INI", p, sizeof p) || !(f = fopen(p, "r"))) return 0;
+    while (fgets(line, sizeof line, f) && n + 2 <= max) {
+        char *k = line, *v, *e;
+        while (*k == ' ' || *k == '\t') k++;
+        if (!*k || *k == '#' || *k == ';' || *k == '\r' || *k == '\n') continue;
+        for (e = k + strlen(k); e > k && (e[-1] == '\r' || e[-1] == '\n' || e[-1] == ' ' || e[-1] == '\t'); ) *--e = 0;
+        for (v = k; *v && *v != ' ' && *v != '\t' && *v != '='; v++) ;
+        if (*v) { *v++ = 0; while (*v == ' ' || *v == '\t' || *v == '=') v++; }
+        av[n] = malloc(strlen(k) + 3); sprintf(av[n++], "--%s", k);
+        if (*v) av[n++] = strdup(v);
+    }
+    fclose(f);
+    return n;
+}
+
+/* the options of the command line (pass 0) and, behind them, of RAVENLOFT.INI (pass 1: what the command line set stays) */
+struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[16]; };
+static void options(struct opts *o, int argc, char **argv, int ini)
+{
+    int k;
+    for (k = ini ? 0 : 1; k < argc; k++) {
+        const char *a = argv[k], *v = k + 1 < argc ? argv[k + 1] : 0;
+#define SET(i, stmt) do { if (!ini || !o->set[i]) { stmt; } o->set[i] = 1; } while (0)
+        if (!strcmp(a, "--game") && v && !ini) SET(0, o->game = argv[++k]);
+        else if (!strcmp(a, "--cd") && v) { k++; SET(1, (o->cd = argv[k], o->cd_ini = ini)); }
+        else if (!strcmp(a, "--scale") && v) { k++; SET(2, o->scale = atoi(argv[k])); }
+        else if (!strcmp(a, "--aspect") && v) { k++; SET(3, o->aspect = !strcmp(argv[k], "4:3")); }
+        else if (!strcmp(a, "--fullscreen")) SET(4, o->fullscreen = 1);
+        else if (!strcmp(a, "--opl2")) SET(5, o->opl2 = 1);
+        else if (!strcmp(a, "--no-sound")) SET(6, o->nosound = 1);
+        else if (!strcmp(a, "--sound-cfg")) SET(7, o->soundcfg = 1);
+        else if (!strcmp(a, "--no-cd")) SET(8, o->nocd = 1);
+        else if (!strcmp(a, "--lockstep") && v && !ini) o->script = argv[++k];
+        else if (!strcmp(a, "--block") && v && !ini) o->blk = argv[++k];
+        else if (!strcmp(a, "--only") && v && !ini) only = atoi(argv[++k]);
+        else if (!strcmp(a, "--irq") && v) { k++; SET(9, o->irq = argv[k]); }
+        else if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a);
+        else usage();
+#undef SET
+    }
+}
+
+/* an absolute path (the CD's is taken before the change into the game directory) */
+static char *absolute(const char *p)
+{
+#if defined(_WIN32)
+    return _fullpath(0, p, 0);
+#else
+    return realpath(p, 0);
+#endif
 }
 
 int main(int argc, char **argv)
 {
-    const char *gamedir = getenv("RAVENLOFT_GAME"), *cd = getenv("RAVENLOFT_CD"), *script = 0, *blk = 0;
-    const char *irq = getenv("RAVENLOFT_IRQ");
-    int k, scale = 2, aspect = 0, fullscreen = 0, opl2 = 0, nosound = 0, soundcfg = 0; pthread_t t; pthread_attr_t at;
-    for (k = 1; k < argc; k++) {
-        const char *a = argv[k], *v = k + 1 < argc ? argv[k + 1] : 0;
-        if (!strcmp(a, "--game") && v) gamedir = argv[++k];
-        else if (!strcmp(a, "--cd") && v) cd = argv[++k];
-        else if (!strcmp(a, "--scale") && v) scale = atoi(argv[++k]);
-        else if (!strcmp(a, "--aspect") && v) aspect = !strcmp(argv[++k], "4:3");
-        else if (!strcmp(a, "--fullscreen")) fullscreen = 1;
-        else if (!strcmp(a, "--opl2")) opl2 = 1;
-        else if (!strcmp(a, "--no-sound")) nosound = 1;
-        else if (!strcmp(a, "--sound-cfg")) soundcfg = 1;
-        else if (!strcmp(a, "--lockstep") && v) script = argv[++k];
-        else if (!strcmp(a, "--block") && v) blk = argv[++k];
-        else if (!strcmp(a, "--only") && v) only = atoi(argv[++k]);
-        else if (!strcmp(a, "--irq") && v) irq = argv[++k];
-        else usage();
+    struct opts o; const char *gamedir, *cd, *script, *blk, *irq; char *base, here[1024], report[2048], cdpath[1100]; int cdkind;
+    int scale, aspect, fullscreen, opl2, nosound, soundcfg; pthread_t t; pthread_attr_t at;
+    memset(&o, 0, sizeof o); o.scale = 2; o.irq = getenv("RAVENLOFT_IRQ");
+    options(&o, argc, argv, 0);
+    /* lane 6.B: the game directory - --game, the program's directory, the current one, RAVENLOFT_GAME */
+    base = exe_dir();
+    gamedir = pfl_find_game(o.game, base, getcwd(here, sizeof here) ? here : 0, getenv("RAVENLOFT_GAME"), report, sizeof report);
+    if (!gamedir) {
+        fprintf(stderr, "ravenloft: the game's files were not found.  Looked for INFO.DAT, LEVELS.DAT, RES0 and the RES files INFO.DAT keeps\n"
+                        "in the game directory (names in any case) in:\n%s"
+                        "Copy this program into the installed game's directory (where CODE.1, CODE.2 and R.EXE are), or start it with\n"
+                        "--game DIR (or RAVENLOFT_GAME=DIR).\n", report);
+        return 2;
     }
-    if (!gamedir) { fprintf(stderr, "ravenloft: no game directory (--game DIR or RAVENLOFT_GAME)\n"); usage(); }
-    if (cd && !(cd = realpath(cd, 0))) { perror("--cd"); return 2; }       /* before the change of directory */
-    if (script && !(script = realpath(script, 0))) { perror("--lockstep"); return 2; }
+    if (o.game && report[0]) fprintf(stderr, "ravenloft: %s does not look like the installed game:\n%s", gamedir, report);
+    {   /* RAVENLOFT.INI: options behind the command line's */
+        char *iv[64]; int n = ini_options(gamedir, iv, 64);
+        if (n) options(&o, n, iv, 1);
+    }
+    if (o.cd && o.cd_ini && o.cd[0] != '/' && !(isalpha((unsigned char)o.cd[0]) && o.cd[1] == ':')) {   /* RAVENLOFT.INI's cd: below the game directory */
+        char *j = malloc(strlen(gamedir) + strlen(o.cd) + 2); sprintf(j, "%s/%s", gamedir, o.cd); o.cd = j;
+    }
+    script = o.script; blk = o.blk; irq = o.irq;
+    scale = o.scale; aspect = o.aspect; fullscreen = o.fullscreen; opl2 = o.opl2; nosound = o.nosound; soundcfg = o.soundcfg;
+    /* the CD: explicit (--cd, RAVENLOFT_CD), else found (src/app/sdl/locate.c); none: as the DOS program with an empty drive */
+    cdkind = o.nocd ? PFL_CD_NONE : pfl_find_cd(gamedir, o.cd, o.cd ? 0 : getenv("RAVENLOFT_CD"), cdpath, sizeof cdpath, report, sizeof report);
+    cd = 0;
+    if (cdkind != PFL_CD_NONE && !(cd = absolute(cdpath))) { fprintf(stderr, "ravenloft: the CD %s: %s\n", cdpath, strerror(errno)); return 2; }   /* before the change of directory */
+    if (script && !(script = absolute(script))) { perror("--lockstep"); return 2; }
     if (chdir(gamedir)) { perror(gamedir); return 2; }
-    if (access("RES0", R_OK) && access("res0", R_OK)) fprintf(stderr, "ravenloft: %s does not look like the game's directory (no RES0)\n", gamedir);
+    fprintf(stderr, "ravenloft: the game in %s\n", gamedir);
     if (cd) {                                   /* the CD at the drive letter of INFO.DAT's path ("E:\RLOFT") */
-        FILE *f = fopen("INFO.DAT", "rb"); unsigned char b[64]; size_t n = f ? fread(b, 1, sizeof b, f) : 0; int drive = 4;
-        if (f) fclose(f);
-        for (size_t j = 1; j + 1 < n; j++) if (b[j] == ':' && b[j + 1] == '\\' && isalpha(b[j - 1])) { drive = toupper(b[j - 1]) - 'A'; break; }
-        pf_dosfs_mount(drive, cd);
-    }
-    mkdir("WORK", 0777); mkdir("AUTOMAPS", 0777);
+        struct pfl_info inf; int drive = pfl_info(".", &inf) && inf.drive >= 0 ? inf.drive : 4;
+        if (cdkind == PFL_CD_IMAGE) {           /* lane 6.B: a CD image, read in place (src/platform/host/isofs.c) */
+            if (!pfiso_mount(drive, cd)) { fprintf(stderr, "ravenloft: %s is no CD image this program reads (ISO 9660: .iso, .cue / .ins with its .bin / .gog)\n", cd); return 2; }
+        } else pf_dosfs_mount(drive, cd);
+        fprintf(stderr, "ravenloft: the CD (%s) at %c: from %s\n", cdkind == PFL_CD_IMAGE ? "image" : "directory", 'A' + drive, cd);
+    } else if (o.nocd) fprintf(stderr, "ravenloft: no CD (--no-cd): the game runs as with an empty CD drive\n");
+    else fprintf(stderr, "ravenloft: no CD found - the game runs as with an empty CD drive.  Looked at:\n%s"
+                         "Put the CD's files or its image (.iso, .cue) into the game directory, or start with --cd DIR|IMAGE.\n", report);
+    port_mkdir("WORK"); port_mkdir("AUTOMAPS");    /* lane 6.B: through the DOS names (a copied folder's "work" is WORK) */
     lockstep = script != 0;
     if (nosound && !lockstep) { block[8] = 0x71; block[0x64] = block[0x66] = 1; }   /* device "none", SOUND.CFG not read */
     else if (!soundcfg && !lockstep) sound_block(opl2);

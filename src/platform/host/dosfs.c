@@ -38,6 +38,7 @@
 #include <dirent.h>
 #include <time.h>
 #include <sys/stat.h>
+#include "isofs.h"
 
 #pragma pack(push, 1)
 struct find_t { char reserved[21]; char attrib; unsigned short wr_time, wr_date; unsigned int size; char name[13]; };
@@ -48,6 +49,7 @@ struct diskfree_t { unsigned total_clusters, avail_clusters, sectors_per_cluster
 static char *root[NDRIVES];                 /* host directory of each drive (0: none) */
 static char cwd[NDRIVES][260];              /* the drive's current directory, DOS form without the drive ("\", "\WORK") */
 static int cur = 3;                         /* the current drive: D: */
+static const struct pf_dosfs_drive_ops *dops[NDRIVES];   /* lane 6.B: a drive of another kind (a CD image, isofs.c) */
 static void dos_dir_of(const char *rootdir, const char *host, char *out, size_t n)   /* the DOS form below rootdir */
 {
     const char *r = host + strlen(rootdir); char *p;
@@ -108,6 +110,30 @@ void pf_dosfs_mount(int drive, const char *dir)
     ftrace("mount %c: %s (current drive %c: %s)", 'A' + drive, dir, 'A' + cur, root[cur]);
 }
 
+/* lane 6.B: a drive whose files the ops give (src/platform/host/isofs.c: a CD image): mounted as pf_dosfs_mount mounts
+   a directory, with root the host directory its paths lie below (the image's mirror); host_path resolves its names
+   through ops->resolve, _dos_findfirst lists its directories through ops->list */
+void pf_dosfs_mount_ops(int drive, const char *dir, const struct pf_dosfs_drive_ops *ops)
+{
+    pf_dosfs_mount(drive, dir);
+    if (drive >= 0 && drive < NDRIVES) dops[drive] = ops;
+}
+
+/* the path of a DOS name p ('/'-separated, no drive) relative to the root of drive k: from the drive's current
+   directory when p is relative, "." and ".." resolved (never above the root) */
+static void drive_rel(int k, const char *p, char *out, size_t n)
+{
+    char tmp[1024], *t, *save = 0; size_t len;
+    if (*p == '/') snprintf(tmp, sizeof tmp, "%s", p);
+    else { char *q; snprintf(tmp, sizeof tmp, "%s/%s", cwd[k], p); for (q = tmp; *q; q++) if (*q == '\\') *q = '/'; }
+    out[0] = 0;
+    for (t = strtok_r(tmp, "/", &save); t; t = strtok_r(0, "/", &save)) {
+        if (!strcmp(t, ".")) continue;
+        if (!strcmp(t, "..")) { char *s_ = strrchr(out, '/'); if (s_) *s_ = 0; else out[0] = 0; continue; }
+        len = strlen(out); snprintf(out + len, n - len, "/%s", t);
+    }
+}
+
 /* the host name of an existing entry of directory dir matching name case-insensitively, or 0 */
 static int match_entry(const char *dir, const char *name, char *out, size_t n)
 {
@@ -144,6 +170,13 @@ static char *host_path(const char *dos, char *out, size_t n, int create)
     p = tmp;
     if (isalpha((unsigned char)p[0]) && p[1] == ':') { drive = toupper((unsigned char)p[0]) - 'A'; p += 2; }
     if (drive < 0 || drive >= NDRIVES || !root[drive]) return 0;
+    if (dops[drive]) {                      /* lane 6.B: a drive of another kind (a CD image): its own names, read-only */
+        char rel[1024];
+        if (create) return 0;
+        drive_rel(drive, p, rel, sizeof rel);
+        dops[drive]->resolve(dops[drive]->ctx, rel, out, n);
+        return out;
+    }
     if (drive == cur && *p != '/') {        /* relative to the process's directory (it is the drive's current one) */
         char here[1024];
         if (!getcwd(here, sizeof here)) return 0;
@@ -344,6 +377,29 @@ static unsigned fill(struct find_t *f)
     s->k++;
     return 0;
 }
+/* one entry into a search's table, if the attributes and the pattern take it */
+static void search_add(struct search *s, int *cap, const char *name, int isdir, unsigned long size, time_t mtime, const char *pat, unsigned attr)
+{
+    if (isdir && !(attr & 0x10)) return;
+    if (strcmp(name, ".") && strcmp(name, "..") && !match83(pat, name)) return;
+    if ((!strcmp(name, ".") || !strcmp(name, "..")) && !match83(pat, name) && strcmp(pat, "*.*")) return;
+    if (s->n == *cap) { *cap *= 2; s->names = realloc(s->names, *cap * 13); s->attr = realloc(s->attr, *cap); s->size = realloc(s->size, *cap * sizeof *s->size); s->tm = realloc(s->tm, *cap * 2); s->dt = realloc(s->dt, *cap * 2); }
+    snprintf(s->names[s->n], 13, "%s", name);
+    for (char *c = s->names[s->n]; *c; c++) *c = (char)toupper((unsigned char)*c);
+    s->attr[s->n] = isdir ? 0x10 : 0x20; s->size[s->n] = isdir ? 0 : (unsigned)size;
+    dos_time(mtime, &s->tm[s->n], &s->dt[s->n]);
+    s->n++;
+}
+/* lane 6.B: the entries an ops drive lists (the readdir loop's filters: "." and ".." only for a subdirectory searched
+   with the directory attribute, no name longer than 8.3) */
+struct ops_add { struct search *s; int *cap; const char *pat; unsigned attr; int sub; };
+static void ops_add_cb(void *arg, const char *name, int dir, unsigned long size, long mtime)
+{
+    struct ops_add *a = arg;
+    if ((!strcmp(name, ".") || !strcmp(name, "..")) && (!(a->attr & 0x10) || !a->sub)) return;
+    if (strlen(name) > 12) return;
+    search_add(a->s, a->cap, name, dir, size, (time_t)mtime, a->pat, a->attr);
+}
 unsigned _dos_findfirst(const char *path, unsigned attr, struct find_t *f)
 {
     char h[1024], dir[1024], pat[260]; const char *base; int id; DIR *d; struct dirent *e; struct search *s; int cap = 64, sub;
@@ -363,24 +419,26 @@ unsigned _dos_findfirst(const char *path, unsigned attr, struct find_t *f)
     s = &srch[id]; memset(s, 0, sizeof *s); s->used = 1; s->owner = f; s->seq = ++srch_seq;
     s->names = malloc(cap * 13); s->attr = malloc(cap); s->size = malloc(cap * sizeof *s->size); s->tm = malloc(cap * 2); s->dt = malloc(cap * 2);
     sub = strlen(h) > strlen(root[cur]) || (base && strncmp(h, root[cur], strlen(h)));
-    while ((e = readdir(d)) != 0) {
-        char full[1300]; struct stat st; int isdir;
+    {   /* lane 6.B: a directory of a drive of another kind (a CD image) is listed by its ops, not by the host */
+        int k;
+        for (k = 0; k < NDRIVES; k++)
+            if (dops[k] && root[k] && !strncmp(h, root[k], strlen(root[k])) && (h[strlen(root[k])] == '/' || !h[strlen(root[k])])) {
+                struct ops_add a; a.s = s; a.cap = &cap; a.pat = pat; a.attr = attr; a.sub = sub;
+                closedir(d);
+                if (sub && (attr & 0x10) && h[strlen(root[k])]) { ops_add_cb(&a, ".", 1, 0, (long)time(0)); ops_add_cb(&a, "..", 1, 0, (long)time(0)); }   /* not in a root */
+                dops[k]->list(dops[k]->ctx, h + strlen(root[k]), ops_add_cb, &a);
+                d = 0; break;
+            }
+    }
+    while (d && (e = readdir(d)) != 0) {
+        char full[1300]; struct stat st;
         if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) { if (!(attr & 0x10) || !sub) continue; }
         if (strlen(e->d_name) > 12) continue;
         snprintf(full, sizeof full, "%s/%s", h, e->d_name);
         if (stat(full, &st)) continue;
-        isdir = S_ISDIR(st.st_mode);
-        if (isdir && !(attr & 0x10)) continue;
-        if (strcmp(e->d_name, ".") && strcmp(e->d_name, "..") && !match83(pat, e->d_name)) continue;
-        if ((!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) && !match83(pat, e->d_name) && strcmp(pat, "*.*")) continue;
-        if (s->n == cap) { cap *= 2; s->names = realloc(s->names, cap * 13); s->attr = realloc(s->attr, cap); s->size = realloc(s->size, cap * sizeof *s->size); s->tm = realloc(s->tm, cap * 2); s->dt = realloc(s->dt, cap * 2); }
-        snprintf(s->names[s->n], 13, "%s", e->d_name);
-        for (char *c = s->names[s->n]; *c; c++) *c = (char)toupper((unsigned char)*c);
-        s->attr[s->n] = isdir ? 0x10 : 0x20; s->size[s->n] = isdir ? 0 : (unsigned)st.st_size;
-        dos_time(st.st_mtime, &s->tm[s->n], &s->dt[s->n]);
-        s->n++;
+        search_add(s, &cap, e->d_name, S_ISDIR(st.st_mode), (unsigned long)st.st_size, st.st_mtime, pat, attr);
     }
-    closedir(d);
+    if (d) closedir(d);
     /* sorted by name, with the attributes and sizes along: a permutation through an index sort */
     {
         int *ix = malloc((s->n ? s->n : 1) * sizeof *ix), k, j;

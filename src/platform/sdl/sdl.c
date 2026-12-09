@@ -14,7 +14,8 @@
      (8 per 8 units horizontally, 16 per 8 vertically: the driver's default ratios), the left and right buttons; the
      system's pointer is hidden over the picture (the game draws its own);
    - time (real time only): one IRQ 0 every 65536 / 1193182 s, the BIOS rate the game's timer handler sees;
-   - closing the window: Alt+Q as the keyboard sends it (the game asks "Quit (Y/N)?"); closing again ends the process.
+   - closing the window: Alt+Q as the keyboard sends it (the game asks "Quit (Y/N)?"); closing again ends the process;
+   - Alt+Enter (lane 6.B): the window to full screen and back; the Enter of it does not reach the game.
    Lock step (the tests): no timer here; the script (script.c) pushes its input as SDL events and waits until this
    loop has handed them to the machine (a user event closes each batch). */
 #include <SDL3/SDL.h>
@@ -26,7 +27,7 @@
 static SDL_Window *win;
 static SDL_Renderer *ren;
 static SDL_Texture *tex;
-static int aspect43, quit_requests, buttons;
+static int aspect43, quit_requests, buttons, alt_enter;
 static float mick_fx, mick_fy;
 static struct pfm_view view;
 static volatile int game_done;
@@ -114,8 +115,16 @@ static void event(const SDL_Event *e)
         if (++quit_requests > 1) { fprintf(stderr, "closed\n"); exit(0); }
         key(SDL_SCANCODE_LALT, 1); key(SDL_SCANCODE_Q, 1); key(SDL_SCANCODE_Q, 0); key(SDL_SCANCODE_LALT, 0);
         break;
-    case SDL_EVENT_KEY_DOWN: quit_requests = 0; key(e->key.scancode, 1); break;
-    case SDL_EVENT_KEY_UP: key(e->key.scancode, 0); break;
+    case SDL_EVENT_KEY_DOWN:
+        quit_requests = 0;
+        if (e->key.scancode == SDL_SCANCODE_RETURN && (e->key.mod & SDL_KMOD_ALT) && win) {   /* lane 6.B: Alt+Enter, window <-> full screen */
+            if (!e->key.repeat) SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+            alt_enter = 1; break;               /* the game sees no Enter (the DOS program had no use for Alt+Enter) */
+        }
+        key(e->key.scancode, 1); break;
+    case SDL_EVENT_KEY_UP:
+        if (e->key.scancode == SDL_SCANCODE_RETURN && alt_enter) { alt_enter = 0; break; }
+        key(e->key.scancode, 0); break;
     case SDL_EVENT_MOUSE_MOTION: mouse_to_machine(e->motion.x, e->motion.y, e->motion.xrel, e->motion.yrel, 1); break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
     case SDL_EVENT_MOUSE_BUTTON_UP: {

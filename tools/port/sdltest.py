@@ -54,7 +54,8 @@ if SAN:      # every finding reported, the run goes on (as -fsanitize-recover=al
 # same switches (hosttest.FIX), so the comparison is the same; the DOS steps (dos_steps) still compare with the reference's
 # expected files: a fix must not change what these scenarios do
 FIXSPEC = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--fix=')), '')
-BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-clang' if CC == 'clang' else '') + ('-fix' if FIXSPEC else '')
+# lane 6.B: --standalone tests the build without the DOS toolchain (sdlprog.py --standalone: build/sdl-direct[-64]-standalone)
+BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-standalone' if '--standalone' in sys.argv[1:] else '') + ('-clang' if CC == 'clang' else '') + ('-fix' if FIXSPEC else '')
 EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', BUILD, 'ravenloft'))
 if os.environ.get('RAVENLOFT_EXE') or BUILD != 'sdl': OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
@@ -96,7 +97,33 @@ def unit(verbose):
         if verbose or not l.startswith('t_sdl:'): print('  ' + l)
     last = out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]
     print('unit: %s' % last)
-    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last and vgalin(d, verbose) and vidnat(d, verbose, bits64=bool(B64))
+    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last and vgalin(d, verbose) and vidnat(d, verbose, bits64=bool(B64)) and locate(d, verbose, bits64=bool(B64))
+
+# lane 6.B: the drop-in program's discovery (src/app/sdl/locate.c) and CD images (src/platform/host/isofs.c) on the DOS file
+# model (dosfs.c), no game data (tests/sdl/t_locate.c makes its directories and images)
+def locate(d, verbose, bits64=False):
+    """tests/sdl/t_locate.c with locate.c, isofs.c and dosfs.c (-m32, or -m64 with bits64), run in a fresh work directory
+    (the image drive's mirror there too: TMPDIR), which must be empty of mirrors afterwards"""
+    W = '-m64' if bits64 else '-m32'; dd = os.path.join(d, 'locate%s' % ('64' if bits64 else '')); os.makedirs(dd, exist_ok=True); objs = []
+    for f, warn in (('tests/sdl/t_locate.c', ['-Wall', '-Wextra', '-Werror']), ('src/app/sdl/locate.c', ['-Wall', '-Wextra', '-Werror']),
+                    ('src/platform/host/isofs.c', ['-Wall', '-Wextra', '-Werror']), ('src/platform/host/dosfs.c', ['-w'])):
+        o = os.path.join(dd, os.path.basename(f)[:-2] + '.o'); objs.append(o)
+        p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + warn + ['-I', P('src/app/sdl'), '-I', P('src/platform/host'), '-c', P(f), '-o', o])
+        if p.returncode: print('BUILD-FAIL t_locate: %s' % p.stderr.strip()[-800:]); return False
+    exe = os.path.join(dd, 't_locate')
+    p = sh([CC, W, '-no-pie', '-o', exe] + objs + SANF)
+    if p.returncode: print('BUILD-FAIL t_locate: %s' % p.stderr.strip()[-800:]); return False
+    run = os.path.join(dd, 'run')
+    if os.path.exists(run): shutil.rmtree(run)
+    tmp = os.path.join(run, 'tmp'); os.makedirs(tmp)
+    p = sh([exe, run], timeout=120, env=dict(os.environ, TMPDIR=tmp))
+    out = p.stdout.strip().splitlines()
+    for l in out:
+        if verbose or not l.startswith('t_locate:'): print('  ' + l)
+    left = os.listdir(tmp)
+    last = (out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]) + ('' if not left else '; the image mirror left behind: %s' % ' '.join(left))
+    print('unit: %s (%d-bit)' % (last, 64 if bits64 else 32))
+    return p.returncode == 0 and last.startswith('t_locate:') and last.endswith(' 0 failed')
 
 # lane 5.O: the VGA model's two storages (docs/refactor/native-inventory.md section 9, step (a))
 VGA_NAMES = ['inp', 'outp', 'inpw', 'outpw', 'pf_vram_read', 'pf_vram_write', 'pf_vram_fill', 'pf_vram_copy_to', 'pf_vram_block',
@@ -575,6 +602,7 @@ def e2e(verbose):
             r2 = scenario(b, [('CODE.2', 'sdl/%s.txt' % b, fb)], None, verbose, h, cfg, after=r[3])
             ok = ok & bool(r2 and r2[0]) & dos_steps(r2, b, [b[:-1]])
         res.append(ok)
+    res.append(dropin(verbose, cfg))            # lane 6.B: the program in a copy of the game folder, started with no arguments
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
     return all(res) and san
@@ -601,6 +629,72 @@ def san_report(names):
     for k in sorted(sites): print('  %5d %s' % (sites[k], k))
     for k in bad: print('  FAIL (64-bit): %s' % k)
     return not bad
+
+# ------------------------------------------------------------------ the drop-in program (lane 6.B)
+def smoke(verbose, exe=None):
+    """the program started with no arguments where no game is (an empty directory, the program copied there): exit 2 and
+    the message naming the files and the places looked at; no game data needed (make ci-test)"""
+    exe = exe or EXE
+    if not os.path.exists(exe): print('smoke: FAIL (no %s)' % exe); return False
+    d = os.path.join(OUT, 'smoke')
+    if os.path.exists(d): shutil.rmtree(d)
+    os.makedirs(d); cp = os.path.join(d, os.path.basename(exe)); shutil.copy2(exe, cp)
+    env = {k: v for k, v in os.environ.items() if k not in ('RAVENLOFT_GAME', 'RAVENLOFT_CD')}
+    env.update(SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
+    try: p = subprocess.run([cp], cwd=d, capture_output=True, text=True, errors='replace', timeout=30, env=env); rc, err = p.returncode, p.stderr
+    except subprocess.TimeoutExpired: rc, err = None, 'timeout'
+    ok = rc == 2 and "the game's files were not found" in err and 'INFO.DAT, LEVELS.DAT, RES0' in err and "the program's directory" in err
+    print('smoke no game: %s (exit %s)%s' % ('ok' if ok else 'FAIL', rc, '' if ok and not verbose else ': ' + err.strip()[-600:]))
+    return ok
+
+def dropin(verbose, cfg):
+    """the drop-in program: a copy of the game folder with mixed-case names (every file name in lower case, as a copy from
+    another system may have them), the game's CD image in it (a link to GAMEISO, nothing copied) and the program copied in;
+      start  the copy started with no arguments from another directory: the game directory is the program's, the CD the
+             image, read in place (src/platform/host/isofs.c): the title's RES9, RES10 and the intro film CINE00.ANM opened on
+             E: (PORT_FILE_TRACE), the intro in real time for 8 s, closed twice: exit 0; one WORK and one AUTOMAPS (the folder's
+             own lower-case ones taken, no second directory); the image's mirror (TMPDIR) removed at the end;
+      cwd    the build's program started with no arguments inside the folder: the current directory is the game's;
+      nocd   --no-cd: the game as the DOS program with an empty CD drive (its own message "Unable to open resource file")"""
+    import testrun as T
+    if not cfg.get('GAMEDIR') or not cfg.get('GAMEISO'): print('e2e dropin: SKIP (no GAMEDIR / GAMEISO)'); return True
+    base = os.path.join(OUT, 'dropin')
+    if os.path.exists(base): shutil.rmtree(base)
+    folder = os.path.join(base, 'Ravenloft'); tmp = os.path.join(base, 'tmp'); os.makedirs(tmp)
+    shutil.copytree(cfg['GAMEDIR'], folder)
+    for dp, dn, fn in os.walk(folder, topdown=False):
+        for f in fn: os.chmod(os.path.join(dp, f), 0o644); os.rename(os.path.join(dp, f), os.path.join(dp, f.lower()))
+        for x in dn: os.rename(os.path.join(dp, x), os.path.join(dp, x.capitalize() if x.upper().startswith('SAVE') else x.lower()))
+    if os.path.exists(os.path.join(folder, 'chars')): os.remove(os.path.join(folder, 'chars'))
+    os.symlink(os.path.abspath(cfg['GAMEISO']), os.path.join(folder, 'Strahd.iso'))
+    exe = os.path.join(folder, os.path.basename(EXE)); shutil.copy2(EXE, exe)
+    env = {k: v for k, v in os.environ.items() if k not in ('RAVENLOFT_GAME', 'RAVENLOFT_CD')}
+    env.update(SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', TMPDIR=tmp)
+    ok_all = True
+    def runit(name, cmd, cwd, secs, extra=()):
+        tr = os.path.join(base, '%s.trace' % name)
+        e = dict(env, PORT_FILE_TRACE=tr, RAVENLOFT_QUIT_AFTER=str(secs), RAVENLOFT_CLOSE_AGAIN='1')
+        try: p = subprocess.run(cmd + list(extra), cwd=cwd, capture_output=True, text=True, errors='replace', timeout=60, env=e); rc, out, err = p.returncode, p.stdout, p.stderr
+        except subprocess.TimeoutExpired: rc, out, err = None, '', 'timeout'
+        return rc, out, err, open(tr, errors='replace').read() if os.path.exists(tr) else ''
+    def check(name, good, detail):
+        nonlocal ok_all
+        ok_all &= bool(good)
+        print('e2e dropin %-6s %s  %s' % (name, 'ok  ' if good else 'FAIL', detail))
+    rc, out, err, tr = runit('start', [exe], base, 8)
+    opened = {n: bool(re.search(r'open E:\\RLOFT\\%s flags \S+ -> \S+ = \d+$' % n, tr, re.M)) for n in ('RES9', 'RES10', 'CINE00.ANM')}
+    good = rc == 0 and 'the game in %s' % folder in err and 'the CD (image) at E: from ' in err and all(opened.values()) \
+        and all(len([x for x in os.listdir(folder) if x.upper() == n and os.path.isdir(os.path.join(folder, x))]) == 1 for n in ('WORK', 'AUTOMAPS')) \
+        and not os.listdir(tmp)
+    check('start', good, 'exit %s; %s; opened from the CD image on E: %s; mirror left: %s%s' % (rc, ' | '.join(l for l in err.splitlines() if l.startswith('ravenloft:')),
+          ' '.join(n for n, v in opened.items() if v) or 'none', ' '.join(os.listdir(tmp)) or 'nothing', '' if good and not verbose else '\n' + err.strip()[-800:]))
+    rc, out, err, tr = runit('cwd', [EXE], folder, 3)
+    good = rc == 0 and 'the game in %s' % folder in err and 'the CD (image) at E:' in err
+    check('cwd', good, 'exit %s; %s' % (rc, ' | '.join(l for l in err.splitlines() if l.startswith('ravenloft:'))))
+    rc, out, err, tr = runit('nocd', [exe, '--no-cd'], base, 3)
+    good = 'Unable to open resource file' in out + err and 'no CD (--no-cd)' in err and not re.search(r'open E:.* = \d+$', tr, re.M)
+    check('nocd', good, 'exit %s; %s' % (rc, ' | '.join(l.strip() for l in (out + err).splitlines() if l.strip())[-300:]))
+    return ok_all
 
 # ------------------------------------------------------------------ real time (lane 5.G)
 PIT_HZ = 1193182 / 65536.0
@@ -726,8 +820,13 @@ def main():
     if FIXSPEC:                                  # phase 6: every Host of this run (the fake runs, the unit tests) with the switches
         import hosttest as H; H.FIX[:] = H.fixes.parse(FIXSPEC)
         H.fixes.require(os.path.dirname(EXE), H.FIX, 'the SDL program')
-    want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ['--unit', '--e2e']
+    want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ([] if '--ci' in a else ['--unit', '--e2e'])
     t0 = time.time(); res = {}
+    if '--ci' in a:                              # lane 6.B: what needs no game data and no DOS build (make ci-test, GitHub): the unit
+        d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)      # tests at the build's width, t_locate at the other one too
+        res['unit'] = unit(verbose) & locate(d, verbose, bits64=not B64)
+        res['smoke'] = smoke(verbose)
+        want = []
     # lane 5.U: the 64-bit build ran t_vidnat only; lane 5.X: t_sdl (with t_vgalin and t_vidnat) and the contract at 64 bits too
     if '--unit' in want: res['unit'] = unit(verbose) & contract(verbose)
     if '--e2e' in want: res['e2e'] = e2e(verbose)

@@ -215,9 +215,9 @@ def data_layout(prog, d, objs, script=True, fixtures=(), distances=True, native=
                 # Lane 5.L found it when the BSS order put g_view_cast_cells (castcell.asm) last: its host block took the
                 # map's size of a last symbol (4 bytes, testrun.mapinfo), and view_cast's marks of the 2048-byte bit table
                 # ran into stdout
-                stk = re.search(r'^STACK\s+STACK\s+DGROUP\s+0002:([0-9a-f]{8})\s+([0-9a-f]{8})', open(os.path.join(T.bdir(prog), 'link', 'CODE.MAP'), errors='replace').read(), re.M)
+                stk = map_stack(prog)
                 last = placed[-1]
-                if stk: tail[last] = max(0, int(stk.group(1), 16) + int(stk.group(2), 16) - mp[last][1] - size[last])
+                if stk: tail[last] = max(0, stk[0] + stk[1] - mp[last][1] - size[last])
             for n in order:
                 # one line per object (tools/port/sdlprog.py takes the lines starting with `*(`), its gap behind it
                 f.write('    *(.data.%s .bss.%s .rodata.%s)%s%s\n' % (n, n, n, ''.join(' BYTE(%d)' % x for x in pad.get(n, b'')), (' . += %d;' % tail[n]) if tail.get(n) else ''))
@@ -227,6 +227,12 @@ def data_layout(prog, d, objs, script=True, fixtures=(), distances=True, native=
             with open(os.path.join(d, 'layout.txt'), 'w') as f:
                 f.write('%d objects placed at their map distances, %d gap bytes from the modular image, %d zero bytes behind the last (to the end of DGROUP)\n' % (len(placed), sum(len(x) for x in pad.values()), sum(tail.values())) + ''.join('NOT KEPT %s\n' % x for x in notes))
     return path
+
+def map_stack(prog):
+    """(offset, length) of the STACK segment of DGROUP in the IMPL=c build's map, or None (lane 6.B: a function of its
+    own, so that tools/port/sdlfacts.py can record and replay it)"""
+    stk = re.search(r'^STACK\s+STACK\s+DGROUP\s+0002:([0-9a-f]{8})\s+([0-9a-f]{8})', open(os.path.join(T.bdir(prog), 'link', 'CODE.MAP'), errors='replace').read(), re.M)
+    return (int(stk.group(1), 16), int(stk.group(2), 16)) if stk else None
 
 def writable_rodata(objs):
     """the game objects' read-only data (string literals, const objects) made writable data: DOS/4GW's flat memory has no
