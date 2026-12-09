@@ -1,0 +1,29 @@
+# vsprwide CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 94b659ff9cd9
+wide.c100.s160 changed=10802 crc=c3451c2f first=7289 last=16760 res_get(100,3) masks=70/9c2d685e:efefcf1e3e3cf1f3
+wide.c101.s160 changed=10806 crc=2eb8fd2f first=7289 last=16760 res_get(100,3) masks=71/daf38e1c:cf1cf18f3c7c78f3
+wide.c102.s160 changed=10814 crc=bf767ea0 first=7289 last=16760 res_get(100,3) masks=65/62ad1196:8f38f3f78f8ff7cf
+wide.c103.s160 changed=10815 crc=547201a3 first=7290 last=16761 res_get(100,3) masks=72/ede7775b:f7f7eff1f1ef8f18
+wide.c100.s400 changed=10806 crc=54084fe3 first=7849 last=17320 res_get(100,3) masks=70/9c2d685e:efefcf1e3e3cf1f3
+wide.c101.s400 changed=10801 crc=ec9923f8 first=7849 last=17320 res_get(100,3) masks=71/daf38e1c:cf1cf18f3c7c78f3
+wide.c102.s400 changed=10796 crc=d787b1c5 first=7849 last=17320 res_get(100,3) masks=65/62ad1196:8f38f3f78f8ff7cf
+wide.c103.s400 changed=10793 crc=fdbbeaa9 first=7850 last=17321 res_get(100,3) masks=72/ede7775b:f7f7eff1f1ef8f18
+wide.pic120 changed=10821 crc=16d2dc5d first=10489 last=19960 res_get(120,3) masks=71/daf38e1c:cf1cf18f3c7c78f3
+wide.dither.c101 changed=10812 crc=5fd3a562 first=7289 last=16760 res_get(100,3) masks=188/76599ff9:4488112244881181
+wide.edge.c3 changed=5939 crc=33399ef8 first=7280 last=16736 res_get(100,3) masks=38/d0ff2af7:778f1efeff1e7e78
+wide.edge.c9 changed=6515 crc=086ef162 first=7280 last=16737 res_get(100,3) masks=43/8d6f195c:cf1cf13e78f38f3c
+wide.edge.c14 changed=6833 crc=a7bca25d first=7281 last=16738 res_get(100,3) masks=40/9f213c30:8f38f3f7cff7f78f
+wide.edge.c285 changed=6517 crc=ff913c68 first=7335 last=16794 res_get(100,3) masks=44/f2b69a38:cf1cf18f3c7c78f3
+wide.edge.c294 changed=5639 crc=27016ff6 first=7337 last=16793 res_get(100,3) masks=35/8e6813a9:8f38f3f78f8ff7cf
+wide.edge.c297 changed=5422 crc=5eaa239e first=7338 last=16794 res_get(100,3) masks=36/f4dad4bf:cf1cf18f3c7c78f3
+wide.width107 changed=5744 crc=863d3b5e first=7289 last=16746 res_get(100,3) masks=40/93b95b9b:efefcf1e3e3cf1f3
+wide.occl.1 changed=10092 crc=63afd046 first=7289 last=16759 res_get(100,3) masks=67/83694e6f:efefcf1e3e3cf1f3
+wide.occl.2 changed=5939 crc=51fdf57d first=7304 last=16760 res_get(100,3) masks=36/4d2c7a91:eef3cf1cf1e3cfcf
+wide.occl.3 changed=6162 crc=24091f5b first=7303 last=16760 res_get(100,3) masks=38/6d1f6858:8f8ff3cf1cf1e3cf
+wide.occl.4 changed=5945 crc=f26ba6aa first=7303 last=16759 res_get(100,3) masks=44/6a0fd70c:e7e7cf18383e3cf1
+wide.cut.30 changed=10804 crc=770e9a93 first=5209 last=14680 res_get(100,3) masks=65/62ad1196:8f38f3f78f8ff7cf
+wide.cut.100 changed=10528 crc=510e94ce first=249 last=9240 res_get(100,3) masks=65/62ad1196:8f38f3f78f8ff7cf
+wide.cut.120 changed=8428 crc=9f8e1fef first=249 last=7720 res_get(100,3) masks=65/62ad1196:8f38f3f78f8ff7cf
+wide.p1.c103 changed=10811 crc=effb3212 first=7290 last=16761 res_get(100,3) masks=72/ede7775b:f7f7eff1f1ef8f18
+stubs hit total=0
+property failures                            0
+PASSED

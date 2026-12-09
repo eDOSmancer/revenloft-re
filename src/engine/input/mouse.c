@@ -217,7 +217,7 @@ void mouse_init_cursor(void)
     pnt->cursor.enabled = pf_mouse_present();
     if (pnt->cursor.enabled) {
         pf_mouse_set_range_y(0, 0x18f);
-        pf_mouse_set_range_x(0, 0x27e);
+        pf_mouse_set_cols(0, 0x13f);
         pf_mouse_set_pos(0xc8, 0xa0);
         status = pf_mouse_read_status();
         pnt->mouse.on = 0;

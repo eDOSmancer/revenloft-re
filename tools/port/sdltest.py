@@ -63,28 +63,31 @@ def sh(cmd, **kw):
     return subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
 
 def unit(verbose):
+    # lane 5.X: at --bits=64 (the direct backend only) everything -m64; the sound interface and the test with the 64-bit
+    # program's flags for the per-program units (the slot types: pfaudio.c sees struct mouse_record and the game's data)
+    W = '-m64' if B64 else '-m32'
     d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)
     inc = ['-I', P('src/platform/sdl'), '-I', P('src/platform/audio'), '-I', P('tools/port/include')] + sh(['pkg-config', '--cflags', 'sdl3']).stdout.split()
     objs = []
     for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/pfaudio_core.c', 'src/platform/sdl/pfaudio.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
-             (['src/platform/native/display.c'] if DIRECT else []) + \
+             (['src/platform/native/display.c'] if DIRECT else []) + (['src/platform/sdl/prog.c'] if B64 else []) + \
              ['src/platform/audio/' + x for x in ('pfa.c', 'pfa_seq.c', 'pfa_fm.c', 'pfa_voc.c', 'pfa_parse.c')]:
         o = os.path.join(d, os.path.basename(f)[:-2] + '.o'); objs.append(o)
         w = ['-w'] if f.startswith('src/platform/host/') else ['-Wall', '-Wextra', '-Werror']
         if DIRECT and f == 'src/platform/host/vga.c': w = w + ['-DPF_VGA_LINEAR']      # lane 5.O: as the direct program
         # lane 5.N: the sound interface with its own names (the program builds it per program with the program's): as
         # CODE.1's, its declarations from include/ (c1ail.h -> pf_audio.h; __far is the DOS build's)
-        aud = ['-DPF_PROG=1', '-D__far=', '-iquote', P('include')] if f in ('src/platform/sdl/pfaudio.c', 'tests/sdl/t_sdl.c') else []
-        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + w + inc + aud + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
+        aud = ['-DPF_PROG=1', '-D__far=', '-iquote', P('include')] + (['-DPF_P32_SLOTS'] if B64 else []) if f in ('src/platform/sdl/pfaudio.c', 'tests/sdl/t_sdl.c') else []
+        p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie'] + SANF + w + inc + aud + (['-DPF_NATIVE', '-I', P('src/platform/native')] if DIRECT else []) + ['-c', P(f), '-o', o])
         if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     for f, std in (('src/platform/audio/pfa_opl.cpp', ['-I', P('src/platform/audio'), '-isystem', P('src/thirdparty/ymfm')]),
                    ('src/thirdparty/ymfm/ymfm_opl.cpp', []), ('src/thirdparty/ymfm/ymfm_adpcm.cpp', []), ('src/thirdparty/ymfm/ymfm_pcm.cpp', [])):
         o = os.path.join(d, os.path.basename(f)[:-4] + '.o'); objs.append(o)
-        if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(P(f)):
-            p = sh([CXX, '-m32', '-std=c++14', '-O2', '-fno-pie', '-w'] + std + ['-c', P(f), '-o', o])
+        if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(P(f)) or open(o, 'rb').read(5)[4:] != (b'\x02' if B64 else b'\x01'):   # lane 5.X: an object of the other width is built again
+            p = sh([CXX, W, '-std=c++14', '-O2', '-fno-pie', '-w'] + std + ['-c', P(f), '-o', o])
             if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     exe = os.path.join(d, 't_sdl')
-    p = sh([CXX, '-m32', '-no-pie', '-o', exe] + objs + SANF + ['-lm', '-lpthread'])
+    p = sh([CXX, W, '-no-pie', '-o', exe] + objs + SANF + ['-lm', '-lpthread'])
     if p.returncode: print('BUILD-FAIL t_sdl: %s' % p.stderr.strip()[-800:]); return False
     run = os.path.join(d, 'run'); os.makedirs(run, exist_ok=True)
     p = sh([exe], cwd=run, timeout=120)
@@ -93,7 +96,7 @@ def unit(verbose):
         if verbose or not l.startswith('t_sdl:'): print('  ' + l)
     last = out[-1] if out else 'no output (%s)' % p.stderr.strip()[-300:]
     print('unit: %s' % last)
-    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last and vgalin(d, verbose) and vidnat(d, verbose)
+    return p.returncode == 0 and last.startswith('t_sdl:') and ' 0 failed' in last and vgalin(d, verbose) and vidnat(d, verbose, bits64=bool(B64))
 
 # lane 5.O: the VGA model's two storages (docs/refactor/native-inventory.md section 9, step (a))
 VGA_NAMES = ['inp', 'outp', 'inpw', 'outpw', 'pf_vram_read', 'pf_vram_write', 'pf_vram_fill', 'pf_vram_copy_to', 'pf_vram_block',
@@ -107,16 +110,16 @@ def vgalin(d, verbose):
     objs = []
     for tag, extra in (('pl', []), ('ln', ['-DPF_VGA_LINEAR'])):
         o = os.path.join(d, 'vga_%s.o' % tag); objs.append(o)
-        p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + extra + ['-c', P('src/platform/host/vga.c'), '-o', o])
+        p = sh([CC, '-m64' if B64 else '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + extra + ['-c', P('src/platform/host/vga.c'), '-o', o])
         if p.returncode: print('BUILD-FAIL t_vgalin: %s' % p.stderr.strip()[-800:]); return False
         cmd = ['objcopy']
         for n in VGA_NAMES: cmd += ['--redefine-sym', '%s=%s_%s' % (n, tag, n)]
         if sh(cmd + [o]).returncode: print('BUILD-FAIL t_vgalin: objcopy'); return False
     o = os.path.join(d, 't_vgalin.o'); objs.append(o)
-    p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror'] + SANF + ['-c', P('tests/sdl/t_vgalin.c'), '-o', o])
+    p = sh([CC, '-m64' if B64 else '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror'] + SANF + ['-c', P('tests/sdl/t_vgalin.c'), '-o', o])
     if p.returncode: print('BUILD-FAIL t_vgalin: %s' % p.stderr.strip()[-800:]); return False
     exe = os.path.join(d, 't_vgalin')
-    p = sh([CC, '-m32', '-no-pie', '-o', exe] + objs + SANF)
+    p = sh([CC, '-m64' if B64 else '-m32', '-no-pie', '-o', exe] + objs + SANF)
     if p.returncode: print('BUILD-FAIL t_vgalin: %s' % p.stderr.strip()[-800:]); return False
     p = sh([exe], timeout=300)
     out = p.stdout.strip().splitlines()
@@ -203,39 +206,51 @@ def contract(verbose):
     of known words (t_contract.c contract_behind) lies directly behind the key code table in both builds, as the
     program's data lie behind it in the map - the presses 59h..80h are looked up there (B1064)"""
     import hosttest as H, names as N, testrun as T
-    h = H.Host(cc=CC); log = []; ok_all = True
+    # lane 5.X: at --bits=64 the direct variant is the 64-bit program's (everything -m64; the game's units with its flags
+    # and their 32-bit twins, sdlprog.bits64_twin; native.c / video.c / t_contract.c with the slot types, video.c with the
+    # game's long; the low arena of prog.c; the refactor's native-pointer objects behind the ordered data), compared with
+    # the machine variant of the 32-bit build, which stays the reference (the DOS backend has no 64-bit build)
+    h32 = H.Host(cc=CC); log = []; ok_all = True
+    h64 = H.Host(cc=CC, m64=True) if B64 else None
+    if B64:
+        import sdlprog as SP
+        os.makedirs(h64.root, exist_ok=True)
     d0 = os.path.join(OUT, 'contract'); os.makedirs(d0, exist_ok=True)
-    sh_ = h.dosshim(log)
+    shs = {'machine': h32.dosshim(log), 'direct': (h64 or h32).dosshim(log)}
     for prog in ('CODE.1', 'CODE.2'):
         k = prog[-1]; tr = N.translator(T.PDIR[prog]); outs = {}
         for variant in ('machine', 'direct'):
+            b64 = B64 and variant == 'direct'; h = h64 if b64 else h32; sh_ = shs[variant]; W = h.m
+            G64 = ['-DPORT_LONG32', '-DPF_P32_SLOTS'] if b64 else []
             d = os.path.join(d0, '%s-%s' % (T.PDIR[prog], variant)); os.makedirs(d, exist_ok=True); objs = []
             game = ['src/platform/common/pfhost.c', 'src/platform/common/heap.c', 'src/platform/common/fileio.c', 'src/engine/input/hwevent.c'] + KEY_FILES
             if variant == 'machine': game += ['src/platform/dos/' + f for f in CONTRACT_DOS[prog]]
             for f in game + (['src/platform/host/mousecb.c'] if variant == 'machine' else []):   # lane 5.T: the direct backend guards the mouse event itself
                 fn = os.path.join(d, 'g_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(H.game_text(prog, f))
                 o = fn[:-2] + '.o'; objs.append(o)
-                if not h.cc(h.cflags(prog, True) + ['-fdata-sections'] + SANG, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
-            tests = [('tests/sdl/t_contract.c', ['-DCONTRACT_DIRECT'] if variant == 'direct' else [])]
+                if not h.cc(h.cflags(prog, True) + ['-fdata-sections'] + SANG + G64, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
+                if b64 and not SP.bits64_twin(h, prog, fn, o, False, [], log): print('BUILD-FAIL contract %s (64-bit): %s' % (f, log[-1:])); return False
+            tests = [('tests/sdl/t_contract.c', ['-DCONTRACT_DIRECT', '-DPF_MOUSE_PIXELS'] if variant == 'direct' else [])]   # 5.X: the direct backend's pixel column range
             if variant == 'direct': tests += [(f, ['-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter']) for f in ('src/platform/native/native.c', 'src/platform/native/video.c')]   # lane 5.T: its video
             for f, extra in tests:
                 fn = os.path.join(d, 't_' + os.path.basename(f)); open(fn, 'w', encoding='latin-1').write(tr(f, open(P(f), encoding='latin-1').read()))
                 o = fn[:-2] + '.o'; objs.append(o)
+                w64 = (['-DPF_P32_SLOTS'] + (['-DPORT_LONG32'] if f.endswith('video.c') else [])) if b64 else []   # as sdlprog.py --bits=64
                 if not h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections'] + SANG + ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include'),
-                             '-I', h.headers(prog), '-I', P('src/platform/native')] + extra, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
-            for f in (['src/platform/native/events.c', 'src/platform/native/display.c'] if variant == 'direct' else ['src/platform/sdl/machine.c', 'src/platform/host/vga.c']) + ['src/platform/sdl/map.c', 'src/platform/host/dosfs.c']:   # lane 5.T: no VGA model on the direct backend
+                             '-I', h.headers(prog), '-I', P('src/platform/native')] + (['-I', P('include')] if b64 else []) + w64 + extra, fn, o, log): print('BUILD-FAIL contract %s: %s' % (f, log[-1:])); return False
+            for f in (['src/platform/native/events.c', 'src/platform/native/display.c'] if variant == 'direct' else ['src/platform/sdl/machine.c', 'src/platform/host/vga.c']) + ['src/platform/sdl/map.c', 'src/platform/host/dosfs.c'] + (['src/platform/sdl/prog.c'] if b64 else []):   # lane 5.T: no VGA model on the direct backend; 5.X: prog.c's low arena
                 o = os.path.join(d, 's_' + os.path.basename(f)[:-2] + '.o'); objs.append(o)
                 lin = ['-DPF_VGA_LINEAR'] if variant == 'direct' and f == 'src/platform/host/vga.c' else []     # lane 5.O
-                p = sh([CC, '-m32', '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + lin + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
+                p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + lin + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
                        sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-c', P(f), '-o', o])
                 if p.returncode: print('BUILD-FAIL contract %s: %s' % (f, p.stderr.strip()[-600:])); return False
             exe = os.path.join(d, 't_contract')
             # the data of the program's objects in the order of the DOS build's map, as the SDL program has it (the
             # backends' records are read across objects: the mouse record's words, g_mouse_state[1] / [2])
             import hostprog as HP
-            lay = HP.data_layout(prog, d, [o for o in objs if os.path.basename(o).startswith(('g_', 't_native'))])
+            lay = HP.data_layout(prog, d, [o for o in objs if os.path.basename(o).startswith(('g_', 't_native'))], native=SP.bits64_native(prog, d) if b64 else ())
             behind_table(prog, lay, objs)
-            p = sh([CC, '-m32', '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition', '-Wl,-T,' + lay] + SANF + ['-lpthread'])
+            p = sh([CC, W, '-no-pie', '-o', exe] + objs + [sh_, '-Wl,--allow-multiple-definition', '-Wl,-T,' + lay] + SANF + ['-lpthread'])
             if p.returncode: print('BUILD-FAIL contract %s %s: %s' % (prog, variant, p.stderr.strip()[-800:])); return False
             run = os.path.join(d, 'run'); os.makedirs(run, exist_ok=True)
             env = dict(os.environ, PORT_DRIVE_C=run)
@@ -243,10 +258,12 @@ def contract(verbose):
             outs[variant] = p.stdout.replace('(%s backend)' % variant, '(backend)')
             if p.returncode or 'contract done' not in p.stdout: print('contract %s %s: FAIL (exit %s) %s' % (prog, variant, p.returncode, (p.stderr or p.stdout).strip()[-400:])); ok_all = False
             open(os.path.join(d0, '%s-%s.txt' % (T.PDIR[prog], variant)), 'w').write(p.stdout)
+        if B64 and SP.STORAGE64.get(prog):      # lane 5.X: a stored pointer of the linked units not converted to a slot
+            print('contract %s: FAIL 64-bit storage: %s' % (prog, '; '.join(SP.STORAGE64[prog]))); ok_all = False
         a, b = outs['machine'].splitlines(), outs['direct'].splitlines()
         diff = [(i, x, y) for i, (x, y) in enumerate(zip(a, b)) if x != y] + ([(min(len(a), len(b)), 'lines %d' % len(a), 'lines %d' % len(b))] if len(a) != len(b) else [])
         exp = contract_expect(prog, a)
-        print('contract %s: %s (%d lines compared, %d differ; %d hand checks, %d failed)' % (prog, 'PASS' if not diff and not exp else 'FAIL', len(a), len(diff), len(CONTRACT_EXPECT) + (len(CONTRACT_EXPECT2) if prog == 'CODE.2' else 0), len(exp)))
+        print('contract %s%s: %s (%d lines compared, %d differ; %d hand checks, %d failed)' % (prog, ' (direct 64-bit against machine 32-bit)' if B64 else '', 'PASS' if not diff and not exp else 'FAIL', len(a), len(diff), len(CONTRACT_EXPECT) + (len(CONTRACT_EXPECT2) if prog == 'CODE.2' else 0), len(exp)))
         for i, x, y in diff[:12]: print('  line %d: machine %r\n          direct  %r' % (i + 1, x, y))
         for e in exp: print('  expected: %s' % e)
         ok_all &= not diff and not exp
@@ -558,8 +575,32 @@ def e2e(verbose):
             r2 = scenario(b, [('CODE.2', 'sdl/%s.txt' % b, fb)], None, verbose, h, cfg, after=r[3])
             ok = ok & bool(r2 and r2[0]) & dos_steps(r2, b, [b[:-1]])
         res.append(ok)
-    print('e2e: %s (%d of %d scenarios)' % ('PASS' if all(res) else 'FAIL', sum(res), len(res)))
-    return all(res)
+    san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
+    print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
+    return all(res) and san
+
+# lane 5.X: the sanitizers' reports of the e2e runs (STDERR.TXT of each scenario), summed up by site.  In the 64-bit build two
+# classes must not occur: a misaligned load or store of a pointer type - a native 8-byte pointer kept in the game's DOS layout,
+# where a stored pointer is a 4-byte slot (include/p32.h; the class lane 5.X found: the font block's sprite set, the sky
+# sets' elements) - and any AddressSanitizer error (the game's heap is the low arena there, prog.c, without redzones:
+# what ASan reports is the backend's or the shared layer's).  Every other report (the DOS layout's packed records read
+# misaligned, the registered original defects: docs/refactor/native-inventory.md section 10) is listed, not judged.
+SAN_PTR = re.compile(r"runtime error: (?:load of|store to) misaligned address 0x[0-9a-f]+ for type '[^']*\*'")
+def san_report(names):
+    sites, bad = {}, []
+    for nm in names:
+        f = os.path.join(OUT, nm, 'STDERR.TXT')
+        if not os.path.exists(f): continue
+        for l in open(f, errors='replace').read().splitlines():
+            if 'runtime error:' not in l and 'ERROR: AddressSanitizer' not in l: continue
+            key = re.sub(r'0x[0-9a-f]+', 'ADDR', re.sub(r'^.*?/build/[^/]+/', '', l.strip()))
+            sites[key] = sites.get(key, 0) + 1
+            if B64 and (SAN_PTR.search(l) or 'ERROR: AddressSanitizer' in l) and key not in bad: bad.append(key)
+    print('sanitizers: %d reports at %d sites in %d scenarios%s' % (sum(sites.values()), len(sites), len(names),
+          ('; native pointers in the DOS layout / AddressSanitizer errors: %d' % len(bad)) if B64 else ''))
+    for k in sorted(sites): print('  %5d %s' % (sites[k], k))
+    for k in bad: print('  FAIL (64-bit): %s' % k)
+    return not bad
 
 # ------------------------------------------------------------------ real time (lane 5.G)
 PIT_HZ = 1193182 / 65536.0
@@ -687,10 +728,8 @@ def main():
         H.fixes.require(os.path.dirname(EXE), H.FIX, 'the SDL program')
     want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ['--unit', '--e2e']
     t0 = time.time(); res = {}
-    if '--unit' in want and B64:                # lane 5.U: the 64-bit build's own unit test (t_vidnat at 64 bits); t_sdl and
-        d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)      # the contract are the 32-bit rows'
-        res['unit'] = vidnat(d, verbose, bits64=True)
-    elif '--unit' in want: res['unit'] = unit(verbose) & contract(verbose)
+    # lane 5.U: the 64-bit build ran t_vidnat only; lane 5.X: t_sdl (with t_vgalin and t_vidnat) and the contract at 64 bits too
+    if '--unit' in want: res['unit'] = unit(verbose) & contract(verbose)
     if '--e2e' in want: res['e2e'] = e2e(verbose)
     if '--rt' in want: res['rt'] = rt(verbose)
     ok = all(res.values())

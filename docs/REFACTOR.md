@@ -5117,6 +5117,44 @@ owner's module-split rule.**
   again, each with the counts it had (11/14, 5/5, 16/16, 4/23, 4/4, 7/7, 8/8, 8/8, 24/24); 0 stale after.
 - *Defects:* none registered.
 
+**Status: 5.X (branch `refactor-5x` from refactor-int 10017b3a; 2026-12-08): the leftovers of phase 5 (owner's instruction
+of 2026-12-08).**  All lossless: every DOS object the same but its line records (tools/refactor/objdiff.py against the
+build of 10017b3a), gate b4 CODE1 397 / CODE2 722 equivalent, 0 different, splits VERIFIED; no expected file changed.
+- *1. 64-bit coverage (done).*  t_sdl (with t_vgalin, t_vidnat) and the backend contract build and pass at 64 bits, gcc
+  and clang (`sdl-test direct 64` rows: the direct variant 64-bit against the 32-bit machine variant; the low arena's
+  blocks below 2 GB a new t_sdl check).  New: `make SDL=1 BITS=64 SAN=1` (build/sdl-san-direct-64) with gate rows `build
+  SDL direct 64 san`, `sdl-test direct 64 san` (unit, contract, 11 scenarios; sdltest.py san_report lists every sanitizer
+  report by site and fails the 64-bit row on a misaligned pointer access - a native pointer in the DOS layout - or an
+  AddressSanitizer error).  Its first run found two real 64-bit defects of the conversion (docs/refactor/bits64-inventory.md
+  class 18): the font block's sprite set and the sky sets' elements, stored as 8-byte pointers in 4-byte places (the
+  first four glyph widths overwritten; a block's slack).  Fixed at the cause (slots: rescodes.h FONT_SPRITE_SET, p32.h
+  P32SP elements), 29 accesses in font.c, text.c, automap.c, inventory.c, gamedata.c, sky.c.
+- *2. The untested paths (done).*  New unit test vsprwide (tests/engine/view/x86/t_vsprw.c: one synthetic tile with
+  columns 5 to 7 screen columns wide, so that runs reach a third byte column at every phase; 25 cases; expected file from
+  the reference, the original assembler; vsprite untouched): 5.S's survivor killed in both texts (planar `dst + 2` ->
+  `dst + 1`: IMPL=c under DOSBox-X and the planar host, 24 lines differ; linear `dst + 8` -> `dst + 4`: linear host, 24
+  of 28), vsprite passes both mutants.  t_vidnat calls both clipped blits with 0x10003 rows after its random sequence:
+  5.T's video.c survivor (the shaded blit's `r & 0xffff` dropped) killed in both programs (2 differences each).
+- *3. Mouse units (done).*  The interface's one call in driver units, the column range, is pf_mouse_set_cols in pixels
+  (include/pf_input.h); for the DOS build a macro of c1pf.h / c2pf.h gives the original's call with the same constants;
+  the direct backend implements it (PF_MOUSE_PIXELS) and no longer has pf_mouse_set_range_x (direct_check).
+- *4. Searches, drives, directories (left, with the reason).*  docs/refactor/native-inventory.md section 9, "Result
+  (lane 5.X)": DOS constructs in src/platform/common are `open` marks, the direct program links nothing of
+  src/platform/dos, and a neutral layer below changes the original's functions; the logic behind the calls is shared
+  already (dosfs.c).
+- *5. Key-state declarations (done).*  c1pf.h / c2pf.h -> c1eng.h / c2eng.h (the seven key-state objects; their area
+  in names/CODE1.csv / CODE2.csv is engine:input, so that decls.py gen puts them there too); the readers' pf_key_*
+  declarations stay with the interface (the fake backend defines them in the engine's place).
+- *6. misc / floor page address (left, with the reason).*  A test through the interface would hand the routines the
+  same value on every configuration the unit harness has; the handle path is the direct program's (t_vidnat, the
+  scenarios).
+- *Gates.*  `make gates-quick` on each commit (252 tests ok, gate b4 as above, the SDL builds at 32 and 64 bits); the
+  rows of the 64-bit build: `sdl-test direct 64` (gcc, clang) unit 338 checks, t_vgalin / t_vidnat 0 differences,
+  contract 186 / 191 lines identical, 11 scenarios; `sdl-test direct 64 san` the same with 0 reports of the two 64-bit
+  classes (797 others at 65 sites, listed).  No expected file changed; mutation records stale 0 of 403; exit number
+  OPEN 173 as before.
+- *Defects:* none of the game registered (the two found are the 64-bit conversion's, fixed).
+
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original

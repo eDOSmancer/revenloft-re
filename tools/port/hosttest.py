@@ -194,7 +194,7 @@ class Host:
         if game: f += ['-include', 'records.h', '-fno-toplevel-reorder', '-fno-zero-initialized-in-bss', '-malign-data=abi', '-fdata-sections']
         else: f += (['-DPORT_LONG32'] if self.long32 else []) + ['-DTEST_CODE%s' % prog[-1], '-DTEST_MODULAR', '-DTEST_IMPL_C', '-Drand=rng_next', '-Dsrand=rng_seed']
         if game and self.linear: f += ['-DPF_VIDEO_LINEAR']      # lane 5.O: the linear implementations of drawing routines
-        if game and getattr(self, 'native', False): f += ['-DPF_VIDEO_NATIVE']   # lane 5.T: the SDL direct build (tools/port/sdlprog.py): no VGA
+        if game and getattr(self, 'native', False): f += ['-DPF_VIDEO_NATIVE', '-DPF_MOUSE_PIXELS']   # lane 5.T: the SDL direct build (tools/port/sdlprog.py): no VGA; 5.X: the mouse's column range in pixels (include/pf_input.h)
         return f
     def cc(self, flags, src, obj, log):
         if self.compiler == 'clang':                  # what clang does not take: -fpermissive (C), gcc's data alignment option

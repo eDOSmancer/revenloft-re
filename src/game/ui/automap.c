@@ -2,6 +2,7 @@
 #include "c2state.h"
 #include "c2lib.h"
 #include "c2res.h"
+#include "rescodes.h"                  /* FONT_SPRITE_SET (lane 5.X) */
 #include "lev_fmt.h"
 #include "resfiles.h"
 extern short g_automap_width;
@@ -360,7 +361,7 @@ void automap_draw_notes(int first_col, int first_row)
                     y = column_top;
                     x = column_x;
                 } else {
-                    gfx_draw_image_clipped(*c, x, y, *(void **)font);
+                    gfx_draw_image_clipped(*c, x, y, (void *)FONT_SPRITE_SET(font));
                     y += (unsigned char)font[*c + 4];
                 }
             }

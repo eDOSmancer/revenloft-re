@@ -16,6 +16,7 @@ extern void pf_key_held_add(int), pf_key_held_remove(int);
 extern void input_post_quit(void), input_post_space(void);   /* the input event queue: src/engine/input/queue.c */
 /* @modular CODE1 */
 #include "c1pf.h"
+#include "c1eng.h"                     /* the key state (lane 5.X: declared with the engine) */
 extern unsigned char g_kbd_shift;
 extern void input_post_esc(void);
 #define kbd_post_move(key) ((void)0)    /* CODE.1 has no movement intent */

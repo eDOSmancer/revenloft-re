@@ -88,6 +88,9 @@ FORBIDDEN = {'int386', 'int386x', 'intdos', 'segread', '_dos_getvect', '_dos_set
              'ms_reset', 'ms_setpos', 'ms_status', 'ms_xrange', 'ms_yrange', 'mouse_setpos', 'mouse_xrange', 'mouse_yrange',
              'motion_read', 'sound', 'nosound', 'delay', 'pf_bios_data32', 'pf_bios_data8', 'pf_mouse_callback_stub', 'dos_print'}
 PORT_IO = {'inp', 'outp', 'inpw', 'outpw'}
+# lane 5.X: the interface's mouse units are the screen's; the driver-unit wrapper (x in half pixels) is the DOS backend's
+# only - the direct program's game objects call pf_mouse_set_cols (include/pf_input.h, PF_MOUSE_PIXELS)
+DRIVER_UNITS = {'pf_mouse_set_range_x'}
 # lane 5.T: the direct program has no VGA - no port I/O at all (before: the mode-X code and the VGA guard mousecb.c), no
 # cli / sti (before: the mode-X code's around the CRTC writes) and none of the VGA model's services (src/platform/host/vga.c)
 VGA_ALLOWED = {}
@@ -351,6 +354,7 @@ def direct_check(prog, objs, srcof, log):
         if src.startswith(NATIVE_SKIP) or src == 'src/platform/host/mousecb.c': bad.append('%s: an object of the DOS backend or of the VGA' % src)
         for n in sorted(u & FORBIDDEN - VGA_ALLOWED.get(src, set())): bad.append('%s references %s' % (src, n))
         for n in sorted(n for n in u if o2n.get(n, n) in VGA_MODEL): bad.append('%s references %s of the VGA model' % (src, o2n.get(n, n)))
+        for n in sorted(n for n in u if o2n.get(n, n) in DRIVER_UNITS): bad.append('%s references %s (the mouse driver\'s units)' % (src, o2n.get(n, n)))
         p = u & PORT_IO
         if p: ports[src] = p
     for src in sorted(ports):
@@ -361,7 +365,7 @@ def direct_check(prog, objs, srcof, log):
         log.append('direct backend %s: %s' % (prog, '; '.join(bad)))
         print('direct backend %s: FAIL %s' % (prog, '; '.join(bad)))
         return False
-    print('direct backend %s: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service referenced; port I/O only in %s; no VGA model; %s; %s' %
+    print('direct backend %s: %d objects, no DOS / BIOS / DPMI / mouse driver / interrupt service referenced; port I/O only in %s; no VGA model; mouse in screen units; %s; %s' %
           (prog, len(objs), ', '.join(sorted(ports)) or 'no object', sound, planar))
     return True
 
@@ -527,7 +531,7 @@ if __name__ == '__main__':
         if not NATIVE: raise SystemExit('--bits=64: the direct backend only')
         BITS64.append(1); OUT += '-64'
     H.FIX[:] = H.fixes.parse(next((x.split('=', 1)[1] for x in a if x.startswith('--fix=')), ''))
-    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-clang' if cc == 'clang' else ''))
+    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-clang' if cc == 'clang' else ''))   # lane 5.X: build/sdl-san-direct-64[-clang]
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     OUT += H.fixes.suffix(H.FIX)                 # phase 6: build/sdl-direct-fix
     if H.FIX: H.fixes.stamp(OUT, H.FIX)
