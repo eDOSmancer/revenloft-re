@@ -5214,6 +5214,14 @@ to build on tag").**  Not a fix of the game: no `FIX_` switch, the game's source
   scenarios of 5.V compare the SDL program's SAVE00 / SAVE02 / WORK files byte for byte with the DOS runs (save1,
   xqsave, slsave): the folder stays the DOS game's.  New gate rows `sdl-facts` (also gates-quick), `build SDL
   standalone 64`, `sdl-compare standalone 64`, `ci-test`.
+- *Found by the tests: the program's fatal path without the CD.*  res_open_files sets the group count before the files
+  are open; when RES9 cannot be opened, the fatal error's clean-up releases groups 9 and 10 with counts and entry tables
+  read from the new, unwritten group table.  The 64-bit arena's fresh blocks are zero (the message, exit 1); the 32-bit
+  builds' glibc chunks were reused memory (the machine build crashed before the message).  prog.c now takes the 32-bit
+  blocks zeroed (calloc), as the DOS program's fresh heap at its start; the game's code unchanged.  An original defect
+  that depends on uninitialised memory: to be registered in docs/refactor/original-bugs.md (number from the integrator).
+- *Merge of 5.X:* link/sdl/CODE2.json rewritten (the font / sky slots moved two gap byte ranges); ci-test runs the unit
+  tests at the build's width (5.X: t_sdl, t_vgalin, t_vidnat at 64 bits) and t_locate at both.
 - *GitHub* (.github/workflows): ci.yml on every push / pull request, release.yml on tags `v*` and by hand: Ubuntu 24.04,
   SDL 3 (3.4.18) built from its release tag and cached (tools/ci/sdl3.sh, the video / audio development packages first:
   tools/ci/packages.sh), `make SDL=1 BITS=64 STANDALONE=1`, `make ci-test BITS=64 STANDALONE=1` (t_sdl, t_vgalin,
