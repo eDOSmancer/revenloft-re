@@ -80,7 +80,12 @@ void p32_fault(const void *p)                   /* include/p32.h: an address tha
 #define PROG_MALLOC pfm_low_malloc
 #define PROG_FREE pfm_low_free
 #else
-#define PROG_MALLOC malloc
+/* lane 6.B: a block from the host's allocator is zero, as the 64-bit arena's fresh blocks and the DOS program's fresh
+   heap memory at its start are: the game reads blocks it never wrote - res_open_files sets the group count before the
+   files are open, and when one of them cannot be opened (no CD) the fatal error's clean-up releases the groups not yet
+   read, their counts and entry tables taken from the new group table (glibc's reused chunks: a crash before the message;
+   e2e dropin nocd on the machine build found it) */
+#define PROG_MALLOC(n) calloc(1, n)
 #define PROG_FREE free
 #endif
 
