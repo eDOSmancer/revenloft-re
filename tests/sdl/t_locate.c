@@ -282,7 +282,9 @@ static void t_dosfs(void)
 
 int main(int argc, char **argv)
 {
-    if (argc < 2 || !realpath(argv[1], W)) { fprintf(stderr, "usage: t_locate WORKDIR\n"); return 2; }
+    char *w = argc < 2 ? 0 : realpath(argv[1], 0);      /* realpath into W itself needs PATH_MAX bytes (glibc's fortified check) */
+    if (!w || strlen(w) >= sizeof W) { fprintf(stderr, "usage: t_locate WORKDIR\n"); return 2; }
+    strcpy(W, w); free(w);
     t_game();
     t_iso();
     t_cd();
