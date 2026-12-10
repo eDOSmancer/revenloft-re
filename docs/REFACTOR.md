@@ -5376,6 +5376,47 @@ to build on tag").**  Not a fix of the game: no `FIX_` switch, the game's source
   __PAGEZERO covers the low 4 GB - the 64-bit design (4-byte slots below 2 GB, 5.U) cannot run there; it would need the
   widened layout 5.U measured and did not choose.
 
+#### Planned by the owner on 2026-12-11: 6.C, 6.D, 6.E (in this order)
+
+All three follow the policy at the head of 6.7: a switch in `include/fixes.h` (default off), a register entry, a note
+in `docs/fixes.md`, own tests with hand-written expectations, per-configuration verdicts in `tests/fix-expect.txt`, and
+every default build and gate unchanged. One lane at a time; each is merged only with the full gates green.
+
+**6.C - the dice no longer depend on drawing or on the clock (section 3.5).** Two generators behind `core/rng`: the
+game's (every die of the rules) and a drawing one (sky, sprite pass, item description, the random border tiles of
+dialogs and of the automap frame). With the switch on: the drawing sites seed and consume the drawing generator only;
+the reseeds of the game generator from the BIOS tick / the tick counter inside the monster decision and the monster
+attack are dropped; the game generator is seeded where the original seeds it for the player's sake (start-up, CODE.1's
+roll screen) and nowhere else. The picture stays what it was (the drawing generator gets the seeds the sites pass
+today). Tests: (1) a drawn frame, an item description, a dialog leave the game generator's next values unchanged;
+(2) N monster decisions with a frozen and with a running tick give the same dice; (3) the drawing output for a pinned
+seed equals the default build's (page CRC); (4) every test that pins a dice sequence listed with its verdict. Exit:
+two runs of the same input script give the same game state on DOS, host and SDL without pinning the tick.
+
+**6.D - interrupt-level events through a queue (section 3.1, 5.8's checklist).** With the switch on, the timer and
+keyboard handlers and the click part of the mouse callback only record events (tick, key down / up, button, position)
+into one ring written with interrupts off; main code drains it at the points where it polls today and applies the
+logic there (movement intent, pause flag, quit request, held-key list, current key and space latch, click queue,
+double-click state, game clock). The cursor stays drawn inside the callback (drawing it per frame would make it lag);
+its video-state save / restore stays. Main-side index updates of the ring are masked. The SDL and host backends
+already deliver between frames and use the same drain. Tests: the queue alone (order, overflow, wrap); the existing
+handler tests (software-fired, callback thunk, hardware-fired) with the switch on, verdicts recorded; a test per
+hazard of 5.8's table that fires the handler between the two halves of the main-side access through the fake backend
+(key between read and clear, push during pop) - lost today, kept with the switch. `isr_shared.csv` regenerated for
+the switched build: the multi-step objects left must be the ring, the cursor / video record and the saved vectors.
+No test makes a real interrupt land at a chosen instruction; that part stays a review, recorded in the status.
+
+**6.E - the world step separated from drawing (sections 3.3, 3.4).** In stages, each with its own switch:
+(E1, lossless preparation, no switch) `world_step` and `view_render_frame` callable separately with the order of today
+kept by the caller; the state the renderer writes (cell bits 6 and 10, wall animation members) and the renderer output
+the rules read (draw list for target selection, per-column records) given named interfaces, so that a step can run
+without a frame being drawn - certified by the existing suite and gate b4. (E2, switch) the step runs on a fixed
+clock at the original rate (one step per 2 ticks), drawing whenever there is time; on a machine that keeps the
+original frame rate nothing changes. (E3, switch, the owner's balance decision) a redraw asked by rule code (14
+callers) no longer advances the world. (E4, SDL only, after E2) drawing at the display's rate; whether movement is
+interpolated between steps is open. Tests: a step without a frame gives the level bytes of a step with one (E1);
+N ticks give N/2 steps at any drawing rate (E2); a spell effect's redraws leave the monster records unchanged (E3).
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
