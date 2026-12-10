@@ -1,0 +1,10 @@
+# isrhm CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 a6d8a4db548c, CODE.2 5c2aa51f86cd); driver 41e5224e5597
+switch FIX_B1123 = 0
+-- the held-key list: the keyboard handler inside the mouse event (SWIFT axis + right press)
+held.key_inside_mouse: [key 48] | held; key=00 up_down=0
+-- the double-click group: the timer inside the mouse event's write of the group
+dbl.tick_inside_mouse: [tick] | ring (304,64,2); pending=0 deadline=110 at=320,80 clock=101
+dbl.ten_ticks_later: | ring (304,64,2); pending=0 deadline=110 at=320,80 clock=111
+-- the click ring: a click arriving while ui_click_dispatch pops (fired from the first click's handler)
+ring.push_during_dispatch: pop(16,32,1) [mouse 2,1,64,96] pop(48,64,1) pop(64,96,1) | ring; pending=0 deadline=5 at=304,64 clock=100
+PASSED

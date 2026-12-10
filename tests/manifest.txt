@@ -205,6 +205,8 @@ cstory    2     game/story/t_cstory.c    link=src/game/story/cine_story.c stubs 
 cred1     2     game/ui/t_cred1.c        link=src/game/ui/credits.c stubs
 front2    2     game/ui/t_front2.c       link=src/game/ui/frontend.c stubs span=g_text_buf:g_automap_text_buf
 queue     1,2   engine/input/t_queue.c   link=src/engine/input/queue.c modular-only
+isrhk     1,2   engine/input/t_isrhaz.c  link=src/engine/input/keyread.c,src/engine/input/keystate_data.c,src/platform/common/pfhost.c newlink=src/engine/input/queue.c,src/engine/input/hwevent.c,src/engine/core/engtick.c,src/engine/core/engclock.c stubs modular-only
+isrhm     2     engine/input/t_isrhm.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,src/engine/input/keyread.c,src/engine/input/keystate_data.c,src/platform/common/pfhost.c,src/game/world/interact.c newlink=src/game/ui/pointer.c,src/engine/input/queue.c,src/engine/input/hwevent.c,src/engine/core/engtick.c,src/engine/core/engclock.c,src/engine/input/clickq.c stubs modular-only timeout=120
 vscene    2     engine/view/t_vscene.c   link=src/engine/view/frame.c newlink=src/game/level/scene_ops.c stubs modular-only
 vdraw     2     engine/view/t_vdraw.c    link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
 vsvc      2     platform/dos/t_vsvc.c    link=src/platform/dos/vpage.c,src/platform/dos/printer.c,src/engine/core/syssvc.c stubs modular-only

@@ -1,0 +1,8 @@
+# isrhk CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 a6d8a4db548c, CODE.2 5c2aa51f86cd); driver 265e1e55e256
+switch FIX_B1123 = 0
+-- the current key between the read and the take (pf_key_wait reads and clears it)
+key.pending: A pressed, pending=1, B pressed, wait=042, then peek=000 key=00
+key.peek: A pressed, peek=041, B pressed, wait=042, then peek=000 key=00
+key.release: A pressed, peek=041, A released and S pressed, wait=053, then peek=000 key=00
+key.before_read: A pressed and released before the read, peek=000 key=00 (lost in both: the release came first)
+PASSED
