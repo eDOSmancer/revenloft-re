@@ -253,8 +253,8 @@ class Host:
             add = [o for o, pub in p3 if o not in [x for x, _ in modobjs] and pub & (ext_ - pub_ - own)]
             if not add: break
             modobjs += [(o, None) for o in add]; seq += [('obj', o) for o in add]
-        uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed)\b', x) for x in srcs) or any(
-            n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[1])
+        uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed|rng_draw_next|rng_draw_seed)\b', x) for x in srcs) or any(
+            n.strip('_') in ('rng_next', 'rng_seed', 'rng_draw_next', 'rng_draw_seed') for o, m in modobjs for n in T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[1])
         if uses_rng:
             for o, m in T.rng_objects(prog):
                 if o not in [x for x, _ in modobjs]: modobjs.append((o, m)); seq.append(('obj', o))
