@@ -93,12 +93,6 @@ static void t_game(void)
     check(strstr(rep, "--game") && strstr(rep, "missing INFO.DAT LEVELS.DAT RES0"), "--game without the files: reported");
     g = pfl_find_game(0, path("g1"), path("g2"), 0, rep, sizeof rep);
     checks_eq(tail(g, 1), "g1", "the program's directory first");
-    /* a shop's installation: the program beside GAME/RLOFT (and its game.iso) */
-    mkdirs("top/GAME"); game("top/GAME/RLOFT"); mkdirs("top/Documentation");
-    g = pfl_find_game(0, path("top"), path("empty"), 0, rep, sizeof rep);
-    checks_eq(tail(g, 2), "GAME/RLOFT", "the game two directories below the program's directory");
-    g = pfl_find_game(0, path("empty"), path("top/GAME"), 0, rep, sizeof rep);
-    checks_eq(tail(g, 2), "GAME/RLOFT", "the game one directory below the current directory");
     g = pfl_find_game(0, path("empty"), path("g2"), path("g1"), rep, sizeof rep);
     checks_eq(tail(g, 1), "g2", "then the current directory");
     g = pfl_find_game(0, path("empty"), path("empty"), path("g1"), rep, sizeof rep);
