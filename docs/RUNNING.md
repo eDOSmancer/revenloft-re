@@ -12,7 +12,8 @@ program on Linux, from your own copy of the game's files. Nothing of the game is
 
 The game's CD is found by itself, in this order: `--cd DIR|IMAGE` or `RAVENLOFT_CD`; in the game folder a sub-directory
 holding the CD's files (any name, e.g. `CD`, with `RLOFT` inside), then a CD image (`.iso`, a cue sheet `.cue` or GOG's
-`.ins` with its `.bin` / `.gog`, read in place - nothing is unpacked into the folder); then the drive the installer wrote
+`.ins` with its `.bin` / `.gog`, read in place - nothing is unpacked into the folder), then the same in the two folders above the game folder (a shop's installation keeps
+`game.iso` beside `GAME/RLOFT`); then the drive the installer wrote
 into `INFO.DAT` (Windows: `E:` and every CD-ROM drive) or a mounted CD (`/media`, `/run/media`, `/mnt`, `/cdrom`).
 Without a CD the game starts as the DOS game does with an empty drive (it stops with "Unable to open resource file"
 when its resource files are on the CD); the program says on stderr where it looked.

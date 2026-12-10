@@ -5,7 +5,8 @@
    directory - the first that holds the installed game's files (INFO.DAT, LEVELS.DAT, RES0 and every RESn that
    INFO.DAT does not put on the CD; names matched case-insensitively, as the DOS file model matches them).
    The CD (pfl_find_cd): --cd (or RAVENLOFT_CD) as given; else, in the game directory, a sub-directory that holds the CD's
-   files, then a CD image (.iso, .cue, GOG's .ins / .gog, .bin); else the drive or mount point INFO.DAT's path names
+   files, then a CD image (.iso, .cue, GOG's .ins / .gog, .bin), then the same in the two directories above it (the
+   shops' layout: game.iso beside GAME/RLOFT); else the drive or mount point INFO.DAT's path names
    (Windows: its drive letter, then every CD-ROM drive; elsewhere the usual mount points of removable media).  A CD
    holds INFO.DAT's directory ("\RLOFT") and the resource files INFO.DAT puts there.  None found: the program runs
    without a CD, as the DOS program does with an empty drive (the game then stops with its own message when it opens a
@@ -174,22 +175,30 @@ int pfl_find_cd(const char *gamedir, const char *opt, const char *env, char *out
         return is_dir(x) ? PFL_CD_DIR : PFL_CD_IMAGE;
     }
     if (!pfl_info(gamedir, &inf)) { if (report) add(report, rn, "  %s: no INFO.DAT (the CD's place is unknown)\n", gamedir); return PFL_CD_NONE; }
-    /* a sub-directory of the game directory, then an image there */
-    if ((d = opendir(gamedir)) != 0) {
-        char best[1100] = ""; int bestk = 0;
-        while ((e = readdir(d)) != 0) {
-            snprintf(p, sizeof p, "%s/%s", gamedir, e->d_name);
-            if (is_dir(p) && !skip_dir(e->d_name) && !out[0] && pfl_cd_ok(p, &inf)) { snprintf(out, n, "%s", p); }
-            else if (!is_dir(p) && (k = image_name(e->d_name)) != 0 && (!bestk || k < bestk || (k == bestk && strcmp(p, best) < 0))) {
-                /* the order: .iso, then a cue sheet (.cue, .ins), then a raw image without one (.gog, .bin) */
-                if (pfiso_probe(p, inf.path)) { snprintf(best, sizeof best, "%s", p); bestk = k; }
+    /* a sub-directory of the game directory, then an image there; then the same in the two directories above it (the
+       shops' layout: <folder>/game.iso beside <folder>/GAME/RLOFT) */
+    {
+        char dir[1100]; int up;
+        snprintf(dir, sizeof dir, "%s", gamedir);
+        for (up = 0; up < 3; up++) {
+            if (up) { if (strlen(dir) + 4 > sizeof dir) break; strcat(dir, "/.."); }
+            if ((d = opendir(dir)) != 0) {
+                char best[1100] = ""; int bestk = 0;
+                while ((e = readdir(d)) != 0) {
+                    if ((size_t)snprintf(p, sizeof p, "%s/%s", dir, e->d_name) >= sizeof p) continue;
+                    if (is_dir(p) && !skip_dir(e->d_name) && !out[0] && pfl_cd_ok(p, &inf)) { snprintf(out, n, "%s", p); }
+                    else if (!is_dir(p) && (k = image_name(e->d_name)) != 0 && (!bestk || k < bestk || (k == bestk && strcmp(p, best) < 0))) {
+                        /* the order: .iso, then a cue sheet (.cue, .ins), then a raw image without one (.gog, .bin) */
+                        if (pfiso_probe(p, inf.path)) { snprintf(best, sizeof best, "%s", p); bestk = k; }
+                    }
+                }
+                closedir(d);
+                if (out[0]) return PFL_CD_DIR;
+                if (bestk) { snprintf(out, n, "%s", best); return PFL_CD_IMAGE; }
             }
+            if (report) add(report, rn, "  %s: no sub-directory holding %s and no CD image (.iso .cue .ins .gog .bin) holding it\n", dir, inf.path);
         }
-        closedir(d);
-        if (out[0]) return PFL_CD_DIR;
-        if (bestk) { snprintf(out, n, "%s", best); return PFL_CD_IMAGE; }
     }
-    if (report) add(report, rn, "  %s: no sub-directory holding %s and no CD image (.iso .cue .ins .gog .bin) holding it\n", gamedir, inf.path);
 #if defined(_WIN32)
     {   /* the drive INFO.DAT names, then every CD-ROM drive */
         DWORD drives = GetLogicalDrives(); int pass;

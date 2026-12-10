@@ -218,6 +218,14 @@ static void t_cd(void)
     rm("c2/game.ins");
     k = pfl_find_cd(path("c2"), 0, 0, out, sizeof out, rep, sizeof rep);
     check(k == PFL_CD_IMAGE && !strcmp(tail(out, 1), "game.gog"), "a raw image without a cue sheet");
+    /* the shops' layout: the image two directories above the game directory (<folder>/game.iso, <folder>/GAME/RLOFT) */
+    mkdirs("shop/GAME"); game("shop/GAME/RLOFT");
+    k = pfl_find_cd(path("shop/GAME/RLOFT"), 0, 0, out, sizeof out, rep, sizeof rep);
+    check(k == PFL_CD_NONE && strstr(rep, "RLOFT/../.."), "no image above the game directory: the report names the directories above");
+    put("shop/game.iso", img, make_iso());
+    k = pfl_find_cd(path("shop/GAME/RLOFT"), 0, 0, out, sizeof out, rep, sizeof rep);
+    check(k == PFL_CD_IMAGE && !strcmp(tail(out, 1), "game.iso") && strstr(out, "RLOFT/../../game.iso"), "an image two directories above the game directory");
+    rm("shop/game.iso");
     /* a mounted CD (a mount point two levels down, as /media/USER/LABEL) */
     game("c3");
     mkdirs("media/user/RAVENLOFT/RLOFT"); for (k = 9; k <= 12; k++) { char r[200]; snprintf(r, sizeof r, "media/user/RAVENLOFT/RLOFT/RES%d", k); puts_(r, "x"); }
