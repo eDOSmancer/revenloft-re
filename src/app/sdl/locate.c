@@ -2,7 +2,7 @@
 /* locate.c - where the game's files are when the program is started with no arguments (lane 6.B, the drop-in program;
    docs/RUNNING.md).  No SDL: the unit test tests/sdl/t_locate.c links it alone.
    The game directory: --game (or RAVENLOFT_GAME, see pfl_find_game), else the program's own directory, else the current
-   directory - the first that holds the installed game's files (INFO.DAT, LEVELS.DAT, RES0 and every RESn that
+   directory (each with two levels of its sub-directories: a shop's GAME/RLOFT) - the first that holds the installed game's files (INFO.DAT, LEVELS.DAT, RES0 and every RESn that
    INFO.DAT does not put on the CD; names matched case-insensitively, as the DOS file model matches them).
    The CD (pfl_find_cd): --cd (or RAVENLOFT_CD) as given; else, in the game directory, a sub-directory that holds the CD's
    files, then a CD image (.iso, .cue, GOG's .ins / .gog, .bin), then the same in the two directories above it (the
@@ -99,6 +99,21 @@ int pfl_game_ok(const char *dir, char *missing, size_t n)
     return ok;
 }
 
+/* the game in a sub-directory of dir, at most depth levels down: the first in the order of the names (out; 0: none) */
+static int game_below(const char *dir, int depth, char *out, size_t n)
+{
+    DIR *d; struct dirent *e; char p[1100], sub[1100], m[64]; int found = 0;
+    if (depth <= 0 || !(d = opendir(dir))) return 0;
+    while ((e = readdir(d)) != 0) {
+        if (e->d_name[0] == '.' || (size_t)snprintf(p, sizeof p, "%s/%s", dir, e->d_name) >= sizeof p || !is_dir(p)) continue;
+        if (pfl_game_ok(p, m, sizeof m)) snprintf(sub, sizeof sub, "%s", p);
+        else { sub[0] = 0; if (!game_below(p, depth - 1, sub, sizeof sub)) continue; }
+        if (!found || strcmp(sub, out) < 0) { snprintf(out, n, "%s", sub); found = 1; }
+    }
+    closedir(d);
+    return found;
+}
+
 /* the game directory: opt (--game), exe_dir, cwd, env (RAVENLOFT_GAME) - the first that holds the game; an explicit
    --game is taken even when it lacks files (the message names them).  report: one line per place looked at */
 const char *pfl_find_game(const char *opt, const char *exe_dir, const char *cwd, const char *env, char *report, size_t n)
@@ -113,7 +128,12 @@ const char *pfl_find_game(const char *opt, const char *exe_dir, const char *cwd,
     for (k = 0; k < 3; k++) {
         if (!cand[k] || !cand[k][0]) continue;
         if (pfl_game_ok(cand[k], missing, sizeof missing)) return cand[k];
-        if (report) add(report, n, "  %s %s: missing %s\n", what[k], cand[k], missing);
+        if (k < 2) {                             /* a shop's installation: the game two directories below (GAME/RLOFT) */
+            static char below[2][1100];
+            below[k][0] = 0;
+            if (game_below(cand[k], 2, below[k], sizeof below[k])) return below[k];
+        }
+        if (report) add(report, n, "  %s %s%s: missing %s\n", what[k], cand[k], k < 2 ? " (and two levels of sub-directories)" : "", missing);
     }
     return 0;
 }
