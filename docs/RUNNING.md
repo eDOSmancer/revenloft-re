@@ -18,8 +18,7 @@ into `INFO.DAT` (Windows: `E:` and every CD-ROM drive) or a mounted CD (`/media`
 Without a CD the game starts as the DOS game does with an empty drive (it stops with "Unable to open resource file"
 when its resource files are on the CD); the program says on stderr where it looked.
 
-The game folder is found the same way: `--game DIR`, else the program's own folder, else the current folder (each with two levels of sub-folders, so the program may sit
-beside a shop's `GAME/RLOFT` and `game.iso`), else
+The game folder is found the same way: `--game DIR`, else the program's own folder, else the current folder, else
 `RAVENLOFT_GAME`.  If none holds the game, the program names the files it looked for and the places.
 
 The game writes its saves (`SAVE00` .. `SAVE10`), `WORK` and `AUTOMAPS` in the folder, byte for byte as the DOS game
