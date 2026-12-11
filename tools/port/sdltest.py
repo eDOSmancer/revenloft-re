@@ -279,7 +279,7 @@ def contract(verbose):
                 o = os.path.join(d, 's_' + os.path.basename(f)[:-2] + '.o'); objs.append(o)
                 lin = ['-DPF_VGA_LINEAR'] if variant == 'direct' and f == 'src/platform/host/vga.c' else []     # lane 5.O
                 p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + lin + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
-                       sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-idirafter', P('include'), '-c', P(f), '-o', o])   # lane 6.H: fixes.h
+                       sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-idirafter', h.headers(prog), '-c', P(f), '-o', o])   # lane 6.H: the build's fixes.h (the switches native.c sees: FIX_B1131's pfn_pad_get in events.c)
                 if p.returncode: print('BUILD-FAIL contract %s: %s' % (f, p.stderr.strip()[-600:])); return False
             exe = os.path.join(d, 't_contract')
             # the data of the program's objects in the order of the DOS build's map, as the SDL program has it (the

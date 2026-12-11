@@ -85,3 +85,6 @@ ring1    2  DIFF  B1125  the shown page at the end: the redraws after the screen
 wstep1   2  DIFF  B1122  the CRCs of the monsters after the step (both paths): without the clock reseeds of the monster code
          the sleepers' and the level's monsters draw other dice; the property of every case holds as without the switch
          ("the same tables ... draw lists untouched", five "unchanged")
+init     2  host:DIFF  B1131  a test of the runner's data stubs (the distance of two stubs of m2c0c0 in address order): in a
+         native build with FIX_B1131 movepanel.c also imports g_opt_step_movement (pad_move_input), whose stub lies between
+         the two - distance 2 instead of 1; the DOS build has no such code (its line holds there)

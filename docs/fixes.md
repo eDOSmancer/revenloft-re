@@ -544,8 +544,9 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
   level 0 - the pad's sticks against the same values as mouse look, the same pose at every step; a pad present and idle
   against no pad support, the same world; step movement's edges), fx1131a (integration: 34 cases of party_attack_all and
   Attack held over 400 game ticks); the SDL scenario pad1 of `make sdl-test BACKEND=direct FIX=...` with FIX_B1131 (a
-  virtual pad attached through SDL: walk, turn, attack).  No test of the manifest changes (without a pad the game is the
-  original's): tests/fix-expect.txt has no line for B1131.
+  virtual pad attached through SDL: walk, turn, attack).  No test of the manifest changes its game behaviour (without a pad the game is the
+  original's); one test of the runner, init, differs natively (host:DIFF in tests/fix-expect.txt: movepanel.c's pad code
+  imports one more data object, whose stub lies between the two the test measures).
 - Found while testing (not changed): the game's ARROW (item 0x39) has no damage dice, so missile_hit_monsters hurts
   nobody with a plain arrow - shot from the bow or thrown; the test checks that the arrow flies ahead instead.  Oil of fiery burning: its fire (missile 8) stays 20 .. 29 world steps where the flask stopped and burns whoever is
   within 0x8fa0 (about 0.56 cell) on both axes; at the throw the flask is at least 0.75 cell ahead, so Attack cannot burn
