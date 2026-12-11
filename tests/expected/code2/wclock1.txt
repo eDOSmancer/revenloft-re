@@ -1,0 +1,19 @@
+# wclock1 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 a6d8a4db548c, CODE.2 c7241ae35253); driver 73e338c2d2ba
+rate D=0: calls 2e42f908
+rate D=0: clock +120 steps 60 frames 60 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F14 F16 F18 F20 F22 F24 F26 F28 F30 F32 F34 F36 F38
+rate D=1: calls 2e42f908
+rate D=1: clock +120 steps 60 frames 60 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F14 F16 F18 F20 F22 F24 F26 F28 F30 F32 F34 F36 F38
+rate D=2: calls 2e42f908
+rate D=2: clock +120 steps 60 frames 60 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F14 F16 F18 F20 F22 F24 F26 F28 F30 F32 F34 F36 F38
+rate D=3: clock +120 steps 40 frames 40 unrendered 0 in-a-row 0 page 0 marks F0 F3 F6 F9 F12 F15 F18 F21 F24 F27 F30 F33 F36 F39 F42 F45 F48 F51 F54 F57
+rate D=4: clock +120 steps 30 frames 30 unrendered 0 in-a-row 0 page 0 marks F0 F4 F8 F12 F16 F20 F24 F28 F32 F36 F40 F44 F48 F52 F56 F60 F64 F68 F72 F76
+rate D=5: clock +120 steps 24 frames 24 unrendered 0 in-a-row 0 page 0 marks F0 F5 F10 F15 F20 F25 F30 F35 F40 F45 F50 F55 F60 F65 F70 F75 F80 F85 F90 F95
+rate D=8: clock +120 steps 15 frames 15 unrendered 0 in-a-row 0 page 1 marks F0 F8 F16 F24 F32 F40 F48 F56 F64 F72 F80 F88 F96 F104 F112
+rate D=10: clock +120 steps 12 frames 12 unrendered 0 in-a-row 0 page 0 marks F0 F10 F20 F30 F40 F50 F60 F70 F80 F90 F100 F110
+rate D=12: clock +120 steps 10 frames 10 unrendered 0 in-a-row 0 page 0 marks F0 F12 F24 F36 F48 F60 F72 F84 F96 F108
+rate D=20: clock +120 steps 6 frames 6 unrendered 0 in-a-row 0 page 0 marks F0 F20 F40 F60 F80 F100
+rate.scene D=2: clock +121 steps 74 frames 47 unrendered 0 in-a-row 0 page 1 marks F0 F2 F4 F6 F8 F13 F15 F17 F19 F21 F26 F28 F30 F32 F34 F39 F41 F43 F45 F47
+rate.scene D=4: clock +123 steps 42 frames 27 unrendered 0 in-a-row 0 page 1 marks F0 F4 F8 F12 F16 F23 F27 F31 F35 F39 F46 F50 F54 F58 F62 F69 F73 F77 F81 F85
+rate.pause D=2: clock +120 steps 40 frames 40 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F54 F56 F58 F60 F62 F64 F66 F68 F70 F72 F74 F76 F78
+rate.pause D=4: clock +120 steps 20 frames 20 unrendered 0 in-a-row 0 page 0 marks F0 F4 F8 F12 F16 F20 F24 F68 F72 F76 F80 F84 F88 F92 F96 F100 F104 F108 F112 F116
+PASSED

@@ -232,10 +232,20 @@ void game_pause(void)
 /* The main loop: reads movement keys and mouse, updates velocities, moves, renders, flips pages, handles story
    events, menu, messages, clock.  Step 3.2b: the requests of the keyboard handler (pause, movement intent) are
    applied by input_drain right before the loop reads or overwrites them (the key reads apply them too). */
+#if FIX_B1124
+extern int world_clock_begin(void);
+extern void world_clock_end(void);
+#endif
+#if FIX_B1125
+extern void world_step_frame(void);
+#endif
 void game_main_loop(void)
 {
     struct eng_event ev;
     int i;
+#if FIX_B1124
+    int draw;
+#endif
 
     input_drain();
     gd->move_intent_a = -1;
@@ -349,17 +359,33 @@ void game_main_loop(void)
         input_drain();
         gd->move_intent_a = -1;
         clock_frame_mark();
+#if FIX_B1124
+        draw = world_clock_begin();     /* FIX_B1124 (docs/fixes.md): a frame for this step unless the clock is behind */
+#endif
         party_expire_hand_timers();
         party_expire_effects();
         hud_expire_spell_panels();
         party_motion_update();
         door_anim_step();
+#if FIX_B1124
+        if (draw) {
+#endif
+#if FIX_B1125
+        world_step_frame();             /* FIX_B1125: the main loop's frame steps the world, a redraw of the rules no longer */
+#else
         world_step_and_render();
+#endif
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
         hud_draw_party_panels(1);
+#if FIX_B1124
+        } else world_step_unrendered();   /* the step without a frame: nothing drawn, the shown page stays */
+#endif
         snd_sfx_flush_queue();
         snd_update_ambient();
+#if FIX_B1124
+        world_clock_end();              /* the wait below ends when the next step is due */
+#endif
         clock_wait_ticks(2, 0);
         if (g_pending_story_event) story_event_dispatch();
         if (g_menu_request) game_menu();

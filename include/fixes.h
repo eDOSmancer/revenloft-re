@@ -82,4 +82,16 @@
 #define FIX_B1123 0
 #endif
 
+/* B1124 the world steps on a fixed clock at the original rate (one step per 2 ticks) whatever the frame rate; a step
+   whose iteration is behind runs without a frame, at most 4 in a row (src/game/world/frame.c; lane 6.E) */
+#ifndef FIX_B1124
+#define FIX_B1124 0
+#endif
+
+/* B1125 a redraw asked by the game's rules (world_step_and_render's callers but the main loop) does not run the world
+   step; the main loop's frame is world_step_frame (src/game/world/frame.c; lane 6.E, the owner's balance decision) */
+#ifndef FIX_B1125
+#define FIX_B1125 0
+#endif
+
 #endif

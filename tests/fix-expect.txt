@@ -25,8 +25,9 @@ vcol     2  DIFF  B1122  the collectors draw from the drawing generator (seeded 
          flame flickers) and no longer reseed the game's from the tick: next= changes (fx1122v: vcol's cases with the drawing
          generator seeded give vcol's lists)
 shade    2  DIFF  B1122  sky.* / draw.*: the CRCs chain the game generator's next value, which the sky's reseeds no longer move
-hud2     2  DIFF  B1122  stone.*: the stone frame draws from the drawing generator, hud2 seeds the game's (fx1122d: seeded, hud2's
+hud2     2  DIFF  B1122,B1125  stone.*: the stone frame draws from the drawing generator, hud2 seeds the game's (fx1122d: seeded, hud2's
          lines); music.* likewise (the music's choice)
+         redraw k=*, palette_set: with FIX_B1125 view_redraw_screen's frame makes no world step (one call fewer)
 inv1     2  DIFF  B1122  title_bar.* / describe.*: the bar draws from the drawing generator, inv1 seeds the game's; rand next is
          no longer the tick reseed's (fx1122i: seeded, inv1's lines)
 amap3    2  DIFF  B1122  frame.* / page.*: the automap draws from the drawing generator and calls its seeding twin
@@ -47,17 +48,24 @@ mon1     2  DIFF  B1122  think.*: mon_think no longer reseeds on entry and exit 
 fmw      2  DIFF  B1122  plan.*: next= only - the manual check (panel and question) draws from the drawing generator, seeded
          by the fakes' drawing twin as their rng_seed_from_ticks seeds the game's (the same log and CRC: the same picture
          and question); the game generator, which the driver seeds, is no longer drawn from
-levels1  2  DIFF  B1122  the work files of the levels walked: the monsters' dice (no clock reseeds) and the drawing's draws no
+levels1  2  DIFF  B1122,B1125  the work files of the levels walked: the monsters' dice (no clock reseeds) and the drawing's draws no
          longer from the game generator give other monster records
-levels2  2  DIFF  B1122  the same
+         with FIX_B1125 the redraws after the screens and the scenes (view_redraw_screen, ...) make no world step: other monster records
+levels2  2  DIFF  B1122,B1125  the same
+         with FIX_B1125 as levels1
 combat1  2  DIFF  B1122  a fight: the monster attack's target and the decisions without the clock reseeds (frames and clock
          reads change with them)
-cine1    2  DIFF  B1122  the shown page after the film: the stone frame / tiles from the drawing generator
+cine1    2  DIFF  B1122,B1125  the shown page after the film: the stone frame / tiles from the drawing generator
+         with FIX_B1125 the redraw after the film makes no world step: another shown page
 ldmenu   2  DIFF  B1122  the load screen's stones from the drawing generator
-view1    2  DIFF  B1122  ws1.monsters: the monsters' decisions without the clock reseeds
-rstep1   2  DIFF  B1122  mainloop.monsters: the same
-curs2    2  DIFF  B1122  frames to the target and the virtual clock: the monster code no longer reads the clock (every read
+view1    2  DIFF  B1122,B1125  ws1.monsters: the monsters' decisions without the clock reseeds
+         with FIX_B1125 world_step_and_render (fk_v_frame) is the redraw without the step: the frames' world tables
+rstep1   2  DIFF  B1122,B1125  mainloop.monsters: the same (B1122); with FIX_B1125 the rules' redraws (view_redraw_screen,
+         flame strike, ray fan, wizard eye, mirror) make no world step: "steps active 0 all 0" and the world's CRCs after them
+         change (the fixed counts: fx1125r)
+curs2    2  DIFF  B1122,B1125  frames to the target and the virtual clock: the monster code no longer reads the clock (every read
          advances the fake's clock)
+         with FIX_B1125 the redraws make no world step: other drawn pages
 hooks3   1,2  DIFF  B1123  the engine's registration: with FIX_B1123 sys_register_hooks gives the platform the input ring's
          recorders (input_rec_tick, input_rec_key; CODE.2's mouse callback mouse_on_driver) and the drain the logic functions;
          the test's own checks of that registration pass, its line of the calls is another
@@ -67,3 +75,20 @@ isrhk    1,2  DIFF  B1123  the current key between a read and the take: today a 
 isrhm    2  DIFF  B1123  the held list and the double-click group with the keyboard / timer fired inside the mouse event: today
          Up is lost from the held list and the right click is replaced by a stale click at the old place; with FIX_B1123 the
          events are applied in order (tests/expected-fix/code2/fx_1123m.txt); the click ring line is the same
+main1    2  DIFF  B1125  game_main_loop's iterations: its fakes stand for world_step_and_render; with FIX_B1125 the loop's
+         frame is world_step_frame (a generated stub here): the log lacks "render".  (With FIX_B1124 alone main1 passes:
+         the clock's entry points are generated stubs, counted, and the loop still calls world_step_and_render.)
+wclock1  2  DIFF  B1124  the drawing costs 3 .. 12 ticks, the scene and the pause at 4 ticks: the default build's frame-bound
+         steps (one per iteration); with FIX_B1124 one per 2 ticks with steps without a frame (fx1124c); the lines of the
+         costs 0 .. 2 and of the pause at 2 stay the same
+kbdev2   2  dos:DIFF,host:FAIL  B1125  it *: the driver's fake of world_step_and_render plays the keys of an iteration;
+         with FIX_B1125 the main loop's frame is world_step_frame (a generated stub on DOS), so the keys arrive in other
+         iterations.  Natively the switched main loop's references (world_clock_begin / world_step_frame /
+         world_step_unrendered) bring src/game/world/frame.c into the link, and with it view_cast's cell set
+         g_view_cast_cells of the assembler file castcell.asm, which the host runner does not build ("assembler objects
+         not built"; with FIX_B1124 alone the same natively, while the DOS run passes: a set without B1125 is not
+         run natively by the gates)
+ring1    2  DIFF  B1125  the shown page at the end: the redraws after the screens make no world step (another picture)
+wstep1   2  DIFF  B1122  the CRCs of the monsters after the step (both paths): without the clock reseeds of the monster code
+         the sleepers' and the level's monsters draw other dice; the property of every case holds as without the switch
+         ("the same tables ... draw lists untouched", five "unchanged")

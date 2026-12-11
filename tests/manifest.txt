@@ -226,5 +226,7 @@ herr      1,2   platform/dos/t_herr.c      link=src/engine/core/sys.c,pf_critica
 mstart1   1     engine/input/t_mstart.c   link=src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/platform/dos/mouse.c newlink=src/platform/dos/services.c stubs span=g_mouse_status_buttons:g_mouse_status_row
 mstart2   2     engine/input/t_mstart.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,src/platform/dos/mouse.c newlink=src/platform/dos/services.c,src/game/ui/pointer.c stubs span=g_mouse_status_buttons:g_mouse_status_row timeout=60
 oob2      2     game/combat/t_oob2.c     link=src/game/combat/combat.c,src/game/ui/spellpanel.c stubs init=* span=g_str_dmg_adj:g_save_death_table_rest,g_level_map:g_party,g_msg_pending:g_hand_glyph_mask
-# phase 6, lane 6.E (E1): the world step without a frame against the step inside a frame
+# phase 6, lane 6.E: the world step without a frame against the step inside a frame (E1); the main loop on a virtual
+# clock, the default build's twin of fx1124c in tests/fixes.txt (E2)
 wstep1    2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/wstep_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/wstep1.txt exit=4d report=DUMP.TXT runs=2 data modular-only timeout=120
+wclock1   2     game/world/t_wclock.c   link=src/app/code2/main.c,src/game/world/frame.c stubs modular-only timeout=60

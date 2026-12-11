@@ -1,0 +1,22 @@
+# fx1124c: expected output of the fix test, written by hand from the rule of docs/fixes.md (FIX_B1124): one step per 2
+# ticks; a step whose iteration starts 2 ticks or more behind the due time runs without a frame, at most 4 in a row; a
+# lag of more than 10 ticks is dropped; every world step (the scene's redraws too) moves the due time.  The "calls" lines
+# (D <= 2: a machine that keeps the rate) are the default build's, tests/expected/code2/wclock1.txt.
+rate D=0: calls 2e42f908
+rate D=0: clock +120 steps 60 frames 60 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F14 F16 F18 F20 F22 F24 F26 F28 F30 F32 F34 F36 F38
+rate D=1: calls 2e42f908
+rate D=1: clock +120 steps 60 frames 60 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F14 F16 F18 F20 F22 F24 F26 F28 F30 F32 F34 F36 F38
+rate D=2: calls 2e42f908
+rate D=2: clock +120 steps 60 frames 60 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F14 F16 F18 F20 F22 F24 F26 F28 F30 F32 F34 F36 F38
+rate D=3: clock +120 steps 59 frames 40 unrendered 19 in-a-row 1 page 0 marks F0 F3 u6 F6 F9 u12 F12 F15 u18 F18 F21 u24 F24 F27 u30 F30 F33 u36 F36 F39
+rate D=4: clock +120 steps 59 frames 30 unrendered 29 in-a-row 1 page 0 marks F0 u4 F4 u8 F8 u12 F12 u16 F16 u20 F20 u24 F24 u28 F28 u32 F32 u36 F36 u40
+rate D=5: clock +120 steps 58 frames 24 unrendered 34 in-a-row 2 page 0 marks F0 u5 F5 u10 u10 F10 u15 F15 u20 u20 F20 u25 F25 u30 u30 F30 u35 F35 u40 u40
+rate D=8: clock +120 steps 57 frames 15 unrendered 42 in-a-row 3 page 1 marks F0 u8 u8 u8 F8 u16 u16 u16 F16 u24 u24 u24 F24 u32 u32 u32 F32 u40 u40 u40
+rate D=10: clock +120 steps 56 frames 12 unrendered 44 in-a-row 4 page 0 marks F0 u10 u10 u10 u10 F10 u20 u20 u20 u20 F20 u30 u30 u30 u30 F30 u40 u40 u40 u40
+rate D=12: clock +120 steps 30 frames 10 unrendered 20 in-a-row 4 page 0 marks F0 u12 u12 u12 u12 F12 F24 u36 u36 u36 u36 F36 F48 u60 u60 u60 u60 F60 F72 u84
+rate D=20: clock +120 steps 6 frames 6 unrendered 0 in-a-row 0 page 0 marks F0 F20 F40 F60 F80 F100
+rate.scene D=2: clock +120 steps 60 frames 39 unrendered 0 in-a-row 0 page 1 marks F0 F2 F4 F6 F8 F13 F18 F20 F22 F24 F29 F34 F36 F38 F40 F45 F50 F52 F54 F56
+rate.scene D=4: clock +122 steps 60 frames 24 unrendered 15 in-a-row 1 page 0 marks F0 u4 F4 u8 F8 F15 F19 u23 F23 u27 F30 F34 u38 F38 u42 F45 F50 u54 F54 u58
+rate.pause D=2: clock +120 steps 40 frames 40 unrendered 0 in-a-row 0 page 0 marks F0 F2 F4 F6 F8 F10 F12 F54 F56 F58 F60 F62 F64 F66 F68 F70 F72 F74 F76 F78
+rate.pause D=4: clock +120 steps 38 frames 20 unrendered 18 in-a-row 1 page 0 marks F0 u4 F4 u8 F8 u12 F12 F56 u60 F60 u64 F64 u68 F68 u72 F72 u76 F76 u80 F80
+PASSED

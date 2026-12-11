@@ -1,0 +1,9 @@
+# fx1125r: expected output of the fix test, written by hand (docs/fixes.md FIX_B1125); manifest option verdict: only the
+# last line is compared - the fake (tests/fake/view/unstep_fk.c) checks every count itself and ends the run with exit
+# code 4d only when all held.  The lines the checks print, for the record:
+#   mainloop: steps active 1 all 1 (want 1); the level's monster timers changed
+#   redraw, flame, rayfan, eye, eye2, mirror: steps active 0 all 0 (want 0); the timers unchanged (flame / rayfan not compared)
+#   every check held
+exit=4d
+runs: 2, identical results: yes
+PASSED

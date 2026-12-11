@@ -4,7 +4,8 @@
      fk_ws_save       remembers the state the paths start from: the map, the level header, monsters, fixtures,
                       missiles and their count, floor items, the party records, the per-column records, the crossed
                       cells of the cast and the two draw lists with their counts
-     fk_ws_frame      the step inside a frame: world_step_and_render
+     fk_ws_frame      the step inside a frame: world_step_and_render (with FIX_B1125 the main loop's frame,
+                      world_step_frame: there world_step_and_render is the redraw without the step)
      fk_ws_keep       DUMP.TXT: the CRCs of the world's tables after the path just run (map, header, monsters, fixtures,
                       missiles, floor items, party, per-column records without their shade, crossed cells) and of the
                       columns' shade, kept as the frame's; then the saved state is put back (fk_ws_restore)
@@ -19,7 +20,11 @@
    Every function returns 0, so the log shows no stray eax of a void game function. */
 #include <string.h>
 #include "script.h"
+#include "fixes.h"
 extern void world_step_and_render(void), world_step_unrendered(void), world_render_unstepped(void);
+#if FIX_B1125
+extern void world_step_frame(void);
+#endif
 extern unsigned short g_level_map[128 * 128];
 extern unsigned char g_level_header[0x2a4], g_monsters[2200], g_fixtures[9900], g_missiles[3300], g_floor_items[6600];
 extern unsigned char g_party[0x920], g_view_columns[7168], g_view_cast_cells[2048], g_view_draw_list[17600];
@@ -62,7 +67,11 @@ int fk_ws_save(void)
     memcpy(saved_list, g_view_draw_list, sizeof saved_list); memcpy(saved_count, g_view_draw_count, sizeof saved_count);
     return 0;
 }
+#if FIX_B1125
+int fk_ws_frame(void) { world_step_frame(); return 0; }
+#else
 int fk_ws_frame(void) { world_step_and_render(); return 0; }
+#endif
 /* fk_ws_sleeper I DC DR: monster I made an ambient sleeper at the party's cell + (DC, DR), as fk_v_wake (view_fk.c) does
    without its frame: the world step wakes it when its cell is in view (bit 6) and the party is within 4 cells */
 struct fk_mon { long row, col; unsigned long flags; unsigned short cell, type; short timer, count; unsigned short bits; };

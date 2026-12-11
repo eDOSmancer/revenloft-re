@@ -413,9 +413,15 @@ void mon_move(struct monster *monster, struct monster_type *monster_type, int mo
    slow).  Fixtures animate through their frames.  Thrown floor items in flight are stepped and removed from the
    list when they land.  Missiles of type < 8 are stepped by missile_step and removed when finished; the others
    hit the party and monsters when their cell is blocked, type 8 lives for `count` frames. */
+#if FIX_B1124
+extern unsigned g_world_steps;
+#endif
 void world_step(void)
 {
     int i; struct monster *monster; struct monster_type *type; struct placed_object *obj; unsigned char *object_type;
+#if FIX_B1124
+    g_world_steps++;            /* FIX_B1124: the fixed clock counts every world step (src/game/world/frame.c) */
+#endif
     if (g_world_active) {
         for (i = 0; i < gd->level_header.n_monsters; i++) {
             monster = &gh->monsters[i];

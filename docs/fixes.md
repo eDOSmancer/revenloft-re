@@ -9,7 +9,9 @@ change: its own test (tests/fixes.txt, expected values written by hand in tests/
 manifest that pin the original behaviour and therefore differ with the switch on (tests/fix-expect.txt).
 
 None of these fixes changes the layout of a save or level file, the frame rate or the game's rules beyond the defect
-itself; which of them a release turns on is the owner's decision.
+itself - but FIX_B1124 (the world's rate on a machine slower than the original's frame rate) and FIX_B1125 (the
+monsters stand still during the rules' redraws: a balance decision); which of them a release turns on is the owner's
+decision.
 
 ## B099 pf_mem_free(0) - FIX_B099
 
@@ -275,3 +277,96 @@ Choices for the owner (sites that draw and decide; the reading chosen keeps the 
   tests/fix-expect.txt: isrhk, isrhm (the same cases with the switch off: the loss pinned as characterisation) and hooks3
   (the registration's line of calls) DIFF.  The review of what no test reaches (an interrupt at a chosen instruction):
   docs/REFACTOR.md 6.7 "Status: 6.D", docs/refactor/isr_shared-B1123.csv.
+
+## B1124 the world's speed bound to the frame rate - FIX_B1124
+
+- Original (docs/REFACTOR.md 3.3): the world advances one step per main-loop iteration - inside the frame
+  (world_step_and_render runs world_step between the scene and the sprite pass) - and the loop waits until 2 ticks of the
+  18.2 Hz clock have passed since the iteration's frame mark (clock_frame_mark, clock_wait_ticks(2, 0)).  Movement (the
+  velocities change per iteration), monster timers, missiles, thrown items, fixture animation and the wall texture
+  animation have no time delta.  A machine that draws a frame within 2 ticks runs the world at one step per 2 ticks
+  (9.1 steps a second); a slower one at its frame rate: the game's speed, and the real time a fight lasts, follow the
+  machine.  Evidence: the code; test wclock1 (the default build's main loop on a virtual clock: 120 ticks give 60 steps at
+  a drawing cost of 0 .. 2 ticks a frame, 40 at 3, 24 at 5, 6 at 20) - `certain`.
+- Fix (src/game/world/frame.c world_clock_begin / world_clock_end, src/app/code2/main.c game_main_loop, the count in
+  src/game/monster/monster.c world_step): the world steps on a fixed clock at the original rate, one step per 2 ticks,
+  and a frame is drawn whenever there is time.
+  - *The clock.*  The due time of the next step moves by 2 ticks with every world step made anywhere (g_world_steps,
+    counted by world_step: a redraw of the rules that steps the world - the default build's, see B1125 - counts, so the
+    loop waits for it).  At the start of an iteration (its frame mark, no clock read of its own) the lag is the mark
+    minus the due time; before the loop's wait the frame mark is set to the due time - 2, so clock_wait_ticks(2, 0) ends
+    when the next step is due.  On a machine that keeps the rate the mark is the due time, the decision is "a frame" and
+    the mark is the loop's own: every call and every wait is the default build's.
+  - *A machine too slow to draw a frame per step (catch-up).*  A step whose iteration starts a whole step (2 ticks) or
+    more behind runs without a frame (world_step_unrendered, stage E1: the wall animation, the visibility pass and the
+    world step; no page drawn or shown, the party panels not redrawn, the draw page not flipped) - but never more than 4
+    steps in a row: a frame at least every fifth step.  So a machine that draws a frame in up to 10 ticks keeps the
+    original rate (5 steps a frame).  A lag of more than 10 ticks (5 steps) is not caught up: the due time is set to
+    the mark - after a frame slower than that (the world slows down as the original does, at the most 5 steps per
+    frame) and after time the loop did not spend stepping: a menu, a dialogue, the pause, the inventory, a story scene,
+    a save or load (their time is not handed to the world afterwards, as in the original); likewise a clock more than
+    10 ticks ahead (a saved game's tick count restored).  The tests' platforms (the fake backend's virtual clock, the SDL
+    program in lock step: every clock read is a tick, an iteration costs hundreds of ticks) are such a slow machine: the
+    lag is dropped at every iteration, every step has its frame, and the runs are the default build's.
+  - *A machine faster than the original.*  One frame per step; the rest of the 2 ticks is waited, as in the original (a
+    second frame of the same step would show the same picture: nothing moved - drawing at the display's rate with
+    interpolation is stage E4, a design in docs/REFACTOR.md 6.7).
+  - *The data the rules read when no frame was drawn since the last step* (docs/REFACTOR.md 3.4): the map's bit 6 ("in
+    view": monster wake-up, mon_think's type 15, the missile sound, the rod / relic uses, rest's ambush check) and bit
+    10 ("seen": the automap, saved with the level) and the per-column records (a wall click, the spells aimed at a view
+    column) come from the visibility pass of every step - the ray cast without drawing, which casts from the pose of the
+    step as the frame's cast does (stage E1's test wstep1: a step without a frame gives the map words, the column records
+    but their shade - the sprite pass's light sources, drawing's - and the world's tables of a step inside a frame).  The
+    draw lists (target selection, the cursor's shape, sprite clicks, the thrown weapon's target) stay those of the last
+    frame drawn, the page on screen: they are read only for input, about what the player sees, and building them is the
+    sprite pass (drawing; without FIX_B1122 it also reseeds the game's generator).  The one mismatch: between a step
+    without a frame and the next frame the column records (and the cast's camera, which view_pick_wall_point uses for a
+    wall click) are of a pose up to 4 steps newer than the picture on screen; the draw list is the picture's.
+  - *Dice.*  Without FIX_B1122 a step's dice depend on what was drawn before it (the sky reseeds the game's generator
+    from the facing before the step, the sprite pass after it from the monster number and the tick): a step without a
+    frame draws other dice than the same step inside a frame.  With FIX_B1122 the dice of a step do not depend on
+    whether it had a frame.  The owner's choice: FIX_B1124 together with FIX_B1122.
+- Tests: fx1124c (tests/fixes.txt; tests/game/world/t_wclock.c, the default build's twin wclock1 in the manifest): the
+  main loop with the real frame entry points on a virtual clock, drawing costs 0, 1, 2 (no slower than the original:
+  the default build's lines, calls and waits - written by hand as wclock1's) and 3, 4, 5, 8, 10 (60 steps in 120 ticks,
+  less the frame in flight at the end), 12 and 20 (the lag dropped), a scene whose 3 redraws step the world (counted:
+  60 steps where the default build makes 74) and a 40-tick pause (not caught up); the expected values written by hand
+  from the rule above.  The tests of the manifest with the switch alone (tests/fix-expect.txt; DOS, `make test
+  FIX=B1124`): wclock1 DIFF (D = 3 .. 12 and the scene: the default build's frame-bound counts), everything else ok -
+  every integration test (the slow platform: every step has its frame), wstep1, main1 (the clock's entry points are
+  generated stubs there).  Natively with the switch alone kbdev2 cannot link (its link then needs src/game/world/frame.c
+  and the assembler cell set; see the line of tests/fix-expect.txt).
+
+## B1125 a redraw of the rules advances the world - FIX_B1125
+
+- Original (docs/REFACTOR.md 3.3): the game's redraw entry point world_step_and_render runs the world step inside every
+  frame, and the rules call it to show what they do: a spell's effect frames (spell_flame_strike and spell_ray_fan 4 each,
+  spell_wizard_eye one per cell of the eye's flight), a missile launched next to the party (missile_launch), the mirror
+  (story_mirror_touch 3, story_mirror_flight), the story's scenes (story_gather_relics_scene 11, story_strahd_returns,
+  story_end_game, the ending item of item_use_hand), the game-over sequence and a revived monster (combat_damage_monster, Strahd),
+  and the screen redrawn after a menu, the inventory or a palette change (view_redraw_screen).  Each such redraw is one
+  more world step: during a spell's animation the monsters move, count their timers down and attack, missiles fly - the
+  14 callers of docs/REFACTOR.md 3.3 are these 13 and the main loop.  Evidence: the code; rstep1 counts the steps per site
+  (flame strike 4, ray fan 4, wizard eye 1 / 4, mirror 3, view_redraw_screen 1) - `certain`.  Whether the monsters
+  should act during a spell's animation is a rule of the game (balance): the owner's decision (6.7, "6.E").
+- Fix (src/game/world/frame.c; the main loop src/app/code2/main.c): world_step_and_render draws the frame without the
+  world step (world_render_unstepped, stage E1: the wall textures still animate per drawn frame and the cast's cells are
+  applied - the picture's; the monsters, fixtures, thrown items and missiles stand still); the main loop's frame, step and
+  render as before, is world_step_frame (the original body).  With FIX_B1124 too the main loop steps through
+  world_step_frame or, without a frame, world_step_unrendered; the rules' redraws no longer move the fixed clock's due time.
+  Not changed: the game clock (clock_advance_time, spell and hand timers, messages) runs on during a scene as before - it
+  is not the world step; the redraws that the rules ask for still cost the time they cost.
+- Owner's choices: (1) whether view_redraw_screen - not a rule, the screen redrawn when a menu closes - keeps its step
+  (here: it does not; it is one of the 13 callers); (2) whether the wall texture animation, which is saved with the level,
+  belongs to the world step (here: it stays with the drawn frame, as texture swaps that a scene sets up must show in its
+  next redraw).
+- Tests: fx1125r (tests/fixes.txt; tests/integ/unstep1.txt, tests/fake/view/unstep_fk.c with rstep1's site helpers): on
+  level 0 one main-loop iteration (1 step: the main loop's frame still steps), view_redraw_screen, spell_flame_strike,
+  spell_ray_fan, spell_wizard_eye at two places and story_mirror_touch (0 steps each; the level's monster timers unchanged
+  but where a spell damages a monster); the fake checks every count and ends the run with exit code 4d only when all
+  held (manifest option verdict).  The default build's counts are rstep1's (characterisation).  The tests of the manifest
+  with the switch alone (tests/fix-expect.txt; DOS, `make test FIX=B1125`): rstep1 (the step counts and CRCs of the rule
+  sites), hud2 (view_redraw_screen's frame: one call fewer), main1 and kbdev2 (the main loop calls world_step_frame, which
+  their fakes do not define: a generated stub), and the integration runs whose redraws stepped the world - levels1,
+  levels2, cine1, view1 (fk_v_frame is world_step_and_render), curs2, ring1 (other drawn pages and monster records): DIFF;
+  wstep1 and wclock1 ok (their fakes call world_step_frame with the switch).

@@ -1,0 +1,85 @@
+# CODE.2 the redraws of the game's rules without the world step (lane 6.E, stage E3: docs/REFACTOR.md 6.7, docs/fixes.md
+# B1125; a test of tests/fixes.txt, run with FIX_B1125 on).  The game is started as in rstep1 (CHARS of chars1, two
+# start-up clicks); on level 0 each call site of rstep1 is run between fk_us_mark and fk_us_check
+# (tests/fake/view/unstep_fk.c: the counter records of rstep1 - a monster whose timer only the world step decrements while
+# the world is active, a fixture whose frame every world step advances - and the timers of the level's monsters), with
+# the generator pinned before each:
+#   one main-loop iteration          the main loop's frame (world_step_frame) still steps: 1 step, the timers move
+#   view_redraw_screen               0 steps, the timers unchanged
+#   spell_flame_strike, spell_ray_fan  their effect redraws (4 each in the default build: rstep1): 0 steps (the timers
+#                                    are not compared: the damaged monster's hit-reaction timer is the rule's)
+#   spell_wizard_eye at cell 10,25 facing 90 and at 20,25 facing 180 (1 and 4 redraws in the default build): 0 steps,
+#                                    the timers unchanged
+#   story_mirror_touch without the quest flag (3 redraws in the default build): 0 steps, the timers unchanged
+# The default build's counts of the same sites are rstep1's (tests/fix-expect.txt lists rstep1 for B1125).  The fake
+# checks every line itself and ends the run with exit code 4d only when all held (fk_us_end; manifest option verdict:
+# the PASSED / FAILED line is the result, written by hand in tests/expected-fix/code2/fx1125r.txt).
+# covers: world_step_and_render world_render_unstepped
+# reaches: game_main_loop world_step_frame view_redraw_screen spell_flame_strike spell_ray_fan spell_wizard_eye story_mirror_touch
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+note ---- level 0 (45 x 44)
+void level_enter
+call level_enter 0
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+note mainloop
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_us_mark
+frames 1
+call fk_us_check 1 0
+note redraw
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_us_mark
+call fk_rs_redraw
+call fk_us_check 0 1
+note flame
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_us_mark
+call fk_rs_flame
+call fk_us_check 0 0
+note rayfan
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_us_mark
+call fk_rs_ray_fan
+call fk_us_check 0 0
+note eye
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_us_mark
+call fk_rs_eye
+call fk_us_check 0 1
+note eye2
+set g_party_x 4 0x148000
+set g_party_y 4 0x198000
+set g_party_facing 4 180
+srand 4321
+call fk_us_mark
+call fk_rs_eye
+call fk_us_check 0 1
+note mirror
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_us_mark
+call fk_rs_mirror 2
+call fk_us_check 0 1
+call fk_us_end
