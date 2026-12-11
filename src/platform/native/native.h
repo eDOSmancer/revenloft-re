@@ -79,4 +79,8 @@ void pfn_wait_retrace(void);
 void pfn_video_state(void *buf, int save);  /* buf: PFN_VIDEO_STATE bytes; save 1, restore 0 */
 void pfn_video_set_rop(unsigned rop);       /* the raster operation byte (tests: no code of the game sets it) */
 
+/* lane 6.H (register entry B1131): the game pad's state as the front end last posted it (machine.h pfm_pad_post, pfm_pad_settings):
+   returns present; axis[6] raw, *buttons, settings[5] = dead zone, forward, turn, strafe, attack mask */
+int pfn_pad_get(int axis[6], unsigned *buttons, int settings[5]);
+
 #endif

@@ -32,7 +32,11 @@
    image - or the drive / mount point INFO.DAT names); --no-cd runs without one, as the DOS program with an empty drive.
    An optional RAVENLOFT.INI in the game directory holds options, one per line without the dashes ("scale 3",
    "fullscreen", "aspect 4:3", "opl2", "no-sound", "sound-cfg", "cd PATH"); the command line wins.  Alt+Enter switches
-   between the window and full screen (src/platform/sdl/sdl.c). */
+   between the window and full screen (src/platform/sdl/sdl.c).
+   Lane 6.H (FIX_B1131 only, docs/RUNNING.md "Controls"): the game pad's settings - --pad-deadzone N (raw units of an
+   axis, 0 .. 32000; default 8000), --pad-forward N, --pad-turn N, --pad-strafe N (the speeds at full deflection, -1000 ..
+   1000; defaults 120, 160, 160: a negative one turns the axis round), --pad-attack BUTTON (a, b, x, y, back, guide,
+   start, ls, rs, lb, rb, up, down, left, right, lt, rt; default rt) - also in RAVENLOFT.INI ("pad-deadzone 6000"). */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +52,7 @@
 #include "machine.h"
 #include "locate.h"
 #include "isofs.h"
+#include "fixes.h"
 
 struct pfm_prog { int (*entry)(int, char **); unsigned char *start, *end, *copy; };
 extern int pfm_prog_run(int prog, struct pfm_prog *p, int argc, char **argv);
@@ -236,7 +241,26 @@ static int ini_options(const char *gamedir, char **av, int max)
 }
 
 /* the options of the command line (pass 0) and, behind them, of RAVENLOFT.INI (pass 1: what the command line set stays) */
-struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[16]; };
+struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[16];
+#if FIX_B1131
+              int pad[5];               /* lane 6.H: dead zone, forward, turn, strafe, the attack button's mask */
+#endif
+            };
+#if FIX_B1131
+/* lane 6.H: a pad setting's value - a number in lo .. hi, or (attack) a button's name; -99999 when it is no such value */
+static int pad_value(int which, const char *v)
+{
+    static const char *const names[] = { "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right", "", "lt", "rt", 0 };
+    char *e; long n; int k;
+    if (which == 4) {
+        for (k = 0; names[k]; k++) if (names[k][0] && !strcmp(v, names[k])) return 1 << k;
+        return -99999;
+    }
+    n = strtol(v, &e, 10);
+    if (*e || e == v || (which == 0 ? n < 0 || n > 32000 : n < -1000 || n > 1000)) return -99999;
+    return (int)n;
+}
+#endif
 static void options(struct opts *o, int argc, char **argv, int ini)
 {
     int k;
@@ -256,6 +280,16 @@ static void options(struct opts *o, int argc, char **argv, int ini)
         else if (!strcmp(a, "--block") && v && !ini) o->blk = argv[++k];
         else if (!strcmp(a, "--only") && v && !ini) only = atoi(argv[++k]);
         else if (!strcmp(a, "--irq") && v) { k++; SET(9, o->irq = argv[k]); }
+#if FIX_B1131
+        else if (!strncmp(a, "--pad-", 6) && v) {   /* lane 6.H: the game pad's settings */
+            static const char *const w[5] = { "deadzone", "forward", "turn", "strafe", "attack" }; int i, x;
+            for (i = 0; i < 5 && strcmp(a + 6, w[i]); i++) ;
+            if (i == 5) { if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a); else usage(); continue; }
+            k++;
+            if ((x = pad_value(i, argv[k])) == -99999) { fprintf(stderr, "ravenloft: %s %s: not a value of the option (ignored)\n", a, argv[k]); continue; }
+            SET(10 + i, o->pad[i] = x);
+        }
+#endif
         else if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a);
         else usage();
 #undef SET
@@ -277,6 +311,9 @@ int main(int argc, char **argv)
     struct opts o; const char *gamedir, *cd, *script, *blk, *irq; char *base, here[1024], report[2048], cdpath[1100]; int cdkind;
     int scale, aspect, fullscreen, opl2, nosound, soundcfg; pthread_t t; pthread_attr_t at;
     memset(&o, 0, sizeof o); o.scale = 2; o.irq = getenv("RAVENLOFT_IRQ");
+#if FIX_B1131
+    o.pad[0] = 8000; o.pad[1] = 120; o.pad[2] = 160; o.pad[3] = 160; o.pad[4] = 1 << 17;   /* include/pf_pad.h's defaults */
+#endif
     options(&o, argc, argv, 0);
     /* lane 6.B: the game directory - --game, the program's directory, the current one, RAVENLOFT_GAME */
     base = exe_dir();
@@ -323,6 +360,9 @@ int main(int argc, char **argv)
         while (*p) { unsigned o, v; int used; if (sscanf(p, "%x:%x%n", &o, &v, &used) != 2) break; if (o < sizeof block) block[o] = (unsigned char)v; p += used; if (*p == ',') p++; }
     }
     pfm_init(lockstep ? PFM_LOCKSTEP : PFM_REALTIME);
+#if FIX_B1131
+    pfm_pad_settings(o.pad[0], o.pad[1], o.pad[2], o.pad[3], (unsigned)o.pad[4]);   /* lane 6.H */
+#endif
     if (irq && strcmp(irq, "sync") && strcmp(irq, "signal")) usage();
     pfm_set_delivery(irq && !strcmp(irq, "signal") ? PFM_DELIVER_SIGNAL : irq ? PFM_DELIVER_SYNC : PFM_DELIVER_DEFAULT);
     if (getenv("RAVENLOFT_STATS")) atexit(write_stats);

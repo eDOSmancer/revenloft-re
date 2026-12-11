@@ -236,3 +236,11 @@ int pf_irq_installed(void) { return g_irq_installed; }
 #include <ctype.h>
 /* Returns nonzero while the interrupt handlers are installed. */
 int pf_irq_installed(void) { return g_irq_installed; }
+
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (docs/fixes.md "B1131"; lane 6.H): include/pf_pad.h's reader - the DOS backend has no game pad (compiled
+   natively: the SDL machine build and the host build; the DOS programs have no such code) */
+struct pf_pad;
+int (*pf_pad_read)(struct pf_pad *pad) = 0;
+#endif

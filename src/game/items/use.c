@@ -1042,3 +1042,153 @@ void item_use_hand(int member, int hand, int target)
     }
     clock_state_pop();
 }
+
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (docs/fixes.md "B1131"; lane 6.H): the game pad's Attack - every member whose hand is ready attacks where an
+   attack can reach, through the hand buttons' own path (hud_click_hand -> item_use_hand), so that the rules, the
+   cooldowns, the sounds and the messages are the original's. */
+#include "c2mon.h"
+extern void move_step_vector(int *, int *, int, int);
+#define PAD_HAND_NONE   0               /* never used by Attack: potions, wands, scrolls, documents, keys, the story items */
+#define PAD_HAND_MELEE  1               /* party_attack (a swing; the spell items 0x7e .. 0x86; an empty hand: fists) */
+#define PAD_HAND_THROW  2               /* item_is_throwable: thrown straight ahead (thrown_item_throw) */
+#define PAD_HAND_BOW    3               /* item_shoot_bow: an arrow of the quiver, straight ahead */
+#define PAD_HAND_SLING  4               /* item_fire_sling: the other hand's stone (0x31 straight ahead, 0x5b aims) */
+#define PAD_SLING2      0x5b            /* the second sling (aims at a visible monster itself) */
+#define PAD_AHEAD_STEPS 64              /* the line ahead: at most 48 cells */
+
+/* What item_use_hand does with hand `hand` of `member`, in its own order of tests: a throwable item is thrown; blunt,
+   edged and thrown-class items and an empty hand swing (party_attack); a scroll is read; else by the item number - the
+   spell items swing, the bow and the slings shoot, everything else is no attack (PAD_HAND_NONE).  A stone (class
+   bullet) held beside a sling is the sling's ammunition: not thrown by hand (the sling fires it).  Pure. */
+int party_attack_hand_kind(int member, int hand)
+{
+    int id = g->party[member].inv[SLOT_HAND0 + hand], other = g->party[member].inv[SLOT_HAND0 + (hand ^ 1)], cls;
+    if (id == -1) return PAD_HAND_MELEE;
+    cls = ITEMS[id].cls;
+    if (item_is_throwable(id)) {
+        if (cls == ITEM_CLASS_BULLET && (other == ITEM_SLING || other == PAD_SLING2)) return PAD_HAND_NONE;
+        return PAD_HAND_THROW;
+    }
+    if (cls == ITEM_CLASS_BLUNT || cls == ITEM_CLASS_EDGED || cls == ITEM_CLASS_THROWN) return PAD_HAND_MELEE;
+    if (cls == ITEM_CLASS_SCROLL) return PAD_HAND_NONE;
+    if (id >= ITEM_SPELL_FIRST && id <= ITEM_SPELL_LAST) return PAD_HAND_MELEE;
+    if (id == ITEM_BOW) return PAD_HAND_BOW;
+    if (id == ITEM_SLING || id == PAD_SLING2) return PAD_HAND_SLING;
+    return PAD_HAND_NONE;
+}
+
+/* Does a swing of `member` with `weapon` (item number, -1 fists) reach a monster?  The monster party_attack would pick
+   (combat_pick_target: the shown view's monster in reach on the member's side) and the rear rank's rule of
+   party_attack_resolve (no sky: a member of the rear row, index bit 1, reaches only with a two-handed weapon).  Pure. */
+int party_attack_reaches(int member, int weapon)
+{
+    if (combat_pick_target(member) == -1) return 0;
+    if (gd->level_header.sky_set == SKY_NONE && (member & 2) && (weapon == -1 || ITEMS[weapon].grip != ITEM_GRIP_TWO_HANDED)) return 0;
+    return 1;
+}
+
+/* The hostile monster ahead: the monster a missile thrown straight ahead (along the party's facing, from its position)
+   would meet, if it is visible.  Visible: a monster entry (kind 0) of the draw list of the page on screen
+   (SHOWN_DRAW_LIST: what the player sees), present (not absent) and hostile (mon_type_is_hostile: the types a missile
+   hits, missile_hit_monsters).  Ahead: the line is walked as a thrown item flies (move_step_vector, 0xc000 a step - in
+   step movement a whole cell in the facing's eighth) for at most PAD_AHEAD_STEPS steps; at each point a visible hostile
+   whose hit box (its type's radius around its position, missile_hit_monsters' test) holds the point is the answer; the
+   line ends at the map's edge, in a wall cell that is no passage (wall set, neither mark nor pass) and in a door cell.
+   Returns the monster index, or -1.  Pure (reads the shown draw list, the monsters and the map). */
+int party_target_ahead(void)
+{
+    int k, s, row, col, d_col, d_row, r, c, n = 0, mon, rad; int cand[64];
+    struct map_cell *cell;
+    for (k = 0; k < SHOWN_DRAW_COUNT && n < 64; k++) {
+        if (SHOWN_DRAW_LIST[k].kind != 0) continue;
+        mon = SHOWN_DRAW_LIST[k].index;
+        if (gh->monsters[mon].absent || !mon_type_is_hostile(gh->monsters[mon].type)) continue;
+        cand[n++] = mon;
+    }
+    if (!n) return -1;
+    row = gw->party_y; col = gw->party_x;
+    move_step_vector(&d_col, &d_row, 0xc000, gvr->party_facing);
+    for (s = 0; s < PAD_AHEAD_STEPS; s++) {
+        row += d_row; col += d_col;
+        r = row >> 16; c = col >> 16;
+        if (row < 0 || col < 0 || r >= gd->level_header.height || c >= gd->level_header.width) return -1;
+        for (k = 0; k < n; k++) {
+            mon = cand[k]; rad = P32_GET(gw->monster_types)[gh->monsters[mon].type].radius;
+            if (col >= gh->monsters[mon].col - rad && col <= gh->monsters[mon].col + rad
+                && row >= gh->monsters[mon].row - rad && row <= gh->monsters[mon].row + rad) return mon;
+        }
+        cell = &((struct map_cell *)g->level_map)[r * gd->level_header.width + c];
+        if ((cell->wall && !cell->mark && !cell->pass) || cell->door) return -1;
+    }
+    return -1;
+}
+
+/* Is there ammunition for the bow / sling of `member` in hand `hand`?  The bow: a quiver (the key slot) with an arrow in
+   it, as item_shoot_bow takes it; a sling: the other hand holds a stone (class bullet) or a pouch (a container of kind 3)
+   with one, as item_fire_sling takes it.  Pure. */
+int party_attack_has_ammo(int member, int hand)
+{
+    int id = g->party[member].inv[SLOT_HAND0 + hand], held, ct, k;
+    if (id == ITEM_BOW) {
+        held = g->party[member].inv[SLOT_KEY];
+        if (held == -1) return 0;
+        ct = ITEMS[held].sub;
+        for (k = 0; k < g_container_types[ct].capacity; k++) if (P32_GET(g_container_types[ct].slots)[k] != -1) return 1;
+        return 0;
+    }
+    held = g->party[member].inv[SLOT_HAND0 + (hand ^ 1)];
+    if (held == -1) return 0;
+    if (ITEMS[held].cls == ITEM_CLASS_BULLET) return 1;
+    if (ITEMS[held].cls != ITEM_CLASS_CONTAINER) return 0;
+    ct = ITEMS[held].sub;
+    if (g_container_types[ct].kind != 3) return 0;
+    for (k = 0; k < g_container_types[ct].capacity; k++) if (P32_GET(g_container_types[ct].slots)[k] != -1) return 1;
+    return 0;
+}
+
+/* The pad's Attack (the main loop, once per world step while the button is held): for each member who is there and can
+   act (status), for each hand that is ready (no cooldown) and usable by the game's own rules (member_hand_usable: the
+   class weapon lists, the rear rank, two weapons, the two-handed grip): a melee hand (party_attack_hand_kind) only when
+   party_attack_reaches; a thrown item, the bow (with an arrow) and the first sling (with a stone) only when a hostile
+   is visible ahead (party_target_ahead); the aiming sling 0x5b (with a stone) when a hostile is visible at all; a hand
+   of no attack never.  Such a hand is clicked as the hand button is (hud_click_hand(member, hand, 1)).  The tests run
+   just before each click, so a monster that an earlier hand killed is not swung at.  A hand in cooldown is never
+   clicked (item_use_hand would leave the clock stopped: B520).  Returns the number of hands clicked. */
+int party_attack_all(void)
+{
+    int m, h, kind, id, ok, n = 0, k, any;
+    struct party_member *pm;
+    for (m = 0; m < 4; m++) {
+        pm = &g->party[m];
+        for (h = 0; h < 2; h++) {
+            if (pm->status & (MEMBER_GONE | MEMBER_CANNOT_ACT)) break;
+            if (pm->hand_cooldown[h]) continue;
+            if (!member_hand_usable(m, h)) continue;
+            kind = party_attack_hand_kind(m, h);
+            id = pm->inv[SLOT_HAND0 + h];
+            switch (kind) {
+            case PAD_HAND_MELEE: ok = party_attack_reaches(m, id); break;
+            case PAD_HAND_THROW: ok = party_target_ahead() != -1; break;
+            case PAD_HAND_BOW: ok = party_attack_has_ammo(m, h) && party_target_ahead() != -1; break;
+            case PAD_HAND_SLING:
+                ok = party_attack_has_ammo(m, h);
+                if (ok && id == ITEM_SLING) ok = party_target_ahead() != -1;
+                else if (ok) {
+                    for (any = 0, k = 0; k < SHOWN_DRAW_COUNT; k++)
+                        if (SHOWN_DRAW_LIST[k].kind == 0 && !gh->monsters[SHOWN_DRAW_LIST[k].index].absent
+                            && mon_type_is_hostile(gh->monsters[SHOWN_DRAW_LIST[k].index].type)) any = 1;
+                    ok = any;
+                }
+                break;
+            default: ok = 0;
+            }
+            if (!ok) continue;
+            hud_click_hand(m, h, 1);
+            n++;
+        }
+    }
+    return n;
+}
+#endif

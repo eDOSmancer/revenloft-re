@@ -197,3 +197,21 @@ FILE *pf_printer_stream(void) { return stdprn; }
 void pf_printer_put(int c) { fputc(c, pf_printer_stream()); }
 void pf_printer_flush(void) { fflush(pf_printer_stream()); }
 /* the video services (pf_video_*, include/pf_video.h and vpage.c's pf_video_page_base): video.c (lane 5.T) */
+
+/* ------------------------------------------------------------------ the game pad (lane 6.H, FIX_B1131) */
+#include "fixes.h"
+#if FIX_B1131
+#include "pf_pad.h"
+/* include/pf_pad.h's reader: the state the front end last posted (src/platform/sdl/sdl.c: the first connected pad),
+   shaped with the user's dead zone (pf_pad_from_raw), with the user's settings */
+static int native_pad_read(struct pf_pad *pad)
+{
+    int raw[PF_PAD_AXES], s[5]; unsigned buttons;
+    memset(pad, 0, sizeof *pad);
+    if (!pfn_pad_get(raw, &buttons, s)) return 0;
+    pf_pad_from_raw(pad, raw, buttons, s[0]);
+    pad->forward = s[1]; pad->turn = s[2]; pad->strafe = s[3]; pad->attack = (unsigned)s[4];
+    return 1;
+}
+int (*pf_pad_read)(struct pf_pad *pad) = native_pad_read;
+#endif

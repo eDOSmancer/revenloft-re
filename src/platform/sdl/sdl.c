@@ -16,6 +16,11 @@
    - time (real time only): one IRQ 0 every 65536 / 1193182 s, the BIOS rate the game's timer handler sees;
    - closing the window: Alt+Q as the keyboard sends it (the game asks "Quit (Y/N)?"); closing again ends the process;
    - Alt+Enter (lane 6.B): the window to full screen and back; the Enter of it does not reach the game.
+   - game pad (lane 6.H, FIX_B1131 only): the first connected pad of the XInput layout (SDL's gamepad API: any pad SDL
+     maps), hot-plugged - another one takes over when it is unplugged; its axes and buttons posted to the backend
+     (machine.h pfm_pad_post) at every pass of the loop; the game reads them once per world step.  In lock step only
+     a virtual pad counts (the tests attach one: pfsdl_pad_command), so that a pad on the test machine cannot steer a
+     test;
    Lock step (the tests): no timer here; the script (script.c) pushes its input as SDL events and waits until this
    loop has handed them to the machine (a user event closes each batch). */
 #include <SDL3/SDL.h>
@@ -23,6 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "machine.h"
+#include "fixes.h"
 
 static SDL_Window *win;
 static SDL_Renderer *ren;
@@ -32,6 +38,76 @@ static float mick_fx, mick_fy;
 static struct pfm_view view;
 static volatile int game_done;
 static SDL_Mutex *sync_lock; static SDL_Condition *sync_cond; static Uint32 sync_event; static volatile int synced;
+
+#if FIX_B1131
+/* ------------------------------------------------------------------ the game pad (lane 6.H, FIX_B1131) */
+void pfsdl_push_and_wait(SDL_Event *ev, int n);
+static SDL_Gamepad *pad;                    /* the pad the game reads (the first connected one), or 0 */
+static SDL_JoystickID pad_id;
+static int pad_ok;                          /* the gamepad subsystem started */
+static Uint32 pad_event;                    /* the script's pad commands (lock step) */
+static SDL_Joystick *vpad;                  /* the script's virtual pad */
+static SDL_JoystickID vpad_id;
+static void pad_post(void)
+{
+    int axis[6] = { 0, 0, 0, 0, 0, 0 }, k; unsigned bits = 0;
+    if (!pad) { pfm_pad_post(0, axis, 0); return; }
+    for (k = 0; k < 6; k++) axis[k] = SDL_GetGamepadAxis(pad, (SDL_GamepadAxis)k);   /* SDL's order is include/pf_pad.h's */
+    for (k = 0; k < SDL_GAMEPAD_BUTTON_COUNT && k < 30; k++)
+        if (SDL_GetGamepadButton(pad, (SDL_GamepadButton)k)) bits |= 1u << (k < 16 ? k : k + 2);   /* 16, 17: the triggers */
+    pfm_pad_post(1, axis, bits);
+}
+static int pad_acceptable(SDL_JoystickID id) { return pfm_mode() != PFM_LOCKSTEP || SDL_IsJoystickVirtual(id); }
+static void pad_open_first(void)
+{
+    int n = 0, k; SDL_JoystickID *ids;
+    if (pad || !pad_ok) return;
+    ids = SDL_GetGamepads(&n);
+    for (k = 0; ids && k < n && !pad; k++)
+        if (pad_acceptable(ids[k]) && (pad = SDL_OpenGamepad(ids[k])) != 0) {
+            pad_id = ids[k];
+            if (pfm_mode() != PFM_LOCKSTEP) fprintf(stderr, "ravenloft: game pad: %s\n", SDL_GetGamepadName(pad) ? SDL_GetGamepadName(pad) : "(no name)");
+        }
+    SDL_free(ids);
+}
+static void pad_init(void)
+{
+    pad_event = SDL_RegisterEvents(1);
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) { fprintf(stderr, "ravenloft: no game pad support: %s\n", SDL_GetError()); return; }
+    pad_ok = 1;
+    pad_open_first();
+    pad_post();
+}
+static void pad_removed(SDL_JoystickID id)
+{
+    if (!pad || id != pad_id) return;
+    SDL_CloseGamepad(pad); pad = 0;
+    pad_open_first();                       /* another pad takes over */
+    pad_post();
+}
+/* a script command on the SDL thread: 0 attach the virtual pad, 1 axis a to b, 2 button a down (b 1) / up, 3 detach */
+static void pad_command(int what, int a, int b)
+{
+    if (!pad_ok) return;
+    if (what == 0 && !vpad) {
+        SDL_VirtualJoystickDesc d; SDL_INIT_INTERFACE(&d);
+        d.type = SDL_JOYSTICK_TYPE_GAMEPAD; d.naxes = SDL_GAMEPAD_AXIS_COUNT; d.nbuttons = SDL_GAMEPAD_BUTTON_COUNT; d.name = "ravenloft test pad";
+        if ((vpad_id = SDL_AttachVirtualJoystick(&d)) != 0) vpad = SDL_OpenJoystick(vpad_id);
+    } else if (what == 1 && vpad) SDL_SetJoystickVirtualAxis(vpad, a, (Sint16)b);
+    else if (what == 2 && vpad) SDL_SetJoystickVirtualButton(vpad, a, b != 0);
+    else if (what == 3 && vpad) { SDL_CloseJoystick(vpad); vpad = 0; SDL_DetachVirtualJoystick(vpad_id); pad_removed(vpad_id); }
+    SDL_UpdateJoysticks();
+    pad_open_first();
+    pad_post();
+}
+/* the script (lock step, the game's thread): a pad command, done by the SDL thread before this returns */
+void pfsdl_pad_command(int what, int a, int b)
+{
+    SDL_Event e; memset(&e, 0, sizeof e);
+    e.type = pad_event; e.user.code = what; e.user.data1 = (void *)(long)a; e.user.data2 = (void *)(long)b;
+    pfsdl_push_and_wait(&e, 1);
+}
+#endif
 
 int pfsdl_init(const char *title, int scale, int aspect, int fullscreen)
 {
@@ -50,6 +126,9 @@ int pfsdl_init(const char *title, int scale, int aspect, int fullscreen)
     SDL_HideCursor();
     sync_lock = SDL_CreateMutex(); sync_cond = SDL_CreateCondition();
     sync_event = SDL_RegisterEvents(1);
+#if FIX_B1131
+    pad_init();
+#endif
     return 1;
 }
 
@@ -134,7 +213,14 @@ static void event(const SDL_Event *e)
         mouse_to_machine(e->button.x, e->button.y, 0, 0, 0);
         break;
     }
+#if FIX_B1131
+    case SDL_EVENT_GAMEPAD_ADDED: pad_open_first(); break;
+    case SDL_EVENT_GAMEPAD_REMOVED: pad_removed(e->gdevice.which); break;
+#endif
     default:
+#if FIX_B1131
+        if (e->type == pad_event) { pad_command((int)e->user.code, (int)(long)e->user.data1, (int)(long)e->user.data2); break; }
+#endif
         if (e->type == sync_event) {        /* the script's batch is with the machine */
             SDL_LockMutex(sync_lock); synced = (int)e->user.code; SDL_SignalCondition(sync_cond); SDL_UnlockMutex(sync_lock);
         }
@@ -218,6 +304,9 @@ void pfsdl_loop(void)
         Uint64 now;
         if (pfm_mode() == PFM_REALTIME) rt_inputs(SDL_GetTicksNS());
         while (SDL_PollEvent(&e)) event(&e);
+#if FIX_B1131
+        if (pad) pad_post();                    /* the pad's state as the game's next world step reads it */
+#endif
         now = SDL_GetTicksNS();
         pfm_safety_net(20000000ULL);        /* synchronous delivery: an event 20 ms old goes by the signal */
         if (pfm_mode() == PFM_REALTIME) while (now >= next_tick) { pfm_post_timer(); next_tick += period; }

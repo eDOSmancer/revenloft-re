@@ -21,6 +21,7 @@
 #include <sys/mman.h>
 #include <i86.h>
 #include "machine.h"
+#include "fixes.h"
 
 /* ------------------------------------------------------------------ time mode, the game's thread */
 static int mode = PFM_REALTIME, delivery = PFM_DELIVER_SIGNAL;
@@ -133,6 +134,11 @@ void pfm_post_key(unsigned char byte) { struct ev e = { EV_KEY, byte, 0, 0, 0, 0
 void pfm_post_mouse(int x, int y, int buttons, int mx, int my) { struct ev e = { EV_MOUSE, x, y, buttons, mx, my, 0 }; post(&e); }
 
 void pfm_service(void) { if (vif) service_queue(); }
+#if FIX_B1131
+/* lane 6.H (FIX_B1131): the machine model has no game pad - the PC's programs know none */
+void pfm_pad_post(int present, const int axis[6], unsigned buttons) { (void)present; (void)axis; (void)buttons; }
+void pfm_pad_settings(int deadzone, int forward, int turn, int strafe, unsigned attack) { (void)deadzone; (void)forward; (void)turn; (void)strafe; (void)attack; }
+#endif
 
 static void point(int kind)
 {
