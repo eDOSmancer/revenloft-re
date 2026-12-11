@@ -552,7 +552,7 @@ if __name__ == '__main__':
     if '--standalone' in a:                      # lane 6.B: build/sdl-direct[-64]-standalone, no DOS build needed
         if not NATIVE or '--sanitize' in a: raise SystemExit('--standalone: the direct backend only, no --sanitize')
         STANDALONE.append(1); OUT += '-standalone'
-    if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-clang' if cc == 'clang' else ''))   # lane 5.X: build/sdl-san-direct-64[-clang]
+    if '--sanitize' in a: SAN.append(1); H.ROOT_TAG[:] = ['-san']; OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-clang' if cc == 'clang' else ''))   # lane 5.X: build/sdl-san-direct-64[-clang]
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     OUT += H.fixes.suffix(H.FIX)                 # phase 6: build/sdl-direct-fix
     if '--harden' in a:                          # lane 6.F: the distribution hardening flags (hosttest.HARDEN), build/...-hardened

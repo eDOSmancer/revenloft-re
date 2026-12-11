@@ -5,3 +5,4 @@ __pycache__/
 /tools/dos4gw/
 # expected test output derived from the game's own data files (never committed)
 /tests/expected-local/
+/tests/expected-local-fix/

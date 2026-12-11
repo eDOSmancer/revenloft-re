@@ -522,14 +522,23 @@ def dos_steps(r, name, tests):
         # phase 6 (lane 6.C): a step whose DOS test tests/fix-expect.txt lists for this FIX set (the switch changes what the
         # run does) is compared with the DOS run of the same FIX build (make test FIX=..., build/test-fix) instead of the
         # reference's expected file: the SDL program with the fix against the DOS program with the fix
+        # lane 6.I: --fix-dos=saved (the lean `make gates`, which runs no DOS test) takes that DOS run from its saved copy
+        # (fix_dos_saved: `make fix-goldens FIX=...` - a DOS run of the FIX build under DOSBox-X, kept local as the goldens
+        # are: its lines are CRCs of the game's data)
         if FIXSPEC:
             import hosttest as H, fixes
             if (test, prog) in fixes.expectations(H.FIX, 'dos'):
-                fx = os.path.join(ROOT, 'build', 'test-fix', prog.replace('.', ''), 'run', test.upper() + '.TXT')
-                stamp = os.path.join(ROOT, 'build', 'modular-fix', 'FIX.TXT')
-                if not os.path.exists(fx) or not os.path.exists(stamp) or open(stamp).read().strip() != fixes.tag(H.FIX):
-                    print('e2e %s dos %s: FAIL (tests/fix-expect.txt lists it for FIX=%s: the DOS run of that FIX build is needed, make test FIX=%s)' % (name, test, fixes.tag(H.FIX), FIXSPEC)); ok = False; continue
-                exp = fx
+                if SAVED_FIX_DOS:
+                    fx = fix_dos_saved(test, prog)
+                    if not os.path.exists(fx):
+                        print('e2e %s dos %s: FAIL (tests/fix-expect.txt lists it for FIX=%s: the saved DOS run %s is needed, make fix-goldens FIX=%s)' % (name, test, fixes.tag(H.FIX), os.path.relpath(fx, ROOT), FIXSPEC)); ok = False; continue
+                    exp = fx
+                else:
+                    fx = os.path.join(ROOT, 'build', 'test-fix', prog.replace('.', ''), 'run', test.upper() + '.TXT')
+                    stamp = os.path.join(ROOT, 'build', 'modular-fix', 'FIX.TXT')
+                    if not os.path.exists(fx) or not os.path.exists(stamp) or open(stamp).read().strip() != fixes.tag(H.FIX):
+                        print('e2e %s dos %s: FAIL (tests/fix-expect.txt lists it for FIX=%s: the DOS run of that FIX build is needed, make test FIX=%s)' % (name, test, fixes.tag(H.FIX), FIXSPEC)); ok = False; continue
+                    exp = fx
         lines = open(exp).read().splitlines()
         code = next((l[5:] for l in lines if l.startswith('exit=')), '?')
         want = ['exit %s %s' % (prog, code)] + [l[len('dump.txt: '):] for l in lines if l.startswith('dump.txt: ') and ' shown page ' in l] + \
@@ -545,6 +554,40 @@ def dos_steps(r, name, tests):
               '' if gooe else '\n    dos events:  %s\n    fake events: %s' % ([x for x in wev if x not in gev][:4], [x for x in gev if x not in wev][:4])))
         ok &= good and gooe
     return ok
+
+# ------------------------------------------------------------------ lane 6.I: the saved DOS runs of a FIX set's e2e steps
+SAVED_FIX_DOS = '--fix-dos=saved' in sys.argv[1:]
+DOS_STEP_TESTS = ['chars1', 'sdtitle', 'sdchars', 'sdgame', 'sdwalk', 'sdinv', 'sdsave', 'ldmenu', 'ldtitle', 'xqsave', 'xqload', 'slsave', 'slload']   # e2e's dos_steps
+
+def fix_dos_saved(test, prog):
+    """the saved DOS run of test (a step of e2e) on the FIX build of this run's set: tests/expected-local-fix/<set>/<prog>/<test>.txt
+    (git-ignored, as tests/expected-local: made from the game's files)"""
+    import hosttest as H
+    return os.path.join(ROOT, 'tests', 'expected-local-fix', H.fixes.tag(H.FIX).replace(',', '_'), prog.replace('.', '').lower(), test + '.txt')
+
+def fix_dos_steps():
+    """the (test, prog) of e2e's DOS steps that tests/fix-expect.txt lists for this run's set: dos_steps compares them with
+    the DOS run of the FIX build, not with the reference's expected file"""
+    import hosttest as H, testrun as T
+    exp = H.fixes.expectations(H.FIX, 'dos'); tests = {t.name: t for t in T.manifest()}
+    return [(n, p) for n in DOS_STEP_TESTS for p in tests[n].progs if (n, p) in exp]
+
+def save_fix_dos():
+    """`make fix-goldens FIX=...` after the FIX build and the DOS runs of fix_dos_steps (make test FIX=... T=...): each run's
+    result text copied to fix_dos_saved, a first line naming the set and the commit"""
+    import hosttest as H, fixes
+    stamp = os.path.join(ROOT, 'build', 'modular-fix', 'FIX.TXT')
+    if not os.path.exists(stamp) or open(stamp).read().strip() != fixes.tag(H.FIX): print('fix goldens: FAIL (build/modular-fix is not FIX=%s: make FIX=%s)' % (FIXSPEC, FIXSPEC)); return 1
+    head = subprocess.run(['git', 'rev-parse', '--short=12', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    bad = 0
+    for test, prog in fix_dos_steps():
+        src = os.path.join(ROOT, 'build', 'test-fix', prog.replace('.', ''), 'run', test.upper() + '.TXT'); dst = fix_dos_saved(test, prog)
+        if not os.path.exists(src): print('fix goldens %s %s: FAIL (no DOS run %s)' % (test, prog, os.path.relpath(src, ROOT))); bad += 1; continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, 'w').write('# the DOS run of %s %s on the FIX build FIX=%s (make fix-goldens; commit %s)\n' % (test, prog, fixes.tag(H.FIX), head) + open(src).read())
+        print('fix goldens %s %s: %s' % (test, prog, os.path.relpath(dst, ROOT)))
+    print('fix goldens: %s (%d steps)' % ('FAIL' if bad else 'PASS', len(fix_dos_steps())))
+    return 1 if bad else 0
 
 # ------------------------------------------------------------------ the first level's monsters (lane 5.Q)
 STALE_SRC = 'SAVE01/LEV022.DAT'      # the release's saved first level (a file of the game directory, read at test time)
@@ -853,9 +896,13 @@ def main():
     a = sys.argv[1:]; verbose = '-v' in a
     if FIXSPEC:                                  # phase 6: every Host of this run (the fake runs, the unit tests) with the switches
         import hosttest as H; H.FIX[:] = H.fixes.parse(FIXSPEC)
+        if '--fix-dos-steps' in a: print(' '.join(dict.fromkeys(n for n, p in fix_dos_steps()))); return 0   # lane 6.I: make fix-goldens
+        if '--save-fix-dos' in a: return save_fix_dos()
         H.fixes.require(os.path.dirname(EXE), H.FIX, 'the SDL program')
     if HARDEN:
         import hosttest as H; H.HARDEN[:] = [1]
+    import hosttest as H                         # lane 6.I: this run's work directories its own (make gates runs builds side by side)
+    H.ROOT_TAG[:] = ['-test-' + os.path.basename(os.path.dirname(EXE))]
     want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ([] if '--ci' in a else ['--unit', '--e2e'])
     t0 = time.time(); res = {}
     if '--ci' in a:                              # lane 6.B: what needs no game data and no DOS build (make ci-test, GitHub): the unit

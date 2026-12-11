@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """All gates in one run (`make gates`, `make gates-quick`; docs/refactor/phase3-rules.md section 4).
 
-usage: tools/refactor/gates.py [-j N] [--from GATE | --only GATE[,GATE...]] [--list]
-                                                                   the full list, in order, stopping at the first failure
-                                                                   (`make gates [FROM=GATE | ONLY=GATE,GATE]`); on a failure
-                                                                   it prints the command that resumes at that gate
+usage: tools/refactor/gates.py [-j N] [--from ROW] [--list]         lane 6.I (the owner's decisions of 2026-12-11): the lean
+                                                                   gate (LEAN: gcc, 64 bits, the SDL direct backend, no DOS
+                                                                   test run; `make gates`), its stages one after the other,
+                                                                   the lanes of a stage side by side (lean() below)
+       tools/refactor/gates.py --full [-j N] [--from GATE | --only GATE[,GATE...]] [--list]
+                                                                   the complete matrix (GATES), in order, stopping at the
+                                                                   first failure (`make gates FULL=1 [FROM=GATE | ONLY=GATE,GATE]`;
+                                                                   ONLY= without FULL=1 runs the named rows of either list in
+                                                                   GATES order, then LEAN_ROWS order); on a failure it prints
+                                                                   the command that resumes at that gate
        tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
-                                                                   (and b4), names-check, the Open Watcom 2 and the host builds and the tests affected by the files changed since
+                                                                   (and b4), names-check, fix-check, layers, the IMPL=c build, the 64-bit SDL direct
+                                                                   build with its layout audit and unit tests, the committed facts (lane 6.I: no DOS
+                                                                   test run) and, natively (make test HOST=1), the tests affected by the files changed since
                                                                    commit SINCE (default: the merge-base of HEAD with the branch's
                                                                    upstream, else with refactor-int - every change of the lane, committed
                                                                    or not, also after a merge; `make gates-quick SINCE=HEAD`: the
@@ -163,6 +171,39 @@ GATES = [
     ('build SDL standalone 64 hardened release', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'STANDALONE=1', 'HARDEN=1', 'FIX=release'], False, r'^SDL program'),
     ('ci-test hardened release', ['ci-test', 'BITS=64', 'STANDALONE=1', 'HARDEN=1', 'FIX=release'], False, r'^(?:smoke|sdl tests|audio tests)'),
 ]
+
+# lane 6.I (the owner's decisions of 2026-12-11): the lean gate, `make gates` - one compiler (gcc), 64 bits, one video backend
+# (the SDL direct one), no DOS test run; the complete matrix above is `make gates FULL=1`.  Rows of the lean set that are not
+# in GATES (same tuple form):
+LEAN_ROWS = [
+    ('build SDL direct 64 FIX release', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'FIX=release'], False, r'^SDL program|^direct backend|^64-bit CODE'),
+    # the e2e steps tests/fix-expect.txt lists for the set (ldmenu with B1122) against the saved DOS run of the FIX build
+    # (make fix-goldens FIX=release; FULL=1's `sdl-test direct FIX release` against a fresh DOS run)
+    ('sdl-test direct 64 FIX release', ['sdl-test', 'T=--unit --e2e --fix-dos=saved', 'BACKEND=direct', 'BITS=64', 'FIX=release'], True, r'^(?:unit|e2e|contract|sdl tests):?'),
+    ('sdl-rt direct 64 FIX release', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'FIX=release'], False, r'^(?:rt|sdl tests):'),
+    ('build SDL direct 64 FIX', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'FIX=all'], False, r'^SDL program|^direct backend|^64-bit CODE'),
+    ('sdl-test direct 64 FIX', ['sdl-test', 'T=--unit --e2e --fix-dos=saved', 'BACKEND=direct', 'BITS=64', 'FIX=all'], True, r'^(?:unit|e2e|contract|sdl tests):?'),
+    ('sdl-rt direct 64 FIX', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'FIX=all'], False, r'^(?:rt|sdl tests):'),
+]
+# The lean set: stages one after the other; a stage is lanes run side by side (each lane its rows in order, stopping at its
+# first failure; the stage ends when every lane has); lanes of a stage share no output or work directory (the SDL builds:
+# build/sdl-direct-64[-standalone][-hardened][-fix], build/sdl-san-direct-64; their Hosts' directories under build/port/host
+# apart by hosttest.ROOT_TAG; the native suite build/port/host/<arch>[-fix]).  build/modular-fix holds one FIX set at a time:
+# the DOS FIX build of a set (a compile, no DOS test run) is a stage of its own ahead of the rows of that set
+LEAN = [
+    [['build', 'names-check', 'fix-check', 'layers', 'build IMPL=c']],
+    [['build SDL direct 64', 'layout-audit SDL direct 64', 'sdl-test direct 64', 'sdl-rt direct 64', 'sdl-facts', 'build SDL standalone 64',
+      'sdl-compare standalone 64', 'ci-test', 'build SDL standalone 64 hardened', 'ci-test hardened'],
+     ['build SDL direct 64 san', 'sdl-test direct 64 san'],
+     ['build HOST', 'test HOST']],
+    [['build FIX release']],
+    [['build SDL direct 64 FIX release', 'sdl-test direct 64 FIX release', 'sdl-rt direct 64 FIX release'],
+     ['build SDL standalone 64 hardened release', 'ci-test hardened release']],
+    [['build FIX']],
+    [['build SDL direct 64 FIX', 'sdl-test direct 64 FIX', 'sdl-rt direct 64 FIX'],
+     ['build HOST FIX', 'test HOST FIX']],
+]
+QUICK_SUITE = ['test', 'HOST=1']             # gates-quick's run of the tests affected: the native suite
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test', 'ci-test'}
 
 def game_data():
@@ -170,17 +211,18 @@ def game_data():
     cfg = testrun.config()
     return bool(cfg['GAMEDIR'] and cfg['GAMEISO'] and os.path.isdir(cfg['GAMEDIR']) and os.path.isfile(cfg['GAMEISO']))
 
-def run(name, margs, jobs, rx, extra=()):
+def run(name, margs, jobs, rx, extra=(), quiet=False):
     os.makedirs(LOGS, exist_ok=True)
     log = os.path.join(LOGS, re.sub(r'[^A-Za-z0-9=._-]+', '_', name) + '.log')
     env = {k: v for k, v in os.environ.items() if k not in ('MAKEFLAGS', 'MAKELEVEL', 'MFLAGS')}
     cmd = ['make', '-j1', '--no-print-directory'] + margs + (['J=%d' % jobs] if margs[0] in JOBS_TARGETS else []) + list(extra)
-    print('==== %s: %s' % (name, ' '.join(cmd)), flush=True)
+    print('==== %s: %s%s' % (name, ' '.join(cmd), ('  (side by side; log %s)' % os.path.relpath(log, ROOT)) if quiet else ''), flush=True)
     t0 = time.time(); keep = []
     with open(log, 'w') as f:
         p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
         for line in p.stdout:
-            sys.stdout.write(line); f.write(line)
+            if not quiet: sys.stdout.write(line)
+            f.write(line)
             if re.search(rx, line.rstrip()): keep.append(line.strip())
         rc = p.wait()
     dt = time.time() - t0
@@ -189,7 +231,7 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64', 'build SDL direct FIX', 'build SDL standalone 64 hardened', 'build SDL direct FIX release', 'build SDL standalone 64 hardened release'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64', 'build SDL direct FIX', 'build SDL standalone 64 hardened', 'build SDL direct FIX release', 'build SDL standalone 64 hardened release') or name.startswith('build SDL direct 64 FIX'): return '; '.join(l for l in lines if 'bytes' in l)
     if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang', 'sdl-test direct FIX', 'sdl-test direct FIX release') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
@@ -210,11 +252,11 @@ def table(rows):
 # ------------------------------------------------------------------ --quick: the tests the changes reach
 def default_since():
     """(commit, description) of the default SINCE of --quick: the merge-base of HEAD with the branch's upstream, else
-    with refactor-int, else HEAD"""
+    with enhancements, else with refactor-int, else HEAD"""
     def git(*a):
         r = subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True)
         return r.stdout.strip() if r.returncode == 0 else None
-    for ref in (git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'), 'refactor-int'):
+    for ref in (git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'), 'enhancements', 'refactor-int'):   # lane 6.I: `enhancements`, the integration branch after v0.1.1
         if not ref or not git('rev-parse', '-q', '--verify', ref + '^{commit}'): continue
         mb = git('merge-base', 'HEAD', ref)
         if mb: return mb, 'merge-base of HEAD and %s, %s' % (ref, mb[:10])
@@ -324,7 +366,13 @@ def main():
     import testrun
     jobs = jobs or testrun.JOBS
     if '--list' in a:
-        for n, m, d, rx in GATES: print('%-24s make %s' % (n, ' '.join(m)))
+        if '--full' in a:
+            for n, m, d, rx in GATES: print('%-24s make %s' % (n, ' '.join(m)))
+        else:
+            rows_by = {g[0]: g for g in GATES + LEAN_ROWS}
+            for k, st in enumerate(LEAN):
+                for j, ln in enumerate(st):
+                    for n in ln: print('stage %d lane %d  %-40s make %s' % (k + 1, j + 1, n, ' '.join(rows_by[n][1])))
         return 0
     rows = []; t0 = time.time()
     if '--quick' in a:
@@ -333,39 +381,14 @@ def main():
         else: since, srange = default_since()
         print('gates-quick: changes since %s, uncommitted ones included' % srange, flush=True)
         load_note()
-        rc, c, dt, log = run('build', ['all'], jobs, GATES[0][3]); rows.append(('build', 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # names-check too: in phase 4 it reads gate b4's fresh verdicts
-            g = next(x for x in GATES if x[0] == 'names-check')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # lane 6.A: the fix switches (seconds)
-            g = next(x for x in GATES if x[0] == 'fix-check')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # lane 5.H: the layout audit of the modular build (seconds)
-            g = next(x for x in GATES if x[0] == 'layout-audit')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # phase 5: the Open Watcom 2 build too (native tools, seconds)
-            g = next(x for x in GATES if x[0] == 'build OW2')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # lane 5.J: the layout audit of the OW2 build (seconds)
-            g = next(x for x in GATES if x[0] == 'layout-audit OW2')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # lane 5.L: the host builds follow the IMPL=c build's map and objects
-            g = next(x for x in GATES if x[0] == 'build IMPL=c')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # lane 5.C: the host build of both programs (gcc, seconds)
-            g = next(x for x in GATES if x[0] == 'build HOST')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # lane 5.L: the host programs' data at the DOS map's distances (seconds)
-            g = next(x for x in GATES if x[0] == 'layout-audit HOST')
-            rc, c, dt, log = run(g[0], g[1], jobs, g[3]); rows.append((g[0], 'PASS' if rc == 0 else 'FAIL', c, dt))
-        if rc == 0:                                      # lane 5.F: the SDL3 program (gcc, seconds) and its unit tests
-            for gname in ('build SDL', 'layout-audit SDL', 'sdl-test', 'build SDL direct', 'layout-audit SDL direct', 'sdl-test direct',   # lane 5.K: the direct backend too
-                          'build SDL direct 64', 'layout-audit SDL direct 64',     # lane 5.U: the 64-bit build (every stored pointer converted)
-                          'sdl-facts'):                    # lane 6.B: the committed facts of the DOS build are those the builds used
-                g = next(x for x in GATES if x[0] == gname)
-                unit = gname.startswith('sdl-test')
-                rc, c, dt, log = run(g[0], g[1] + (['T=--unit'] if unit else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if unit else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))
-                if rc: break
+        # lane 6.I: consistent with the lean set (LEAN) - the static checks, the IMPL=c build the native builds follow, the 64-bit
+        # SDL direct program with its layout audit and unit tests, the committed facts; the tests affected run natively (the
+        # game's suite on the host, make test HOST=1; QUICK_SUITE), no DOS test run
+        rows_by = {g[0]: g for g in GATES + LEAN_ROWS}; rc = 0
+        for gname in ('build', 'names-check', 'fix-check', 'layers', 'build IMPL=c', 'build SDL direct 64', 'layout-audit SDL direct 64', 'sdl-test direct 64', 'sdl-facts'):
+            g = rows_by[gname]; unit = gname.startswith('sdl-test')
+            rc, c, dt, log = run(g[0], [x for x in g[1] if not x.startswith('T=')] + (['T=--unit'] if unit else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if unit else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))
+            if rc: break
         if rc == 0:
             t1 = time.time(); ts, ch, note = affected(since)
             print('changed since %s: %d files; tests affected: %d%s' % (srange, len(ch), len(ts), (' (%s)' % note) if note else ''))
@@ -376,11 +399,17 @@ def main():
                 if not game_data(): print('the test gates need GAMEDIR and GAMEISO (build.cfg [tests] or the environment)'); rows.append(('test (affected)', 'FAIL', 'no game data', 0.0))
                 else:
                     calibrate(jobs)
-                    rc, c, dt, log = run('test (affected)', ['test'], jobs, r'^tests \(', ['T=' + ' '.join(names_)])
-                    rows.append(('test (%d affected)' % len(names_), 'PASS' if rc == 0 else 'FAIL', c, time.time() - t1))
+                    slow = {t.name for t in __import__('testrun').manifest() if t.slow}     # the hardware-timed tests: DOS only
+                    names_ = [n for n in names_ if n not in slow]
+                    if not names_: rows.append(('test (affected)', 'skip', 'only DOS-timed tests affected', time.time() - t1))
+                    else:
+                        rc, c, dt, log = run('test (affected)', QUICK_SUITE, jobs, r'^tests \(', ['T=' + ' '.join(names_)])
+                        rows.append(('test (%d affected)' % len(names_), 'PASS' if rc == 0 else 'FAIL', c, time.time() - t1))
             else: rows.append(('test (affected)', 'skip', 'none affected', time.time() - t1))
         table(rows); print('range: changes since %s' % srange); machine_lines(); status_lines(); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
-    start = None; only = None; names_ = [g[0] for g in GATES]
+    full = '--full' in a
+    if not full and '--only' not in a: return lean(a, jobs)
+    start = None; only = None; ALL = GATES + LEAN_ROWS if not full else GATES; names_ = [g[0] for g in ALL]
     if '--from' in a:
         i = a.index('--from'); start = a[i + 1] if i + 1 < len(a) else ''
         if start not in names_: raise SystemExit('--from: one of %s' % ', '.join(repr(g) for g in names_))
@@ -389,7 +418,7 @@ def main():
         bad = [x for x in only if x not in names_]
         if bad or not only: raise SystemExit('--only: gate names, comma-separated, of %s (unknown: %s)' % (', '.join(repr(g) for g in names_), ', '.join(bad) or 'none named'))
         if start: raise SystemExit('--from and --only: one of them')
-    sel = [g for g in GATES if (only is None or g[0] in only)]
+    sel = [g for g in ALL if (only is None or g[0] in only)]
     if start: sel = sel[names_.index(start):]
     if any(d for n, m, d, rx in sel) and not game_data():
         raise SystemExit('make gates: the test gates need the game data - set GAMEDIR and GAMEISO (build.cfg [tests] or the environment)')
@@ -403,13 +432,64 @@ def main():
         if rc:
             print('\n%s FAILED (exit %d); log: %s' % (n, rc, log)); failed = True
             rest = [g[0] for g in sel[k:]]
-            resume = ('make gates J=%d FROM=\'%s\'' % (jobs, n)) if only is None else ('make gates J=%d ONLY=\'%s\'' % (jobs, ','.join(rest)))
+            resume = ('make gates FULL=1 J=%d FROM=\'%s\'' % (jobs, n)) if only is None else ('make gates J=%d ONLY=\'%s\'' % (jobs, ','.join(rest)))
             print('resume at this gate after the fix:  %s' % resume)
             break
     table(rows)
     if failed: print('resume: %s' % resume)
     machine_lines()
     status_lines()
+    return 1 if failed else 0
+
+# ------------------------------------------------------------------ lane 6.I: the lean gate (LEAN)
+def lean(a, jobs):
+    """`make gates` (no FULL=1, no ONLY=): the stages of LEAN, the lanes of a stage side by side (threads, each row a make
+    process with its output in its log only; a line when a row starts and ends), stopping after the first stage with a
+    failure.  --from ROW starts at that row (the rows ahead of it in stage order are left out).  One table at the end, the
+    rows in stage order, and the wall time beside the sum of the rows' times."""
+    import threading
+    rows_by = {g[0]: g for g in GATES + LEAN_ROWS}
+    order = [n for st in LEAN for ln in st for n in ln]
+    missing = [n for n in order if n not in rows_by]
+    if missing: raise SystemExit('LEAN names unknown rows: %s' % ', '.join(missing))
+    skip = set()
+    if '--from' in a:
+        i = a.index('--from'); start = a[i + 1] if i + 1 < len(a) else ''
+        if start not in order: raise SystemExit('--from: one of the lean rows %s' % ', '.join(repr(n) for n in order))
+        skip = set(order[:order.index(start)])
+    if any(rows_by[n][2] for n in order if n not in skip) and not game_data():
+        raise SystemExit('make gates: the test gates need the game data - set GAMEDIR and GAMEISO (build.cfg [tests] or the environment)')
+    load_note(); t0 = time.time(); results = {}; failed = None; lock = threading.Lock()
+    def lane_run(names, quiet):
+        for n in names:
+            if n in skip: continue
+            g = rows_by[n]
+            if g[1][0] in ('test', 'test-slow'): calibrate(jobs)
+            rc, c, dt, log = run(n, g[1], jobs, g[3], quiet=quiet)
+            with lock:
+                results[n] = ('PASS' if rc == 0 else 'FAIL', c, dt, log)
+                if quiet: print('==== %s: %s in %.0f s%s' % (n, 'PASS' if rc == 0 else 'FAIL (exit %d; log %s)' % (rc, log), dt, ('  ' + c) if c else ''), flush=True)
+            if rc: return
+    for k, st in enumerate(LEAN):
+        lanes = [[n for n in ln if n not in skip] for ln in st]; lanes = [ln for ln in lanes if ln]
+        if not lanes: continue
+        if any(rows_by[n][1][0] in ('test', 'test-slow') for ln in lanes for n in ln): calibrate(jobs)   # before the threads
+        ts = time.time()
+        if len(lanes) == 1: lane_run(lanes[0], False)
+        else:
+            print('==== stage %d: %d lanes side by side: %s' % (k + 1, len(lanes), ' | '.join(' > '.join(ln) for ln in lanes)), flush=True)
+            th = [threading.Thread(target=lane_run, args=(ln, True)) for ln in lanes]
+            for x in th: x.start()
+            for x in th: x.join()
+            print('==== stage %d: %.0f s wall' % (k + 1, time.time() - ts), flush=True)
+        bad = [n for ln in lanes for n in ln if results.get(n, ('PASS',))[0] == 'FAIL']
+        if bad: failed = bad[0]; break
+    rows = [(n, results[n][0], results[n][1], results[n][2]) for n in order if n in results]
+    table(rows)
+    print('lean gate: wall time %.0f s (the rows\' times add up to %.0f s; rows of a stage ran side by side)' % (time.time() - t0, sum(r[3] for r in rows)))
+    if failed:
+        print('\n%s FAILED; log: %s\nresume at this row after the fix:  make gates J=%d FROM=\'%s\'' % (failed, results[failed][3], jobs, failed))
+    machine_lines(); status_lines()
     return 1 if failed else 0
 
 # ------------------------------------------------------------------ machine load (docs/refactor/phase4-rules.md 8)
