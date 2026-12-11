@@ -53,7 +53,7 @@ static struct {
     struct draw_entry list[400];
     unsigned short count;
     struct view_pose *camera_before;
-} keep;
+} present_keep;                             /* not `keep`: the tests' scripts read that word as a symbol of the program (evict1) */
 static unsigned long *const cast_vars[13] = { &s_wall_pass, &s_hit_see_through, &s_cast_unused_a, &s_cast_cell_index,
     &s_door_edge_lo, &s_door_edge_hi, &s_door_cache_cell, &s_cast_unused_b, &s_run_shade_val, &s_cast_last_x,
     &s_cast_last_y, &s_cast_last_facing, &s_map_cell_count };
@@ -61,16 +61,16 @@ static unsigned long *const cast_vars[13] = { &s_wall_pass, &s_hit_see_through, 
 void view_present_begin(struct view_pose *pose)
 {
     int k;
-    memcpy(keep.columns, gv->columns, sizeof keep.columns);
-    keep.camera = g_camera;
-    keep.ray_max_depth = gw->ray_max_depth; keep.ray_aux_x = gw->ray_aux_x; keep.ray_aux_y = gw->ray_aux_y;
-    memcpy(keep.scratch, g_view_scratch_c6f4, sizeof keep.scratch);
-    memcpy(keep.pad, g_pad_0005bf34, sizeof keep.pad);
-    memcpy(keep.cells, g_view_cast_cells, sizeof keep.cells);
-    for (k = 0; k < 13; k++) keep.s[k] = *cast_vars[k];
-    memcpy(keep.list, SHOWN_DRAW_LIST, sizeof keep.list);
-    keep.count = SHOWN_DRAW_COUNT;
-    keep.camera_before = g_view_camera;
+    memcpy(present_keep.columns, gv->columns, sizeof present_keep.columns);
+    present_keep.camera = g_camera;
+    present_keep.ray_max_depth = gw->ray_max_depth; present_keep.ray_aux_x = gw->ray_aux_x; present_keep.ray_aux_y = gw->ray_aux_y;
+    memcpy(present_keep.scratch, g_view_scratch_c6f4, sizeof present_keep.scratch);
+    memcpy(present_keep.pad, g_pad_0005bf34, sizeof present_keep.pad);
+    memcpy(present_keep.cells, g_view_cast_cells, sizeof present_keep.cells);
+    for (k = 0; k < 13; k++) present_keep.s[k] = *cast_vars[k];
+    memcpy(present_keep.list, SHOWN_DRAW_LIST, sizeof present_keep.list);
+    present_keep.count = SHOWN_DRAW_COUNT;
+    present_keep.camera_before = g_view_camera;
     g_view_camera = pose;
     g_clock_held = 1;
 }
@@ -79,15 +79,15 @@ void view_present_end(void)
 {
     int k;
     g_clock_held = 0;
-    g_view_camera = keep.camera_before;
-    memcpy(gv->columns, keep.columns, sizeof keep.columns);
-    g_camera = keep.camera;
-    gw->ray_max_depth = keep.ray_max_depth; gw->ray_aux_x = keep.ray_aux_x; gw->ray_aux_y = keep.ray_aux_y;
-    memcpy(g_view_scratch_c6f4, keep.scratch, sizeof keep.scratch);
-    memcpy(g_pad_0005bf34, keep.pad, sizeof keep.pad);
-    memcpy(g_view_cast_cells, keep.cells, sizeof keep.cells);
-    for (k = 0; k < 13; k++) *cast_vars[k] = keep.s[k];
-    memcpy(SHOWN_DRAW_LIST, keep.list, sizeof keep.list);   /* the page now on screen is the frame's: its list the step's */
-    SHOWN_DRAW_COUNT = keep.count;
+    g_view_camera = present_keep.camera_before;
+    memcpy(gv->columns, present_keep.columns, sizeof present_keep.columns);
+    g_camera = present_keep.camera;
+    gw->ray_max_depth = present_keep.ray_max_depth; gw->ray_aux_x = present_keep.ray_aux_x; gw->ray_aux_y = present_keep.ray_aux_y;
+    memcpy(g_view_scratch_c6f4, present_keep.scratch, sizeof present_keep.scratch);
+    memcpy(g_pad_0005bf34, present_keep.pad, sizeof present_keep.pad);
+    memcpy(g_view_cast_cells, present_keep.cells, sizeof present_keep.cells);
+    for (k = 0; k < 13; k++) *cast_vars[k] = present_keep.s[k];
+    memcpy(SHOWN_DRAW_LIST, present_keep.list, sizeof present_keep.list);   /* the page now on screen is the frame's: its list the step's */
+    SHOWN_DRAW_COUNT = present_keep.count;
 }
 #endif
