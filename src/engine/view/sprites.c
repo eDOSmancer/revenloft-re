@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 #include "c2lib.h"
 #include "c2pf.h"
 #include "records.h"
@@ -172,7 +176,12 @@ int view_collect_monsters(int count)
                 if (monster->top == 3) entry->image += (monster->frame + 0xc);
                 else switch (monster->state) {
                 case 3:
+#if FIX_B1122
+                    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+                    entry->image += (((unsigned)rng_draw_next() * 2 >> 15) + 0xa);
+#else
                     entry->image += (((unsigned)rng_next() * 2 >> 15) + 0xa);
+#endif
                     break;
                 case 1:
                 case 2:
@@ -184,11 +193,20 @@ int view_collect_monsters(int count)
                 }
             } else if (monster->state == 3) {
                 entry->image += mtype->frames * mtype->dir_frames;
+#if FIX_B1122
+                /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator, seeded as the original seeds the game's */
+                rng_draw_seed(i);
+                entry->image += ((unsigned)rng_draw_next() * 2 >> 15) * (mtype->unk_1a + 1);
+                entry->image += mtype->unk_1a;
+                entry->image += g_view_sprite_base[0];
+                rng_draw_seed(pf_ticks());
+#else
                 rng_seed(i);
                 entry->image += ((unsigned)rng_next() * 2 >> 15) * (mtype->unk_1a + 1);
                 entry->image += mtype->unk_1a;
                 entry->image += g_view_sprite_base[0];
                 rng_seed(pf_ticks());
+#endif
             } else if (monster->state) {
                 entry->image += mtype->frames * mtype->dir_frames;
                 entry->image += (mtype->unk_1a + mtype->flee) * (monster->state - 1);
@@ -325,7 +343,12 @@ int view_collect_missiles(int count)
                 view_pick_sprite_frame(missile, entry, 3, missile->type, (P32_GET(*g_view_scene.missile_types))[missile->type * OBJECT_TYPE_SIZE + 4]);
                 if (missile->type == 0 || missile->type == 3 || missile->type == 4 || missile->type == 7) {
                     if (entry->image == *(unsigned short *)(P32_GET(*g_view_scene.missile_types) + missile->type * OBJECT_TYPE_SIZE) + 4 + g_view_sprite_base[SPRITE_KIND_MISSILE]) {
+#if FIX_B1122
+                        /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+                        if ((int)((unsigned)rng_draw_next() * 10 >> 15) > 5) entry->image = *(unsigned short *)(P32_GET(*g_view_scene.missile_types) + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_sprite_base[SPRITE_KIND_MISSILE] + ((unsigned)rng_draw_next() * 2 >> 15);
+#else
                         if ((int)((unsigned)rng_next() * 10 >> 15) > 5) entry->image = *(unsigned short *)(P32_GET(*g_view_scene.missile_types) + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_sprite_base[SPRITE_KIND_MISSILE] + ((unsigned)rng_next() * 2 >> 15);
+#endif
                     }
                 }
                 if ((P32_GET(*g_view_scene.missile_types))[missile->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source((P32_GET(*g_view_scene.missile_types))[missile->type * OBJECT_TYPE_SIZE + 6], missile->cell);

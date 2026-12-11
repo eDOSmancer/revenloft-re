@@ -1,0 +1,11 @@
+# fx1122m: expected output of the fix test, written by hand (docs/fixes.md FIX_B1122): properties; the drawing twin of the tick seeding (19564: the first value after seed 7)
+fix.B1122 switch on                          1
+frozen tick: clock reads by the dice         0
+moving tick: clock reads by the dice         0
+frozen and moving tick give the same dice    1
+the attacks had more than one outcome        1
+another seed gives other dice                1
+the dice drew from the game generator        1
+draw seed 7: returns 7, drawing next 19564, game next is a fresh seed 99's: 1
+draw seed 0: returns 2345 (the tick's low word), clock reads 2, seeds the drawing generator with it: 1
+PASSED

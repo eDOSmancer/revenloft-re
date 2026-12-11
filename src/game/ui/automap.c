@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void); extern unsigned short rng_draw_seed_from_ticks(unsigned short);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 #include "c2lib.h"
 #include "c2res.h"
 #include "rescodes.h"                  /* FONT_SPRITE_SET (lane 5.X) */
@@ -486,9 +490,16 @@ void automap_draw_screen_frame(void)
         gfx_draw_res(0, 0xc8, y, gd->res_base_hud + 0x3e, 0);
     }
     g_automap_floor_seed = clock_ticks();
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+    rng_draw_seed_from_ticks(g_automap_floor_seed);
+    for (y = 0xf0; y < 0x140; y += 8)
+        for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rng_draw_next() * 4 >> 15, x, y, gd->res_base_hud + 0x35, 0);
+#else
     rng_seed_from_ticks(g_automap_floor_seed);
     for (y = 0xf0; y < 0x140; y += 8)
         for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, gd->res_base_hud + 0x35, 0);
+#endif
     for (k = 0, x = 0x1a, string_id = AUTOMAP_LEGEND_STRING_BASE; k < AUTOMAP_LEGEND_ICONS; k++, string_id++) {
         if (k == AUTOMAP_LEGEND_INDOOR_ONLY && gd->level_header.sky_set != 0xff) continue;
         res_string_get(g_automap_text_buf, string_id);
@@ -497,6 +508,18 @@ void automap_draw_screen_frame(void)
         x += 10;
     }
     g_automap_border_seed = clock_ticks();
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+    rng_draw_seed_from_ticks(g_automap_border_seed);
+    for (y = 8; y < 0x138; y += 8) {
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 9, 0, y, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 5, 0x180, y, gd->res_base_hud + 0x35, 0);
+    }
+    for (x = 0x10; x < 0x180; x += 0x10) {
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 0xc, x, 0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 0x12, x, 0xf0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 0xe, x, 0x138, gd->res_base_hud + 0x35, 0);
+#else
     rng_seed_from_ticks(g_automap_border_seed);
     for (y = 8; y < 0x138; y += 8) {
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, y, gd->res_base_hud + 0x35, 0);
@@ -506,6 +529,7 @@ void automap_draw_screen_frame(void)
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, gd->res_base_hud + 0x35, 0);
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0x12, x, 0xf0, gd->res_base_hud + 0x35, 0);
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, gd->res_base_hud + 0x35, 0);
+#endif
     }
     gfx_draw_res(8, 0, 0, gd->res_base_hud + 0x35, 0);
     gfx_draw_res(0xb, 0, 0x138, gd->res_base_hud + 0x35, 0);
@@ -658,6 +682,17 @@ void automap_redraw_page(int with_title)
 {
     int x, y;
     gfx_set_draw_page(g_draw_page);
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+    rng_draw_seed_from_ticks(g_automap_border_seed);
+    for (y = 8; y < 0xb8; y += 8) {
+        gfx_draw_res(((unsigned)(rng_draw_next() * 2) >> 15) + 9, 0, y, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_draw_next() * 2) >> 15) + 5, 0x180, y, gd->res_base_hud + 0x35, 0);
+    }
+    for (x = 0x10; x < 0x180; x += 0x10) {
+        gfx_draw_res(((unsigned)(rng_draw_next() * 2) >> 15) + 12, x, 0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_draw_next() * 2) >> 15) + 18, x, 0xf0, gd->res_base_hud + 0x35, 0);
+#else
     rng_seed_from_ticks(g_automap_border_seed);
     for (y = 8; y < 0xb8; y += 8) {
         gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 9, 0, y, gd->res_base_hud + 0x35, 0);
@@ -666,6 +701,7 @@ void automap_redraw_page(int with_title)
     for (x = 0x10; x < 0x180; x += 0x10) {
         gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 12, x, 0, gd->res_base_hud + 0x35, 0);
         gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 18, x, 0xf0, gd->res_base_hud + 0x35, 0);
+#endif
     }
     automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, with_title);
     gfx_page_show(g_draw_page);

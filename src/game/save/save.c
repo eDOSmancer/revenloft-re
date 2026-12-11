@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 #include "c2lib.h"
 extern char g_fcb_wildcard[48];
 extern P32T(void) g_ui_saved_strips[10];
@@ -244,6 +248,19 @@ void save_draw_slot_screen(int button_res)
 {
     int x, y;
     gfx_set_draw_page(g_draw_page);
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+    for (y = 0; y < 400; y += 0x10)
+        for (x = 0; x < 0x140; x += 8)
+            gfx_draw_res((unsigned)rng_draw_next() * 4 >> 15, y, x, gd->res_base_hud + 0x35, 0);
+    for (x = 8; x < 0x138; x += 8) {
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 9, 0, x, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 5, 0x180, x, gd->res_base_hud + 0x35, 0);
+    }
+    for (y = 0x10; y < 0x180; y += 0x10) {
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 0xc, y, 0, gd->res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 0xe, y, 0x138, gd->res_base_hud + 0x35, 0);
+#else
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
             gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, gd->res_base_hud + 0x35, 0);
@@ -254,6 +271,7 @@ void save_draw_slot_screen(int button_res)
     for (y = 0x10; y < 0x180; y += 0x10) {
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, gd->res_base_hud + 0x35, 0);
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, gd->res_base_hud + 0x35, 0);
+#endif
     }
     gfx_draw_res(8, 0, 0, gd->res_base_hud + 0x35, 0);
     gfx_draw_res(0xb, 0, 0x138, gd->res_base_hud + 0x35, 0);

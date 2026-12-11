@@ -51,8 +51,9 @@ if SAN:      # every finding reported, the run goes on (as -fsanitize-recover=al
     os.environ.setdefault('ASAN_OPTIONS', 'halt_on_error=0:detect_leaks=0')
     os.environ.setdefault('UBSAN_OPTIONS', 'halt_on_error=0')
 # phase 6: --fix=SPEC tests the FIX build (sdlprog.py --fix: build/sdl[-direct]...-fix); the fake runs of e2e are built with the
-# same switches (hosttest.FIX), so the comparison is the same; the DOS steps (dos_steps) still compare with the reference's
-# expected files: a fix must not change what these scenarios do
+# same switches (hosttest.FIX), so the comparison is the same; the DOS steps (dos_steps) compare with the reference's
+# expected files, but a step whose DOS test tests/fix-expect.txt lists for the set with the DOS run of the same FIX build
+# (lane 6.C: FIX_B1122 changes the load screen's stones of ldmenu)
 FIXSPEC = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--fix=')), '')
 # lane 6.B: --standalone tests the build without the DOS toolchain (sdlprog.py --standalone: build/sdl-direct[-64]-standalone)
 BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-standalone' if '--standalone' in sys.argv[1:] else '') + ('-clang' if CC == 'clang' else '') + ('-fix' if FIXSPEC else '')
@@ -509,6 +510,17 @@ def dos_steps(r, name, tests):
         prog = st['progs'][k]
         exp = T.expected_path(next(t for t in T.manifest() if t.name == test), prog)
         if not os.path.exists(exp): print('e2e %s dos %s: FAIL (no %s: make goldens T=%s)' % (name, test, os.path.relpath(exp, ROOT), test)); ok = False; continue
+        # phase 6 (lane 6.C): a step whose DOS test tests/fix-expect.txt lists for this FIX set (the switch changes what the
+        # run does) is compared with the DOS run of the same FIX build (make test FIX=..., build/test-fix) instead of the
+        # reference's expected file: the SDL program with the fix against the DOS program with the fix
+        if FIXSPEC:
+            import hosttest as H, fixes
+            if (test, prog) in fixes.expectations(H.FIX, 'dos'):
+                fx = os.path.join(ROOT, 'build', 'test-fix', prog.replace('.', ''), 'run', test.upper() + '.TXT')
+                stamp = os.path.join(ROOT, 'build', 'modular-fix', 'FIX.TXT')
+                if not os.path.exists(fx) or not os.path.exists(stamp) or open(stamp).read().strip() != fixes.tag(H.FIX):
+                    print('e2e %s dos %s: FAIL (tests/fix-expect.txt lists it for FIX=%s: the DOS run of that FIX build is needed, make test FIX=%s)' % (name, test, fixes.tag(H.FIX), FIXSPEC)); ok = False; continue
+                exp = fx
         lines = open(exp).read().splitlines()
         code = next((l[5:] for l in lines if l.startswith('exit=')), '?')
         want = ['exit %s %s' % (prog, code)] + [l[len('dump.txt: '):] for l in lines if l.startswith('dump.txt: ') and ' shown page ' in l] + \

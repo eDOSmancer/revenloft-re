@@ -272,8 +272,8 @@ class Host:
             add = [o for o, pub in p3 if o not in [x for x, _ in modobjs] and pub & (ext_ - pub_ - own)]
             if not add: break
             modobjs += [(o, None) for o in add]; seq += [('obj', o) for o in add]
-        uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed)\b', x) for x in srcs) or any(
-            n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in T.names(self.objpath(prog, o))[1])
+        uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed|rng_draw_next|rng_draw_seed)\b', x) for x in srcs) or any(
+            n.strip('_') in ('rng_next', 'rng_seed', 'rng_draw_next', 'rng_draw_seed') for o, m in modobjs for n in T.names(self.objpath(prog, o))[1])
         if uses_rng:
             for o, m in T.rng_objects(prog):
                 if o not in [x for x, _ in modobjs]: modobjs.append((o, m)); seq.append(('obj', o))
@@ -310,6 +310,10 @@ class Host:
         mi = T.mapinfo(prog); refmap = T.mapinfo(prog, T.reference.map_path(prog)); init = set(str(t.opt.get('init', '')).split(','))
         fd = self.fixdir(prog)                          # lane 6.D: what only a switched source defines is in the DOS FIX build's map
         if fd: mi = dict(T.mapinfo(prog, os.path.join(fd, 'link', 'CODE.MAP')), **mi)
+        # phase 6 (lane 6.C): a fix may call a game function the default objects do not (the names above are the default DOS
+        # build's): the DOS FIX build's map names it, and it gets a generated stub as the DOS runner gives it
+        fmap = os.path.join(ROOT, 'build', 'modular-fix', T.PDIR[prog], 'link', 'CODE.MAP')
+        mfix = T.mapinfo(prog, fmap) if self.fix and os.path.exists(fmap) else {}
         code, data = [], []
         # step 3.10: the state objects this test needs, generated with a label per member under the original global's
         # name (testrun.state_asm): what the game objects import or the test-side files name
@@ -330,9 +334,9 @@ class Host:
         if 'stubs' in t.opt or asmdata:
             for n in dict.fromkeys(want):
                 if n in have or n in lib or n in asmlabels or n.startswith(('t_stub', 't_regions')): continue
-                if n not in mi and 'FUN_' not in n and n not in asmdata: continue          # the host C library's
+                if n not in mi and n not in mfix and 'FUN_' not in n and n not in asmdata: continue          # the host C library's
                 if 'stubs' not in t.opt and n not in asmdata: continue
-                s, off, z = mi.get(n, (1 if 'FUN_' in n else 2, 0, 4))
+                s, off, z = mi.get(n, mfix.get(n, (1 if 'FUN_' in n else 2, 0, 4)))
                 if s == 1 and n not in asmdata: code.append(n)
                 else:
                     b = T.image_bytes(prog, self.cfg, s, off, z) if (n in init or '*' in init or n in asmdata) and n in refmap else None

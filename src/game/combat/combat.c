@@ -481,7 +481,11 @@ int mon_respawn_random_cell(int monster)
 {
     int k, cell, row, col, tries;
 
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): the game's generator is not reseeded from the tick counter here */
+#else
     rng_seed_from_ticks(clock_ticks());
+#endif
     for (tries = 0; tries < RESPAWN_TRIES; tries++) {
         col = ((unsigned)(rng_next() * (gd->level_header.width - 2)) >> 15) + 1;
         row = ((unsigned)(rng_next() * (gd->level_header.height - 2)) >> 15) + 1;

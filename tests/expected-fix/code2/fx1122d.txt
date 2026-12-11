@@ -1,0 +1,23 @@
+# fx1122d: expected output of the fix test, written by hand (docs/fixes.md FIX_B1122); the 'stone' lines are hud2's expected lines, 'game next' the first value after srand(100 + i)
+fix.B1122 switch on                          1
+stone w=0 h=0 calls=62 crc=72a4c999 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,4,22,1041,0) clip(4,84,22,1041,0) clip(7,84,110,1041,0) clip(11,4,110,1041,0) clip(0,20,-2,1042,0) clip(1,20,110,1042,0) clip(0,84,30,1043,0) clip
+  game next=12662
+stone w=64 h=80 calls=62 crc=b89c77c2 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,5,23,1041,0) clip(4,85,23,1041,0) clip(7,85,111,1041,0) clip(11,5,111,1041,0) clip(0,21,-1,1042,0) clip(1,21,111,1042,0) clip(0,85,31,1043,0) clip
+  game next=29501
+stone w=65 h=81 calls=102 crc=cea07fd8 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,6,24,1041,0) clip(4,118,24,1041,0) clip(7,118,128,1041,0) clip(11,6,128,1041,0) clip(0,38,0,1042,0) clip(1,38,128,1042,0) clip(0,118,40,1043,0) cl
+  game next=13571
+stone w=63 h=79 calls=62 crc=c65536d4 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,7,25,1041,0) clip(4,87,25,1041,0) clip(7,87,113,1041,0) clip(11,7,113,1041,0) clip(0,23,1,1042,0) clip(1,23,113,1042,0) clip(0,87,33,1043,0) clip(
+  game next=30409
+stone w=100 h=100 calls=150 crc=0b8aeb4c head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,8,26,1041,0) clip(4,152,26,1041,0) clip(7,152,146,1041,0) clip(11,8,146,1041,0) clip(0,56,2,1042,0) clip(1,56,146,1042,0) clip(0,152,50,1043,0) cl
+  game next=14480
+stone w=300 h=200 calls=606 crc=01ca4922 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,9,27,1041,0) clip(4,345,27,1041,0) clip(7,345,243,1041,0) clip(11,9,243,1041,0) clip(0,153,3,1042,0) clip(1,153,243,1042,0) clip(0,345,99,1043,0)
+  game next=31318
+stone w=-5 h=-5 calls=62 crc=95d2d86d head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,10,28,1041,0) clip(4,90,28,1041,0) clip(7,90,116,1041,0) clip(11,10,116,1041,0) clip(0,26,4,1042,0) clip(1,26,116,1042,0) clip(0,90,36,1043,0) cli
+  game next=15388
+stone w=96 h=144 calls=150 crc=9ea3034d head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,11,29,1041,0) clip(4,123,29,1041,0) clip(7,123,181,1041,0) clip(11,11,181,1041,0) clip(0,43,5,1042,0) clip(1,43,181,1042,0) clip(0,123,69,1043,0)
+  game next=32226
+stone w=128 h=80 calls=110 crc=c01e5bd3 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,12,30,1041,0) clip(4,156,30,1041,0) clip(7,156,118,1041,0) clip(11,12,118,1041,0) clip(0,60,6,1042,0) clip(1,60,118,1042,0) clip(0,156,38,1043,0)
+  game next=16297
+stone w=64 h=160 calls=122 crc=9d150a29 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,13,31,1041,0) clip(4,93,31,1041,0) clip(7,93,199,1041,0) clip(11,13,199,1041,0) clip(0,29,7,1042,0) clip(1,29,199,1042,0) clip(0,93,79,1043,0) cli
+  game next=367
+PASSED

@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void); extern unsigned short rng_draw_seed_from_ticks(unsigned short);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 /* @fragment CODE2:m28d90:2 */
 #include "c2cine.h"
 #include "c2eng.h"
@@ -50,13 +54,30 @@ void front_manual_word_check(void)
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
     if (P32_GET(g_cfg)->intro_done == 1) return;
     P32_GET(g_cfg)->intro_done = 1;
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator (the panel and the manual question: no game state) */
+    rng_draw_seed_from_ticks(clock_boot_ticks());
+#else
     rng_seed_from_ticks(clock_boot_ticks());
+#endif
     cursor_hide();
     gfx_clear_both_pages();
     cursor_show();
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
     gfx_rect_fill(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+#if FIX_B1122
+    for (x = 0xa0; x < 0xf0; x += 0x10)
+        for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rng_draw_next() * 4 >> 15, x, y, gd->res_base_hud + RES_PANEL_TILES, 0);
+    for (y = 0; y < SCREEN_HEIGHT; y += 8) {
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 9, 0xa0, y, gd->res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 5, 0xe0, y, gd->res_base_hud + RES_PANEL_TILES, 0);
+    }
+    for (x = 0xb0; x < 0xe0; x += 0x10) {
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 0xc, x, 0, gd->res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_draw_next() * 2 >> 15) + 0xe, x, 0x138, gd->res_base_hud + RES_PANEL_TILES, 0);
+    }
+#else
     for (x = 0xa0; x < 0xf0; x += 0x10)
         for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, gd->res_base_hud + RES_PANEL_TILES, 0);
     for (y = 0; y < SCREEN_HEIGHT; y += 8) {
@@ -67,6 +88,7 @@ void front_manual_word_check(void)
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, gd->res_base_hud + RES_PANEL_TILES, 0);
         gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, gd->res_base_hud + RES_PANEL_TILES, 0);
     }
+#endif
     gfx_draw_res(8, 0xa0, 0, gd->res_base_hud + RES_PANEL_TILES, 0);
     gfx_draw_res(0xb, 0xa0, 0x138, gd->res_base_hud + RES_PANEL_TILES, 0);
     gfx_draw_res(4, 0xe0, 0, gd->res_base_hud + RES_PANEL_TILES, 0);
@@ -75,7 +97,11 @@ void front_manual_word_check(void)
     palette_loaded = 0;
     attempts = 0;
     do {
+#if FIX_B1122
+        quiz_index = (unsigned)rng_draw_next() * 0x33 >> 15;
+#else
         quiz_index = (unsigned)rng_next() * 0x33 >> 15;
+#endif
         memset(typed, 0, sizeof(typed));
         sprintf(g_text_buf, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[quiz_index].page, P32_GET(g_manual_quiz[quiz_index].heading), P32_GET(g_manual_quiz[quiz_index].ordinal));
         redraw = 1;

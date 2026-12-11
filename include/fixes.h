@@ -70,6 +70,11 @@
 #ifndef FIX_B1084
 #define FIX_B1084 0
 #endif
+/* B1122 the random generator (CODE.2; lane 6.C): drawing seeds and consumes a generator of its own; the game's is seeded
+   only at start-up (and on CODE.1's roll screen), never from the clock in the monster code (docs/fixes.md: the sites) */
+#ifndef FIX_B1122
+#define FIX_B1122 0
+#endif
 
 /* B1123 the interrupt handlers (timer, keyboard, the mouse callback's button part) only record events into one ring;
    the main side drains it and applies the handlers' logic (src/engine/input/queue.c) */

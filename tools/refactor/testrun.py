@@ -752,8 +752,8 @@ def prepare(t, prog, cfg, root, libs):
     # step 3.4: the game's code calls rng_seed / rng_next (src/core/rng.c) where the reference calls srand / rand; the drivers and fakes
     # keep calling srand / rand (cc: -drand=rng_next -dsrand=rng_seed).  The object is linked where the reference links the library's
     # rand, i.e. when something calls the generator (its 4 bytes of data then replace the library seed's: the addresses stay)
-    uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed)\b', x) for x in srcs) or any(
-        n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in names(os.path.join(d, o.upper() + '.OBJ'))[1])
+    uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed|rng_draw_next|rng_draw_seed)\b', x) for x in srcs) or any(
+        n.strip('_') in ('rng_next', 'rng_seed', 'rng_draw_next', 'rng_draw_seed') for o, m in modobjs for n in names(os.path.join(d, o.upper() + '.OBJ'))[1])
     if CONFIG in MOD and uses_rng:
         for o, m in rng_objects(prog):
             src = os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ')
