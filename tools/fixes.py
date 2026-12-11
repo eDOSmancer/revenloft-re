@@ -50,6 +50,15 @@ TESTS = os.path.join(ROOT, 'tests', 'fixes.txt')
 EXPECT = os.path.join(ROOT, 'tests', 'fix-expect.txt')
 NOTES = os.path.join(ROOT, 'docs', 'fixes.md')
 ID = re.compile(r'B\d{3,4}$')
+# lane 6.G: the switches that need others on (include/fixes.h stops the compile without them; parse refuses the set)
+NEEDS = {'B1130': ('B1122', 'B1124')}
+# lane 6.G: what a switch adds only to the native builds (the host and SDL builds: FIX_B1130's code is compiled where the
+# ray caster is the C reference, `#if FIX_B1130 && !defined(__WATCOMC__)`): no DOS map names these, so the host runner
+# (tools/port/hosttest.py) gives a test that links a file referencing one without its definition a stub - a function
+# that ends the run when called, a zeroed data object of the size given here (a zero is "off": no camera, no presenter)
+NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_present_end', 'world_pose_before',
+                                  'world_present_step', 'world_present_frame', 'world_present_pose', 'world_pose_is_motion'),
+                         'data': {'g_view_camera': 4, 'g_clock_held': 4, 'g_view_pose_cuts': 4, 'pf_video_present_next': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""
@@ -72,6 +81,9 @@ def parse(spec):
     out = sorted({canon(x) for x in spec.split(',') if x.strip()}, key=lambda x: int(x[1:]))
     bad = [x for x in out if x not in have]
     if bad: raise SystemExit('FIX=: no switch %s in include/fixes.h (switches: %s)' % (', '.join(bad), ', '.join(have) or 'none'))
+    for x in out:                               # lane 6.G: a switch that builds on others (include/fixes.h refuses it too)
+        miss = [y for y in NEEDS.get(x, ()) if y not in out]
+        if miss: raise SystemExit('FIX=: %s needs %s on as well (FIX=%s)' % (x, ', '.join(miss), ','.join(sorted(set(out) | set(miss), key=lambda y: int(y[1:])))))
     return out
 
 def header_text(text, ids):
