@@ -44,3 +44,9 @@ jobs:
         run: make SDL=1 BITS=64 STANDALONE=1 HARDEN=1
       - name: Tests without game data (hardened build)
         run: make ci-test BITS=64 STANDALONE=1 HARDEN=1 J=4
+      # the release set (FIX=release: the Makefile's RELEASE_FIX), as release.yml builds the archive; the faithful build
+      # above stays
+      - name: Build (the release set)
+        run: make SDL=1 BITS=64 STANDALONE=1 FIX=release
+      - name: Tests without game data (the release set)
+        run: make ci-test BITS=64 STANDALONE=1 FIX=release J=4
