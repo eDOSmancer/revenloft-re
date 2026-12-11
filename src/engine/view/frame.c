@@ -62,6 +62,7 @@ void view_render_scene(void), view_render_finish(void);
 /* world_step_and_render: src/game/world/frame.c (lane 4.M1) */
 /* @modular CODE2 */
 #include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
+#include "fixes.h"
 /* The first part of the 3D view: casts rays, then walls, sky or ceiling, floor, side overlays and decorations (the
    wall textures animated by the game before, step 3.12). */
 void view_render_scene(void)
@@ -70,12 +71,22 @@ void view_render_scene(void)
     gfx_set_draw_page(g_draw_page);
     g_view_page_base = pf_video_page_base(g_draw_page);
     view_cast();
+#if FIX_B1130 && !defined(__WATCOMC__)
+    /* FIX_B1130 (docs/fixes.md): the camera's pose (the party's but in a presentation frame) */
+    g_view_subcell_row = (CAMERA_OR(y, *g_view_scene.party_y) & 0xffff) >> 8;
+    g_view_subcell_col = (CAMERA_OR(x, *g_view_scene.party_x) & 0xffff) >> 8;
+    if ((g_opt_floors || g_opt_ceiling) && g_sky_last_facing != CAMERA_OR(facing, gvr->party_facing)) {
+        g_sky_last_facing = CAMERA_OR(facing, gvr->party_facing);
+        view_build_plane_table();
+    }
+#else
     g_view_subcell_row = (*g_view_scene.party_y & 0xffff) >> 8;     /* the top 8 bits of the fractions (16.16) */
     g_view_subcell_col = (*g_view_scene.party_x & 0xffff) >> 8;
     if ((g_opt_floors || g_opt_ceiling) && g_sky_last_facing != gvr->party_facing) {
         g_sky_last_facing = gvr->party_facing;
         view_build_plane_table();
     }
+#endif
     if (gw->ray_max_depth != 0x800) {
         b = gv->scale_table[gw->ray_max_depth / 8];
         g_plane_row_count = 0x80 - b / 2 + b / 8;

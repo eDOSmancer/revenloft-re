@@ -36,7 +36,11 @@ void view_draw_sky(int sky_set)
     gfx_set_clip(4, 0x20, 0x83, 0x11f);
 #if FIX_B1122
     /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator, seeded as the original seeds the game's */
+#if FIX_B1130 && !defined(__WATCOMC__)
+    rng_draw_seed(CAMERA_OR(facing, gvr->party_facing));   /* FIX_B1130: the camera's facing */
+#else
     rng_draw_seed(gvr->party_facing);
+#endif
     if (g_shade_level <= 8) {
         for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, ((unsigned)rng_draw_next() * 7 >> 15) + tile_base, 8, g_shade_level);
     } else if (g_shade_level == 9) {
@@ -44,7 +48,11 @@ void view_draw_sky(int sky_set)
     } else if (g_shade_level == 10) {
         for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 0x10 + ((unsigned)rng_draw_next() * 7 >> 15), 8, 8);
     }
+#if FIX_B1130 && !defined(__WATCOMC__)
+    if (!g_view_camera) rng_draw_seed(pf_ticks());      /* FIX_B1130: a presentation frame reads no clock */
+#else
     rng_draw_seed(pf_ticks());
+#endif
 #else
     rng_seed(gvr->party_facing);
     if (g_shade_level <= 8) {
@@ -67,19 +75,31 @@ void view_draw_sky(int sky_set)
         picture = objects[i].id;
         if (picture >= 8) picture += tile_base;
         y = objects[i].y;
+#if FIX_B1130 && !defined(__WATCOMC__)
+        angle = objects[i].ang - CAMERA_OR(facing, gvr->party_facing);
+#else
         angle = objects[i].ang - gvr->party_facing;
+#endif
         angle = (angle * 128 + 0x12) / 0x24;
         x = 0xa0 - angle;
         x -= objects[i].w / 2;
         if (x < 0x120 && objects[i].w + x >= 0x20) gfx_draw_res_mono_clipped(0, y, x, picture, 8, shade);
         else {
+#if FIX_B1130 && !defined(__WATCOMC__)
+            angle = objects[i].ang - CAMERA_OR(facing, gvr->party_facing) + 0x168;
+#else
             angle = objects[i].ang - gvr->party_facing + 0x168;
+#endif
             angle = (angle * 128 + 0x12) / 0x24;
             x = 0xa0 - angle;
             x -= objects[i].w / 2;
             if (x < 0x120 && objects[i].w + x >= 0x20) gfx_draw_res_mono_clipped(0, y, x, picture, 8, shade);
             else {
+#if FIX_B1130 && !defined(__WATCOMC__)
+                angle = objects[i].ang - CAMERA_OR(facing, gvr->party_facing) - 0x168;
+#else
                 angle = objects[i].ang - gvr->party_facing - 0x168;
+#endif
                 angle = (angle * 128 + 0x12) / 0x24;
                 x = 0xa0 - angle;
                 x -= objects[i].w / 2;

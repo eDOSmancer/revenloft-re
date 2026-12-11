@@ -41,6 +41,19 @@ extern unsigned long pf_video_page_base(int page);   /* the handle of display pa
    rows; the event the platform hands the engine (pf_mouse_event_callback -> pf_host_mouse) is in pixels: row = y,
    column = x >> 1 (DOS mousedrv.c, direct native.c); the SDL window to driver units: src/platform/sdl/map.c
    (pfm_window_to_unit, pfm_unit_to_range). */
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+/* FIX_B1130 (lane 6.G; docs/fixes.md "B1130"; native builds only): the display's frames between two world steps.  The
+   platform that shows frames at the display's rate sets this hook (the direct SDL backend, src/platform/native/video.c);
+   0 on the others (src/platform/video/vga_modex.c: the host backend of the tests, the SDL machine build), and then the
+   game draws one frame per world step as before.  Called by the game's main loop (src/game/world/frame.c):
+     (0, 0, 0)            1 when the platform shows frames between the steps (asked at every step);
+     (from, to, &frac)    between the step at tick `from` and the next one, due at tick `to`: 1 and the fraction
+                          frac (0 .. 0x10000) of that interval at which the next display frame is shown, as long as one
+                          is due before `to`; 0 when `to` has come (the step is due).  The platform paces the frames
+                          (the page flip waits for the display's retrace) and delivers its events meanwhile. */
+extern int (*pf_video_present_next)(unsigned from_tick, unsigned to_tick, unsigned *frac);
+#endif
 #if defined(PF_VIDEO_LINEAR)
 extern unsigned char *pf_video_page_pixels(int page);
 extern unsigned char *pf_video_draw_pixel(int row, int col);

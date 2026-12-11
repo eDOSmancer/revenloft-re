@@ -736,3 +736,10 @@ void pf_video_put_pixel(int row, int col, int colour)
     VBW(a, (unsigned char)colour);
     outpw(0x3ce, 3);
 }
+
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+/* FIX_B1130 (include/pf_video.h; native builds only): this platform shows no frames between the world steps - the game
+   draws one frame per step, as without the switch */
+int (*pf_video_present_next)(unsigned from_tick, unsigned to_tick, unsigned *frac);
+#endif

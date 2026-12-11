@@ -13,6 +13,7 @@ extern unsigned char g_decal_near_valid[32];
    decal marker.  Entry points: decal_draw_all (called once per frame by the renderer) and decal_draw_square. */
 #include "world.h"
 #include "viewscn.h"   /* lane 4.G4: the game's objects through the scene description */
+#include "fixes.h"
 
 /* rows of the 3D window used as the clip range of the quad drawer */
 #define DECAL_FLOOR_FIRST_ROW    0x84
@@ -86,10 +87,18 @@ void decal_draw_all(void)
     memset(g_decal_near_valid, 0, 0x20);
     memset(g_decal_far_valid, 0, 0x20);
     proj_a.part.frac = proj_b.part.frac = 0;
+#if FIX_B1130 && !defined(__WATCOMC__)
+    /* FIX_B1130 (docs/fixes.md): around the camera (the party but in a presentation frame); the high word, as the original */
+    x_first = (short)((unsigned)CAMERA_OR(x, *g_view_scene.party_x) >> 16) - DECAL_WINDOW_RADIUS;
+    x_end = (short)((unsigned)CAMERA_OR(x, *g_view_scene.party_x) >> 16) + DECAL_WINDOW_RADIUS;
+    y_first = (short)((unsigned)CAMERA_OR(y, *g_view_scene.party_y) >> 16) - DECAL_WINDOW_RADIUS;
+    y_end = (short)((unsigned)CAMERA_OR(y, *g_view_scene.party_y) >> 16) + DECAL_WINDOW_RADIUS;
+#else
     x_first = ((short *)g_view_scene.party_x)[1] - DECAL_WINDOW_RADIUS;
     x_end = ((short *)g_view_scene.party_x)[1] + DECAL_WINDOW_RADIUS;
     y_first = ((short *)g_view_scene.party_y)[1] - DECAL_WINDOW_RADIUS;
     y_end = ((short *)g_view_scene.party_y)[1] + DECAL_WINDOW_RADIUS;
+#endif
     if (x_first < 0) x_first = 0;
     if (x_end > g_view_scene.level->width) x_end = g_view_scene.level->width;
     if (y_first < 0) y_first = 0;

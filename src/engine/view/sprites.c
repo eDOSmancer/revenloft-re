@@ -107,12 +107,20 @@ void view_pick_sprite_frame(void *object_ptr, void *entry_ptr, int kind, int typ
     if (kind == 1 && (in_group_range && slot > 0)) {
         angle = g_sintab_param3 - g_view_group_dir[group];
         angle /= 8;
+#if FIX_B1130 && !defined(__WATCOMC__)
+        angle += CAMERA_OR(facing, gvr->party_facing);
+#else
         angle += gvr->party_facing;
+#endif
         angle = angle - 0xb4 + g_view_scene.fixtures[g_view_group_fixture[group]].face * 0x2d;
     } else {
         angle = g_sintab_param3 - entry->column;
         angle /= 8;
+#if FIX_B1130 && !defined(__WATCOMC__)
+        angle += CAMERA_OR(facing, gvr->party_facing);
+#else
         angle += gvr->party_facing;
+#endif
         angle = angle - 0xb4 + obj->face * 0x2d;
     }
     if (kind == 1 && (in_group_range && slot == 0)) g_view_group_dir[group] = entry->column;
@@ -199,7 +207,11 @@ int view_collect_monsters(int count)
                 entry->image += ((unsigned)rng_draw_next() * 2 >> 15) * (mtype->unk_1a + 1);
                 entry->image += mtype->unk_1a;
                 entry->image += g_view_sprite_base[0];
+#if FIX_B1130 && !defined(__WATCOMC__)
+                if (!g_view_camera) rng_draw_seed(pf_ticks());  /* FIX_B1130: a presentation frame reads no clock */
+#else
                 rng_draw_seed(pf_ticks());
+#endif
 #else
                 rng_seed(i);
                 entry->image += ((unsigned)rng_next() * 2 >> 15) * (mtype->unk_1a + 1);
