@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 #include "records.h"
 #include "codes.h"
 #include "c2clock.h"
@@ -91,6 +95,22 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
     gfx_draw_res_clip(0, x + (w - 0x40) / 2, y - 0x20, gd->res_base_hud + 0x2a, 0);
     gfx_draw_res_clip(1, x + (w - 0x40) / 2, y + h, gd->res_base_hud + 0x2a, 0);
     gfx_draw_res_clip(0, x + w, (h - 0x50) / 2 + y, gd->res_base_hud + 0x2b, 0);
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+    for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rng_draw_next() * 2 >> 15) + 9, x - 0x10, y + j, gd->res_base_hud + 0x29, 0);
+    for (j = 0; j < (h - 0x50) / 2; j += 8) {
+        gfx_draw_res_clip(((unsigned)rng_draw_next() * 2 >> 15) + 5, x + w, y + j, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_draw_next() * 2 >> 15) + 5, x + w, y + h - 8 - j, gd->res_base_hud + 0x29, 0);
+    }
+    for (i = 0; i < (w - 0x40) / 2; i += 0x10) {
+        gfx_draw_res_clip(((unsigned)rng_draw_next() * 2 >> 15) + 0xc, x + i, y - 8, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_draw_next() * 2 >> 15) + 0xc, x + w - 0x10 - i, y - 8, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_draw_next() * 2 >> 15) + 0xe, x + i, y + h, gd->res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_draw_next() * 2 >> 15) + 0xe, x + w - 0x10 - i, y + h, gd->res_base_hud + 0x29, 0);
+    }
+    for (i = 0; i < w; i += 0x10)
+        for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rng_draw_next() * 4 >> 15, x + i, y + j, gd->res_base_hud + 0x29, 0);
+#else
     for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 9, x - 0x10, y + j, gd->res_base_hud + 0x29, 0);
     for (j = 0; j < (h - 0x50) / 2; j += 8) {
         gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 5, x + w, y + j, gd->res_base_hud + 0x29, 0);
@@ -104,6 +124,7 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
     }
     for (i = 0; i < w; i += 0x10)
         for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rng_next() * 4 >> 15, x + i, y + j, gd->res_base_hud + 0x29, 0);
+#endif
     pagestack_pop();
 }
 

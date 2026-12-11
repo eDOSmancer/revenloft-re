@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 #include "c2lib.h"
 #include "c2pf.h"
 /* @fragment CODE2:m414b0:2 */
@@ -30,6 +34,18 @@ void view_draw_sky(int sky_set)
     tile_base = g_sky_tile_base[sky_set];
     objects = P32_GET(P32_GET(g_sky_sets)[sky_set]);
     gfx_set_clip(4, 0x20, 0x83, 0x11f);
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator, seeded as the original seeds the game's */
+    rng_draw_seed(gvr->party_facing);
+    if (g_shade_level <= 8) {
+        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, ((unsigned)rng_draw_next() * 7 >> 15) + tile_base, 8, g_shade_level);
+    } else if (g_shade_level == 9) {
+        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 8 + ((unsigned)rng_draw_next() * 7 >> 15), 8, 8);
+    } else if (g_shade_level == 10) {
+        for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 0x10 + ((unsigned)rng_draw_next() * 7 >> 15), 8, 8);
+    }
+    rng_draw_seed(pf_ticks());
+#else
     rng_seed(gvr->party_facing);
     if (g_shade_level <= 8) {
         for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, ((unsigned)rng_next() * 7 >> 15) + tile_base, 8, g_shade_level);
@@ -39,6 +55,7 @@ void view_draw_sky(int sky_set)
         for (i = 0; i < 0x20; i++) gfx_draw_res_mono(0, 4, i * 8 + 0x20, tile_base + 0x10 + ((unsigned)rng_next() * 7 >> 15), 8, 8);
     }
     rng_seed(pf_ticks());
+#endif
     for (i = 0; ; i++) {
         if (i > 0 && !objects[i].id) break;
         shade = g_shade_level;
@@ -257,7 +274,12 @@ void sky_hourly_update(void)
                 sky_object[0] = SKY_PIC_SUN;
                 g_sky_night_picture = -1;
             } else if (g_sky_night_picture == -1) {
+#if FIX_B1122
+                /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+                rng_draw_seed(pf_ticks());
+#else
                 rng_seed(pf_ticks());
+#endif
                 g_sky_night_picture = g_sky_next_night_picture;
                 sky_object[0] = g_sky_night_picture;
                 g_sky_next_night_picture = (g_sky_next_night_picture + 1) % 8;

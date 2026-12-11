@@ -1,0 +1,286 @@
+# fx1122v: expected output of the fix test, written by hand (docs/fixes.md FIX_B1122); vcol's lines with the game generator's next value the first after vcol's seed; sky against the original's code; frames
+fix.B1122 switch on                          1
+mon.0 n=2 count 398 -> 400 crc=f7de6e72 proj=2 box=2 next=16838
+mis.0 n=4 count 1 -> 1 crc=71205296 proj=2 next=908
+mon.1 n=8 count 5 -> 8 crc=a9c20a5b proj=5 box=3 next=1817
+mis.1 n=3 count 399 -> 400 crc=f2cb3e7e proj=3 next=19564
+mon.2 n=8 count 3 -> 8 crc=b5e2bb8f proj=5 box=5 next=19564
+mis.2 n=5 count 2 -> 6 crc=62625156 proj=5 next=5451
+mon.3 n=5 count 5 -> 9 crc=e90958ed proj=4 box=4 next=4543
+mis.3 n=2 count 2 -> 3 crc=e12f7e68 proj=1 next=24107
+mon.4 n=7 count 4 -> 8 crc=ffc52805 proj=5 box=4 next=22290
+mis.4 n=1 count 1 -> 2 crc=c02c1fe0 proj=1 next=9994
+mon.5 n=1 count 398 -> 398 crc=03c0aafa proj=0 box=0 next=7269
+mis.5 n=1 count 0 -> 1 crc=f3d9bd11 proj=1 next=28650
+mon.6 n=4 count 3 -> 5 crc=2e2ea887 proj=3 box=2 next=25016
+mis.6 n=6 count 399 -> 400 crc=36b0dfde proj=6 next=14537
+mon.7 n=6 count 4 -> 8 crc=0d3348b6 proj=5 box=4 next=9994
+mis.7 n=3 count 2 -> 3 crc=15b1a61d proj=1 next=425
+mon.8 n=8 count 5 -> 11 crc=603239f2 proj=6 box=6 next=27741
+mis.8 n=2 count 1 -> 2 crc=748a68d7 proj=2 next=19081
+mon.9 n=3 count 3 -> 4 crc=2c468c21 proj=1 box=1 next=12720
+mis.9 n=5 count 2 -> 5 crc=71916348 proj=4 next=4968
+mon.10 n=2 count 398 -> 400 crc=96e71b90 proj=2 box=2 next=30467
+mis.10 n=1 count 1 -> 1 crc=50d96c70 proj=1 next=23624
+mon.11 n=1 count 4 -> 4 crc=12cc5f50 proj=0 box=0 next=15446
+mis.11 n=4 count 399 -> 400 crc=adc5deb8 proj=3 next=9511
+mon.12 n=8 count 1 -> 7 crc=2b5d96aa proj=8 box=6 next=425
+mis.12 n=6 count 3 -> 8 crc=a8aa41ab proj=5 next=28167
+mon.13 n=3 count 3 -> 3 crc=bd6f0b8b proj=1 box=0 next=18172
+mis.13 n=6 count 1 -> 3 crc=b37e89ca proj=4 next=14054
+mon.14 n=7 count 1 -> 4 crc=16d48c2b proj=4 box=3 next=3151
+mis.14 n=5 count 1 -> 5 crc=fd9ddd0b proj=5 next=32710
+mon.15 n=4 count 398 -> 400 crc=a33b5b58 proj=3 box=3 next=20898
+mis.15 n=6 count 3 -> 8 crc=23e0d14e proj=5 next=18597
+mon.16 n=7 count 1 -> 5 crc=74ff97f1 proj=5 box=4 next=5877
+mis.16 n=2 count 399 -> 400 crc=bb3ec008 proj=2 next=4485
+mon.17 n=4 count 5 -> 9 crc=4920272f proj=4 box=4 next=23624
+mis.17 n=1 count 1 -> 2 crc=6a78de0c proj=1 next=23140
+mon.18 n=4 count 2 -> 6 crc=af034746 proj=4 box=4 next=8603
+mis.18 n=5 count 2 -> 6 crc=a47bc8ba proj=4 next=9028
+mon.19 n=2 count 4 -> 6 crc=850a5a16 proj=2 box=2 next=26349
+mis.19 n=2 count 0 -> 0 crc=043001af proj=0 next=27683
+mon.20 n=6 count 398 -> 400 crc=78d7f9f6 proj=4 box=4 next=11328
+mis.20 n=1 count 0 -> 0 crc=7dd711c3 proj=1 next=13571
+mon.21 n=3 count 1 -> 3 crc=24f8c99d proj=2 box=2 next=29075
+mis.21 n=6 count 399 -> 400 crc=e4e1435c proj=5 next=32226
+mon.22 n=3 count 2 -> 5 crc=273c85c9 proj=3 box=3 next=14054
+mis.22 n=3 count 0 -> 0 crc=8dea9df8 proj=1 next=18114
+mon.23 n=3 count 0 -> 3 crc=255ac35c proj=3 box=3 next=31801
+mis.23 n=4 count 0 -> 4 crc=64847fab proj=4 next=4002
+mon.24 n=5 count 2 -> 5 crc=73a87f53 proj=3 box=3 next=16780
+mis.24 n=6 count 3 -> 7 crc=e1354b2a proj=4 next=22657
+mon.25 n=3 count 398 -> 400 crc=3e2f715b proj=2 box=2 next=1759
+mis.25 n=2 count 2 -> 4 crc=d029a10d proj=2 next=8545
+mon.26 n=6 count 3 -> 7 crc=f221832a proj=4 box=4 next=19506
+mis.26 n=4 count 399 -> 400 crc=e5a5b4db proj=4 next=27200
+mon.27 n=2 count 0 -> 1 crc=09ee7483 proj=1 box=1 next=4485
+mis.27 n=1 count 2 -> 3 crc=5c891d9b proj=1 next=13088
+mon.28 n=4 count 1 -> 4 crc=4acba655 proj=3 box=3 next=22232
+mis.28 n=3 count 2 -> 4 crc=26cb0835 proj=2 next=31743
+mon.29 n=8 count 1 -> 6 crc=585db8f5 proj=5 box=5 next=7211
+mis.29 n=3 count 1 -> 3 crc=06885c28 proj=2 next=17631
+mon.30 n=6 count 398 -> 400 crc=1323c6c8 proj=6 box=6 next=24958
+mis.30 n=1 count 2 -> 3 crc=4c9866eb proj=1 next=3518
+mon.31 n=2 count 0 -> 1 crc=a88504c0 proj=1 box=1 next=9936
+mis.31 n=1 count 399 -> 400 crc=cb8f62e5 proj=1 next=22174
+mon.32 n=7 count 5 -> 10 crc=c5d8f189 proj=5 box=5 next=27683
+mis.32 n=6 count 3 -> 5 crc=82231201 proj=4 next=8061
+mon.33 n=3 count 4 -> 6 crc=3a3ef8c1 proj=2 box=2 next=12662
+mis.33 n=1 count 2 -> 3 crc=26cc9423 proj=1 next=26717
+mon.34 n=4 count 5 -> 8 crc=76b6915d proj=3 box=3 next=30409
+mis.34 n=3 count 2 -> 3 crc=cb49a1c3 proj=2 next=12604
+mon.35 n=5 count 398 -> 400 crc=962b9d11 proj=3 box=3 next=15388
+mis.35 n=4 count 1 -> 2 crc=b0579839 proj=3 next=31260
+mon.36 n=7 count 3 -> 9 crc=3a138353 proj=6 box=6 next=367
+mis.36 n=4 count 399 -> 400 crc=9f6b04ae proj=1 next=17147
+mon.37 n=2 count 5 -> 6 crc=34671d52 proj=1 box=1 next=18114
+mis.37 n=6 count 2 -> 6 crc=30899f66 proj=5 next=3035
+mon.38 n=4 count 2 -> 4 crc=b05a16e1 proj=2 box=2 next=3093
+mis.38 n=1 count 0 -> 1 crc=9cbd3a07 proj=1 next=21691
+mon.39 n=7 count 2 -> 7 crc=2861c0a9 proj=5 box=5 next=20840
+mis.39 n=5 count 0 -> 4 crc=7fefd9b0 proj=4 next=7578
+mon.40 n=8 count 398 -> 400 crc=e4f3fe01 proj=4 box=4 next=5819
+mis.40 n=2 count 3 -> 4 crc=7a8eac8f proj=1 next=26234
+mon.41 n=6 count 5 -> 8 crc=106a8919 proj=3 box=3 next=23566
+mis.41 n=5 count 399 -> 400 crc=b4aaa028 proj=5 next=12121
+mon.42 n=4 count 5 -> 6 crc=2669c2a9 proj=2 box=1 next=8545
+mis.42 n=3 count 1 -> 3 crc=b3877e2c proj=3 next=30777
+mon.43 n=5 count 3 -> 7 crc=24c3b54f proj=5 box=4 next=26292
+mis.43 n=6 count 1 -> 6 crc=ffe58597 proj=5 next=16664
+mon.44 n=8 count 0 -> 7 crc=840cf981 proj=8 box=7 next=11270
+mis.44 n=5 count 1 -> 5 crc=694e13f0 proj=4 next=2552
+mon.45 n=6 count 398 -> 400 crc=00e18cee proj=5 box=5 next=29017
+mis.45 n=3 count 1 -> 2 crc=c2f8f1e5 proj=3 next=21207
+mon.46 n=8 count 3 -> 6 crc=d9fd9ede proj=3 box=3 next=13996
+mis.46 n=4 count 399 -> 400 crc=ee672b2d proj=2 next=7095
+mon.47 n=7 count 1 -> 5 crc=0d0ef29f proj=4 box=4 next=31743
+mis.47 n=3 count 3 -> 5 crc=988d3a4f proj=3 next=25750
+mon.48 n=6 count 3 -> 4 crc=4a9d9f8b proj=4 box=1 next=16722
+mis.48 n=3 count 2 -> 4 crc=1002cbf0 proj=3 next=11638
+mon.49 n=6 count 1 -> 4 crc=736bb23d proj=3 box=3 next=1701
+mis.49 n=4 count 1 -> 5 crc=3ed4ba3e proj=4 next=30293
+mon.50 n=6 count 398 -> 400 crc=b97236b3 proj=4 box=4 next=19448
+mis.50 n=3 count 0 -> 2 crc=c72526b8 proj=2 next=16181
+mon.51 n=5 count 1 -> 5 crc=ba84899b proj=4 box=4 next=4427
+mis.51 n=2 count 399 -> 400 crc=1c3b7008 proj=2 next=2068
+mon.52 n=5 count 0 -> 4 crc=1bbac63b proj=4 box=4 next=22174
+mis.52 n=2 count 3 -> 4 crc=00b01f91 proj=2 next=20724
+mon.53 n=3 count 1 -> 2 crc=90a45fe5 proj=1 box=1 next=7153
+mis.53 n=3 count 1 -> 2 crc=c657b4b9 proj=1 next=6611
+mon.54 n=3 count 4 -> 5 crc=a429d668 proj=2 box=1 next=24900
+mis.54 n=2 count 0 -> 1 crc=91c5685c proj=2 next=25267
+mon.55 n=7 count 398 -> 400 crc=f0a51826 proj=6 box=5 next=9879
+mis.55 n=4 count 2 -> 4 crc=37253fd2 proj=2 next=11155
+mon.56 n=2 count 1 -> 1 crc=8cad897b proj=1 box=0 next=27625
+mis.56 n=6 count 399 -> 400 crc=e64986ee proj=4 next=29810
+mon.57 n=4 count 2 -> 4 crc=da123dc9 proj=2 box=2 next=12604
+mis.57 n=5 count 0 -> 2 crc=aa4cb5cd proj=3 next=15698
+mon.58 n=2 count 5 -> 6 crc=c1dfb08d proj=2 box=1 next=30351
+mis.58 n=3 count 2 -> 5 crc=1abe39b2 proj=3 next=1585
+mon.59 n=3 count 4 -> 6 crc=aa559e1b proj=2 box=2 next=15330
+mis.59 n=6 count 2 -> 6 crc=7c131866 proj=6 next=20241
+mon.60 n=4 count 398 -> 399 crc=2035c417 proj=2 box=1 next=309
+mis.60 n=2 count 2 -> 2 crc=b74c0945 proj=0 next=6128
+mon.61 n=8 count 0 -> 3 crc=af8d8196 proj=5 box=3 next=18056
+mis.61 n=4 count 399 -> 400 crc=c865243d proj=2 next=24784
+mon.62 n=8 count 4 -> 10 crc=fcd29dc0 proj=6 box=6 next=3035
+mis.62 n=5 count 1 -> 2 crc=5317a7cc proj=3 next=10671
+mon.63 n=8 count 3 -> 8 crc=713d08d5 proj=6 box=5 next=20782
+mis.63 n=2 count 1 -> 1 crc=bd93d511 proj=1 next=29327
+mon.64 n=8 count 2 -> 10 crc=c8a203cd proj=8 box=8 next=5761
+mis.64 n=3 count 1 -> 3 crc=ee2a9239 proj=2 next=15214
+mon.65 n=7 count 398 -> 400 crc=3ad76c8b proj=3 box=3 next=23508
+mis.65 n=3 count 3 -> 5 crc=423c1e1e proj=3 next=1102
+mon.66 n=1 count 1 -> 2 crc=a8b53314 proj=1 box=1 next=8487
+mis.66 n=5 count 399 -> 400 crc=456c5ae8 proj=2 next=19757
+mon.67 n=5 count 5 -> 8 crc=9e87a094 proj=3 box=3 next=26234
+mis.67 n=1 count 0 -> 0 crc=043001af proj=0 next=5645
+mon.68 n=7 count 2 -> 8 crc=22f8d412 proj=6 box=6 next=11212
+mis.68 n=4 count 1 -> 3 crc=1e17b470 proj=2 next=24300
+mon.69 n=7 count 2 -> 4 crc=a968f2b1 proj=2 box=2 next=28959
+mis.69 n=4 count 0 -> 4 crc=6da5772e proj=4 next=10188
+mon.70 n=4 count 398 -> 400 crc=cb4bbb29 proj=3 box=3 next=13938
+mis.70 n=5 count 0 -> 3 crc=29e0a829 proj=3 next=28844
+mon.71 n=1 count 0 -> 1 crc=d238c3d4 proj=1 box=1 next=31685
+mis.71 n=3 count 399 -> 400 crc=8014fc68 proj=2 next=14731
+mon.72 n=4 count 0 -> 4 crc=841941a4 proj=4 box=4 next=16664
+mis.72 n=3 count 1 -> 3 crc=087ec511 proj=3 next=619
+mon.73 n=8 count 5 -> 8 crc=f63cd3c3 proj=4 box=3 next=1643
+mis.73 n=3 count 3 -> 5 crc=71337319 proj=2 next=19274
+mon.74 n=7 count 5 -> 8 crc=f0ab5cab proj=4 box=3 next=19390
+mis.74 n=5 count 0 -> 3 crc=2931dc03 proj=4 next=5162
+mon.75 n=6 count 398 -> 400 crc=ccfbaba3 proj=4 box=3 next=4369
+mis.75 n=5 count 2 -> 6 crc=94f344d3 proj=4 next=23817
+mon.76 n=7 count 4 -> 8 crc=5f1ee6ab proj=4 box=4 next=22116
+mis.76 n=3 count 399 -> 400 crc=fe0eb497 proj=2 next=9705
+mon.77 n=5 count 5 -> 8 crc=968c289d proj=3 box=3 next=7095
+mis.77 n=1 count 1 -> 1 crc=6e32de93 proj=0 next=28360
+mon.78 n=1 count 5 -> 6 crc=978ac07f proj=1 box=1 next=24842
+mis.78 n=3 count 1 -> 3 crc=bf23b35f proj=2 next=14248
+mon.79 n=3 count 0 -> 3 crc=06a0778b proj=3 box=3 next=9821
+mis.79 n=6 count 3 -> 8 crc=088c3982 proj=6 next=135
+mon.80 n=7 count 398 -> 400 crc=67e16483 proj=5 box=4 next=27568
+mis.80 n=5 count 0 -> 5 crc=e85f2e54 proj=5 next=18791
+mon.81 n=3 count 4 -> 7 crc=e4fe22f6 proj=3 box=3 next=12546
+mis.81 n=4 count 399 -> 400 crc=30f8b367 proj=4 next=4678
+mon.82 n=3 count 3 -> 5 crc=81e201e1 proj=2 box=2 next=30293
+mis.82 n=4 count 0 -> 0 crc=5a6b7337 proj=1 next=23334
+mon.83 n=2 count 0 -> 1 crc=d4a2406e proj=1 box=1 next=15272
+mis.83 n=1 count 0 -> 1 crc=26e22215 proj=1 next=9221
+mon.84 n=1 count 2 -> 3 crc=c80bd830 proj=1 box=1 next=251
+mis.84 n=1 count 0 -> 1 crc=33a4096c proj=1 next=27877
+mon.85 n=3 count 398 -> 399 crc=e3434bfc proj=2 box=1 next=17998
+mis.85 n=2 count 1 -> 2 crc=040f9c45 proj=1 next=13765
+mon.86 n=5 count 4 -> 7 crc=9fbc90ac proj=3 box=3 next=2977
+mis.86 n=6 count 399 -> 400 crc=ae9516f0 proj=6 next=32420
+mon.87 n=7 count 0 -> 6 crc=16219737 proj=6 box=6 next=20724
+mis.87 n=3 count 3 -> 6 crc=a979c4c6 proj=3 next=18308
+mon.88 n=1 count 3 -> 3 crc=c19abd9a proj=0 box=0 next=5703
+mis.88 n=2 count 0 -> 1 crc=83761b47 proj=1 next=4195
+mon.89 n=3 count 0 -> 2 crc=a42e7e86 proj=2 box=2 next=23450
+mis.89 n=4 count 2 -> 4 crc=f4c40470 proj=2 next=22851
+mon.90 n=3 count 398 -> 400 crc=4991dbf4 proj=3 box=3 next=8429
+mis.90 n=3 count 2 -> 4 crc=7749cd7c proj=2 next=8738
+mon.91 n=3 count 5 -> 7 crc=ce4cb8e2 proj=2 box=2 next=26176
+mis.91 n=1 count 399 -> 400 crc=91025525 proj=1 next=27394
+mon.92 n=1 count 5 -> 6 crc=bf39b70f proj=1 box=1 next=11155
+mis.92 n=2 count 0 -> 1 crc=531d1ef8 proj=2 next=13281
+mon.93 n=3 count 0 -> 3 crc=fe1e8501 proj=3 box=3 next=28901
+mis.93 n=1 count 0 -> 1 crc=79e095b6 proj=1 next=31937
+mon.94 n=8 count 5 -> 9 crc=0069e4fc proj=5 box=4 next=13880
+mis.94 n=2 count 0 -> 2 crc=90681ed2 proj=2 next=17824
+mon.95 n=7 count 398 -> 400 crc=1332bc11 proj=5 box=4 next=31627
+mis.95 n=1 count 2 -> 2 crc=03dd727b proj=1 next=3712
+mon.96 n=7 count 2 -> 8 crc=9160c0f6 proj=7 box=6 next=16606
+mis.96 n=4 count 399 -> 400 crc=1654d57a proj=4 next=22367
+mon.97 n=8 count 5 -> 9 crc=15d39574 proj=5 box=4 next=1585
+mis.97 n=6 count 1 -> 3 crc=b492e3db proj=4 next=8255
+mon.98 n=4 count 3 -> 5 crc=a66cb6b1 proj=2 box=2 next=19332
+mis.98 n=5 count 2 -> 5 crc=4086bc13 proj=4 next=26910
+mon.99 n=4 count 4 -> 7 crc=dea57367 proj=3 box=3 next=4311
+mis.99 n=3 count 0 -> 3 crc=43dcfd8c proj=3 next=12798
+mon.100 n=7 count 398 -> 400 crc=b08907b6 proj=4 box=4 next=22058
+mis.100 n=4 count 2 -> 4 crc=49b5352f proj=3 next=31453
+mon.101 n=8 count 3 -> 7 crc=77452af1 proj=4 box=4 next=7037
+mis.101 n=1 count 399 -> 399 crc=a1c71715 proj=1 next=17341
+mon.102 n=5 count 2 -> 4 crc=5a023563 proj=4 box=2 next=24784
+mis.102 n=4 count 3 -> 5 crc=ad286ae8 proj=4 next=3229
+mon.103 n=7 count 1 -> 5 crc=a461d11b proj=5 box=4 next=9763
+mis.103 n=5 count 0 -> 4 crc=aea00889 proj=5 next=21884
+mon.104 n=2 count 0 -> 2 crc=11f03c7e proj=2 box=2 next=27510
+mis.104 n=4 count 0 -> 4 crc=09c53f08 proj=4 next=7772
+mon.105 n=6 count 398 -> 400 crc=83c0247f proj=5 box=5 next=12488
+mis.105 n=4 count 3 -> 6 crc=400714de proj=4 next=26427
+mon.106 n=5 count 0 -> 3 crc=41e33a9f proj=4 box=3 next=30235
+mis.106 n=6 count 399 -> 400 crc=bb78dea8 proj=4 next=12315
+mon.107 n=6 count 5 -> 8 crc=72941f13 proj=3 box=3 next=15214
+mis.107 n=4 count 3 -> 7 crc=1b5b2a30 proj=4 next=30970
+mon.108 n=5 count 5 -> 8 crc=147e9111 proj=3 box=3 next=193
+mis.108 n=6 count 2 -> 7 crc=b26f1361 proj=6 next=16858
+mon.109 n=5 count 2 -> 4 crc=f2cbab03 proj=3 box=2 next=17940
+mis.109 n=5 count 3 -> 5 crc=4fd36d94 proj=4 next=2745
+mon.110 n=6 count 398 -> 400 crc=cc95655f proj=5 box=5 next=2919
+mis.110 n=5 count 1 -> 5 crc=40356298 proj=5 next=21401
+mon.111 n=8 count 1 -> 7 crc=8fd3534b proj=6 box=6 next=20666
+mis.111 n=4 count 399 -> 400 crc=4564b105 proj=4 next=7288
+mon.112 n=5 count 0 -> 2 crc=7380357a proj=5 box=2 next=5645
+mis.112 n=3 count 3 -> 5 crc=39a0ec60 proj=2 next=25944
+mon.113 n=6 count 3 -> 6 crc=3e2ec602 proj=4 box=3 next=23392
+mis.113 n=2 count 1 -> 2 crc=dd87e6c0 proj=2 next=11831
+mon.114 n=6 count 3 -> 6 crc=3fcca804 proj=4 box=3 next=8371
+mis.114 n=6 count 0 -> 6 crc=64feb93a proj=6 next=30487
+mon.115 n=3 count 398 -> 399 crc=172e19cd proj=1 box=1 next=26118
+mis.115 n=2 count 3 -> 5 crc=adafc689 proj=2 next=16374
+mon.116 n=4 count 5 -> 7 crc=477c4346 proj=2 box=2 next=11097
+mis.116 n=3 count 399 -> 400 crc=3ec4cd9a proj=2 next=2262
+mon.117 n=2 count 3 -> 4 crc=39efd859 proj=1 box=1 next=28844
+mis.117 n=6 count 0 -> 3 crc=922ec820 proj=3 next=20918
+mon.118 n=3 count 4 -> 6 crc=33a4cda8 proj=3 box=2 next=13822
+mis.118 n=2 count 2 -> 4 crc=fe7e1416 proj=2 next=6805
+mon.119 n=1 count 2 -> 2 crc=b74c0945 proj=0 box=0 next=31569
+mis.119 n=2 count 1 -> 2 crc=0007889c proj=2 next=25461
+all crc=e2d8e1ad
+lights crc=72fac144
+calls to the fakes happened                  1
+sky.0.0 clouds=32 same as the original's=1 game next=26623
+sky.0.45 clouds=32 same as the original's=1 game next=26623
+sky.0.90 clouds=32 same as the original's=1 game next=26623
+sky.0.180 clouds=32 same as the original's=1 game next=26623
+sky.0.270 clouds=32 same as the original's=1 game next=26623
+sky.0.340 clouds=32 same as the original's=1 game next=26623
+sky.0.359 clouds=32 same as the original's=1 game next=26623
+sky.5.0 clouds=32 same as the original's=1 game next=26623
+sky.5.45 clouds=32 same as the original's=1 game next=26623
+sky.5.90 clouds=32 same as the original's=1 game next=26623
+sky.5.180 clouds=32 same as the original's=1 game next=26623
+sky.5.270 clouds=32 same as the original's=1 game next=26623
+sky.5.340 clouds=32 same as the original's=1 game next=26623
+sky.5.359 clouds=32 same as the original's=1 game next=26623
+sky.8.0 clouds=32 same as the original's=1 game next=26623
+sky.8.45 clouds=32 same as the original's=1 game next=26623
+sky.8.90 clouds=32 same as the original's=1 game next=26623
+sky.8.180 clouds=32 same as the original's=1 game next=26623
+sky.8.270 clouds=32 same as the original's=1 game next=26623
+sky.8.340 clouds=32 same as the original's=1 game next=26623
+sky.8.359 clouds=32 same as the original's=1 game next=26623
+sky.9.0 clouds=32 same as the original's=1 game next=26623
+sky.9.45 clouds=32 same as the original's=1 game next=26623
+sky.9.90 clouds=32 same as the original's=1 game next=26623
+sky.9.180 clouds=32 same as the original's=1 game next=26623
+sky.9.270 clouds=32 same as the original's=1 game next=26623
+sky.9.340 clouds=32 same as the original's=1 game next=26623
+sky.9.359 clouds=32 same as the original's=1 game next=26623
+sky.10.0 clouds=32 same as the original's=1 game next=26623
+sky.10.45 clouds=32 same as the original's=1 game next=26623
+sky.10.90 clouds=32 same as the original's=1 game next=26623
+sky.10.180 clouds=32 same as the original's=1 game next=26623
+sky.10.270 clouds=32 same as the original's=1 game next=26623
+sky.10.340 clouds=32 same as the original's=1 game next=26623
+sky.10.359 clouds=32 same as the original's=1 game next=26623
+sky: 35 of 35 cases with the original's clouds and the game generator untouched
+frame.0 sky tiles=32 game next=28322
+frame.1 sky tiles=32 game next=12392
+frame.2 sky tiles=32 game next=29231
+frame.3 sky tiles=32 game next=13301
+PASSED

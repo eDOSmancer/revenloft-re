@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 #include "c2svc.h"
 #include "c2lib.h"
 #include "records.h"
@@ -49,6 +53,24 @@ void snd_start_area_music(void)
     switch (g_level) {
     case 22: m = 0; break;
     case 9: case 23: case 24: case 25: case 26: case 31:
+#if FIX_B1122
+        /* FIX_B1122 (docs/fixes.md): the music's choice takes the drawing generator (no game state; called by every redraw) */
+        if (night) m = (unsigned)rng_draw_next() * 3 / 0x8000 + 4; else m = (unsigned)rng_draw_next() * 3 / 0x8000 + 1; break;
+    case 11:
+        if (night) m = (unsigned)rng_draw_next() * 4 / 0x8000 + 11; else m = (unsigned)rng_draw_next() * 4 / 0x8000 + 7; break;
+    case 1: m = 15; break;
+    case 2: m = (unsigned)rng_draw_next() * 2 / 0x8000 + 16; break;
+    case 0: m = (unsigned)rng_draw_next() * 2 / 0x8000 + 18; break;
+    case 8:
+        if (night) m = (unsigned)rng_draw_next() * 2 / 0x8000 + 22; else m = (unsigned)rng_draw_next() * 2 / 0x8000 + 20; break;
+    case 3: m = (unsigned)rng_draw_next() * 2 / 0x8000 + 24; break;
+    case 4: m = (unsigned)rng_draw_next() * 2 / 0x8000 + 26; break;
+    case 12: case 13: case 14: m = (unsigned)rng_draw_next() * 3 / 0x8000 + 28; break;
+    case 28: case 29: m = (unsigned)rng_draw_next() * 3 / 0x8000 + 32; break;
+    case 6: m = (unsigned)rng_draw_next() * 4 / 0x8000 + 34; break;
+    case 5: m = (unsigned)rng_draw_next() * 4 / 0x8000 + 38; break;
+    case 16: case 17: m = (unsigned)rng_draw_next() * 4 / 0x8000 + 42; break;
+#else
         if (night) m = (unsigned)rng_next() * 3 / 0x8000 + 4; else m = (unsigned)rng_next() * 3 / 0x8000 + 1; break;
     case 11:
         if (night) m = (unsigned)rng_next() * 4 / 0x8000 + 11; else m = (unsigned)rng_next() * 4 / 0x8000 + 7; break;
@@ -64,6 +86,7 @@ void snd_start_area_music(void)
     case 6: m = (unsigned)rng_next() * 4 / 0x8000 + 34; break;
     case 5: m = (unsigned)rng_next() * 4 / 0x8000 + 38; break;
     case 16: case 17: m = (unsigned)rng_next() * 4 / 0x8000 + 42; break;
+#endif
     }
     if (m != -1) snd_sfx_queue(m, 0xff, 1, 6);
 }
@@ -88,7 +111,12 @@ void snd_update_ambient(void)
             snd_music_set_tempo(100);
         }
     }
+#if FIX_B1122
+    /* FIX_B1122: the same */
+    if ((int)((unsigned)(rng_draw_next() * 1000) >> 15) > 0x3e6) snd_start_area_music();
+#else
     if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3e6) snd_start_area_music();
+#endif
 }
 /* @modular CODE2 */
 /* @fragment CODE2:m2c0c0:24 */

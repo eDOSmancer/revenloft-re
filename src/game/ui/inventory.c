@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 #include "c2res.h"
 #include "rescodes.h"                  /* FONT_SPRITE_SET (lane 5.X) */
 /* @fragment CODE2:m1eee0:2 */
@@ -341,7 +345,12 @@ void inventory_draw_title_bar(char *text)
         if (y == start) gfx_draw_res(0, 0x62, y, 3, 2);
         else if (y < body_end) {
             if (y4 % 0x50 == 0) gfx_draw_res(1, 0x62, y, 3, 2);
+#if FIX_B1122
+            /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator */
+            else gfx_draw_res(((unsigned)(rng_draw_next() * 3) >> 15) + 2, 0x62, y, 3, 2);
+#else
             else gfx_draw_res(((unsigned)(rng_next() * 3) >> 15) + 2, 0x62, y, 3, 2);
+#endif
         } else gfx_draw_res(5, 0x62, y, 3, 2);
     }
     text_draw_centred(0x65, 0, 0x140, text, 1);
@@ -415,9 +424,16 @@ void inventory_describe_item(int item, int identified)
         strcat(g_text_buf, P32_GET(g_charges_label));
         strcat(g_text_buf, str_int_to_dec(cmbt->item_charges[it->sub]));
     }
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): drawing takes the drawing generator, seeded as the original seeds the game's */
+    rng_draw_seed(item);
+    inventory_draw_title_bar(g_text_buf);
+    rng_draw_seed(clock_ticks());
+#else
     rng_seed(item);
     inventory_draw_title_bar(g_text_buf);
     rng_seed(clock_ticks());
+#endif
 }
 
 /* party_carried_weight: Weight the member carries, in pounds: half the sum of the weights (half pounds) of the 21

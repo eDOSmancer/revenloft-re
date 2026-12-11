@@ -130,3 +130,92 @@ itself; which of them a release turns on is the owner's decision.
 - Fix: the row starts as member `who`'s (whose portrait the end of the function redraws); a living member's row
   still replaces it as before.
 - Tests: fx_b1084 (none alive: the copy at member 3's row; member 1 alive: its row, as before); spl2 pins the original (FIX-DIFF).
+
+## B1122 one random generator for dice and decoration, reseeded from the clock - FIX_B1122
+
+- Original (docs/REFACTOR.md 3.5): the rules and the drawing code share the C library's generator (src/core/rng.c).
+  The monster decision reseeds it from the BIOS tick on entry and on exit, the monster attack and the monster respawn
+  from the tick counter; the sky, the sprite pass and the item description reseed it with a drawing seed (the facing,
+  the monster number, the item number) and then from the tick count; the stone frames of the dialogs and menus, the
+  automap, the screen wipe and the music choice draw from it.  So the dice depend on the clock and on what was drawn
+  (a redraw or a frame more changes every later roll; two runs of the same input differ).  Evidence: the code
+  (`certain`).
+- Fix: a second generator for drawing, `rng_draw_seed` / `rng_draw_next` (src/core/rng.c, the same algorithm with its
+  own state; with the helper `rng_draw_seed_from_ticks` in src/engine/gfx/draw.c, the twin of `rng_seed_from_ticks`).
+  With the switch on every drawing site seeds and draws from it only, with the seeds it passes today (the picture for a
+  given seed is the original's), and the four clock reseeds of the game's generator in the monster code are gone: the
+  game's generator is seeded at start-up (sys_init, both programs) and on CODE.1's roll screen (chargen_step_review), and
+  nowhere else.  The default build has neither the second state nor the helper (gate b4 unchanged: the 4 bytes of rng.o
+  stand where the library's seed stood).
+- Tests: fx1122m (300 monster decisions, 300 attacks and 40 respawns from one seed with a frozen and with a moving clock:
+  the same outcomes, no clock read, other outcomes for another seed; the drawing twin of the tick seeding), fx1122v
+  (vcol's sprite collector cases: the draw lists are vcol's expected ones, the game generator untouched; the sky's 32
+  cloud tiles equal those of the original's code on the game generator seeded with the facing; whole frames with a sky
+  and dying monsters leave the game generator untouched), fx1122i (inv1's title bar and item description cases: the
+  drawing logs are inv1's expected ones; the game generator untouched - inv1 shows the tick reseed), fx1122d (hud2's
+  stone frames: hud2's logs, the game generator untouched), fx1122a (amap3's automap frame and page: amap3's logs, the
+  game generator untouched).  The picture lines of these tests are the expected lines of vcol, inv1, hud2 and amap3 - the
+  reference's output for the same seed - with only the game generator's next value written by hand (the first value
+  after the case's seed).  Tests of the manifest that pin the shared generator change (tests/fix-expect.txt): unit tests
+  that seed the generator before a drawing function or log the reseeds (vcol, shade, hud2, inv1, amap3, amap4, ui1, opts1,
+  svgame1, story1, misc2c, comb, comb2, crule1, mon1, rest1, dlg2; fmw fails: its fakes have no drawing twin of the tick
+  seeding, whose stub then fails the test) and the game runs whose monsters roll differently or whose frames and menus
+  draw other tiles (levels1, levels2, combat1, cine1, ldmenu, view1, rstep1, curs2).
+
+The call sites of the generator, both programs (CODE.1 has only the game's: it draws nothing at random).  "Game": the
+game's generator in both builds; "drawing": the drawing generator with the switch on; "dropped": a reseed of the game's
+generator that the switch removes.
+
+| file:function | sites | generator | why |
+|---|---|---|---|
+| src/engine/core/sys.c:sys_init (CODE.1 and CODE.2) | seed from the BIOS tick | game | start-up: the seed of the player's game |
+| src/game/chargen/chargen.c:chargen_step_review (CODE.1) | seed from the tick count | game | the roll screen: every roll of a new character starts from a fresh seed (the player's reroll) |
+| src/core/dice.c:dice_roll (CODE.1, CODE.2) | draws | game | the dice of every rule |
+| src/engine/gfx/draw.c:rng_seed_from_ticks (CODE.1, CODE.2) | the seeding helper | game | its callers above and below; the switch adds the twin rng_draw_seed_from_ticks |
+| src/game/monster/monster.c:mon_think | two seeds from the BIOS tick (entry, exit) | dropped | a die of the rules must not depend on the clock |
+| src/game/combat/combrule.c:combat_monster_strike | seed from the tick counter | dropped | the same (the target picked by the attack) |
+| src/game/combat/combat.c:mon_respawn_random_cell | seed from the tick counter | dropped | the same (the cell a dead monster respawns in); not named in REFACTOR.md 3.5, found by the classification |
+| src/game/monster/monster.c:mon_think, mon_pick_heading, mon_wander_next_target, mon_think_type8_stalker, mon_think_type15_static | draws | game | monster decisions (mon_think's growl sound chance too: a rule site, drawn in the rule's order) |
+| src/game/combat/combrule.c:combat_monster_strike; combat.c:mon_respawn_random_cell | draws | game | the attacked member; the respawn cell |
+| src/game/items/itemrule.c:item_staff_hold | draws | game | the hold's duration |
+| src/game/level/load.c:story_possessed_speaks | draws | game | which line a possessed member says on entering a level (sets the member's state bit) |
+| src/game/combat/missile.c:missile_launch | draws | game | a missile's lifetime |
+| src/game/party/restrule.c:rest_step_wander | draws | game | a wandering monster while resting |
+| src/game/party/advance.c:advance_drain_level | draws | game | the class that loses the level |
+| src/game/spells/strike.c:spell_ray_fan_next | draws (two) | game | the frame of the effect records the spell writes into the missile table (game state, drawn later; rule code, run once per cast) |
+| src/game/party/party.c:party_random_able_member | draws | game | the member a rule picks |
+| src/game/world/interact.c:mon_snap_to_grid | draws | game | the heading of a monster put on the grid |
+| src/game/script/dialogue.c:dialogue_speak_answer | draws | game | which member speaks an answer (becomes g_dialogue_speaker) |
+| src/game/story/events.c:story_event_plan | draws (RND, four remarks) | game | which remark a story event plans (rule code, once per event) |
+| src/game/script/dialogue.c:script_step (OP_DRAW_PICTURE_RANDOM, RND) | draws | drawing | which picture of a set a dialogue shows: decoration |
+| src/engine/view/sprites.c:view_collect_monsters | seed with the monster number, draw, seed from the tick count; type 8's dying frame draws | drawing | the frame of a dying monster (seeded so it does not flicker) |
+| src/engine/view/sprites.c:view_collect_missiles | draws | drawing | the flicker of flame missiles |
+| src/engine/view/sky.c:view_draw_sky | seed with the facing, 32 draws, seed from the tick count | drawing | the cloud band |
+| src/engine/view/sky.c:sky_hourly_update | seed from the tick count | drawing | a reseed only (no draw follows); kept on the drawing side, as in the sky routine |
+| src/game/ui/inventory.c:inventory_describe_item, inventory_draw_title_bar | seed with the item number, the bar's draws, seed from the tick count | drawing | the description bar's pieces |
+| src/game/ui/automap.c:automap_draw_screen_frame, automap_redraw_page | seeds from the saved seeds (rng_seed_from_ticks), draws | drawing | the automap's floor strip and border |
+| src/game/ui/frontend.c:front_manual_word_check | seed from the BIOS tick, the panel's draws, the question's draw | drawing | the stone panel and which manual question is asked: no game state (a wrong answer ends the program) |
+| src/game/ui/hud.c:ui_draw_stone_frame | draws | drawing | the stone frame of every dialog |
+| src/game/ui/menu.c:options_draw_background, ui_confirm_dialogue | draws | drawing | stone backgrounds and frames |
+| src/game/save/save.c:save_draw_slot_screen | draws | drawing | the save / load screen's stones |
+| src/engine/gfx/wipe.c:gfx_wipe_random_rows | draws | drawing | the game-over wipe |
+| src/app/code2/main.c:snd_update_ambient, snd_start_area_music | draws | drawing | the music's restart chance and song variant: no game state, and run by every redraw (view_redraw_screen) as well as every frame |
+| src/platform/fake/mouse_c2.c:pf_mouse_reset; src/platform/sdl/glue.c (lock step) | seed 1 | game | test and lock-step platforms: replace the start-up seed from the BIOS tick by a constant (unchanged) |
+
+Counts: seeding sites 18 (CODE.1 2, CODE.2 16): 3 game (start-up twice, the roll screen), 4 dropped, 11 drawing; functions
+that draw: CODE.1 1, CODE.2 33 (18 game, 15 drawing).
+
+Choices for the owner (sites that draw and decide; the reading chosen keeps the game's results independent of drawing):
+- the music choice (snd_update_ambient / snd_start_area_music) is put on the drawing generator: it is no game state and
+  runs on every redraw (a redraw would otherwise move the dice); the music heard for a given game is then not tied to
+  the game's seed;
+- the manual question (front_manual_word_check) is drawn with the panel from the drawing generator: the original
+  seeded the game's generator from the BIOS tick there (a second start-up seed); with the switch the game's seed is
+  sys_init's alone;
+- the random picture of a dialogue (OP_DRAW_PICTURE_RANDOM) is decoration: drawing generator;
+- kept on the game's generator although they only choose what is shown or said: the effect frames of the ray fan
+  (written into the missile table), the remark of a story event, the speaker of a dialogue answer, the possessed
+  member's line on entering a level, the monsters' growl chance - each runs once per game event in the rules' order
+  and changes no picture-driven count; moving them would change which member speaks or what is said for a given seed;
+- mon_respawn_random_cell's reseed is dropped as well (REFACTOR.md 3.5 names only the decision and the attack): the
+  spec's rule "seeded only at start-up and on the roll screen" covers it.

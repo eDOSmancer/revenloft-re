@@ -1,0 +1,19 @@
+# fx1122a: expected output of the fix test, written by hand (docs/fixes.md FIX_B1122); amap3's frame / page lines, the game generator's next value the first after amap3's seed
+fix.B1122 switch on                          1
+frame.0 sky=ff calls=461 crc=13159f29 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=0 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12345 border=12345 rand next=18597
+frame.1 sky=ff calls=461 crc=f32d4ef6 head: gfx_set_draw_page(1) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=1 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12346 border=12346 rand next=2668
+frame.2 sky=05 calls=458 crc=f73fc2c2 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=0 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12347 border=12347 rand next=19506
+frame.3 sky=05 calls=458 crc=7ad7a333 head: gfx_set_draw_page(1) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=1 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12348 border=12348 rand next=3576
+page.0 title=0 calls=119 crc=131749ca head: gfx_set_draw_page(0) rng_seed_from_ticks(500) gfx_draw_res(10,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(9,0,24,1053,0) gfx_draw_r | origin=-2,1 page=1 notes crc=f1e8ba9e used=0 exh=0
+  game next=18655
+page.1 title=0 calls=119 crc=e36ed4be head: gfx_set_draw_page(1) rng_seed_from_ticks(501) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(6,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(9,0,24,1053,0) gfx_draw_re | origin=-2,1 page=0 notes crc=f1e8ba9e used=0 exh=0
+  game next=2726
+page.2 title=1 calls=129 crc=e5339dcb head: gfx_set_draw_page(0) rng_seed_from_ticks(502) gfx_draw_res(10,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(10,0,24,1053,0) gfx_draw_ | origin=-2,1 page=1 notes crc=f1e8ba9e used=0 exh=0
+  game next=19564
+page.3 title=1 calls=128 crc=89e8a1cd head: gfx_set_draw_page(1) rng_seed_from_ticks(503) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(6,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(10,0,24,1053,0) gfx_draw_r | origin=-2,1 page=0 notes crc=f1e8ba9e used=0 exh=0
+  game next=3634
+PASSED

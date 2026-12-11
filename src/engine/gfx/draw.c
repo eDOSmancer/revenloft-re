@@ -62,6 +62,18 @@ unsigned short rng_seed_from_ticks(unsigned short seed)
     rng_seed(seed);
     return seed;
 }
+#include "fixes.h"
+#if FIX_B1122
+/* FIX_B1122 (docs/fixes.md): the same for the drawing generator (src/core/rng.c) - the automap's tiles and the manual
+   check's panel seed it as they seeded the game's. */
+extern void rng_draw_seed(unsigned);
+unsigned short rng_draw_seed_from_ticks(unsigned short seed)
+{
+    if (seed == 0) seed = (unsigned short)pf_boot_ticks();
+    rng_draw_seed(seed);
+    return seed;
+}
+#endif
 /* @fragment CODE1:m164b0:2 */
 
 /* Set video mode `mode` (0xff restores the text mode): records the mode, colour count (256) and whether the mode

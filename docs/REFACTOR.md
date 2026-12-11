@@ -5393,6 +5393,52 @@ today). Tests: (1) a drawn frame, an item description, a dialog leave the game g
 seed equals the default build's (page CRC); (4) every test that pins a dice sequence listed with its verdict. Exit:
 two runs of the same input script give the same game state on DOS, host and SDL without pinning the tick.
 
+**Status: 6.C (branch `refactor-6c` from 14fb4bb6; 2026-12-11).**  One switch, `FIX_B1122` (register entry B1122,
+`certain`; docs/fixes.md has the section and the table of every call site).  Default builds unchanged: gate b4 CODE1
+397 / CODE2 722 equivalent, 0 different; every `#else` branch is the original text.
+- *Generators.*  src/core/rng.c keeps the game's generator (rng_seed / rng_next, its 4 bytes of data where the library's
+  seed stood); with the switch only, a second state and rng_draw_seed / rng_draw_next (the same algorithm), and in
+  src/engine/gfx/draw.c the twin rng_draw_seed_from_ticks of rng_seed_from_ticks.  The test runners link rng.o for an
+  object that calls only the drawing generator (testrun.py / hosttest.py uses_rng: names added, nothing else).
+- *Sites* (docs/fixes.md, B1122): seeding sites 18 (CODE.1 2, CODE.2 16) - 3 kept on the game's generator (sys_init of
+  both programs, CODE.1's chargen_step_review), 4 dropped (mon_think's two BIOS tick seeds, combat_monster_strike's and
+  mon_respawn_random_cell's tick counter seeds - the last one not named in 3.5, found by the classification), 11 moved to
+  the drawing generator with the seeds they pass (sprite pass, sky, the hourly sky reseed, item description, automap,
+  manual check); functions that draw: CODE.1 1 (dice), CODE.2 33 - 18 game, 15 drawing (sprite collectors, sky, title
+  bar, automap twice, manual check, stone frame, options background, confirm dialog, save screen, wipe, the music's
+  choice twice, the dialogue's random picture).  Choices for the owner (listed there): the music choice and the manual
+  question on the drawing generator; the effect frames of the ray fan, story remarks, the dialogue's speaker, the
+  possessed member's line and the growl chance kept on the game's.
+- *Tests* (tests/fixes.txt, expected files tests/expected-fix/code2/fx1122*.txt): fx1122m (test 2: 300 decisions, 300
+  attacks, 40 respawns, frozen and moving clock: the same outcomes and no clock read; a mutant that keeps mon_think's
+  reseed fails it), fx1122v / fx1122i / fx1122d / fx1122a (tests 1 and 3: the cases of vcol, inv1, hud2 and amap3 with
+  the case's seed given to the drawing generator as well - the drawing logs and draw lists are those tests' expected
+  lines from the reference, only the game generator's next value written by hand: the first value after the case's
+  seed, i.e. untouched; the sky's clouds against the original's code on the game generator; whole frames with a sky and
+  dying monsters).  All five pass on DOS and on the host (gcc -m32); with
+  FIX=all as the gate rows run them: DOS 32 FIX-DIFF, 1 FIX-FAIL, 236 ok; host 30 FIX-DIFF, 3 FIX-FAIL, 24 SKIP-HOST, 212
+  ok; sdl-test direct FIX unit + e2e 12 of 12.
+- *Verdicts* (tests/fix-expect.txt, from the runs with FIX=B1122 alone and FIX=all, DOS and host alike): DIFF - vcol, shade,
+  hud2, inv1, amap3, amap4, ui1, opts1, svgame1, story1, misc2c, comb, comb2, crule1, mon1, the game runs levels1, levels2,
+  combat1, cine1, ldmenu, view1, rstep1, curs2, and rest1 / dlg2 (already listed for B035 / B068: B1122 added); FAIL - fmw
+  (its fakes define rng_seed_from_ticks, not the drawing twin, whose generated stub fails the test).
+- *Tools* (minimal, for FIX builds only): testrun.py / hosttest.py link rng.o for objects that call only the drawing
+  generator; hosttest.py gives a generated stub to a function only the DOS FIX build's map names (the default objects'
+  imports were its only source: amap1-4, front1-2 and fmw did not link natively); sdltest.py compares an e2e step whose
+  DOS test tests/fix-expect.txt lists for the set with the DOS run of the same FIX build (ldmenu: the load screen's
+  stones) instead of the reference's expected file - the SDL program with the fix equals the DOS program with the fix.
+- *Exit criterion.*  Shown on DOS (one-off runs, not in the suite: build/6c): rstep1 and combat1 with `freeze` removed (the
+  BIOS tick running under DOSBox-X, IRQ0 unmasked) and runs=2.  Default build: rstep1's two runs differ (mainloop.monsters
+  848ab1d3 in the frozen run, d6506b68 in one unfrozen run: mon_think's BIOS tick seeds), combat1's agree.  FIX=all: both
+  agree, and their output equals the frozen runs' line for line.  The host build cannot show it (its BIOS tick is always
+  0).  What still ties game state to the clock with the switch on: the start-up seed (sys_init's BIOS tick - by design,
+  the player's seed; the test platforms replace it by 1) and the frame-rate-bound world (3.3): a world step per drawn
+  frame with clock_wait_ticks(2) between, the game clock (clock_advance_time, clock_game_ticks: spell effects, hand
+  cooldowns, timed scripts, message expiry), so that on the SDL program in real time (not lock step) the number of steps
+  between two inputs follows the machine - 6.D / 6.E's subject.  In the integration harness the fake's virtual clock
+  advances per read, so removing the four clock reads moves later events (curs2's clock, combat1's frames): the reason
+  those tests DIFF.
+
 **6.D - interrupt-level events through a queue (section 3.1, 5.8's checklist).** With the switch on, the timer and
 keyboard handlers and the click part of the mouse callback only record events (tick, key down / up, button, position)
 into one ring written with interrupts off; main code drains it at the points where it polls today and applies the

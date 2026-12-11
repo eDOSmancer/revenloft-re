@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
 /* The combat resolution rules (lane 4.U2): the state part of party_attack, combat_monster_attack and
    combat_damage_monster (combat.c), which keep the sounds, the message lines, the redraw of the view and every call
    of a function that draws, posts or runs a dialogue or a script (combat_damage_member, combat_damage_monster itself,
@@ -91,7 +92,11 @@ int combat_monster_strike(struct monster *monster, struct monster_type *monster_
     if (abs(gw->party_x - monster->col) > MISS_RANGE) return MSTRIKE_NONE;
     if (abs(gw->party_y - monster->row) > MISS_RANGE) return MSTRIKE_NONE;
     target = cmbt->monster_target_by_dir[(gvr->party_facing / 45 + monster->face) & 7];
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): the game's generator is not reseeded from the tick counter here */
+#else
     rng_seed(clock_ticks());
+#endif
     switch (target) {
     case 5: case 7: target = (unsigned)rng_next() * 2 >> 15; break;
     case 4: case 6: target = ((unsigned)rng_next() * 2 >> 15) + 1; break;
