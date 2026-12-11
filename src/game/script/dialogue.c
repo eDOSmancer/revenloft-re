@@ -1,6 +1,9 @@
 /* @fragment CODE2:m23f70:1 */
 #include "records.h"
 #include "fixes.h"
+#if FIX_B1122
+extern void rng_draw_seed(unsigned); extern int rng_draw_next(void);   /* FIX_B1122: the drawing generator (src/core/rng.c) */
+#endif
 /* Uninitialised data of this module. */
 short g_handover_items[22];
 int g_handover_ident_bits;
@@ -587,7 +590,12 @@ int party_has_all_item_pieces(void)
    from the party (the cursor item), the answer texts, the pictures, the page shown, the sub-script call, the sound,
    the music and the cinematic. */
 #define NEXT_WORD() (script_words[g_dialogue_pc++])
+#if FIX_B1122
+/* FIX_B1122 (docs/fixes.md): the random picture of OP_DRAW_PICTURE_RANDOM takes the drawing generator */
+#define RND(n) ((unsigned)((n) * rng_draw_next()) >> 15)
+#else
 #define RND(n) ((unsigned)((n) * rng_next()) >> 15)
+#endif
 int script_step(void)
 {
     int op, step, k, word, return_pc; char *picture;

@@ -10,12 +10,50 @@ inter2   2  DIFF  B139,B144  sw.overrun: textures 0xffff, 0x195, 0x196 hit a "sw
          FIX_B139 misses them; drop k=12: the count 301 of the original is 300 with FIX_B144
 dlg1     2  DIFF  B068  dissolve.1: the original keeps the count and a copy of the record behind the list; FIX_B068 removes
          the fixture (the driver also reports the count as a write outside the function's declared set)
-dlg2     2  DIFF  B068  the dialogue that dissolves the fixture: fixtures=3 in the original, 2 with FIX_B068
-rest1    2  DIFF  B035  rest.3 .. rest.23: the original reads heal_wanted uninitialised - in these runs (DOS and native
-         alike) a non-zero value, so it looks for healing casts every step; with FIX_B035 it does not
+dlg2     2  DIFF  B068,B1122  the dialogue that dissolves the fixture: fixtures=3 in the original, 2 with FIX_B068; the random
+         picture of OP_DRAW_PICTURE_RANDOM comes from the drawing generator with FIX_B1122 (another picture for the seed)
+rest1    2  DIFF  B035,B1122  rest.3 .. rest.23: the original reads heal_wanted uninitialised - in these runs (DOS and native
+         alike) a non-zero value, so it looks for healing casts every step; with FIX_B035 it does not; with FIX_B1122 the
+         rest steps' dice are not moved by the sky's reseeding and the drawing (other wandering monster rolls)
 mem1     1,2  dos:DIFF,host:FAIL  B099  mem_free(10): the original's null test on ptr - 10 catches the pointer 10 (the
          warning); with FIX_B099 the pointer itself is tested and 10 goes on to the magic word check - at address 0: DOS
          reads it ("unalloc"), natively it is a segmentation fault
 spl2     2  DIFF  B050,B200,B201,B204,B1084  pickmon / monat (B050: the prompt with no monster in the list), rayfan
          (B200 / B204: the records past the table and left of the map), cast.crc (B1084: the panel row of an all-members
          effect with nobody alive) and the stub region CRC
+vcol     2  DIFF  B1122  the collectors draw from the drawing generator (seeded by nobody in vcol: other dying frames and
+         flame flickers) and no longer reseed the game's from the tick: next= changes (fx1122v: vcol's cases with the drawing
+         generator seeded give vcol's lists)
+shade    2  DIFF  B1122  sky.* / draw.*: the CRCs chain the game generator's next value, which the sky's reseeds no longer move
+hud2     2  DIFF  B1122  stone.*: the stone frame draws from the drawing generator, hud2 seeds the game's (fx1122d: seeded, hud2's
+         lines); music.* likewise (the music's choice)
+inv1     2  DIFF  B1122  title_bar.* / describe.*: the bar draws from the drawing generator, inv1 seeds the game's; rand next is
+         no longer the tick reseed's (fx1122i: seeded, inv1's lines)
+amap3    2  DIFF  B1122  frame.* / page.*: the automap draws from the drawing generator and calls its seeding twin
+         rng_draw_seed_from_ticks (not logged by t_fk106c0.c) (fx1122a: seeded, amap3's lines)
+amap4    2  DIFF  B1122  click.*: the automap's redraw draws from the drawing generator and calls rng_draw_seed_from_ticks (two
+         log entries fewer)
+ui1      2  DIFF  B1122  confirm.*: ui_confirm_dialogue's stones from the drawing generator (ui1 seeds the game's)
+opts1    2  DIFF  B1122  background: options_draw_background's stones from the drawing generator
+svgame1  2  DIFF  B1122  slotscreen.*: save_draw_slot_screen's stones from the drawing generator
+story1   2  DIFF  B1122  remark.*: the dialog frames before the remark no longer draw from the game generator, so the remark's
+         die (a portrait / line) comes from another position of the sequence
+misc2c   2  DIFF  B1122  music.*: snd_start_area_music's variant from the drawing generator (misc2c seeds the game's)
+comb     2  DIFF  B1122  place.*: mon_respawn_random_cell no longer reseeds the game generator from the tick counter (other cells)
+comb2    2  DIFF  B1122  gameover.* / wipe.*: the wipe draws from the drawing generator; the monster attack no longer reseeds
+         from the tick counter
+crule1   2  DIFF  B1122  strike.*: combat_monster_strike no longer reseeds (the log's seed(4321) is gone)
+mon1     2  DIFF  B1122  think.*: mon_think no longer reseeds on entry and exit (the log's seed(N) is gone, other dice)
+fmw      2  FAIL  B1122  front_manual_word_check seeds through rng_draw_seed_from_ticks, which the test's fakes do not define: its
+         generated stub fails the test (the fakes define the original's rng_seed_from_ticks)
+levels1  2  DIFF  B1122  the work files of the levels walked: the monsters' dice (no clock reseeds) and the drawing's draws no
+         longer from the game generator give other monster records
+levels2  2  DIFF  B1122  the same
+combat1  2  DIFF  B1122  a fight: the monster attack's target and the decisions without the clock reseeds (frames and clock
+         reads change with them)
+cine1    2  DIFF  B1122  the shown page after the film: the stone frame / tiles from the drawing generator
+ldmenu   2  DIFF  B1122  the load screen's stones from the drawing generator
+view1    2  DIFF  B1122  ws1.monsters: the monsters' decisions without the clock reseeds
+rstep1   2  DIFF  B1122  mainloop.monsters: the same
+curs2    2  DIFF  B1122  frames to the target and the virtual clock: the monster code no longer reads the clock (every read
+         advances the fake's clock)

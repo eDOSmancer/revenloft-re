@@ -1,6 +1,7 @@
 /* @modular CODE2 */
 #include "c2state.h"
 #include "c2lib.h"
+#include "fixes.h"
 extern unsigned char g_monster_dir_rank[1216];
 /* @fragment CODE2:m2af90:2 */
 #include "codes.h"
@@ -275,7 +276,11 @@ void mon_think(struct monster *monster, int monster_index, int choice)
         monster->hp = (unsigned)(rng_next() * 25) >> 15;
         return;
     }
+#if FIX_B1122
+    /* FIX_B1122 (docs/fixes.md): the game's generator is not reseeded from the BIOS clock here */
+#else
     rng_seed_from_ticks((unsigned short)clock_boot_ticks());
+#endif
     if (mon_cannot_see_party(monster->type)) {
         dcol = gd->level_header.width * rng_next();
         drow = gd->level_header.height * rng_next();
@@ -339,7 +344,11 @@ void mon_think(struct monster *monster, int monster_index, int choice)
             }
         } else if (monster->ai & 2) monster->move_pending = 0;
     }
+#if FIX_B1122
+    /* FIX_B1122: nor on the way out */
+#else
     rng_seed_from_ticks((unsigned short)clock_boot_ticks());
+#endif
 }
 
 /* Move monster `monster` (type record `monster_type`) until its move_pending flag clears: first let it think
