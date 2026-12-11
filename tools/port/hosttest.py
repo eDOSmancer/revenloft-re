@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Host build of the unit tests (docs/REFACTOR.md 6.6, phase 5, first rung; report docs/refactor/port-probe.md).
 
-usage: tools/port/hosttest.py [--m64] [--pie] [--gaps] [--linear] [--all | --suite | --build] [--cc=gcc|clang] [-v] [TEST ...]
+usage: tools/port/hosttest.py [-j N] [--m64] [--pie] [--gaps] [--linear] [--all | --suite | --build] [--cc=gcc|clang] [-v] [TEST ...]
   (default)  every test of tests/host.txt: NAME PROGS per line (PROGS 1, 2 or 1,2; a subset of the manifest's)
              (`make host-test`)
   TEST ...   only these (names of tests/manifest.txt; all their programs; an integration run - SOURCE `program` - is
@@ -147,6 +147,7 @@ class Host:
         self._cobjs = {}
         self.fix = list(FIX if fix is None else fix)        # phase 6: the switches on (the copy of include/fixes.h in INC)
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
+        self.m64 = m64
         self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '') + fixes.suffix(self.fix) + ('-hardened' if HARDEN else '') + ''.join(ROOT_TAG)); self.cfg = T.config(); self.inc = {}
     def cdrive(self):
         """an empty directory: drive C: of the DOS file model (src/platform/host/dosfs.c), as the DOS runs have one"""
@@ -166,6 +167,9 @@ class Host:
             ho = os.path.join(self.root, 'hb_%s%s.o' % (os.path.splitext(os.path.basename(hb))[0], '-pie' if self.pie else ''))
             if not os.path.exists(ho) or os.path.getmtime(ho) < os.path.getmtime(os.path.join(ROOT, hb)):
                 lin = ['-DPF_VGA_LINEAR'] if self.linear and hb == 'src/platform/host/vga.c' else []     # lane 5.O
+                # lane 6.I: at 64 bits the VGA model with the game's 32-bit long (its functions take the game's unsigned long:
+                # docs/refactor/bits64-inventory.md section 4, item 1)
+                if self.m64 and hb == 'src/platform/host/vga.c': lin += ['-include', os.path.join(PORT, 'compat.h'), '-I', os.path.join(PORT, 'include'), '-DPORT_LONG32']
                 if not self.cc([self.m, '-std=gnu99', '-O1', '-w', '-fno-strict-aliasing'] + lin + ([] if self.pie else ['-fno-pie']), os.path.join(ROOT, hb), ho, log): return None
             out.append(ho)
         return out
@@ -231,6 +235,9 @@ class Host:
         # the original's overruns of one object land on the next one as in the program (g_text_buf, B120 / B261 / B550)
         if game: f += ['-include', 'records.h', '-fno-toplevel-reorder', '-fno-zero-initialized-in-bss', '-malign-data=abi', '-fdata-sections']
         else: f += (['-DPORT_LONG32'] if self.long32 else []) + ['-DTEST_CODE%s' % prog[-1], '-DTEST_MODULAR', '-DTEST_IMPL_C', '-Drand=rng_next', '-Dsrand=rng_seed']
+        # lane 6.I: at 64 bits the game's 32-bit data model (tools/port/sdlprog.py B64_GAME: `long` 32 bits, stored pointers
+        # 4-byte slots, include/p32.h) for the game's objects and the test-side files alike (they share the records)
+        if self.m64: f += ['-DPORT_LONG32', '-DPF_P32_SLOTS']
         if game and self.linear: f += ['-DPF_VIDEO_LINEAR']      # lane 5.O: the linear implementations of drawing routines
         if game and getattr(self, 'native', False): f += ['-DPF_VIDEO_NATIVE', '-DPF_MOUSE_PIXELS']   # lane 5.T: the SDL direct build (tools/port/sdlprog.py): no VGA; 5.X: the mouse's column range in pixels (include/pf_input.h)
         return f
@@ -243,6 +250,31 @@ class Host:
             return False
         return True
 
+    def twin64(self, prog, src, o, signed, log, extra=()):
+        """lane 6.I: a game unit of a 64-bit test program as the 64-bit SDL program has it (tools/port/sdlprog.py bits64_twin):
+        its initialised pointer slots from its 32-bit compile, every data object of the original the size it has there (a
+        stored pointer not converted: a build failure, as `make SDL=1 BITS=64` fails)"""
+        import sdlprog, io, contextlib
+        with contextlib.redirect_stdout(io.StringIO()):       # its line per unit with slots: the SDL build's report, not the suite's
+            ok = sdlprog.bits64_twin(self, prog, src, o, signed, list(extra), log)
+        bad = sdlprog.STORAGE64.get(prog, [])
+        if bad: log.append('64-bit storage not converted (include/p32.h): %s' % '; '.join(bad)); sdlprog.STORAGE64.clear(); return False
+        return ok
+    def native64(self, prog):
+        """the refactor's own objects that hold native pointers in this 64-bit link (twin64; placed behind the ordered data)"""
+        if not self.m64: return ()
+        import sdlprog; return sdlprog.bits64_native(prog, None)
+    def low64(self, log):
+        """lane 6.I: tools/port/host/low64.c compiled once (the 64-bit programs' memory below 2 GB), or None"""
+        lo = os.path.join(self.root, 'low64.o')
+        if not os.path.exists(lo) or os.path.getmtime(lo) < os.path.getmtime(os.path.join(PORT, 'host', 'low64.c')):
+            if not self.cc([self.m, '-std=gnu99', '-O1', '-w', '-fno-pie'], os.path.join(PORT, 'host', 'low64.c'), lo, log): return None
+        return lo
+    def link64(self, log):
+        """the link options of a 64-bit test program: low64.o and main wrapped, or [] at 32 bits; None on an error"""
+        if not self.m64: return []
+        lo = self.low64(log)
+        return None if lo is None else [lo, '-Wl,--wrap=main']
     def build(self, t, prog):
         """returns (executable or None, notes)"""
         P = T.PDIR[prog]; d = os.path.join(self.root, P, t.name); notes = []
@@ -310,9 +342,11 @@ class Host:
         if asm: notes.append('assembler objects not built: %s' % ' '.join(asm))
         # compile
         ok = True; ofiles = []
+        if self.m64: import sdlprog; sdlprog.STORAGE64.clear(); sdlprog.NATIVE64.clear()
         for fn, game, signed in units:
             o = os.path.join(d, fn[:-2] + '.o'); ofiles.append(o)
             ok &= self.cc(self.cflags(prog, game, signed), os.path.join(d, fn), o, log)
+            if ok and game and self.m64: ok &= self.twin64(prog, os.path.join(d, fn), o, signed, log)
         for kind_, x in seq:                          # the fixtures
             if kind_ == 'fix':
                 o = os.path.join(d, x + '.o'); ofiles.append(o); ok &= self.cc([self.m], os.path.join(d, x + '.s'), o, log)
@@ -508,10 +542,12 @@ class Host:
             elif objs[x][0] == 'cref': continue
             elif x in asm: prev = ('section', os.path.join(d, 'STUBDATA.o'), '.data.%s' % blk[x]) if blk[x] else prev   # lane 5.I
             elif os.path.exists(objo[x]): prev = objo[x]
-        layout = hostprog.data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1]], fixtures=fixtures, distances=False)
+        layout = hostprog.data_layout(prog, d, [o for o, u in zip(ofiles, units) if u[1]], fixtures=fixtures, distances=False, native=self.native64(prog))
+        l64 = self.link64(log)
+        if l64 is None: return None, notes + log
         # lane 5.E: the program below 16 MB, as DOS/4GW loads it (text1: the high byte of a pointer is read as a glyph width)
         lk = ['gcc', self.m] + (['-pie'] if self.pie else ['-no-pie', '-Wl,-Ttext-segment=0x400000']) + ofiles + [os.path.join(d, 'STUBS.o'), os.path.join(d, 'STUBDATA.o'), sh] + hbo + [
-              '-o', exe, '-lm', '-Wl,--allow-multiple-definition', '-Wl,-T,' + layout]
+              '-o', exe, '-lm', '-Wl,--allow-multiple-definition', '-Wl,-T,' + layout] + l64
         p = subprocess.run(lk, capture_output=True, text=True, errors='replace')
         if p.returncode:
             und = sorted(set(re.findall(r"undefined reference to `([^']+)'", p.stderr)))
@@ -570,9 +606,33 @@ def load_list():
         if w: out.append((w[0], ['CODE.' + p for p in (w[1] if len(w) > 1 else '1,2').split(',')]))
     return out
 
+_ONE = []                                       # lane 6.I: the suite's per-test function, for the forked workers
+def _one_unit(u): return _ONE[0](*u)
+
+def warm(h):
+    """lane 6.I: what every test of a -j run shares, made once ahead of the workers (they would write it at once)"""
+    log = []
+    for prog in ('CODE.1', 'CODE.2'):
+        h.headers(prog)
+        T.libpublics(prog, h.cfg, ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB'])
+    h.dosshim(log); h.backend_objects(log); h.cdrive()
+    if h.m64:
+        h.low64(log)
+        import sdlprog                                # the 32-bit twins' host (sdlprog.bits64_twin) and its headers
+        k = (h.compiler, h.linear)
+        if k not in sdlprog._H32: sdlprog._H32[k] = Host(cc=h.compiler, linear=h.linear)
+        for prog in ('CODE.1', 'CODE.2'): sdlprog._H32[k].headers(prog)
+    import hostprog
+    if h.cfg.get('GAMEISO'): hostprog.cd_root()
+    for prog in ('CODE.1', 'CODE.2'):                 # the fakes' headers (hostprog.build copies them too, when they differ)
+        for dp, dn, fn in os.walk(os.path.join(T.TESTS, 'fake')):
+            for f in fn:
+                if f.endswith('.h'): shutil.copy(os.path.join(dp, f), os.path.join(h.headers(prog), f))
+
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
+    args = [a for a in sys.argv[1:] if not a.startswith('-') and not (a.isdigit() and sys.argv[sys.argv.index(a) - 1] == '-j')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     cc = next((f.split('=', 1)[1] for f in flags if f.startswith('--cc=')), 'gcc')
+    jobs = int(sys.argv[sys.argv.index('-j') + 1]) if '-j' in sys.argv else 1     # lane 6.I
     FIX[:] = fixes.parse(next((f.split('=', 1)[1] for f in flags if f.startswith('--fix=')), ''))
     h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags, cc, '--linear' in flags)
     for p in ('CODE.1', 'CODE.2'):
@@ -592,42 +652,67 @@ def main():
     elif '--all' in flags: todo = [(t.name, t.progs) for t in tests.values() if not t.program and not t.slow]
     else: todo = load_list()
     t0 = time.time(); counts = {}; lines = []; bad = 0
-    for name, progs in todo:
+    def one(name, prog):
+        """(verdict, line) of test name on prog"""
         t = tests[name]
-        for prog in [p for p in progs if p in t.progs]:
-            exp = T.expected_path(t, prog); notes = []
-            if t.data and not h.cfg['GAMEDIR']: st, notes = 'SKIP', ['data test: GAMEDIR not set']
-            elif not os.path.exists(exp): st, notes = 'SKIP', ['no expected file %s' % os.path.relpath(exp, ROOT)]
+        exp = T.expected_path(t, prog); notes = []
+        if t.data and not h.cfg['GAMEDIR']: st, notes = 'SKIP', ['data test: GAMEDIR not set']
+        elif not os.path.exists(exp): st, notes = 'SKIP', ['no expected file %s' % os.path.relpath(exp, ROOT)]
+        else:
+            if t.program:                      # an integration run: the whole program (tools/port/hostprog.py)
+                import hostprog
+                out, notes = hostprog.run(t, prog, h); exe = out is not None; err, rc = '', 0
+            else: exe, notes = h.build(t, prog)
+            if not exe: st = 'SKIP' if notes and notes[-1].startswith('asm fixture') else 'BUILD-FAIL'
             else:
-                if t.program:                      # an integration run: the whole program (tools/port/hostprog.py)
-                    import hostprog
-                    out, notes = hostprog.run(t, prog, h); exe = out is not None; err, rc = '', 0
-                else: exe, notes = h.build(t, prog)
-                if not exe: st = 'SKIP' if notes and notes[-1].startswith('asm fixture') else 'BUILD-FAIL'
+                if not t.program: out, err, rc = h.run(t, prog, exe)
+                a, b = T.body(open(exp).read()), T.body(out)
+                if t.verdict: a, b = a[-1:], b[-1:]
+                shim = [l for l in err.splitlines() if l.startswith('dosshim:')]
+                if a == b and b[-1:] == ['PASSED']: st = 'ok'
+                elif not T.finished(out): st = 'FAIL'; notes.append('no PASSED / FAILED line (exit %s)%s' % (rc, '; ' + err.strip().splitlines()[-1][:200] if err.strip() else ''))
                 else:
-                    if not t.program: out, err, rc = h.run(t, prog, exe)
-                    a, b = T.body(open(exp).read()), T.body(out)
-                    if t.verdict: a, b = a[-1:], b[-1:]
-                    shim = [l for l in err.splitlines() if l.startswith('dosshim:')]
-                    if a == b and b[-1:] == ['PASSED']: st = 'ok'
-                    elif not T.finished(out): st = 'FAIL'; notes.append('no PASSED / FAILED line (exit %s)%s' % (rc, '; ' + err.strip().splitlines()[-1][:200] if err.strip() else ''))
-                    else:
-                        st = 'DIFF'; diff = [k for k in range(max(len(a), len(b))) if (a[k] if k < len(a) else None) != (b[k] if k < len(b) else None)]
-                        notes.append('%d of %d lines differ, first at line %d' % (len(diff), len(a), diff[0] + 1))
-                        if h.verbose:
-                            for k in diff[:6]: notes.append('  expected: %s\n      got: %s' % (a[k] if k < len(a) else '(none)', b[k] if k < len(b) else '(none)'))
-                    notes += shim
-            if (name, prog) in fexp:                 # phase 6: a test that pins a switched defect (tests/fix-expect.txt)
-                st, why = fixes.judge(st, (name, prog), fexp); notes = [why] + notes[:1]
-            elif (name, prog) in skips:
-                v, why = skips[name, prog]
-                if st == 'ok': st = 'FAIL'; notes = ['listed in tests/host-skip.txt but passes: remove the line']
-                elif st == v: st = 'SKIP-HOST'; notes = ['tests/host-skip.txt: ' + why] + notes[:1]
-                else: notes = ['tests/host-skip.txt lists %s, the verdict is %s' % (v, st)] + notes
-            counts[st] = counts.get(st, 0) + 1
-            if st not in ('ok', 'SKIP-HOST', 'FIX-DIFF', 'FIX-FAIL'): bad += 1
-            line = '%-10s %-8s %s%s' % (st, name, prog, ('  ' + '; '.join(notes if h.verbose or st != 'ok' else [])) if notes and (h.verbose or st != 'ok') else '')
-            print(line); lines.append(line); sys.stdout.flush()
+                    st = 'DIFF'; diff = [k for k in range(max(len(a), len(b))) if (a[k] if k < len(a) else None) != (b[k] if k < len(b) else None)]
+                    notes.append('%d of %d lines differ, first at line %d' % (len(diff), len(a), diff[0] + 1))
+                    if h.verbose:
+                        for k in diff[:6]: notes.append('  expected: %s\n      got: %s' % (a[k] if k < len(a) else '(none)', b[k] if k < len(b) else '(none)'))
+                notes += shim
+        if (name, prog) in fexp:                 # phase 6: a test that pins a switched defect (tests/fix-expect.txt)
+            st, why = fixes.judge(st, (name, prog), fexp); notes = [why] + notes[:1]
+        elif (name, prog) in skips:
+            v, why = skips[name, prog]
+            if st == 'ok': st = 'FAIL'; notes = ['listed in tests/host-skip.txt but passes: remove the line']
+            elif st == v: st = 'SKIP-HOST'; notes = ['tests/host-skip.txt: ' + why] + notes[:1]
+            else: notes = ['tests/host-skip.txt lists %s, the verdict is %s' % (v, st)] + notes
+        return st, '%-10s %-8s %s%s' % (st, name, prog, ('  ' + '; '.join(notes if h.verbose or st != 'ok' else [])) if notes and (h.verbose or st != 'ok') else '')
+    units = [(name, prog) for name, progs in todo for prog in [p for p in progs if p in tests[name].progs]]
+    # lane 6.I: -j N (make test HOST=1 J=N) runs N tests at once, each in a process of its own and in its own directories,
+    # in waves: a test that takes files of another test's run directory (setup=build/test/<PROG>/run/<NAME>/...) runs in a
+    # wave after its producer's (tools/refactor/testrun.py makes it wait for its producer).  What the tests share is made
+    # first (warm): the headers, the DOS run-time stand-ins and backend objects, the C library's names, the CD's files.
+    # The verdicts are printed wave by wave, the summary file lists them in the order of the serial run
+    def producers(n):
+        v = tests[n].opt.get('setup')
+        return set(re.findall(r'build/test/[^/]+/run/([^/]+)/', str(v) if v not in (None, True) else ''))
+    wave = {}
+    def wave_of(n, depth=0):
+        if n not in wave:
+            wave[n] = 0 if depth > 20 else 1 + max([wave_of(x.lower(), depth + 1) for x in producers(n) if x.lower() in tests] + [-1])
+        return wave[n]
+    results = {}
+    if jobs > 1 and len(units) > 1:
+        warm(h); _ONE[:] = [one]
+        import multiprocessing
+        for w in sorted({wave_of(u[0]) for u in units}):
+            part = [u for u in units if wave_of(u[0]) == w]
+            with multiprocessing.get_context('fork').Pool(jobs) as pool:
+                for u, r in zip(part, pool.imap(_one_unit, part)):
+                    results[u] = r; print(r[1]); sys.stdout.flush()
+    for u in units:
+        if u not in results: results[u] = one(*u); print(results[u][1]); sys.stdout.flush()
+    for u in units:
+        st, line = results[u]; lines.append(line); counts[st] = counts.get(st, 0) + 1
+        if st not in ('ok', 'SKIP-HOST', 'FIX-DIFF', 'FIX-FAIL'): bad += 1
     summ = '%s (%s%s, %s %s%s%s%s%s%s) in %.0f s: %s' % ('tests' if suite else 'host tests', 'modular HOST ' if suite else '', h.arch, h.compiler, h.m, ' pie' if h.pie else '', ' long32' if h.long32 else '', ' gaps' if h.gaps else '', ' linear video' if h.linear else '', (' FIX=' + fixes.tag(h.fix)) if h.fix else '', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items())))
     print('\n' + summ)
     os.makedirs(h.root, exist_ok=True); open(os.path.join(h.root, 'summary.txt'), 'w').write('\n'.join(lines + ['', summ]) + '\n')

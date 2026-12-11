@@ -74,6 +74,7 @@ BACKENDOPT = $(if $(BACKEND),--backend=$(BACKEND))
 SANOPT = $(if $(SAN),--sanitize)
 BITS ?=
 BITSOPT = $(if $(filter 64,$(BITS)),--bits=64,$(if $(BITS),$(error BITS=64 or nothing)))
+HOSTBITSOPT = $(if $(filter 64,$(BITS)),--m64)   # lane 6.I: make [test] HOST=1 BITS=64, the game's suite as 64-bit programs
 FIX ?=
 # the release set (the owner's decision of 2026-12-11; docs/fixes.md "The release set"): the switches the released
 # binaries are built with - the one definition, taken by FIX=release (the gate rows "... FIX release", the GitHub
@@ -92,7 +93,7 @@ all:
 	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT) $(BITSOPT) $(STANDALONEOPT) $(FIXOPT) $(HARDENOPT)
 else ifneq ($(HOST),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT) $(FIXOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(HOSTBITSOPT)
 else ifneq ($(OW2),)
 all:
 	$(if $(IMPL)$(PERTURB),$(error OW2=1: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --cc ow2 $(if $(FIX),--fix $(FIX)) -j $(J)
@@ -191,7 +192,7 @@ T ?=
 #                        [T="name ..."]  expected files of modular-only tests from that build (without T=: every
 #                        modular-only test that can run there)
 test:
-	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T))
+	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite -j $(J) $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(HOSTBITSOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T))
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T)
 goldens:
