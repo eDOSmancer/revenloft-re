@@ -37,7 +37,7 @@ struct dpmi_rm_regs g_dpmi_rm_regs;
 /* Asks the driver for the SWIFT (Cyberman-type 3D mouse) extension: real-mode call with AX = 53C1h and
    the real-mode buffer g_mouse_rm_seg:0 in ES:DX. Returns non-zero if the driver answers with AX = 1.
    The answer data is left in the buffer g_mouse_rm_buf. */
-unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g_mouse_rm_sel = 0;
+P32T(uchar) g_mouse_rm_buf = P32_INIT(0); unsigned g_mouse_rm_seg = 0; unsigned short g_mouse_rm_sel = 0;
 /* @modular CODE2 */
 #include "c2ail.h"
 #include "c2eng.h"
@@ -51,6 +51,6 @@ unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g
 #include <stdlib.h>
 /* @fragment CODE2:m43aa0:18 */
 
-unsigned char *g_mouse_rm_buf = 0;
+P32T(uchar) g_mouse_rm_buf = P32_INIT(0);
 unsigned g_mouse_rm_seg = 0;
 unsigned short g_mouse_rm_sel = 0;

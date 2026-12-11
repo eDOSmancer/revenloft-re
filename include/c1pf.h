@@ -65,7 +65,7 @@ extern void pf_critical_error_install(void);
 extern void pf_video_set_text_mode(void);
 extern unsigned char g_irq_installed;
 extern volatile unsigned char g_kbd_port61;
-extern unsigned char*g_mouse_rm_buf;
+extern P32T(uchar) g_mouse_rm_buf;
 extern unsigned g_mouse_rm_seg;
 extern unsigned short g_mouse_rm_sel;
 extern P32T(short) g_mouse_state;

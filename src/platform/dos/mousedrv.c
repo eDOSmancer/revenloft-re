@@ -9,21 +9,21 @@
 #include "c1pfdos.h"
 #include "pf_host.h"
 /* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */
-int pf_mouse_present(void) { return *g_mouse_state; }
+int pf_mouse_present(void) { return *P32_GET(g_mouse_state); }
 /* @modular CODE2 */
 #include "c2pf.h"
 #include "c2pfdos.h"
 #include "pf_host.h"
 
 /* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */
-int pf_mouse_present(void) { return *g_mouse_state; }
+int pf_mouse_present(void) { return *P32_GET(g_mouse_state); }
 /* @modular CODE1 CODE2 */
 
 /* True when the mouse driver answered the "swift" probe (third word of the mouse state). */
-int pf_mouse_is_swift(void) { return g_mouse_state[2] == 1; }
+int pf_mouse_is_swift(void) { return P32_GET(g_mouse_state)[2] == 1; }
 
 /* Returns the number of mouse buttons (second word of the mouse state), 0 without a mouse. */
-int pf_mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
+int pf_mouse_button_count(void) { if (*P32_GET(g_mouse_state)) return P32_GET(g_mouse_state)[1]; return 0; }
 /* @modular CODE1 */
 /* C entry of the INT 33h callback (step 3.2a: the driver half): called by the assembler stub pf_mouse_callback_stub
    (private stack, VGA state saved) with the event mask, the button state, y (the driver's horizontal coordinate,
