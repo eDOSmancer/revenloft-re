@@ -28,7 +28,7 @@ e2e   (needs the game data, GAMEDIR / GAMEISO, and build/sdl/ravenloft: make SDL
         scenario chars), sdgame, sdwalk, sdinv, sdsave (save1 and work1), ldmenu, ldtitle, xqsave / xqload, slsave /
         slload (slsave1 -> slload1: a save to slot 2, its load in the next start).
 Output: build/sdl/test/; a line per check, the summary line `sdl tests: ...`."""
-import os, re, sys, shutil, subprocess, zlib, time
+import os, re, sys, shutil, subprocess, zlib, time, struct
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault('CONFIG', 'modular')
@@ -632,9 +632,87 @@ def e2e(verbose):
             ok = ok & bool(r2 and r2[0]) & dos_steps(r2, b, [b[:-1]])
         res.append(ok)
     res.append(dropin(verbose, cfg))            # lane 6.B: the program in a copy of the game folder, started with no arguments
+    if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad_e2e(verbose, cfg))   # lane 6.H: the game pad through SDL
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
     return all(res) and san
+
+# ------------------------------------------------------------------ the game pad (lane 6.H, FIX_B1131)
+def prog2_symbols():
+    """{original name: address} of CODE.2's data in the SDL program (nm; the symbols of CODE.2's data block only - the two
+    programs' local names may be equal)"""
+    out = subprocess.run(['nm', EXE], capture_output=True, text=True).stdout.split('\n')
+    syms = {}
+    for l in out:
+        w = l.split()
+        if len(w) == 3: syms.setdefault(w[2], []).append(int(w[0], 16))
+    lo, hi = syms['__pfprog2_data_start'][0], syms['__pfprog2_data_end'][0]
+    return {n: next(a for a in v if lo <= a < hi) for n, v in syms.items() if any(lo <= a < hi for a in v)}
+
+def pad_e2e(verbose, cfg):
+    """lane 6.H (FIX_B1131): the SDL program in lock step with a virtual game pad attached through SDL's virtual joystick
+    API (script.c `pad`; sdl.c: only a virtual pad counts in lock step) - CODE.2 with chars1's CHARS, the start-up clicks,
+    then tests/sdl/pad1.txt: the left stick up (walk), the right stick right (turn), a monster of the level put one cell
+    ahead (script `poke`) and X held (Attack, the default button).  The script's symbols (@name, names/CODE2.csv) are resolved
+    to the program's addresses; the log's `peek` lines give the party's pose and records: the party walked ahead (its
+    position along the facing grew, the facing kept), turned right (90 degrees in nine steps), and the Attack set the
+    front members' hand cooldowns and hurt the monster.  Not compared with a fake or DOS run (they have no pad)."""
+    import csv
+    name = 'pad1'
+    chars = P('build', 'test', 'CODE1', 'run', 'CHARS1', 'CHARS')
+    if not os.path.exists(chars): print('e2e pad1: FAIL (no %s: make test T=chars1)' % os.path.relpath(chars, ROOT)); return False
+    orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
+    syms = prog2_symbols()
+    def resolve(m):
+        n, off = m.group(1), int(m.group(2) or '0', 0)
+        return '%x' % (syms[orig.get(n, n)] + off)
+    lines = [l if l.startswith('#') else re.sub(r'@(\w+)(?:\+(0x[0-9a-fA-F]+|\d+))?', resolve, l) for l in open(P('tests', 'sdl', 'pad1.txt')).read().splitlines()]
+    d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
+    sp = os.path.join(d, 'script.txt'); open(sp, 'w').write('\n'.join(lines) + '\n')
+    run = os.path.join(d, 'run')
+    if os.path.exists(run): shutil.rmtree(run)
+    shutil.copytree(cfg['GAMEDIR'], run)
+    for dp, dn, fn in os.walk(run):
+        for f in fn: os.chmod(os.path.join(dp, f), 0o644)
+    shutil.copy(chars, os.path.join(run, 'CHARS'))
+    import hostprog as HP
+    cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1', '--only', '2', '--block', BLOCK] + (['--cd', HP.cd_root()] if HP.cd_root() else [])
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT='200')
+    t0 = time.time()
+    try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=240, env=env)
+    except subprocess.TimeoutExpired: print('e2e pad1: FAIL (the SDL program did not end in 240 s)'); return False
+    log = open(os.path.join(run, 'SDL.LOG')).read().splitlines() if os.path.exists(os.path.join(run, 'SDL.LOG')) else []
+    open(os.path.join(d, 'SDL.LOG'), 'w').write('\n'.join(log) + '\n'); open(os.path.join(d, 'STDERR.TXT'), 'w').write(p.stderr)
+    peek = {}
+    for l in log:
+        m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
+        if m: peek[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
+    def i32(k, o=0): return struct.unpack_from('<i', peek[k], o)[0] if k in peek and len(peek[k]) >= o + 4 else None
+    def i16(k, o): return struct.unpack_from('<h', peek[k], o)[0] if k in peek and len(peek[k]) >= o + 2 else None
+    ok = True
+    def check(what, good, detail):
+        nonlocal ok
+        ok &= bool(good)
+        print('e2e pad1 %-9s %s  %s' % (what, 'ok  ' if good else 'FAIL', detail))
+    x0, y0, f0 = i32('start.pos'), i32('start.pos', 4), i32('start.facing')
+    x1, y1, f1 = i32('walked.pos'), i32('walked.pos', 4), i32('walked.facing')
+    f2 = i32('turned.facing')
+    check('start', None not in (x0, y0, f0), 'the start pose %s' % ((x0, y0, f0),))
+    if None not in (x0, y0, f0, x1, y1, f1):
+        import math
+        ahead = (y1 - y0) * math.cos(math.radians(f0)) - (x1 - x0) * math.sin(math.radians(f0))   # move_step_vector's axes
+        check('walk', ahead > 0x8000 and f1 == f0, 'moved %+d %+d (%.2f cells ahead), facing %d -> %d' % (x1 - x0, y1 - y0, ahead / 65536.0, f0, f1))
+    else: check('walk', False, 'no pose after the walk')
+    check('turn', f1 is not None and f2 is not None and (f1 - f2) % 360 == 90, 'facing %s -> %s (9 steps right at full deflection: 90 degrees)' % (f1, f2))
+    c0 = [i32('cool%d.before' % (k // 2), 4 * (k % 2)) for k in range(4)]   # the hand cooldowns of members 0 and 1
+    c1 = [i32('cool%d.after' % (k // 2), 4 * (k % 2)) for k in range(4)]
+    hp0, hp1, b1 = i16('monster.before', 0x12), i16('monster.after', 0x12), (peek.get('monster.after') or b'\0' * 12)[0xb]
+    check('attack', c0 == [0, 0, 0, 0] and None not in c1 and any(c1), "the front members' hand cooldowns %s -> %s" % (c0, c1))
+    check('hurt', hp0 is not None and hp1 is not None and (hp1 < hp0 or b1 & 2), 'the monster hp %s -> %s%s' % (hp0, hp1, ' (dead)' if b1 & 2 else ''))
+    check('exit', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
+    print('e2e pad1: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
+    if not ok and p.stderr.strip(): print('  stderr: ' + p.stderr.strip()[-500:])
+    return ok
 
 # lane 5.X: the sanitizers' reports of the e2e runs (STDERR.TXT of each scenario), summed up by site.  In the 64-bit build two
 # classes must not occur: a misaligned load or store of a pointer type - a native 8-byte pointer kept in the game's DOS layout,

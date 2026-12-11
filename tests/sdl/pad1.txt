@@ -1,0 +1,44 @@
+# lane 6.H (FIX_B1131), tools/port/sdltest.py pad_e2e: the SDL program in lock step with a virtual game pad (SDL's virtual
+# joystick, attached by the script: script.c `pad`; in lock step sdl.c takes only a virtual pad).  CODE.2 with chars1's
+# CHARS; the start-up messages clicked away; then, per main-loop iteration (a `pad` line acts at the end of an
+# iteration, the game reads the pad at the start of the next): the left stick up for six steps (walk), the right stick
+# right for nine steps (turn: 9 x 10 degrees: facing 180), the level's one monster (index 0, type 9) put one cell ahead
+# with 300 hit points (`poke`: row 3.5, column 5.5, flags - present, a target -, cell 3 * 30 + 5, its type, timer 0, hit
+# points 300 - with 1 the monster died and the program then waited for input this script does not give, not
+# investigated), then X held for four steps (Attack, the default button); the hand cooldowns are read right after the
+# first attack's step (a light weapon's cooldown is over within the four steps).  The values were read from this run: the start pose 4.5 / 4.5 facing 270, the
+# walk blocked after 0.69 cells, the map 30 cells wide, the cell open.  @name is a symbol of CODE.2 (names/CODE2.csv),
+# resolved by the test; `peek` logs the bytes the test checks.
+program 2
+click 200 160
+click 200 160
+frameto 10
+peek start.pos @g_party_x 8
+peek start.facing @g_party_facing 4
+pad attach
+pad axis 1 -32768
+frameto 16
+pad axis 1 0
+frameto 18
+peek walked.pos @g_party_x 8
+peek walked.facing @g_party_facing 4
+pad axis 2 32767
+frameto 27
+pad axis 2 0
+frameto 29
+peek turned.pos @g_party_x 8
+peek turned.facing @g_party_facing 4
+peek cell.ahead @g_level_map+0xbe 2
+poke @g_monsters 0080030000800500000000105f00090000002c01
+frameto 31
+peek monster.before @g_monsters 22
+peek cool0.before @g_party+0x10b 8
+peek cool1.before @g_party+0x353 8
+pad button 2 1
+frameto 32
+peek cool0.after @g_party+0x10b 8
+peek cool1.after @g_party+0x353 8
+frameto 35
+pad button 2 0
+frameto 37
+peek monster.after @g_monsters 22
