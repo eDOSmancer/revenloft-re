@@ -202,7 +202,9 @@ def vidnat(d, verbose, bits64=False):
                 if new in MX_NAMES: cmd += ['--redefine-sym', '%s=mx_%s' % (n, new)]
                 elif new != n: cmd += ['--redefine-sym', '%s=%s' % (n, new)]
             if sh(cmd + [o]).returncode: print('BUILD-FAIL t_vidnat: objcopy'); return False
-        for f, extra in (('src/platform/native/video.c', ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include')] + G64),
+        # lane 6.G: -I include for video.c's include/fixes.h (the switches off: FIX_B1130's presenter is not part of the
+        # comparison - it draws nothing itself; the e2e scenarios walk1p / save1p test it)
+        for f, extra in (('src/platform/native/video.c', ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include'), '-I', P('include')] + G64),
                          ('src/platform/native/display.c', ['-I', P('src/platform/sdl')])):
             o = os.path.join(dd, os.path.basename(f)[:-2] + '.o'); objs.append(o)
             p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter'] + SANF + extra +

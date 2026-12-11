@@ -44,7 +44,7 @@ unsigned clock_ticks(void)
 {
     unsigned t;
 #if FIX_B1130 && !defined(__WATCOMC__)
-    if (g_clock_held) return clock_last;                /* FIX_B1130: a presentation frame is drawn (below) */
+    if (g_clock_held) return clock_last;                /* FIX_B1130: a presentation frame is drawn (scene.c) */
 #endif
     if (input_draining()) return pf_ticks();
     input_drain();
@@ -68,7 +68,7 @@ void clock_ticks_set(int ticks)
 unsigned clock_ticks(void)
 {
 #if FIX_B1130 && !defined(__WATCOMC__)
-    if (g_clock_held) return clock_last;                /* FIX_B1130: a presentation frame is drawn (below) */
+    if (g_clock_held) return clock_last;                /* FIX_B1130: a presentation frame is drawn (scene.c) */
     return clock_last = pf_ticks();
 #else
     return pf_ticks();
