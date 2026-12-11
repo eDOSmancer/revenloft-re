@@ -5689,6 +5689,27 @@ DOS default (gates-quick after E1: 256 ok; wstep1 ok, its CRC lines in tests/exp
   native link of kbdev2 with the switched main loop (the host runner does not build castcell.asm); sdl-test with a
   single new switch (only FIX=all, the gate row, was run).
 
+**Status: 6.F (branch `refactor-6f` from refactor d6dea0b9; 2026-12-11): three test gaps of 6.C - 6.E closed.**  No game
+source changed; default builds unchanged (gate b4 CODE1 397 / CODE2 722 equivalent, 0 different).
+- *kbdev2 with FIX_B1125.*  The native FIX-FAIL was not the assembler cell set (castcell.asm's data is a zero block in the
+  host link, as every unbuilt assembler object's): the switched main loop calls world_step_frame, which the driver did
+  not fake, so the real frame ran view_render_scene on the driver's empty view state - natively a read through
+  g_view_scene's null pointers (SIGSEGV), on DOS a read of address 0 and no key delivered at the driver's site R (the
+  DIFF).  A test artefact, not the fix's: the driver fakes world_step_frame with the switch as wstep1 / wclock1 do; DOS
+  now passes with FIX_B1125 (its tests/fix-expect.txt line removed) and the native run gives the verdict
+  tests/host-skip.txt has for kbdev2 in every configuration (DIFF, class DOS: the keyboard controller): SKIP-HOST.  It
+  cannot pass natively.  main1's DIFF with FIX_B1125 is the same kind (its fakes lack world_step_frame); left as recorded.
+- *SDL end-to-end per set.*  `make sdl-test BACKEND=direct` with FIX=B1122, B1123, B1122,B1124, B1125, B1122,B1124,B1125:
+  unit, contract and e2e 12 of 12 each (about 7.5 minutes a set), nothing to fix; the release set's whole DOS suite 30
+  FIX-DIFF, 228 ok.  New gate rows `build FIX release`, `test FIX release`, `build SDL direct FIX release`, `sdl-test
+  direct FIX release` (FIX=B1122,B1124,B1125; docs/fixes.md).
+- *Hardened build.*  `HARDEN=1` (make SDL=1 / sdl-test / ci-test; tools/port/hosttest.py harden()): every compile of the
+  SDL program, its unit tests and the audio tests with -O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -fstack-protector-strong
+  (C++ also -D_GLIBCXX_ASSERTIONS), outputs in build/sdl-direct-64-standalone-hardened, build/port/host/<arch>-hardened,
+  build/audio-hardened.  Gate rows `build SDL standalone 64 hardened`, `ci-test hardened`; ci.yml has the same two steps
+  (not run on GitHub).  Today's tree passes (the program and the unit tests link the _chk functions); with 0f058cd1
+  reverted the row fails as Ubuntu's first CI run did (t_locate: "buffer overflow detected", 32 and 64 bits).
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
