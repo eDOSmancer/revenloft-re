@@ -5718,6 +5718,19 @@ source changed; default builds unchanged (gate b4 CODE1 397 / CODE2 722 equivale
   standalone 64-bit program with FIX=all: unit, contract, e2e 14 of 14 (walk1p / save1p presenting 321 frames); the
   release set's rows hold no B1130 (NEEDS: B1122 and B1124 - a release set with B1130 would add walk1p / save1p).
 
+**Decided by the owner on 2026-12-11: the release set.**  The released binaries are built with FIX_B1122 (dice apart from
+drawing), FIX_B1124 (the world on a fixed clock), FIX_B1125 (the rules' redraws without a world step) and FIX_B1130 (the
+view at the display's rate, the camera interpolated) - no other switch.  The default build stays the faithful program
+(every switch off).  One definition: the Makefile's `RELEASE_FIX`, named by `FIX=release`.  Lane 6.F's four rows `build
+FIX release`, `test FIX release`, `build SDL direct FIX release`, `sdl-test direct FIX release` take it (until then
+B1122,B1124,B1125; FIX_B1130 is native-only - the DOS rows build and test its sites' original text, the SDL rows add
+walk1p / save1p); two rows build and ci-test what the release ships, `build SDL standalone 64 hardened release` and
+`ci-test hardened release`; every faithful row stays.  .github/workflows/release.yml builds the archive with
+`FIX=release` (64-bit standalone; the archive carries FIX.TXT and README.txt names the switches, one line each, and that
+v0.1.1 is the build with none); ci.yml builds and ci-tests the release set next to the faithful build.  docs/fixes.md "The
+release set", docs/RUNNING.md "The release and the faithful program"; the interpolation is turned off at run time with
+`RAVENLOFT_PRESENT=0`.
+
 **Status: 6.G (branch `refactor-6g` from refactor-6e d6dea0b9; 2026-12-11): E4 option (b) - the view at the display's rate
 on SDL, the camera interpolated between the last two world steps; switch `FIX_B1130`** (register B1130, `certain`, an
 enhancement registered as a switch: docs/fixes.md "B1130" says why it uses the FIX mechanism).  Default builds unchanged:

@@ -91,6 +91,15 @@ Options:
 | `--sound-cfg` | the sound configuration of the game's own `SOUND.CFG` instead of this program's (FM music, Sound Blaster digital effects); music devices other than FM play as FM |
 | `--irq sync` / `--irq signal` | how the timer, keyboard and mouse interrupts reach the game: at the game's next call into the platform (`sync`, the default and the only mode of the direct backend; on the machine build a signal only as a safety net for an interrupt that waited 20 ms) or, on the machine build (`BACKEND=machine`), by a POSIX signal that interrupts it wherever it is (`signal`, Linux); also `RAVENLOFT_IRQ` |
 
+## The release and the faithful program
+
+The released program (the GitHub release archive) is built with the fixes of the release set on (docs/fixes.md "The
+release set"; its `README.txt` lists them, `FIX.TXT` in the archive names them): `make SDL=1 BITS=64 STANDALONE=1
+FIX=release`.  The faithful program - every switch off, the game as the DOS original plays it - is the default build:
+`make SDL=1 BITS=64 STANDALONE=1` (release v0.1.1 is that build).  In the released program the 3D view is drawn at the
+display's rate with the camera interpolated between the world steps; `RAVENLOFT_PRESENT=0` in the environment turns that
+off (one picture per world step, as the original).
+
 ## What it does
 
 - The launcher `R.EXE` is built in: the game starts with CODE.2 (the title menu); "create characters" runs character
