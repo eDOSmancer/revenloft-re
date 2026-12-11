@@ -261,9 +261,16 @@ extern int g_sky_last_hour, g_palette_set, g_timed_script_phase, g_timed_script_
 
 
 extern int snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void);
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+extern unsigned g_view_pose_cuts;
+#endif
 void level_enter(int level_no)
 {
     int saved_world_active; int old_level; int file; int from_levels_dat;
+#if FIX_B1130 && !defined(__WATCOMC__)
+    g_view_pose_cuts++;         /* FIX_B1130 (src/game/world/frame.c): the view's camera jumps, not interpolated */
+#endif
     level_entry_flags(level_no);
     old_level = g_level;
     if (old_level == level_no) return;

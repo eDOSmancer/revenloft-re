@@ -344,12 +344,16 @@ class Host:
         # label was a stub of its own, placed by the reference's map where it had one, so that a label the reference
         # does not name could land elsewhere - vga4 / vga5 read the clip variables from g_vga_state + 0x29)
         ablocks, asmlabels = self.asm_blocks(prog, asm, pubs, have)
+        # lane 6.G: what a switch of the set adds to the native builds only (tools/fixes.py NATIVE_ONLY; no DOS map names
+        # it): a function stub, a zeroed data stub of the size given there
+        natc = {n for x in (self.fix or ()) for n in fixes.NATIVE_ONLY.get(x, {}).get('code', ())}
+        natd = {n: z_ for x in (self.fix or ()) for n, z_ in fixes.NATIVE_ONLY.get(x, {}).get('data', {}).items()}
         if 'stubs' in t.opt or asmdata:
             for n in dict.fromkeys(want):
                 if n in have or n in lib or n in asmlabels or n.startswith(('t_stub', 't_regions')): continue
-                if n not in mi and n not in mfix and 'FUN_' not in n and n not in asmdata: continue          # the host C library's
+                if n not in mi and n not in mfix and 'FUN_' not in n and n not in asmdata and n not in natc and n not in natd: continue   # the host C library's
                 if 'stubs' not in t.opt and n not in asmdata: continue
-                s, off, z = mi.get(n, mfix.get(n, (1 if 'FUN_' in n else 2, 0, 4)))
+                s, off, z = mi.get(n, mfix.get(n, (1, 0, 4) if n in natc else (2, 0, natd[n]) if n in natd else (1 if 'FUN_' in n else 2, 0, 4)))
                 if s == 1 and n not in asmdata: code.append(n)
                 else:
                     b = T.image_bytes(prog, self.cfg, s, off, z) if (n in init or '*' in init or n in asmdata) and n in refmap else None

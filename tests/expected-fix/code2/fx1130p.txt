@@ -1,0 +1,45 @@
+# fx1130p: expected output of the fix test, written by hand (docs/fixes.md FIX_B1130): the interpolation rule of
+# view_pose_lerp (16.16 linear; the facing the short way, rounded half a degree away from a) and the cut rules of
+# src/game/world/frame.c (tests/fixes/t_fxpose.c)
+fix.B1130 switch on                          1
+lerp pos          frac 00000: x 010000 y 020000 facing 90
+lerp pos          frac 08000: x 014000 y 020000 facing 90
+lerp pos          frac 10000: x 018000 y 020000 facing 90
+lerp pos.back     frac 08000: x 02c000 y 010000 facing 0
+lerp pos.back     frac 04000: x 02e000 y 00c000 facing 0
+lerp pos.clamp    frac 20000: x 028000 y 018000 facing 0
+lerp 350>10       frac 04000: x 000000 y 000000 facing 355
+lerp 350>10       frac 08000: x 000000 y 000000 facing 0
+lerp 350>10       frac 10000: x 000000 y 000000 facing 10
+lerp 10>350       frac 04000: x 000000 y 000000 facing 5
+lerp 10>350       frac 08000: x 000000 y 000000 facing 0
+lerp 359>0        frac 07fff: x 000000 y 000000 facing 359
+lerp 359>0        frac 08000: x 000000 y 000000 facing 0
+lerp 0>359        frac 08000: x 000000 y 000000 facing 359
+lerp 0>359        frac 10000: x 000000 y 000000 facing 359
+lerp 300>30       frac 08000: x 000000 y 000000 facing 345
+lerp 300>30       frac 10000: x 000000 y 000000 facing 30
+lerp 90>75        frac 08000: x 000000 y 000000 facing 82
+lerp 0>180        frac 08000: x 000000 y 000000 facing 90
+motion still          1
+motion cell           1
+motion cell+1         0
+motion back.cell+1    0
+motion turn90         1
+motion turn91         0
+motion turn180        0
+step first          058000 068000  90 | 058000 068000  90 | 058000 068000  90 | 058000 068000  90
+step walk           058000 068000  90 | 059800 068000  90 | 05b000 068000  90 | 05e000 068000  90
+step turn           05e000 068000  90 | 05e000 068000  86 | 05e000 068000  82 | 05e000 068000  75
+step walk.turn      05e000 068000  75 | 05e800 068800  71 | 05f000 069000  67 | 060000 06a000  60
+step blocked        060000 06a000  60 | 060000 06a000  60 | 060000 06a000  60 | 060000 06a000  60
+step cell.step      060000 06a000  60 | 064000 06a000  60 | 068000 06a000  60 | 070000 06a000  60
+step quarter.wrap   070000 06a000  60 | 070000 06a000  37 | 070000 06a000  15 | 070000 06a000 330
+step teleport       071000 06a000 330 | 071000 06a000 330 | 071000 06a000 330 | 071000 06a000 330
+step after          071000 06a000 330 | 071200 06a000 330 | 071400 06a000 330 | 071800 06a000 330
+step level          071800 06a000 330 | 071800 06a000 330 | 071800 06a000 330 | 071800 06a000 330
+step moved.between  040800 040000   0 | 040800 040000   0 | 040800 040000   0 | 040800 040000   0
+step far            052000 040000   0 | 052000 040000   0 | 052000 040000   0 | 052000 040000   0
+step half.turn      052000 040000 180 | 052000 040000 180 | 052000 040000 180 | 052000 040000 180
+step again          052000 040000 180 | 052000 040200 177 | 052000 040400 175 | 052000 040800 170
+PASSED

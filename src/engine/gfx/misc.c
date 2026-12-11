@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+#include "viewscn.h"   /* FIX_B1130: the camera (docs/fixes.md) */
+#endif
 /* misc.c - C reference implementation of the routines of src/engine/gfx/x86/misc.asm (CODE.2 a373e7) other than the
    mouse callback stub and the unreferenced helpers: gfx_put_linear_row, cine_copy_planar_picture,
    cine_apply_column_delta, cine_unpack_rle_frame, view_draw_compass.  Compiled and linked only in the IMPL=c
@@ -209,7 +213,11 @@ static void compass_shade(void)
    through the clip window, the edge shading, the full-screen clip back */
 void view_draw_compass(void)
 {
+#if FIX_B1130 && !defined(__WATCOMC__)
+    unsigned long f = (unsigned long)CAMERA_OR(facing, gvr->party_facing), q; int off, *last; int *img;   /* FIX_B1130 */
+#else
     unsigned long f = (unsigned long)gvr->party_facing, q; int off, *last; int *img;
+#endif
     q = 8UL * (f / 15UL) + (16UL * (f % 15UL) + 15UL) / 30UL;        /* = (192 f + 180) / 360 = (16 f + 15) / 30 */
     off = (short)(0x8cUL - q);
     if (off <= 0x13) off += 0xc0;

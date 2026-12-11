@@ -208,7 +208,9 @@ def vidnat(d, verbose, bits64=False):
                 if new in MX_NAMES: cmd += ['--redefine-sym', '%s=mx_%s' % (n, new)]
                 elif new != n: cmd += ['--redefine-sym', '%s=%s' % (n, new)]
             if sh(cmd + [o]).returncode: print('BUILD-FAIL t_vidnat: objcopy'); return False
-        for f, extra in (('src/platform/native/video.c', ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include')] + G64),
+        # lane 6.G: -I include for video.c's include/fixes.h (the switches off: FIX_B1130's presenter is not part of the
+        # comparison - it draws nothing itself; the e2e scenarios walk1p / save1p test it)
+        for f, extra in (('src/platform/native/video.c', ['-DPF_PROG=%s' % k, '-include', P('tools/port/compat.h'), '-I', P('tools/port/include'), '-I', P('include')] + G64),
                          ('src/platform/native/display.c', ['-I', P('src/platform/sdl')])):
             o = os.path.join(dd, os.path.basename(f)[:-2] + '.o'); objs.append(o)
             p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter'] + SANF + extra +
@@ -375,14 +377,15 @@ def block_opt(path):
     b = open(path, 'rb').read() if os.path.exists(path) else b''
     return ','.join('%02x:%x' % (k, v) for k, v in enumerate(b) if v) or None
 
-def scenario(name, steps, only, verbose, h, cfg, plant=None, after=None, cd='E'):
+def scenario(name, steps, only, verbose, h, cfg, plant=None, after=None, cd='E', env_extra=None):
     """steps: [(prog, script under tests/, manifest options)] run as fake runs one after the other (each with the
     launcher block the previous one left, as R.EXE's one block; CHARS handed on), then the SDL program in lock step
     with the script made from them; compared: exit codes, CHARS after CODE.1, the screens.
     after (lane 5.R): the result of an earlier scenario whose program run ended - this one is the next start of the
     program on the same game directory (its saves, WORK, AUTOMAPS, GAME.OPT as the earlier run left them; no CHARS, a
     fresh launcher block): the SDL program runs again in that directory, the first fake run gets those files.
-    cd (lane 5.R): the CD's drive letter INFO.DAT names in the SDL program's game directory (the fake runs: E:)"""
+    cd (lane 5.R): the CD's drive letter INFO.DAT names in the SDL program's game directory (the fake runs: E:)
+    env_extra (lane 6.G): more environment for the SDL program (RAVENLOFT_PRESENT=N: FIX_B1130's frames between the steps)"""
     import testrun as T, hostprog as HP
     script = ['# made by tools/port/sdltest.py (%s) from the fake runs of %s' % (name, ', '.join(s for p, s, o in steps))]
     want_exit, want_screens, want_files = [], [], []
@@ -453,7 +456,7 @@ def scenario(name, steps, only, verbose, h, cfg, plant=None, after=None, cd='E')
     first = steps[0]
     cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else []) + \
           (['--block', BLOCK] if first[0] == 'CODE.2' else []) + (['--only', only[-1]] if only else [])
-    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT=os.environ.get('RAVENLOFT_LIMIT', '280'))
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT=os.environ.get('RAVENLOFT_LIMIT', '280'), **(env_extra or {}))
     t0 = time.time()
     try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=300, env=env)
     except subprocess.TimeoutExpired: print('e2e %s: FAIL (the SDL program did not end in 300 s)' % name); return False
@@ -499,7 +502,7 @@ def scenario(name, steps, only, verbose, h, cfg, plant=None, after=None, cd='E')
         elif sdl_steps and l.startswith('file after CODE.1: '): sdl_steps[-1]['files'].append(l.split(': ', 1)[1])
     if sdl_steps: sdl_steps[-1]['files'] += [l.split(': ', 1)[1] for l in got_files if l.startswith('file at the end: ')]
     return ok, want_files, [l for l in got_screens + got_files if not l.startswith('file after ')], {'run': run, 'fake': fake_dir,
-            'progs': [s_[0] for s_ in steps], 'fake_outs': fake_outs, 'sdl_steps': sdl_steps}
+            'progs': [s_[0] for s_ in steps], 'fake_outs': fake_outs, 'sdl_steps': sdl_steps, 'stderr': p.stderr}
 
 def dos_steps(r, name, tests):
     """lane 5.R / 5.V: every program run of a scenario against the DOS integration run of the same script and launcher
@@ -600,6 +603,19 @@ def e2e(verbose):
                                      ('work1', 'sdl/save1.txt', save_files, plant_stale_level, 'sdsave')):
         r = scenario(nm, title + [('CODE.2', sc, opts)], None, verbose, h, cfg, plant)
         res.append(bool(r and r[0]) & dos_steps(r, nm, ['sdtitle', 'sdchars', dos]))
+    # lane 6.G: with FIX_B1130 in the set, walk1 and save1 again with three frames between the steps (RAVENLOFT_PRESENT=3,
+    # lock step: at the fractions 1/3, 2/3, 1 of the interval; src/platform/native/video.c): the frames change nothing the
+    # game reads - the same exit codes and files (save1: the quick save and load, byte for byte), and the same screens:
+    # the last frame of an interval is drawn at the step's pose, so the shown page at every check equals the picture of
+    # the step's own frame of walk1 / save1 (the fake runs, the DOS runs of the same FIX build).  The program must report
+    # frames shown (stderr "presented N frames", N > 0): otherwise the scenario tested nothing new.
+    if 'B1130' in H.fixes.parse(FIXSPEC):
+        for nm, sc, opts, dos in (('walk1p', 'sdl/walk1.txt', '', 'sdwalk'), ('save1p', 'sdl/save1.txt', save_files, 'sdsave')):
+            r = scenario(nm, title + [('CODE.2', sc, opts)], None, verbose, h, cfg, env_extra={'RAVENLOFT_PRESENT': '3'})
+            m = re.findall(r'presented (\d+) frames', r[3]['stderr']) if r else []
+            shown = sum(int(x) for x in m)
+            print('e2e %s presented  %s  %d frames between the steps (RAVENLOFT_PRESENT=3)' % (nm, 'ok  ' if shown > 0 else 'FAIL', shown))
+            res.append(bool(r and r[0]) & (shown > 0) & dos_steps(r, nm, ['sdtitle', 'sdchars', dos]))
     # lane 5.R: the shipped default save (SAVE01) loaded from the title menu, then a step (the launcher's first run)
     r = scenario('load1', [('CODE.2', 'sdl/load1.txt', load_files)], None, verbose, h, cfg)
     res.append(bool(r and r[0]) & dos_steps(r, 'load1', ['ldtitle']))

@@ -567,3 +567,63 @@ unsigned char *pf_video_page_pixels(int page) { return PX + ((unsigned long)page
 unsigned long pf_video_page_base(int page) { return (unsigned long)page << 16; }
 unsigned char *pf_video_address_pixels(unsigned long h) { return pf_video_page_pixels((int)(h >> 16)) + 4UL * (h & 0xffff); }
 #endif
+
+#include "fixes.h"
+#if FIX_B1130 && PF_PROG == 2
+/* FIX_B1130 (lane 6.G; include/pf_video.h, docs/fixes.md "B1130"): the display's frames between two world steps.  The
+   game's main loop asks once per step whether frames are shown between the steps and then, until the next step is due,
+   for the fraction of the interval at which the next frame is shown; it draws the view there with the camera
+   interpolated between the last two steps.  Real time: on unless RAVENLOFT_PRESENT=0; a frame as often as the page
+   flip's wait for the retrace lets (70 Hz, the rate the front end shows the display at), the fraction from the tick
+   count and the wall time since its last change, at least one frame per step (the step's own picture, fraction 1, when
+   the step is due already).  Lock step (the tests): off unless RAVENLOFT_PRESENT=N - then N frames per step at the
+   fractions 1/N .. N/N, without a clock read (N/N is the step's pose: the last frame shows the step's picture).  At the
+   program's end the number of frames shown goes to stderr ("presented N frames"), so that a test can see they were.
+   Made in phase 6: no original. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+extern int pfm_mode(void);
+extern unsigned pf_ticks(void);
+extern void pf_host_sync(void);
+#define TICK_NS     54925493ULL                 /* 65536 / 1193182 s */
+static int present_n = -2;                      /* -2 not read yet; -1 real time; 0 off; N lock step */
+static int present_k;                           /* frames shown since the step */
+static unsigned long present_frames;
+static unsigned seen_tick; static unsigned long long seen_ns;
+static unsigned long long now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (unsigned long long)t.tv_sec * 1000000000ULL + (unsigned long long)t.tv_nsec; }
+static void present_report(void) { fprintf(stderr, "presented %lu frames\n", present_frames); }
+static int present_next(unsigned from, unsigned to, unsigned *frac)
+{
+    unsigned t; unsigned long long now, sub, fine, span;
+    if (present_n == -2) {
+        const char *e = getenv("RAVENLOFT_PRESENT");
+        if (pfm_mode() == 1) present_n = e ? atoi(e) : 0;      /* PFM_LOCKSTEP */
+        else present_n = e && atoi(e) <= 0 ? 0 : -1;
+        if (present_n) atexit(present_report);
+    }
+    if (!frac) { present_k = 0; return present_n != 0; }   /* asked at every step */
+    if (present_n == 0) return 0;
+    if (present_n > 0) {
+        if (present_k >= present_n) return 0;
+        present_k++; present_frames++;
+        *frac = (unsigned)(0x10000UL * (unsigned long)present_k / (unsigned long)present_n);
+        return 1;
+    }
+    pfn_point();                                /* the events of the wait, as the wait's clock reads take them */
+    pf_host_sync();
+    t = pf_ticks(); now = now_ns();
+    if (t != seen_tick) { seen_tick = t; seen_ns = now; }
+    if ((int)(t - to) >= 0 || to == from) {
+        if (present_k) return 0;
+        present_k++; present_frames++; *frac = 0x10000; return 1;
+    }
+    sub = now - seen_ns; if (sub > TICK_NS) sub = TICK_NS;
+    fine = (int)(t - from) < 0 ? 0 : (unsigned long long)(unsigned)(t - from) * TICK_NS + sub;
+    span = (unsigned long long)(to - from) * TICK_NS;
+    present_k++; present_frames++;
+    *frac = fine >= span ? 0x10000u : (unsigned)(fine * 0x10000ULL / span);
+    return 1;
+}
+int (*pf_video_present_next)(unsigned from_tick, unsigned to_tick, unsigned *frac) = present_next;
+#endif

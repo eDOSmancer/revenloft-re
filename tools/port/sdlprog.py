@@ -207,6 +207,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         nobj = nat[:-2] + '.o'; ofiles.append(nobj); dosobj.add(nobj); srcof[nobj] = nc
         ok &= h.cc([h.m, '-std=gnu99', '-O1', '-g', '-fno-pie', '-fdata-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
                     '-Wno-unused-parameter', '-DPF_PROG=%s' % k, '-include', os.path.join(ROOT, 'tools', 'port', 'compat.h'),
+                    '-include', os.path.join(h.headers(prog), 'fixes.h'),   # lane 6.G: the build's switches (FIX_B1130: video.c)
                     '-I', os.path.join(ROOT, 'tools', 'port', 'include'), '-I', os.path.join(ROOT, 'src', 'platform', 'native'),
                     '-I', os.path.join(ROOT, 'include')] + (['-DPF_P32_SLOTS'] if BITS64 else []) +
                     (['-DPORT_LONG32'] if BITS64 and nc.endswith('video.c') else []), nat, nobj, log)   # lane 5.U: the game calls the video services with its 32-bit long   # lane 5.P: include/ for struct mouse_record (c1state.h / c2state.h)

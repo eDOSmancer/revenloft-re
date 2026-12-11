@@ -381,3 +381,85 @@ Choices for the owner (sites that draw and decide; the reading chosen keeps the 
   wstep1, wclock1 and kbdev2 ok (their fakes stand for world_step_frame with the switch; kbdev2's since lane 6.F - before,
   the real world_step_frame ran the renderer on the driver's empty view state: on DOS the keys of its fake's site were
   not delivered (DIFF), natively view_render_scene read through g_view_scene's null pointers and faulted).
+
+## B1130 the view drawn at the display's rate, the camera interpolated between two steps - FIX_B1130
+
+An enhancement, not a defect fix (lane 6.G, stage E4 option (b) of docs/REFACTOR.md 6.7 "Status: 6.E"; "Status: 6.G").
+- Why a FIX_ switch and a register entry: the switch needs everything the FIX mechanism already has - one header the
+  build copies with the switch on (include/fixes.h), `make ... FIX=` for the DOS, host and SDL builds, the test selection
+  of tests/fixes.txt, `make fix-check`, and the gate rows `build ... FIX` / `test ... FIX` / `sdl-test direct FIX`, which
+  build and test FIX=all; a feature switch of its own would need a second copy of all of that, and the FIX=all rows would
+  not cover it.  The price is one entry of the register that is no defect of the original's rules: B1130 records the
+  presentation limit (the picture's rate bound to the world step) and says that it is an enhancement.  It needs FIX_B1122
+  and FIX_B1124: include/fixes.h stops the compile without them (#error) and `FIX=` refuses the set (tools/fixes.py NEEDS).
+- Original: the 3D view is drawn once per world step (world_step_and_render inside the main loop's iteration).  With the
+  world on its fixed clock (FIX_B1124: 9.1 steps a second) a display of 60 Hz or more shows walking and turning in jumps -
+  a turn of 15 degrees or most of a cell per step.  The renderer reads the party's position and facing itself (the ray
+  caster, the floor and sky, the sprites' facing frames, the decals' window, the compass), so a picture between two steps
+  cannot be drawn without moving the party.  Evidence: the code (docs/REFACTOR.md 3.3, 6.7 E4) - `certain`.
+- Where it is built: the native builds only - the host build (its tests) and the SDL program; every site is
+  `#if FIX_B1130 && !defined(__WATCOMC__)`.  The DOS builds compile the original text with the switch on (their ray
+  caster is the assembler, which reads the party's position by address; the DOS program has no display to draw for):
+  the DOS objects of a set with FIX_B1130 are those of the same set without it.  Only the SDL direct backend
+  (src/platform/native/video.c) shows frames between the steps; the host backend of the tests and the SDL machine build
+  do not (src/platform/video/vga_modex.c: no presenter), and there the game draws one frame per step as before.
+- The camera (include/viewscn.h, src/engine/view/scene.c): `struct view_pose { x, y, facing }` (16.16, whole degrees)
+  and the engine's `g_view_camera`, 0 always but while a presentation frame is drawn.  Every read of the party's pose in
+  the renderer (src/engine/view/raycast.c - the cast's origin, vectors and cache -, frame.c - the sub-cell fractions and
+  the plane table's facing -, floor.c, sky.c, sprites.c, decal.c, src/engine/gfx/misc.c's compass) reads
+  `CAMERA_OR(member, the original expression)`: with no camera set the original expression - the same values, so every
+  frame the game draws as before (the steps', the rules' redraws, the tests' frames) is the original's.  The game sets
+  the camera per display frame through the presentation (below); the pose of the steps is the party's.  Game rules read
+  no camera: the camera is the engine's, set and taken back inside one presentation frame.
+- The steps' poses (src/game/world/frame.c): world_clock_begin keeps the party's pose before the step (before the walk
+  of party_motion_update), world_clock_end its pose after the step.  The frames between this step and the next show
+  view_pose_lerp(last step's pose, this step's pose, frac) - the picture one step behind, never extrapolated.  The
+  position is interpolated in 16.16, the facing in whole degrees the short way round (rounded to the nearest degree, a
+  half degree away from the start; a half turn is a cut anyway).  A step is a cut - the picture jumps to the new pose -
+  unless the party got there by one step's walk or turn: at most one cell along each axis (the step movement option's
+  cell) and at most 90 degrees (its quarter turn), the pose at the start of the step the last step's (nothing moved the
+  party between the steps: a load, a click, a menu, a story scene, the spin marker's turn after the wait), the same level,
+  and neither level_enter nor party_teleport ran (g_view_pose_cuts, counted there: a teleport into the next cell, a fall
+  through a pit, the mirror, the fixtures that take the party to another level).  A blocked walk leaves the pose: nothing
+  slides.  The first step after the start is a cut.
+- The main loop (src/app/code2/main.c, world_clock_begin's answer 2): when the platform shows frames between the steps
+  (asked at every step through the engine: g_view_presenter, the copy view_set_scene takes of include/pf_video.h's
+  pf_video_present_next - the game includes no platform header), the step's own frame is drawn as before -
+  the visibility pass, the sprite pass and the draw list the rules read are the step's - but not shown or flipped; at the
+  step's end (world_clock_end, before the loop's wait) its draw list goes to the slot of the page on screen (the one the
+  rules read) and the presentation frames are drawn until the next step is due: per frame the platform gives the
+  fraction of the interval, world_present_frame draws the scene, the sprites (at their step positions), the view's frame
+  and the compass from the interpolated camera into the draw page, shows it and flips the pages.  On a step without a
+  frame (FIX_B1124's catch-up) no frame is drawn between the steps either.
+- What a presentation frame does not touch (src/engine/view/scene.c view_present_begin / view_present_end): the engine
+  keeps, and puts back after the frame, everything the renderer leaves for the rules or for the next step's cast - the
+  per-column records (their shade too), the cast's camera, its scratch and its cache of the last pose, the crossed cells
+  (which level_apply_view_cells applies: the map's bits 6 and 10 stay the step's visibility pass), the draw list of the
+  page on screen and its count (put into the slot of the page now on screen); the engine clock is held (clock_ticks
+  returns the last count, no platform read, no input drained - the frame's resource use stamps see the step's time),
+  and the sky and the sprite pass do not reseed the drawing generator from the clock.  None of the game's parts of a
+  frame runs: no wall animation, no view bits applied, no world step, no quit poll.  The game's generator is not drawn
+  from (FIX_B1122: drawing has its own).
+- The platform (src/platform/native/video.c, the SDL direct program, CODE.2): real time - on unless RAVENLOFT_PRESENT=0;
+  a frame as often as the page flip's wait for the retrace lets (70 Hz, the rate the front end shows the display at; not
+  synchronised with the monitor), the fraction from the tick count and the wall time since it last changed, at least one
+  frame per step; the platform's events are delivered between the frames as the wait's clock reads deliver them.  Lock
+  step (the tests): off unless RAVENLOFT_PRESENT=N, then N frames per step at the fractions 1/N .. N/N without a clock
+  read.  At the end the program writes "presented N frames" to stderr.
+- Known limits: one step of latency (the picture runs between the last two steps); monsters, missiles and items are
+  drawn at their step positions (stage E4 option (c) is not done), so a sprite does not move between steps and one in a
+  cell that the interpolated camera sees but the step's cast did not mark (bit 6) is not drawn until the step; the
+  rules' readers of the draw list (target selection, the cursor's shape, sprite clicks) and of the columns (a wall click)
+  see the step's view, up to one step's camera motion away from the picture shown; a turn by the spin marker, the view
+  spin after the wait and every other change between two steps are shown as jumps.
+- Tests (tests/fixes.txt; both `native`: the DOS runs skip them, `make test HOST=1 FIX=...` runs them): fx1130p (the
+  interpolation: ends, midpoints, the facing's wrap at 0 / 359 both ways, the rounding, the clamp; the walk / turn rule
+  at its bounds; the cuts: the first step, a teleport, a level change, a move between two steps, a longer move, a half
+  turn; a blocked walk) and fx1130w (integration, game data: on three levels from saved states, six main-loop steps with
+  walking, turning and strafing along five paths - no presenter, a presenter without frames, 1, 3 and 5 frames per
+  interval: the same world, the same rules' view of the renderer, the same click results and the same game generator
+  on every path; no clock read and no input poll inside the presentation; every frame drawn from the interpolated
+  camera).  `make sdl-test BACKEND=direct FIX=...` with FIX_B1130: the scenarios walk1p and save1p - walk1 and save1 in
+  lock step with three frames per step: exit codes, files and every screen as the fake and DOS runs (the last frame of an
+  interval shows the step's pose), and the program reports the frames it showed.  No test of the manifest changes (with
+  no presenter, every frame is the original's): tests/fix-expect.txt has no line for B1130.

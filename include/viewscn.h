@@ -33,4 +33,31 @@ struct view_scene {
 extern struct view_scene g_view_scene;
 extern void view_set_scene(const struct view_scene *scene);
 
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+/* FIX_B1130 (lane 6.G; docs/fixes.md "B1130"; native builds only - the DOS builds' ray caster is the assembler, which
+   reads the party's position by address): the camera the renderer draws from.  g_view_camera 0 - always but during a
+   presentation frame - is the party's pose, read as the original reads it (g_world.party_x / party_y, g_vars.party_facing,
+   through the scene description where the original does); a presentation frame between two world steps points it at the
+   pose it shows (view_present_begin).  Position 16.16 (the cell in the high half), facing in whole degrees 0 .. 359. */
+struct view_pose { int x, y, facing; };
+extern struct view_pose *g_view_camera;
+/* the camera's member m where the renderer read the party's pose as `original` (the same expression while no
+   presentation frame is drawn) */
+#define CAMERA_OR(m, original)  (g_view_camera ? g_view_camera->m : (original))
+/* the pose frac / 0x10000 of the way from a to b (frac 0 .. 0x10000): the position in 16.16, the facing in whole degrees
+   the short way round (a half turn goes the way the facing grows) */
+extern void view_pose_lerp(struct view_pose *out, const struct view_pose *a, const struct view_pose *b, unsigned frac);
+/* a presentation frame: view_present_begin keeps what the renderer leaves for the game's rules - the per-column records,
+   the cast's camera, scratch and cache, the crossed cells, the draw list of the page on screen - points the camera at
+   pose and holds the engine clock (clock_ticks returns the last count read: no clock read, no input drained while the
+   frame is drawn); view_present_end, after the frame is drawn and its page shown and flipped, releases the clock, takes
+   the camera back and puts all of it back, the draw list into the slot of the page now on screen. */
+extern void view_present_begin(struct view_pose *pose);
+/* the platform's presenter of the frames between the steps (include/pf_video.h pf_video_present_next), taken by
+   view_set_scene: the game asks the engine, not the platform (src/game/world/frame.c); 0 without one */
+extern int (*g_view_presenter)(unsigned from_tick, unsigned to_tick, unsigned *frac);
+extern void view_present_end(void);
+#endif
+
 #endif

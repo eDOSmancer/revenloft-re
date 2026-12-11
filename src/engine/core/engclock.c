@@ -20,6 +20,15 @@ extern unsigned pf_ticks(void);
 #include "c2pf.h"
 /* @modular CODE1 CODE2 */
 #include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+/* FIX_B1130 (docs/fixes.md; native builds only): while a presentation frame is drawn between two world steps
+   (src/engine/view/scene.c view_present_begin / view_present_end) the clock is held: clock_ticks returns the count it
+   last read, without reading the platform's counter or draining the input ring - the frame's resource use stamps
+   (res_get) see the time of the step, and the frame reads no clock (in lock step and on the tests' virtual clock a read
+   is a tick: the world would see the frames).  0 always but inside such a frame. */
+int g_clock_held;
+static unsigned clock_last;
+#endif
 #if FIX_B1123
 /* FIX_B1123 (docs/fixes.md): the timer handler only records the tick (src/engine/input/queue.c); the count and the tick
    hook move when the ring is drained.  A read of the clock drains first, so every loop that waits on the clock drains
@@ -34,10 +43,16 @@ extern int input_draining(void), input_pending(void);
 unsigned clock_ticks(void)
 {
     unsigned t;
+#if FIX_B1130 && !defined(__WATCOMC__)
+    if (g_clock_held) return clock_last;                /* FIX_B1130: a presentation frame is drawn (scene.c) */
+#endif
     if (input_draining()) return pf_ticks();
     input_drain();
     t = pf_ticks();
     if (input_pending()) { input_drain(); t = (unsigned)g_ticks; }
+#if FIX_B1130 && !defined(__WATCOMC__)
+    clock_last = t;
+#endif
     return t;
 }
 
@@ -52,7 +67,12 @@ void clock_ticks_set(int ticks)
 /* The raw tick count (18.2 Hz). */
 unsigned clock_ticks(void)
 {
+#if FIX_B1130 && !defined(__WATCOMC__)
+    if (g_clock_held) return clock_last;                /* FIX_B1130: a presentation frame is drawn (scene.c) */
+    return clock_last = pf_ticks();
+#else
     return pf_ticks();
+#endif
 }
 
 /* Set the raw tick count (the save file restores it). */

@@ -109,6 +109,9 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               between its stubs (--perturb below)
               args=TEXT       command line of the test (`_` for a space);  pre=TEXT  a DOS command run just before it
                               (`_` for a space; e.g. pre=AUTOTYPE_-w_1_a_s)
+              native          (lane 6.G) the test's targets exist only in the native builds (code under `#if ... &&
+                              !defined(__WATCOMC__)`: FIX_B1130): the DOS runs skip it with a SKIPPED line, the host
+                              runner (make test HOST=1) runs it
               modular-only    the test's targets do not exist in the reference (functions made in phase 3):
                               skipped in the reference (and exact) configuration; its expected file cannot come
                               from the reference (docs/refactor/phase3-rules.md says where it comes from)
@@ -509,6 +512,7 @@ class Test:
         self.slow = 'slow' in self.opt; self.data = 'data' in self.opt; self.verdict = 'verdict' in self.opt
         self.serial = self.slow or 'serial' in self.opt
         self.modonly = 'modular-only' in self.opt
+        self.native = 'native' in self.opt              # lane 6.G: the test's targets exist in the native builds only
         self.timeout = int(self.opt.get('timeout', 30))
         self.program = self.source == 'program'
         self.fix = fixes.test_ids(line)                 # tests/fixes.txt: the switches the test needs on (phase 6)
@@ -1895,6 +1899,8 @@ def main():
     cfg = config()
     if '--calibrate' in flags: reference.require(); calibrate(cfg); return 0
     tests = manifest() + (fix_manifest(FIX) if FIX else [])
+    natskip = [t for t in tests if t.native]           # lane 6.G: run by the host runner (tools/port/hosttest.py) only
+    tests = [t for t in tests if not t.native]
     mb = next((a.split('=', 1)[1] for a in flags if a.startswith('--mutate-branches=')), None)
     if mb:
         if not args: raise SystemExit('--mutate-branches=FUNC: name the tests')
@@ -2008,6 +2014,11 @@ def main():
     for t, prog in modskip:
         print('%-12s %-8s %s  modular-only: its targets do not exist in the %s configuration (run it with CONFIG=modular)' % ('SKIPPED', t.name, prog, CONFIG))
         counts['SKIPPED modular-only'] = counts.get('SKIPPED modular-only', 0) + 1
+    for t in natskip:
+        for prog in t.progs:
+            if only and prog != only: continue
+            print('%-12s %-8s %s  native: its targets exist in the native builds only (make test HOST=1, make sdl-test)' % ('SKIPPED', t.name, prog))
+            counts['SKIPPED native'] = counts.get('SKIPPED native', 0) + 1
     record(verdicts, tests)
     for t in tests:                                    # twin differences: the two expected files of a twin test
         if t.twin and not goldens and all(os.path.exists(expected_path(t, p)) for p in t.progs):

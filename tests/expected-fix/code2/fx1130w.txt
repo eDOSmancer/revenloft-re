@@ -1,0 +1,9 @@
+# fx1130w: expected output of the fix test, written by hand (docs/fixes.md FIX_B1130); manifest option verdict: only the
+# last line is compared - the fake (tests/fake/view/present_fk.c) checks every path itself and ends the run with exit code
+# 4d only when all held.  The lines the checks print, for the record (per position, paths 100, 0, 1, 3, 5):
+#   path M: the same world and rules' view as the first path; frames 6 * M (camera checked as many, wrong 0, not the
+#   step's pose > 0 for M = 3 and 5); clock reads 0, input polls 0 in the presentation
+#   every check held
+exit=4d
+runs: 2, identical results: yes
+PASSED

@@ -95,6 +95,12 @@ static void world_clock_count(void)
 }
 /* Whether the step starting now (the frame mark just taken) gets a frame: 1 unless the clock is a whole step or more
    behind and fewer than MAX_UNDRAWN steps in a row went without one. */
+#if FIX_B1130 && !defined(__WATCOMC__)
+#include "viewscn.h"
+static int clk_present;                     /* FIX_B1130: this step's frame is drawn, the platform shows the frames */
+void world_pose_before(void);
+void world_present_step(int presenting, unsigned from, unsigned to);
+#endif
 int world_clock_begin(void)
 {
     int lag, draw;
@@ -107,6 +113,13 @@ int world_clock_begin(void)
     }
     draw = lag < (int)STEP_TICKS || clk_undrawn >= MAX_UNDRAWN;
     clk_undrawn = draw ? 0 : clk_undrawn + 1;
+#if FIX_B1130 && !defined(__WATCOMC__)
+    /* FIX_B1130 (docs/fixes.md): 2 - the step's frame is drawn but not shown, the platform shows the frames between the
+       steps (world_clock_end); the pose the step starts from is kept (the interpolation's cuts) */
+    world_pose_before();
+    clk_present = draw && g_view_presenter && g_view_presenter(0, 0, 0);
+    if (clk_present) draw = 2;
+#endif
     return draw;
 }
 /* Before the main loop's clock_wait_ticks(STEP_TICKS, 0): the frame mark set so that the wait ends when the next step is
@@ -114,6 +127,96 @@ int world_clock_begin(void)
 void world_clock_end(void)
 {
     world_clock_count();
+#if FIX_B1130 && !defined(__WATCOMC__)
+    world_present_step(clk_present, clk_due - STEP_TICKS, clk_due);   /* FIX_B1130: the frames until the next step is due */
+#endif
     g_frame_mark_tick = clk_due - STEP_TICKS;
+}
+#endif
+
+#if FIX_B1130 && !defined(__WATCOMC__)
+/* FIX_B1130 (lane 6.G; docs/fixes.md "B1130"; native builds only): the 3D view at the display's rate between the world
+   steps, the camera interpolated between the poses of the last two steps (the picture one step behind; never
+   extrapolated).  The world steps on the fixed clock of FIX_B1124 as before; a presentation frame draws the view only -
+   the scene, the sprites at their step positions, the view's frame and the compass - at the pose
+   world_present_pose(frac) gives, shows it and flips the pages, and changes nothing the game's rules read: the engine
+   keeps and puts back the renderer's output for the rules (view_present_begin / view_present_end: the column records,
+   the cast's camera and cache, the crossed cells, the draw list of the page on screen), holds the clock while it draws
+   (no clock read, no input drained), the sky and the sprites do not reseed the drawing generator from the clock, and
+   none of the game's parts of a frame runs (the wall animation, the map's view bits, the world step, the quit poll).
+   The step's own frame is drawn as before (the visibility pass and the draw list the rules read are the step's) but not
+   shown: the main loop leaves the page to the presentation frames (world_clock_begin's 2).
+   The pose of a step is the party's after the step (world_clock_end); it is interpolated from the last step's when the
+   party got there by walking or turning (world_pose_is_motion: at most one cell along each axis, at most a quarter turn
+   - the step movement option's cell and 90 degrees) and nothing else moved it: the pose at the start of this step (before
+   the walk) is the last step's, the level is the same and neither level_enter nor party_teleport ran
+   (g_view_pose_cuts).  Otherwise the step is a cut: the picture jumps to the new pose (a teleport, a level change, a
+   load, a fall into a pit, the mirror, a turn of more than 90 degrees such as a spin marker's half turn).  A blocked
+   walk leaves the pose: nothing slides. */
+#include <string.h>
+#include "c2state.h"
+#include "c2view.h"
+#include "viewscn.h"
+extern int g_draw_page, g_level;
+extern void gfx_page_show(int), view_draw_compass(void);
+unsigned g_view_pose_cuts;                  /* counted by level_enter and party_teleport: the pose jumps */
+static struct view_pose pose_prev, pose_cur, pose_before, pose_shown;
+static unsigned pose_cuts_seen;
+static int pose_level, pose_valid;
+
+static void party_pose(struct view_pose *p) { p->x = gw->party_x; p->y = gw->party_y; p->facing = gvr->party_facing; }
+/* 1 when the party can have got from a to b by one step's walk or turn */
+int world_pose_is_motion(const struct view_pose *a, const struct view_pose *b)
+{
+    long long dx = (long long)b->x - a->x, dy = (long long)b->y - a->y;
+    int d = (b->facing - a->facing) % 360;
+    if (d < 0) d += 360;
+    if (d > 180) d = 360 - d;
+    return dx >= -0x10000 && dx <= 0x10000 && dy >= -0x10000 && dy <= 0x10000 && d <= 90;
+}
+/* the start of a step (world_clock_begin): the party's pose before the walk */
+void world_pose_before(void) { party_pose(&pose_before); }
+/* the end of a step (world_clock_end): its pose, interpolated from the last one or a cut */
+static void world_pose_after(void)
+{
+    struct view_pose now;
+    int cut;
+    party_pose(&now);
+    cut = !pose_valid || pose_level != g_level || pose_cuts_seen != g_view_pose_cuts
+        || memcmp(&pose_before, &pose_cur, sizeof pose_cur) || !world_pose_is_motion(&pose_cur, &now);
+    pose_prev = cut ? now : pose_cur;
+    pose_cur = now;
+    pose_level = g_level; pose_cuts_seen = g_view_pose_cuts; pose_valid = 1;
+}
+/* the pose a presentation frame at fraction frac (0 .. 0x10000) of the interval after the last step shows */
+void world_present_pose(struct view_pose *out, unsigned frac)
+{
+    if (!pose_valid) party_pose(out);
+    else view_pose_lerp(out, &pose_prev, &pose_cur, frac);
+}
+/* one presentation frame at fraction frac: drawn into the draw page, shown, the pages flipped */
+void world_present_frame(unsigned frac)
+{
+    world_present_pose(&pose_shown, frac);
+    view_present_begin(&pose_shown);
+    view_render_scene();
+    view_draw_sprites();
+    hud_draw_view_frame();
+    view_draw_compass();
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
+    view_present_end();
+}
+/* the end of a step (world_clock_end): its pose kept; when the platform shows the frames (presenting), the step's frame -
+   drawn, not shown - leaves its draw list to the slot of the page on screen, the one the rules read, and the frames
+   between this step (tick from) and the next (tick to) are drawn */
+void world_present_step(int presenting, unsigned from, unsigned to)
+{
+    unsigned frac;
+    world_pose_after();
+    if (!presenting) return;
+    memcpy(g_view_draw_list[g_draw_page ^ 1], g_view_draw_list[g_draw_page], sizeof g_view_draw_list[0]);
+    g_view_draw_count[g_draw_page ^ 1] = g_view_draw_count[g_draw_page];
+    while (g_view_presenter(from, to, &frac)) world_present_frame(frac);
 }
 #endif

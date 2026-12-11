@@ -353,9 +353,16 @@ void move_stub_empty(void)
    their radius of the party are moved away (random cell) when their type is one of the three listed in the level
    header.  Entering level 5 -> other starts Vladislav's departure, entering level 0xb from another starts Irmgarde's.
    Plays the teleport sound (effect 7) when the teleporter was an exit gate or the level did not change. */
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+extern unsigned g_view_pose_cuts;
+#endif
 void party_teleport(int from_col, int from_row, int to_col, int to_row, int turns, int new_level)
 {
     int play_sound, old_level, i, radius, type_slot; unsigned col_lo, col_hi, row_lo, row_hi;
+#if FIX_B1130 && !defined(__WATCOMC__)
+    g_view_pose_cuts++;         /* FIX_B1130 (src/game/world/frame.c): the view's camera jumps, not interpolated */
+#endif
     play_sound = move_cell_has_exit_gate(from_col, from_row);
     gw->party_x = to_col << 16 | CELL_CENTRE;
     gw->party_y = to_row << 16 | CELL_CENTRE;

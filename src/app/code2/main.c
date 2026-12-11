@@ -375,8 +375,16 @@ void game_main_loop(void)
 #else
         world_step_and_render();
 #endif
+#if FIX_B1130 && !defined(__WATCOMC__)
+        if (draw != 2) {                /* FIX_B1130: 2 - the frame is not shown, the platform shows the frames between
+                                           the steps (world_clock_end) */
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
+        }
+#else
+        gfx_page_show(g_draw_page);
+        g_draw_page ^= 1;
+#endif
         hud_draw_party_panels(1);
 #if FIX_B1124
         } else world_step_unrendered();   /* the step without a frame: nothing drawn, the shown page stays */

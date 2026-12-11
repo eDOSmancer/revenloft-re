@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+#include "viewscn.h"   /* FIX_B1130: the camera (docs/fixes.md) */
+#endif
 /* floor.c - C reference implementation of src/engine/view/x86/floor.asm (CODE.2 a43de0): view_fill_floor,
    view_fill_ceiling, view_draw_decal_quad, view_build_plane_table, view_draw_textured_plane.  Compiled and linked
    only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C references of assembler routines"); the
@@ -285,7 +289,11 @@ void view_build_plane_table(void)
 {
     unsigned char *tab = (unsigned char *)P32_GET(g_sintab_block_a), *e;
     long a, b, c1, c2, c3, c4; int i;
+#if FIX_B1130 && !defined(__WATCOMC__)
+    a = 0x168 - CAMERA_OR(facing, gvr->party_facing);   /* FIX_B1130: the camera's facing */
+#else
     a = 0x168 - gvr->party_facing;
+#endif
     b = a - 0x20;
     if (b < 0) b += 0x168;
     c1 = plane_sin(b - 0x10e, tab);

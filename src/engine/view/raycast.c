@@ -1,5 +1,9 @@
 /* @modular CODE2 */
 #include "c2state.h"
+#include "fixes.h"
+#if FIX_B1130 && !defined(__WATCOMC__)
+#include "viewscn.h"   /* FIX_B1130: the camera (docs/fixes.md) */
+#endif
 /* raycast.c - C reference implementation of the ray caster and the wall column drawer of the first-person view,
    src/engine/view/x86/raycast.asm (CODE.2 a42620): view_cast, view_draw_walls, view_pick_wall_point,
    pf_video_set_plane_mask.  Compiled and linked only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C
@@ -152,8 +156,14 @@ static void cast_rays(void)
     s_door_cache_cell = 0xffffffffUL;
     s_cast_unused_b = 0xffffffffUL;
     /* B330 (original behaviour): the moving-door count is one byte, read here as a dword with the three bytes behind it */
+#if FIX_B1130 && !defined(__WATCOMC__)
+    /* FIX_B1130 (docs/fixes.md): the camera's pose (the party's but in a presentation frame) */
+    if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == CAMERA_OR(facing, gvr->party_facing)
+        && CAMERA_OR(x, gw->party_x) == (long)s_cast_last_x && CAMERA_OR(y, gw->party_y) == (long)s_cast_last_y) return;
+#else
     if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == gvr->party_facing && gw->party_x == (long)s_cast_last_x
         && gw->party_y == (long)s_cast_last_y) return;
+#endif
     SCR(8) = -1;
 next_col:
     SCR(8)++;
@@ -279,6 +289,24 @@ void view_cast(void)
     s_map_cell_count = (u32)(unsigned short)gd->level_header.width * (u32)(unsigned short)gd->level_header.height;
     i = 0; n = s_map_cell_count;
     do { g_view_cast_cells[(long)i >> 5] &= ~(1UL << (i & 31)); i++; } while (--n);
+#if FIX_B1130 && !defined(__WATCOMC__)
+    /* FIX_B1130 (docs/fixes.md): cast from the camera (the party but in a presentation frame) */
+    SCR(0x20) = (long)((u32)CAMERA_OR(facing, gvr->party_facing) * 10UL);
+    cam->view_sin = (int)((long *)P32_GET(g_sintab_block_a))[CAMERA_OR(facing, gvr->party_facing)];
+    cam->view_cos = (int)((long *)P32_GET(g_sintab_block_a))[CAMERA_OR(facing, gvr->party_facing) + 0x5a];
+    d = fixed_mul_trig(cam->view_scale, cam->view_cos);
+    cam->ray_origin_y = (int)((u32)CAMERA_OR(y, gw->party_y) - (u32)d);
+    SCR(0x18) = (long)((u32)cam->ray_origin_y & 0xffffUL);
+    SCR(0x1c) = (long)(0UL - (u32)SCR(0x18));
+    d = fixed_mul_trig(cam->view_scale, cam->view_sin);
+    cam->ray_origin_x = (int)((u32)CAMERA_OR(x, gw->party_x) + (u32)d);
+    SCR(0x10) = (long)((u32)cam->ray_origin_x & 0xffffUL);
+    SCR(0x14) = (long)(0UL - (u32)SCR(0x10));
+    SCR(0x30) = HI(cam->ray_origin_y);
+    SCR(0x2c) = HI(cam->ray_origin_x);
+    SCR(0x28) = HI(CAMERA_OR(y, gw->party_y));
+    SCR(0x24) = HI(CAMERA_OR(x, gw->party_x));
+#else
     SCR(0x20) = (long)((u32)gvr->party_facing * 10UL);
     cam->view_sin = (int)((long *)P32_GET(g_sintab_block_a))[gvr->party_facing];
     cam->view_cos = (int)((long *)P32_GET(g_sintab_block_a))[gvr->party_facing + 0x5a];
@@ -294,6 +322,7 @@ void view_cast(void)
     SCR(0x2c) = HI(cam->ray_origin_x);
     SCR(0x28) = HI(gw->party_y);
     SCR(0x24) = HI(gw->party_x);
+#endif
     SCR(0x38) = -1;
     gw->ray_max_depth = 0x800;
     cast_rays();
