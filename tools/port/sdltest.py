@@ -639,6 +639,7 @@ def e2e(verbose):
         res.append(ok)
     res.append(dropin(verbose, cfg))            # lane 6.B: the program in a copy of the game folder, started with no arguments
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad_e2e(verbose, cfg))   # lane 6.H: the game pad through SDL
+    if 'B1130' in H.fixes.parse(FIXSPEC): res.append(present_ini(verbose, cfg))   # lane 6.H: RAVENLOFT.INI "present N"
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
     return all(res) and san
@@ -654,6 +655,46 @@ def prog2_symbols():
         if len(w) == 3: syms.setdefault(w[2], []).append(int(w[0], 16))
     lo, hi = syms['__pfprog2_data_start'][0], syms['__pfprog2_data_end'][0]
     return {n: next(a for a in v if lo <= a < hi) for n, v in syms.items() if any(lo <= a < hi for a in v)}
+
+def lockstep_run(name, cfg, script_lines, ini=None, extra_env=None, limit=200):
+    """lane 6.H: CODE.2 alone in lock step in a fresh copy of the game folder (chars1's CHARS), with a hand-written script and
+    optionally a RAVENLOFT.INI; returns (SDL.LOG lines, stderr) or None"""
+    import hostprog as HP
+    chars = P('build', 'test', 'CODE1', 'run', 'CHARS1', 'CHARS')
+    if not os.path.exists(chars): print('e2e %s: FAIL (no %s: make test T=chars1)' % (name, os.path.relpath(chars, ROOT))); return None
+    d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
+    sp = os.path.join(d, 'script.txt'); open(sp, 'w').write('\n'.join(script_lines) + '\n')
+    run = os.path.join(d, 'run')
+    if os.path.exists(run): shutil.rmtree(run)
+    shutil.copytree(cfg['GAMEDIR'], run)
+    for dp, dn, fn in os.walk(run):
+        for f in fn: os.chmod(os.path.join(dp, f), 0o644)
+    shutil.copy(chars, os.path.join(run, 'CHARS'))
+    if ini: open(os.path.join(run, 'RAVENLOFT.INI'), 'w').write(ini)
+    cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1', '--only', '2', '--block', BLOCK] + (['--cd', HP.cd_root()] if HP.cd_root() else [])
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT=str(limit), **(extra_env or {}))
+    env.pop('RAVENLOFT_PRESENT', None) if not (extra_env and 'RAVENLOFT_PRESENT' in extra_env) else None
+    try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=limit + 40, env=env)
+    except subprocess.TimeoutExpired: print('e2e %s: FAIL (the SDL program did not end)' % name); return None
+    log = open(os.path.join(run, 'SDL.LOG')).read().splitlines() if os.path.exists(os.path.join(run, 'SDL.LOG')) else []
+    open(os.path.join(d, 'SDL.LOG'), 'w').write('\n'.join(log) + '\n'); open(os.path.join(d, 'STDERR.TXT'), 'w').write(p.stderr)
+    return log, p.stderr
+
+def present_ini(verbose, cfg):
+    """lane 6.H (with FIX_B1130): RAVENLOFT.INI's "present N" (src/app/sdl/main.c) - CODE.2 in lock step for ten main-loop
+    iterations: without the key no frame between the steps (lock step's default), with "present 2" frames are shown, with
+    "present 2" and RAVENLOFT_PRESENT=0 in the environment none (the environment wins)"""
+    script = ['program 2', 'click 200 160', 'click 200 160', 'frameto 10']
+    ok = True
+    for what, ini, env, want in (('no key', None, None, False), ('present 2', 'present 2\n', None, True),
+                                 ('present 2, environment 0', 'present 2\n', {'RAVENLOFT_PRESENT': '0'}, False)):
+        r = lockstep_run('present1', cfg, script, ini, env)
+        n = sum(int(x) for x in re.findall(r'presented (\d+) frames', r[1])) if r else -1
+        good = r is not None and (n > 0) == want and any(l.startswith('exit CODE.2 61') for l in r[0])
+        ok &= good
+        print('e2e present1 %-26s %s  %d frames between the steps' % (what, 'ok  ' if good else 'FAIL', n))
+    print('e2e present1: %s' % ('PASS' if ok else 'FAIL'))
+    return ok
 
 def pad_e2e(verbose, cfg):
     """lane 6.H (FIX_B1131): the SDL program in lock step with a virtual game pad attached through SDL's virtual joystick

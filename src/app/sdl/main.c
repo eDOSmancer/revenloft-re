@@ -36,7 +36,9 @@
    Lane 6.H (FIX_B1131 only, docs/RUNNING.md "Controls"): the game pad's settings - --pad-deadzone N (raw units of an
    axis, 0 .. 32000; default 8000), --pad-forward N, --pad-turn N, --pad-strafe N (the speeds at full deflection, -1000 ..
    1000; defaults 120, 160, 160: a negative one turns the axis round), --pad-attack BUTTON (a, b, x, y, back, guide,
-   start, ls, rs, lb, rb, up, down, left, right, lt, rt; default x) - also in RAVENLOFT.INI ("pad-deadzone 6000"). */
+   start, ls, rs, lb, rb, up, down, left, right, lt, rt; default x) - also in RAVENLOFT.INI ("pad-deadzone 6000").
+   With FIX_B1130: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT for the frames between the world steps
+   (0 off; in real time on by default) - the environment wins. */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -242,6 +244,9 @@ static int ini_options(const char *gamedir, char **av, int max)
 
 /* the options of the command line (pass 0) and, behind them, of RAVENLOFT.INI (pass 1: what the command line set stays) */
 struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[16];
+#if FIX_B1130 && FIX_B1124
+              const char *present;      /* lane 6.H: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT */
+#endif
 #if FIX_B1131
               int pad[5];               /* lane 6.H: dead zone, forward, turn, strafe, the attack button's mask */
 #endif
@@ -280,6 +285,9 @@ static void options(struct opts *o, int argc, char **argv, int ini)
         else if (!strcmp(a, "--block") && v && !ini) o->blk = argv[++k];
         else if (!strcmp(a, "--only") && v && !ini) only = atoi(argv[++k]);
         else if (!strcmp(a, "--irq") && v) { k++; SET(9, o->irq = argv[k]); }
+#if FIX_B1130 && FIX_B1124
+        else if (!strcmp(a, "--present") && v) { k++; SET(15, o->present = argv[k]); }   /* lane 6.H: FIX_B1130's frames between the steps */
+#endif
 #if FIX_B1131
         else if (!strncmp(a, "--pad-", 6) && v) {   /* lane 6.H: the game pad's settings */
             static const char *const w[5] = { "deadzone", "forward", "turn", "strafe", "attack" }; int i, x;
@@ -359,6 +367,11 @@ int main(int argc, char **argv)
         const char *p = blk;
         while (*p) { unsigned o, v; int used; if (sscanf(p, "%x:%x%n", &o, &v, &used) != 2) break; if (o < sizeof block) block[o] = (unsigned char)v; p += used; if (*p == ',') p++; }
     }
+#if FIX_B1130 && FIX_B1124
+    /* lane 6.H: the frames between the world steps (src/platform/native/video.c reads RAVENLOFT_PRESENT): the option or
+       RAVENLOFT.INI's "present N" sets it unless the environment already does - "present 0" turns the interpolation off */
+    if (o.present && !getenv("RAVENLOFT_PRESENT")) setenv("RAVENLOFT_PRESENT", o.present, 1);
+#endif
     pfm_init(lockstep ? PFM_LOCKSTEP : PFM_REALTIME);
 #if FIX_B1131
     pfm_pad_settings(o.pad[0], o.pad[1], o.pad[2], o.pad[3], (unsigned)o.pad[4]);   /* lane 6.H */

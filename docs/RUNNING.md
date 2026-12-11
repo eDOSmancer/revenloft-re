@@ -97,8 +97,9 @@ The released program (the GitHub release archive) is built with the fixes of the
 release set"; its `README.txt` lists them, `FIX.TXT` in the archive names them): `make SDL=1 BITS=64 STANDALONE=1
 FIX=release`.  The faithful program - every switch off, the game as the DOS original plays it - is the default build:
 `make SDL=1 BITS=64 STANDALONE=1` (release v0.1.1 is that build).  In the released program the 3D view is drawn at the
-display's rate with the camera interpolated between the world steps; `RAVENLOFT_PRESENT=0` in the environment turns that
-off (one picture per world step, as the original).
+display's rate with the camera interpolated between the world steps; `RAVENLOFT_PRESENT=0` in the environment, the
+option `--present 0` or the line `present 0` in `RAVENLOFT.INI` turns that off (one picture per world step, as the
+original; the environment wins over the option).
 
 ## What it does
 

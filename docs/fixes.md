@@ -20,7 +20,9 @@ with the camera interpolated between two world steps.  Its one definition is the
 names it (`make SDL=1 BITS=64 STANDALONE=1 FIX=release`, the gate rows `... FIX release`, .github/workflows).  The
 default `make` (no FIX) stays the faithful program, every switch off: build that one with `make SDL=1 BITS=64
 STANDALONE=1` (release v0.1.1 is that build).  The interpolation of FIX_B1130 is turned off at run time with
-`RAVENLOFT_PRESENT=0` in the environment (the frames are then drawn once per world step, as the original).
+`RAVENLOFT_PRESENT=0` in the environment, `--present 0` or `present 0` in RAVENLOFT.INI (lane 6.H; the environment wins;
+the frames are then drawn once per world step, as the original; tested by the e2e scenario present1 of make sdl-test
+whenever the set holds FIX_B1130).
 
 Gate rows (tools/refactor/gates.py): FIX=all - DOS build and suite, Open Watcom 2 build, host build and suite, SDL direct
 program and its tests; and (lane 6.F; since 2026-12-11 the release set above, FIX=release) the release set alone - DOS
