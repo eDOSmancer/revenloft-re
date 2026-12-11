@@ -64,7 +64,7 @@ static inline int pf_pad_shape(int raw, int deadzone)
     if (deadzone > PF_PAD_RAW_MAX - 1) deadzone = PF_PAD_RAW_MAX - 1;
     if (a > PF_PAD_RAW_MAX) a = PF_PAD_RAW_MAX;             /* -32768 counts as -32767: both ends saturate */
     if (a <= deadzone) return 0;
-    v = (int)((long long)(a - deadzone) * PF_PAD_ONE / (PF_PAD_RAW_MAX - deadzone));
+    v = (a - deadzone) * PF_PAD_ONE / (PF_PAD_RAW_MAX - deadzone);   /* at most 32767 * 1024: int (no long: PORT_LONG32) */
     if (v < 1) v = 1;                                       /* out of the dead zone is never 0 */
     return raw < 0 ? -v : v;
 }

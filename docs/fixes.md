@@ -512,12 +512,12 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     no swing at air (it would cost the cooldown, break Invisibility, play the miss sound, use up a spell item);
   - ranged - everything item_is_throwable accepts (spear, throwing knife, javelin, axe of hurling, dagger of throwing,
     loose stones, loose arrows, oil of fiery burning: the owner's decision of 2026-12-11), the bow with an arrow in the
-    quiver, the first sling with a stone - only when a hostile is visible ahead (party_target_ahead): a monster of the
+    quiver, the slings with a stone - only when a hostile is visible ahead (party_target_ahead): a monster of the
     draw list on screen (kind 0), present, hostile (mon_type_is_hostile: the types missiles hit), whose hit box (its
     type's radius around its position, missile_hit_monsters' test) the line from the party along its facing enters,
     walked as a thrown item flies (move_step_vector, 0.75 cell a step, at most 64 steps) before the line reaches the
-    map's edge, a solid wall cell (wall set, neither mark nor pass) or a door cell; the second sling (0x5b, it aims
-    itself) when such a hostile is visible at all.  A stone held beside a sling is the sling's ammunition: the sling
+    map's edge, a solid wall cell (wall set, neither mark nor pass) or a door cell (the second sling, 0x5b, then aims
+    itself at a visible monster: the original's item_fire_sling).  A stone held beside a sling is the sling's ammunition: the sling
     fires once, the stone is not thrown by hand as well.  Without an arrow / a stone nothing (no "no arrows" message);
   - anything else never (potions, wands and the holy symbol - their pickers wait for the mouse -, scrolls, documents,
     keys, the story items, the item that ends the game).
@@ -529,7 +529,7 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
   saturation, the trigger buttons; pad_move_map - scaling, dominant axis and hysteresis, saturation, custom scales, step
   movement's edges; pad_move_input's merge), fx1131m (integration, game data: the real main loop from saved states on
   level 0 - the pad's sticks against the same values as mouse look, the same pose at every step; a pad present and idle
-  against no pad support, the same world; step movement's edges), fx1131a (integration: 31 cases of party_attack_all and
+  against no pad support, the same world; step movement's edges), fx1131a (integration: 33 cases of party_attack_all and
   Attack held over 400 game ticks); the SDL scenario pad1 of `make sdl-test BACKEND=direct FIX=...` with FIX_B1131 (a
   virtual pad attached through SDL: walk, turn, attack).  No test of the manifest changes (without a pad the game is the
   original's): tests/fix-expect.txt has no line for B1131.

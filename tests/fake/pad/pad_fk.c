@@ -291,6 +291,8 @@ static const struct pacase cases[] = {
     { "bow.no.arrow",       { { IT_BOW, -1 }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, QEMPTY, 0, 0, 0 },
     { "bow.beside",         { { IT_BOW, -1 }, { P, P }, { P, P }, { P, P } }, 3, 1, 1, QUIVER, 0, 0, 0 },
     { "sling.stone",        { { IT_SLING, STONE }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, 0, 0x01, 0x02, 1 },
+    { "sling2.ahead",       { { 0x5b, STONE }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, 0, 0x01, 0x02, 1 },
+    { "sling2.beside",      { { 0x5b, STONE }, { P, P }, { P, P }, { P, P } }, 3, 1, 1, 0, 0, 0, 0 },
     { "sling.stone.first",  { { STONE, IT_SLING }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, 0, 0x02, 0x01, 1 },
     { "thrown.ahead",       { { IT_SPEAR, P }, { P, P }, { P, P }, { P, P } }, 2, 0, 1, 0, 0x01, 0x01, 1 },
     { "thrown.beside",      { { IT_SPEAR, P }, { P, P }, { P, P }, { P, P } }, 3, 1, 1, 0, 0, 0, 0 },

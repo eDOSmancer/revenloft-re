@@ -1151,14 +1151,14 @@ int party_attack_has_ammo(int member, int hand)
 /* The pad's Attack (the main loop, once per world step while the button is held): for each member who is there and can
    act (status), for each hand that is ready (no cooldown) and usable by the game's own rules (member_hand_usable: the
    class weapon lists, the rear rank, two weapons, the two-handed grip): a melee hand (party_attack_hand_kind) only when
-   party_attack_reaches; a thrown item, the bow (with an arrow) and the first sling (with a stone) only when a hostile
-   is visible ahead (party_target_ahead); the aiming sling 0x5b (with a stone) when a hostile is visible at all; a hand
-   of no attack never.  Such a hand is clicked as the hand button is (hud_click_hand(member, hand, 1)).  The tests run
+   party_attack_reaches; a thrown item, the bow (with an arrow) and the slings (with a stone) only when a hostile is
+   visible ahead (party_target_ahead; the second sling 0x5b then aims itself at a visible monster - the original's
+   item_fire_sling); a hand of no attack never.  Such a hand is clicked as the hand button is (hud_click_hand(member, hand, 1)).  The tests run
    just before each click, so a monster that an earlier hand killed is not swung at.  A hand in cooldown is never
    clicked (item_use_hand would leave the clock stopped: B520).  Returns the number of hands clicked. */
 int party_attack_all(void)
 {
-    int m, h, kind, id, ok, n = 0, k, any;
+    int m, h, kind, id, ok, n = 0;
     struct party_member *pm;
     for (m = 0; m < 4; m++) {
         pm = &g->party[m];
@@ -1172,16 +1172,7 @@ int party_attack_all(void)
             case PAD_HAND_MELEE: ok = party_attack_reaches(m, id); break;
             case PAD_HAND_THROW: ok = party_target_ahead() != -1; break;
             case PAD_HAND_BOW: ok = party_attack_has_ammo(m, h) && party_target_ahead() != -1; break;
-            case PAD_HAND_SLING:
-                ok = party_attack_has_ammo(m, h);
-                if (ok && id == ITEM_SLING) ok = party_target_ahead() != -1;
-                else if (ok) {
-                    for (any = 0, k = 0; k < SHOWN_DRAW_COUNT; k++)
-                        if (SHOWN_DRAW_LIST[k].kind == 0 && !gh->monsters[SHOWN_DRAW_LIST[k].index].absent
-                            && mon_type_is_hostile(gh->monsters[SHOWN_DRAW_LIST[k].index].type)) any = 1;
-                    ok = any;
-                }
-                break;
+            case PAD_HAND_SLING: ok = party_attack_has_ammo(m, h) && party_target_ahead() != -1; break;
             default: ok = 0;
             }
             if (!ok) continue;
