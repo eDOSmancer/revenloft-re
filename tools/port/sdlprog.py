@@ -445,6 +445,7 @@ def ail_check(prog, objs, srcof, bad):
 def shared_objects(h, log, cc):
     d = os.path.join(OUT, 'shared'); os.makedirs(d, exist_ok=True); out = []
     inc = ['-I', os.path.join(ROOT, SDLDIR), '-I', os.path.join(ROOT, 'src', 'platform', 'native'), '-I', os.path.join(ROOT, 'src', 'platform', 'host'), '-I', os.path.join(ROOT, 'src', 'platform', 'audio'), '-I', os.path.join(ROOT, 'tools', 'port', 'include')] + sdl_cflags()
+    inc += ['-I', h.headers('CODE.2')]          # lane 6.H: include/fixes.h of the build's FIX set (FIX_B1131: the game pad in sdl.c, events.c, main.c), last
     for f in SHARED_C:
         if NATIVE and f == 'src/platform/sdl/machine.c': f = 'src/platform/native/events.c'
         if NATIVE and f == 'src/platform/host/vga.c': f = 'src/platform/native/display.c'    # lane 5.T: no VGA model

@@ -70,6 +70,7 @@ def unit(verbose):
     W = '-m64' if B64 else '-m32'
     d = os.path.join(OUT, 'unit'); os.makedirs(d, exist_ok=True)
     inc = ['-I', P('src/platform/sdl'), '-I', P('src/platform/audio'), '-I', P('tools/port/include')] + sh(['pkg-config', '--cflags', 'sdl3']).stdout.split()
+    inc += ['-idirafter', P('include')]        # lane 6.H: include/fixes.h for events.c / machine.c (the unit tests: the default switches)
     objs = []
     for f in ['src/platform/native/events.c' if DIRECT else 'src/platform/sdl/machine.c', 'src/platform/sdl/map.c', 'src/platform/sdl/pfaudio_core.c', 'src/platform/sdl/pfaudio.c', 'src/platform/host/vga.c', 'src/platform/host/dosfs.c', 'tests/sdl/t_sdl.c'] + \
              (['src/platform/native/display.c'] if DIRECT else []) + (['src/platform/sdl/prog.c'] if B64 else []) + \
@@ -272,7 +273,7 @@ def contract(verbose):
                 o = os.path.join(d, 's_' + os.path.basename(f)[:-2] + '.o'); objs.append(o)
                 lin = ['-DPF_VGA_LINEAR'] if variant == 'direct' and f == 'src/platform/host/vga.c' else []     # lane 5.O
                 p = sh([CC, W, '-std=gnu99', '-O1', '-g', '-fno-pie', '-w'] + SANF + lin + ['-I', P('src/platform/sdl'), '-I', P('src/platform/native'), '-I', P('tools/port/include')] +
-                       sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-c', P(f), '-o', o])
+                       sh(['pkg-config', '--cflags', 'sdl3']).stdout.split() + ['-idirafter', P('include'), '-c', P(f), '-o', o])   # lane 6.H: fixes.h
                 if p.returncode: print('BUILD-FAIL contract %s: %s' % (f, p.stderr.strip()[-600:])); return False
             exe = os.path.join(d, 't_contract')
             # the data of the program's objects in the order of the DOS build's map, as the SDL program has it (the
