@@ -154,6 +154,7 @@ void world_clock_end(void)
    load, a fall into a pit, the mirror, a turn of more than 90 degrees such as a spin marker's half turn).  A blocked
    walk leaves the pose: nothing slides. */
 #include <string.h>
+#include <stdint.h>                        /* int64_t: the 64-bit build defines `long` to int (lane 6.F) */
 #include "c2state.h"
 #include "c2view.h"
 #include "viewscn.h"
@@ -168,7 +169,7 @@ static void party_pose(struct view_pose *p) { p->x = gw->party_x; p->y = gw->par
 /* 1 when the party can have got from a to b by one step's walk or turn */
 int world_pose_is_motion(const struct view_pose *a, const struct view_pose *b)
 {
-    long long dx = (long long)b->x - a->x, dy = (long long)b->y - a->y;
+    int64_t dx = (int64_t)b->x - a->x, dy = (int64_t)b->y - a->y;
     int d = (b->facing - a->facing) % 360;
     if (d < 0) d += 360;
     if (d > 180) d = 360 - d;
