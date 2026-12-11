@@ -273,6 +273,9 @@ enum { P = -2, SWORD = -3, TWOH = -4, STONE = -5, ARROW = -6, SCROLL = -7 };
 #define PARA1   16
 #define QUIVER  32
 #define QEMPTY  64
+#define GONE01  128             /* members 0 and 1 gone (empty slots) */
+#define BYSTAND 256             /* the monster made a type that is no hostile (0x22: talks) */
+#define MAGE0   512             /* member 0 a mage */
 struct pacase { const char *name; int hands[4][2], ahead, aside, hp, flags, clicked, emptied, hurt; };
 static const struct pacase cases[] = {
     { "melee.reach",        { { SWORD, P }, { P, P }, { P, P }, { P, P } }, 1, 0, 1, 0, 0x01, 0, 1 },
@@ -281,6 +284,8 @@ static const struct pacase cases[] = {
     { "rear.one.handed",    { { P, P }, { P, P }, { SWORD, P }, { P, P } }, 1, 0, 1, DUNGEON, 0, 0, 0 },
     { "rear.two.handed",    { { P, P }, { P, P }, { TWOH, -1 }, { P, P } }, 1, 0, 1, DUNGEON, 0x10, 0, -1 },
     { "rear.front.dead",    { { P, P }, { P, P }, { SWORD, P }, { P, P } }, 1, 0, 1, DUNGEON | DEAD0 | DEAD1, 0, 0, 0 },
+    { "rear.front.gone",    { { P, P }, { P, P }, { SWORD, P }, { P, P } }, 1, 0, 1, DUNGEON | GONE01, 0, 0, 0 },
+    { "rear.fists.dead",    { { P, P }, { P, P }, { -1, -1 }, { P, P } }, 1, 0, 1, DUNGEON | DEAD0 | DEAD1, 0, 0, 0 },
     { "cooldown",           { { SWORD, P }, { P, P }, { P, P }, { P, P } }, 1, 0, 1, COOL, 0, 0, 0 },
     { "bow.arrow",          { { IT_BOW, -1 }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, QUIVER, 0x01, 0, -2 },
     { "bow.no.arrow",       { { IT_BOW, -1 }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, QEMPTY, 0, 0, 0 },
@@ -297,6 +302,9 @@ static const struct pacase cases[] = {
     { "never",              { { P, IT_WAND }, { IT_DOCUMENT, IT_ENDING }, { SCROLL, P }, { P, P } }, 1, 0, 1, 0, 0, 0, 0 },
     { "dead.paralysed",     { { SWORD, P }, { SWORD, P }, { P, P }, { P, P } }, 1, 0, 1, DEAD0 | PARA1, 0, 0, 0 },
     { "dead.fists",         { { -1, -1 }, { P, P }, { P, P }, { P, P } }, 1, 0, 1, DEAD0, 0, 0, 0 },
+    { "two.weapons",        { { SWORD, SWORD }, { P, P }, { P, P }, { P, P } }, 1, 0, 200, 0, 0x01, 0, 1 },
+    { "scroll.mage",        { { SCROLL, P }, { P, P }, { P, P }, { P, P } }, 1, 0, 1, MAGE0, 0, 0, 0 },
+    { "bystander.ahead",    { { IT_SPEAR, P }, { P, P }, { P, P }, { P, P } }, 2, 0, 1, BYSTAND, 0, 0, 0 },
     { "two.handed",         { { TWOH, -1 }, { P, P }, { P, P }, { P, P } }, 1, 0, 1, 0, 0x01, 0, 1 },
     { "spell.reach",        { { IT_SPELLC, P }, { P, P }, { P, P }, { P, P } }, 1, 0, 1, 0, 0x01, 0x01, -1 },
     { "spell.far",          { { IT_SPELLC, P }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, 0, 0, 0, 0 },
@@ -331,6 +339,8 @@ int fk_pa_case(int k)
     if (c->flags & DEAD0) g_party_v[0].status = MEMBER_DEAD;
     if (c->flags & DEAD1) g_party_v[1].status = MEMBER_DEAD;
     if (c->flags & PARA1) g_party_v[1].status = MEMBER_PARALYSED;
+    if (c->flags & GONE01) g_party_v[0].status = g_party_v[1].status = MEMBER_GONE;
+    if (c->flags & MAGE0) g_party_v[0].cls[0] = CLASS_MAGE;
     if (c->flags & COOL) g_party_v[0].hand_cooldown[0] = g_game_clock + 200;
     ct = g_item_types[it_quiver].sub;
     if (c->flags & (QUIVER | QEMPTY)) {
@@ -346,6 +356,7 @@ int fk_pa_case(int k)
         mon->col = (((g_party_x >> 16) + dc) << 16) | 0x8000; mon->row = (((g_party_y >> 16) + dr) << 16) | 0x8000;
         mon->cell = (unsigned short)((mon->row >> 16) * g_level_header.width + (mon->col >> 16));
         mon->absent = 0; mon->ambient = 0; mon->ai = 1; mon->hp = (short)c->hp; mon->timer = 0; mon->state = 0;
+        if (c->flags & BYSTAND) mon->type = 0x22;
     }
     world_render_unstepped(); gfx_page_show(g_draw_page); g_draw_page ^= 1;   /* the view on screen: the case's */
     for (m = 0; m < 4; m++) hp_party += g_party_v[m].hp_max - g_party_v[m].hp;   /* wounds (a level gained raises both) */
