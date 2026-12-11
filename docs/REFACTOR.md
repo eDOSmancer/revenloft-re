@@ -5406,6 +5406,126 @@ hazard of 5.8's table that fires the handler between the two halves of the main-
 the switched build: the multi-step objects left must be the ring, the cursor / video record and the saved vectors.
 No test makes a real interrupt land at a chosen instruction; that part stays a review, recorded in the status.
 
+**Status: 6.D (branch `refactor-6d` from 14fb4bb6; 2026-12-11): interrupt-level events through one ring, switch
+`FIX_B1123`** (register B1123, `certain`: the multi-step state of 5.8's hazard table, shared unmasked; docs/fixes.md
+"B1123").  Off by default: every default build is the one before (gate b4 CODE1 397 / CODE2 722 equivalent, 0
+different, splits VERIFIED; `sdl-facts` current without regenerating); the ring and every new function exist only with
+the switch on (src/engine/input/queue.c, hostreg.c, engclock.c, keyread.c, mouse.c, interact.c ui_click_flush, the fake
+backend's clock src/platform/fake/irq_c2.c: each `#else` the original text).  No assembler changes (the callback stub
+is the same in both).
+- *What the handlers do with the switch on.*  The DOS shells are unchanged (port 60h / 61h, EOI, chaining, the stub's
+  stack switch and video-state save); the host table's entries they call are the ring's recorders
+  (sys_register_hooks): the timer records a tick (input_rec_tick), the keyboard the byte (input_rec_key), CODE.2's
+  callback (mouse_on_driver) records the button part - mask, buttons, row / column, the SWIFT axis words - and draws
+  the cursor.  Each record runs with interrupts off (pf_irq_save / restore).  What the callback still touches (the
+  cursor part, mouse_follow; CODE.1's callback unchanged): the cursor drawn at the new position with the clip
+  rectangle saved and restored around it (g_cb_saved_clip_*, the video module's last-clip record, gfx_get_clip /
+  gfx_set_clip, the save-under buffers, cursor_hide / cursor_show), cursor_show's reads of the pointer (pnt->mouse,
+  mouse_get_clamped: the clamp to a held movement panel / view zone with pf_mouse_set_pos, and on another screen the
+  end of the held click through the game's hook), the cursor shape (view_target_at_cursor reads the draw list), the
+  callback's button word and position g_mouse_cb_row / _col / _buttons and the game-menu request at row 0, all inside
+  the stub's save / restore of the 0x55 state bytes.
+- *The drain* (input_drain, the host table's sync): copies the pending entries and moves the tail with interrupts off
+  (the main side's only ring update; on DOS pushfd / cli / popfd through pf_irq_save), applies them in order with the
+  appliers sys_register_hooks hands input_set_appliers - clock_on_tick (raw count; CODE.2's tick hook: deferred click,
+  game clock), kbd_on_key (shift bits, held list, current key, the 3.2b requests: quit, Esc, pause, movement intent,
+  Space latch), CODE.2's mouse_on_click (end of a held click, deferred right click and double click, click ring,
+  SWIFT axes) - repeats until empty, then the 3.2b requests.  Not re-entered (input_draining); events recorded meanwhile
+  are taken by the same call.  The host and SDL builds use the same drain: their platforms deliver the same three
+  entries at their entry points.
+- *Drain points*, so that no wait loop waits for ever: (1) the key readers before they read (pf_key_is_down,
+  pf_shift_state, pf_key_clear_held, pf_key_restore_last; pf_key_pending and pf_key_peek after their poll) and after
+  (3.2b); (2) pf_key_wait's loop `while no key: poll, drain` (a key already current is taken first: a key that came after
+  the main side saw it stays for the next read); (3) sys_poll_quit (both programs; the poll of clock_wait_ticks, of
+  mouse_poll_buttons, of the click dispatch and of every reader); (4) clock_ticks / clock_ticks_set: every loop on the
+  raw tick drains - the five `while (deadline > clock_ticks())` waits of frontend.c, clock_wait_ticks, the cine player,
+  the res layer's use stamps (res host ticks = clock_ticks); a read that delivers a tick (SDL lock step) has it applied
+  before the value is returned; inside the drain the clock is read as it stands; (5) ui_click_flush (the recorded
+  clicks queued, then discarded); (6) the main loop's and game_pause's own drains (3.2b).  The wait loops listed:
+  pf_key_wait (both; also every msgbox / chargen / rest / pause wait through eng_next_event), clock_wait_ticks (both),
+  frontend.c's five tick waits, game_pause's two peek loops, ui_click_dispatch's loop, sys_poll_quit's prompt (its
+  msgbox waits through pf_key_wait).  Not draining, by design: the loops on the mouse driver's status
+  (src/engine/core/wait.c, clock_wait_ticks's release wait: they read the driver, not the ring).  Read as of the last
+  drain (no wait depends on them): the game clock (clock_game_ticks; at most one main-loop iteration), the drawing
+  seeds of sky.c / sprites.c (pf_ticks directly: lane 6.C's sites), and the held-click clamp of cursor_show in the
+  callback (a recorded release ends it at the next drain).  A first draft also drained in mouse_get_clamped:
+  the switched isr_shared analysis showed the callback reaching input_drain through cursor_show -> mouse_get_clamped
+  (the whole drain in interrupt context): removed.
+- *Ring and overflow* (fx_1123q): 64 entries of 18 bytes (g_input_ring, about 1.2 KB; 63 pending at most).  An entry is
+  one event and the ticks after it: a tick adds to the newest entry not taken (an entry of its own only in an empty
+  ring), so ticks keep their order with the events and need no slot while anything is pending; a move alone with no
+  button down (it only ends a held click) is merged into such a newest entry; a move with a button down is not
+  recorded (it does nothing in the button part).  Full: a key or mouse event is dropped and counted (dropped); ticks are
+  lost only past 65535 on one entry.  A dropped release leaves its key held until the next press / release or a clear.
+- *isr_shared for the switched build* (`tools/refactor/isrshared.py --fix=B1123` -> docs/refactor/isr_shared-B1123.csv;
+  the tool extended, nothing taken out: (a) the sources are read as the configuration compiles them - a conditional
+  on a switch keeps its branch; before, both branches of 6.A's conditionals were read, which cut functions of interact.c
+  into wrong pieces: the click ring had fallen out of the default list and main-side counts were low; (b) the data of
+  the phase-3 files without an original name is listed under its own name - static data of a file (q_flags, q_move,
+  the host table, the tick hook pointer) and new objects (g_input_ring, g_pointer_game_ops); a public one also where an
+  original function names it; (c) the appliers handed to input_set_appliers count as calls of input_drain; (d)
+  `--path=NAME` prints a call path from each handler to NAME).  Default build, regenerated with the same tool
+  (docs/refactor/isr_shared.csv; it was stale since phase 4): CODE1 21, CODE2 47 objects.  Switched build: CODE1 15,
+  CODE2 25 objects; no handler reaches input_drain, clock_ticks, kbd_on_key, clock_on_tick, mouse_on_click, the held-key
+  functions or the click push (`--path` prints nothing for them).  Timer and keyboard (both programs): only the ring,
+  the host table and (timer) the saved old vector.  Multi-step objects left: g_input_ring; the saved vectors
+  (g_irq_old_timer); the cursor / video / clip records (CODE.1 g_cursor, g_cursor_save, g_clip_rec_stack, g_vga_state,
+  g_vmode; CODE.2 g_cursor_save_under, g_clip_rec_stack, g_vga_state) and the stub's own data block (busy flag, saved
+  VGA bytes, private stack, saved SS:ESP - local labels the map lumps with the public symbol ahead of them: CODE.1
+  g_start_equipment's span, CODE.2 a373e7's block at g_compass_last_angle_page1; the main-side users named there use
+  the other object of the span); explained, not fixed: the host table (struct pf_host_ops, written by pf_set_host_ops in
+  sys_register_hooks, the first statement of both programs, before any vector or the callback is installed; read-only
+  afterwards), g_pointer_game_ops (12 bytes, set once by pointer_register in game_init before mouse_init_cursor
+  installs the callback), g_view_draw_list (17600 bytes, read by the callback for the cursor shape through
+  view_target_at_cursor while the main side may rebuild it - a cursor shape of a half-built list, cosmetic, as in the
+  original).
+- *Review, object by object (what no test shows: an interrupt at a chosen instruction).*  g_input_ring: the handlers
+  write an entry and then head (or add to the newest entry's tick count) inside pf_irq_save / restore; the main side
+  copies the entries and writes tail in one section with interrupts off; input_pending reads head and tail without the
+  section - two loads, a hint only (clock_ticks drains again when it says pending; a stale answer applies the tick at
+  the next drain); draining / the hold are main-only.  The host table: see above (written before install).  Saved
+  vectors: written by pf_irq_install before _dos_setvect points at the handler, read by the shell, restored by
+  pf_irq_uninstall after the vector is set back - unchanged from the original.  The cursor / video / clip records:
+  written by the callback's cursor drawing inside the stub's save / restore of the 0x55 state bytes, as in the original
+  (the mechanism); the main side's cursor calls run with the cursor busy flag as before.  Single-step objects left
+  (CODE.2 mouse): g_mouse_cb_row / _col / _buttons, g_cursor_busy, g_view_zone_active / g_move_panel_active (the
+  callback's cursor_show clears them on another screen; the drain's mouse_on_click on a release - both store 0),
+  g_cursor_shapes_enabled, g_menu_request, g_draw_page, g_mouse_pointer_mode, g_ui_screen, g_clip_rec_depth,
+  g_view_draw_count, g_mouse_state, and g_cine_buf / g_cine_pos (an attribution of the stub by address, read only);
+  CODE.1: g_cursor_drawn_x / _y / _buttons, g_cursor_draw_depth, g_clip_rec_depth, g_mouse_state: one store or one
+  read each, no group read across them by the other side but mouse_get_clamped's clamp of g_mouse_cb_row / _col (the
+  callback and the main side both run it through cursor_show; as in the original).  Gone from the list with the switch
+  (now main-side only): the current key, the held list and count, the last move key, the shift bits, the Space latch
+  and the requests of 3.2b, the click ring, the double-click group, the game clock, the raw tick count, the tick hook
+  pointer, q_flags / q_move.
+- *Tests, per configuration* (the switch alone, FIX=B1123; FIX=all in the gates).  DOS (`make test FIX=B1123`, game
+  data set): every test of the manifest ok but hooks3 (both programs), FIX-DIFF as listed; the new fx_1123q (both), fx_1123k (both), fx_1123m
+  (CODE.2) ok against hand-written expectations; isrhk (both) and isrhm (CODE.2) FIX-DIFF as listed (today's loss
+  pinned in tests/expected, the fixed values in tests/expected-fix).  The existing handler tests run the switched path
+  (the recorders registered and the appliers set as sys_register_hooks does with the switch, reads after a drain) and
+  pass unchanged: irq, irqint (software-fired through the vector and with int 8 / int 9), mcb (the callback thunk;
+  the stub is the same), kbdev, kbdev2, swift2, mhand2, onkey, onmse1 / onmse2, clock1, kbd2, queue, mou3; `make
+  test-slow FIX=B1123` (alone, J=1): irqhw (hardware-fired timer: 91-ish ticks / 5 s, hook calls = ticks, BIOS ticks =
+  handler ticks, PIT reloads), irqauto (AUTOTYPE keys through the real IRQ1) and keych, both programs: 6 ok.  The
+  integration suite (fake backend) unchanged: its virtual clock still runs the tick hook at a clock read
+  (input_drain_hold keeps a read inside it from draining), its clicks go through the callback and the ring.  Host
+  (`make test HOST=1 FIX=B1123`, gcc -m32): every test as without the switch (SKIP-HOST lines unchanged), fx_1123* ok,
+  isrhk / isrhm / hooks3 FIX-DIFF; this needed tools/port/hosttest.py to take the names of the switched objects from the
+  DOS FIX build (build/modular-fix: its imports and map; the default objects do not import the ring's functions) -
+  before, 38 tests failed to link.  SDL direct (`make sdl-test BACKEND=direct FIX=B1123`): unit ok, e2e 12 of 12 with
+  every DOS-run comparison; this needed the glue's tick read to apply the tick it delivers (before, menu1 / xqsave1 /
+  slsave1 drew another sky: the drawing seeds of sky.c / sprites.c read pf_ticks directly, one tick behind) and the
+  glue compiled with the build's include directory (tools/port/sdlprog.py: -I for include/fixes.h).
+- *Not done / open for the owner:* (1) whether a release turns FIX_B1123 on (it changes timing only where the original
+  raced; on DOS hardware what remains is the review above); (2) the ring's size and overflow policy (drop the newest
+  key / mouse event; 64 entries) - an alternative is to keep releases at the cost of presses; (3) the game clock and
+  the drawing seeds read as of the last drain rather than at their read; (4) a recorded release ends the held-click
+  clamp of cursor_show at the next drain, not in the callback (at most one frame of the pointer kept in the panel);
+  (5) tests/expected/code2/hooks3.txt and the default isr_shared.csv: the latter was stale since phase 4 and is
+  regenerated here with the extended tool.
+- *No test makes a real interrupt land at a chosen instruction*: the hazard tests fire the handler at calls between
+  the two halves; what lies between two instructions is the review and the switched analysis above.
+
 **6.E - the world step separated from drawing (sections 3.3, 3.4).** In stages, each with its own switch:
 (E1, lossless preparation, no switch) `world_step` and `view_render_frame` callable separately with the order of today
 kept by the caller; the state the renderer writes (cell bits 6 and 10, wall animation members) and the renderer output
