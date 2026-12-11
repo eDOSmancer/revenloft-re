@@ -97,8 +97,9 @@ The released program (the GitHub release archive) is built with the fixes of the
 release set"; its `README.txt` lists them, `FIX.TXT` in the archive names them): `make SDL=1 BITS=64 STANDALONE=1
 FIX=release`.  The faithful program - every switch off, the game as the DOS original plays it - is the default build:
 `make SDL=1 BITS=64 STANDALONE=1` (release v0.1.1 is that build).  In the released program the 3D view is drawn at the
-display's rate with the camera interpolated between the world steps; `RAVENLOFT_PRESENT=0` in the environment turns that
-off (one picture per world step, as the original).
+display's rate with the camera interpolated between the world steps; `RAVENLOFT_PRESENT=0` in the environment, the
+option `--present 0` or the line `present 0` in `RAVENLOFT.INI` turns that off (one picture per world step, as the
+original; the environment wins over the option).
 
 ## What it does
 
@@ -114,6 +115,42 @@ off (one picture per world step, as the original).
 - Music (XMIDI on an emulated OPL chip, ymfm) and the digital effects (VOC) are played by the program's own audio
   engine in place of the AIL drivers (the game's sound interface include/pf_audio.h; `RAVENLOFT_AIL_TRACE=1` prints
   each of its calls on stderr).
+
+## Controls
+
+Keyboard and mouse work as in the DOS game (the keypad walks and turns, the mouse clicks the movement panel, the hand
+buttons and the view, Space switches mouse look).
+
+**Game pad (first slice; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
+docs/fixes.md "B1131").**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the first one
+connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes over.
+Keyboard and mouse keep working alongside.  The other buttons have no meaning yet (planned: Y "use", the D-pad
+per-member hand panels, the shoulders and triggers cycling hand items there).  No cursor: the pad controls the party in the 3D view only - menus, the
+inventory, spells, picking up and dialogues still need the mouse (later slices).
+
+| pad | does |
+|---|---|
+| left stick up / down | walk ahead / back, speed proportional to the deflection |
+| left stick left / right | sidestep (the stick gives one axis at a time: the one deflected more; the other takes over only when it leads clearly) |
+| right stick left / right | turn, rate proportional to the deflection (10 degrees a step at full deflection) |
+| X, the left face button (Attack) | every member whose hand is ready attacks: a melee weapon or bare hands swing only when a monster is in reach, a bow, a sling, a thrown weapon (spear, knife, javelin, the returning axe and dagger, loose stones and arrows, oil) fires / is thrown only when a hostile monster is visible straight ahead; potions, wands, scrolls, documents and other items are never used.  Held, it attacks again as each hand becomes ready |
+
+With step movement on (the game's option), a stick moves one cell or turns 90 degrees each time it is pushed out of the
+centre; hold it and nothing more happens until it is back in the centre.
+
+Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-deadzone 6000`):
+
+| option | default | |
+|---|---|---|
+| `--pad-deadzone N` | 8000 | the dead zone of the sticks and triggers in raw units (0 .. 32000 of 32767) |
+| `--pad-forward N` | 120 | the walking speed at full deflection (the mouse look's units; 120 is about the game's top speed); negative inverts |
+| `--pad-turn N` | 160 | the turn rate at full deflection (160: 10 degrees a step); negative inverts |
+| `--pad-strafe N` | 160 | the sidestep speed at full deflection (the keypad's limit); negative inverts |
+| `--pad-attack B` | x | the Attack button: a b x y back guide start ls rs lb rb up down left right lt rt (the face buttons by the Xbox names: a bottom, b right, x left, y top) |
+
+The speeds are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks slower, as with
+the keypad.  Nobody has played with a real pad yet: the controls are tested with SDL's virtual pad and in the game's
+own code (docs/REFACTOR.md 6.7 "Status: 6.H").
 
 ## Without a display
 

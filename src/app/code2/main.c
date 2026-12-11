@@ -239,12 +239,20 @@ extern void world_clock_end(void);
 #if FIX_B1125
 extern void world_step_frame(void);
 #endif
+#if FIX_B1131 && !defined(__WATCOMC__)
+#include "pf_pad.h"                     /* FIX_B1131: the game pad (the app reads the platform; the game gets numbers) */
+extern int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe), party_attack_all(void);
+#endif
 void game_main_loop(void)
 {
     struct eng_event ev;
     int i;
 #if FIX_B1124
     int draw;
+#endif
+#if FIX_B1131 && !defined(__WATCOMC__)
+    struct pf_pad pad;
+    int pad_attack = 0;
 #endif
 
     input_drain();
@@ -264,6 +272,15 @@ void game_main_loop(void)
         g_move_turn = 0;
         g_move_strafe = 0;
         mouse_poll_move_input();
+#if FIX_B1131 && !defined(__WATCOMC__)
+        /* FIX_B1131 (docs/fixes.md): the pad, once per world step where the mouse look is read - the sticks merged into
+           the movement of this step, the Attack button kept for the click dispatch below; without a pad nothing */
+        pad_attack = 0;
+        if (pf_pad_read && pf_pad_read(&pad)) {
+            pad_move_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY], pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe);
+            pad_attack = (pad.buttons & pad.attack) != 0;
+        } else pad_move_input(0, 0, 0, 0, 0, 0);    /* no pad (unplugged): the sticks' memory back to the centre */
+#endif
         eng_next_event(&ev, ENG_EVENT_PEEK);
         switch ((unsigned short)ev.code) {
         case 0x53:
@@ -398,6 +415,9 @@ void game_main_loop(void)
         if (g_pending_story_event) story_event_dispatch();
         if (g_menu_request) game_menu();
         ui_click_dispatch();
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (pad_attack) party_attack_all();     /* FIX_B1131: held, it repeats as the hands become ready */
+#endif
         hud_msg_draw();
         hud_msg_expire();
         clock_advance_time();

@@ -58,7 +58,11 @@ NEEDS = {'B1130': ('B1122', 'B1124')}
 # that ends the run when called, a zeroed data object of the size given here (a zero is "off": no camera, no presenter)
 NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_present_end', 'world_pose_before',
                                   'world_present_step', 'world_present_frame', 'world_present_pose', 'world_pose_is_motion'),
-                         'data': {'g_view_camera': 4, 'g_clock_held': 4, 'g_view_pose_cuts': 4, 'pf_video_present_next': 4, 'g_view_presenter': 4}}}
+                         'data': {'g_view_camera': 4, 'g_clock_held': 4, 'g_view_pose_cuts': 4, 'pf_video_present_next': 4, 'g_view_presenter': 4}},
+               # lane 6.H: the game pad (FIX_B1131); pf_pad_read zeroed is "no pad"
+               'B1131': {'code': ('pad_move_map', 'pad_move_input', 'party_attack_all', 'party_attack_hand_kind', 'party_attack_reaches',
+                                  'party_target_ahead', 'party_attack_has_ammo'),
+                         'data': {'g_pad_move_state': 12, 'pf_pad_read': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""

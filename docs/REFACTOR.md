@@ -5800,6 +5800,88 @@ FIX_B1124 (include/fixes.h `#error`, tools/fixes.py NEEDS refuses the set).
   step; the rules (target selection, cursor shape, sprite and wall clicks) see the step's view, up to one step's camera
   motion away from the picture; everything that changes the pose between two steps is a jump.
 
+**Status: 6.H (branch `refactor-6h` from refactor-6g 739cb315, merged with refactor cdfc524e and enhancements 5dd321a0;
+2026-12-11): the game pad, first slice (docs/gamepad.md sections 2 - 4, slice 1) - switch `FIX_B1131`**
+(register B1131, `certain`, an enhancement registered as a switch like B1130; docs/fixes.md "B1131", docs/RUNNING.md
+"Controls").  The owner's design: the party controlled from an XInput-style pad without a cursor; this slice: the left
+stick walks / sidesteps, the right stick turns (both proportional), one Attack button (X, the west face button - the
+owner's choice of 2026-12-11, first planned as the right trigger; held, it repeats as hands become ready) makes the
+whole party attack.  No other button has a meaning yet (planned: Y use, the D-pad hand panels, the shoulders / triggers
+cycling items).  Not in the release set (docs/fixes.md "The release set").  Default builds unchanged: every game site is
+`#if FIX_B1131 && !defined(__WATCOMC__)`, the platform's under `#if FIX_B1131`; it does not need FIX_B1124 or FIX_B1122.
+- *Layers.*  Platform: include/pf_pad.h (struct pf_pad - presence, six axes -1024 .. 1024 after the dead zone, the buttons
+  as bits with room for all of a pad's, the user's settings; the reader `pf_pad_read`, 0 where there is no pad; the pure
+  `pf_pad_shape` / `pf_pad_from_raw`); src/platform/sdl/sdl.c (SDL_INIT_GAMEPAD, the first connected pad, hot-plug, the
+  raw state posted every pass of the SDL loop; in lock step only a virtual pad), events.c (the state for the program,
+  under a lock), native.c (the reader), machine.c and the natively compiled DOS backend (irq.c: no pad); src/app/sdl/main.c
+  (--pad-deadzone / -forward / -turn / -strafe / -attack, also in RAVENLOFT.INI; and, with FIX_B1130, --present N /
+  "present N": RAVENLOFT_PRESENT unless the environment sets it - the e2e scenario present1).  App: the main loop (src/app/code2/main.c)
+  reads the pad once per world step right after the mouse look and hands numbers to the game - the game includes no
+  platform header.  Game: src/game/ui/movepanel.c pad_move_map (pure) / pad_move_input; src/game/items/use.c
+  party_attack_all with its pure tests party_attack_hand_kind, party_attack_reaches, party_target_ahead,
+  party_attack_has_ammo.
+- *Movement* (docs/fixes.md): forward = ly * 120, turn = rx * 160, strafe = lx * 160 (per 1024) in the mouse look's
+  units, merged with the real mouse look, replacing the keypad's velocities only while a stick is out of its dead zone;
+  the left stick's dominant axis with hysteresis (a sidestep replaces the forward speed: the original rule, kept); in step
+  movement a stick acts at its edge.
+- *Attack*: per member who can act, per hand without cooldown that member_hand_usable allows, by what item_use_hand would
+  do with it: melee only with a monster in reach (combat_pick_target and the rear rank's rule of party_attack_resolve - no
+  swing at air); ranged (every throwable item: the owner's decision during the lane - loose stones, arrows and oil too;
+  the bow with an arrow; both slings with a stone; a stone beside a sling is the sling's) only with a hostile visible ahead
+  (the line of a thrown item from the party along its facing enters the hit box of a present hostile monster of the draw
+  list on screen before a solid wall or a door); everything else never.  Through hud_click_hand: the original rules,
+  cooldowns, sounds, messages; a hand in cooldown is never clicked (B520 unreachable).
+- *Tests* (test first; all `native`: the DOS runner skips them, the host runner runs them; logs build/6h/).  fx1131p
+  (unit, hand-written expectations: pf_pad_shape / pf_pad_from_raw - dead zone, scaling, saturation, the trigger buttons;
+  pad_move_map - scales, the dominant axis and its hysteresis, saturation, step movement's edges; pad_move_input's
+  merge).  fx1131m (integration, game data: the real main loop from saved states at two places of level 0, ten steps
+  per path: the pad's sticks against the same values given as mouse look - the same pose at every step; a pad present
+  and idle against no pad support - the same world after the path, the clock put back with the state; step movement's
+  edges against one value per edge).  fx1131a (integration: 34 cases of party_attack_all - melee in / out of reach, fists,
+  the rear rank with a one- / two-handed weapon and with the front dead / gone, a hand in cooldown (the clock's stopped
+  depth unchanged: B520 not reached), bow with / without an arrow / beside, sling and stone both ways round, the second
+  sling ahead / beside, spear ahead / beside / behind a wall (in the draw list on screen, a solid wall between) / no monster, a loose stone, a loose arrow, oil at two cells and at one, potion / wand / document / the ending
+  item / a scroll in a fighter's and in a mage's hand, dead / paralysed members, dead with fists, two weapons, a two-
+  handed weapon, a spell item in / out of reach, two members, a monster ahead that is no hostile; and Attack held over
+  400 game ticks: a swing at once, the next only when the cooldown ended, none while it lasted).  SDL (`make sdl-test
+  BACKEND=direct FIX=...` with FIX_B1131): the scenario pad1 - lock step, SDL's virtual joystick attached by the script,
+  the left stick (the party walks ahead), the right stick (nine steps: 90 degrees right), the level's monster put one
+  cell ahead and X held: both front members' hands get their cooldowns, the monster loses hit points.  Results:
+  FIX=B1131 and FIX=all, host: fx1131p, fx1131m, fx1131a ok (runs=2 identical); SDL direct FIX=B1131, FIX=all (32 and 64
+  bits): pad1 ok; 64-bit standalone and HARDEN=1 with FIX=all built.
+- *Mutants* (hand mutants of the implementation, each run against the three tests; build/6h/mutants*.log): killed - the
+  reach test always true (fx1131a), the rear rank's rule dropped (after the cases rear.front.gone / rear.fists.dead were
+  added), member_hand_usable dropped (after two.weapons), the line ahead ignored, the sling's stone thrown by hand (after
+  sling.stone.first), the bow without its arrow test, the status test dropped (after dead.fists), the cooldown test and
+  member_hand_usable both dropped (B520: the clock left pushed), spell items never, the cooldown test inverted (held
+  repeat), oil / loose ammunition never (the rule before the owner's decision), a scroll as melee (after scroll.mage), an
+  empty hand never, a non-hostile accepted (after bystander.ahead); the turn's sign, the hysteresis dropped, step
+  movement's edge ignored, the forward clamp dropped, the forward scale doubled (fx1131p, and fx1131m where the path
+  shows it), the main loop not handing the sticks over (fx1131m), a wall cell not ending the line ahead (after
+  thrown.behind.wall): 22 of 22 killed.  The DOS mutation tool (make mutate-branches) does not apply: the code exists in
+  native builds only.
+- *Found* (not changed): the game's ARROW (0x39) has no damage dice, so a plain arrow - from the bow or thrown - hurts
+  nobody (missile_hit_monsters); oil of fiery burning: its fire (missile 8) stays 20 .. 29 world steps where the flask
+  stopped and burns whoever is within 0x8fa0 (about 0.56 cell) on both axes at each animation cycle - at the throw the
+  flask is at least 0.75 cell ahead (its first step), so the Attack itself cannot burn the party (no wounds in the cases
+  at one and two cells), but walking into the flames afterwards can, as with a flask thrown by mouse in the original.
+- *Open for the owner:* (1) the sidestep that replaces the forward speed (a diagonal is one axis); (2) no repeat in step
+  movement while a stick is held; (3) the line ahead ignores a thrown weapon's range and ends at any door cell, open or
+  not; (4) whether a later release turns FIX_B1131 on (it is not in the release set); (5) the dead zone default 8000 and the
+  speeds - nobody has held a real pad: every check is SDL's virtual pad or the game's own code, so the feel (dead zone,
+  speeds, the 9.1 Hz step rate of the stick) is unverified.
+- *Gates* (the merged tree: enhancements 5dd321a0 with the release set, lane 6.I's lean gate 3c17e3ee; `make gates J=4`,
+  the lean set, after `make fix-goldens FIX=release` and `FIX=all`; log build/6h/gates-final2.log): every row PASS, wall
+  time 44 minutes - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; test HOST 224 ok, 27 SKIP-HOST; test HOST FIX
+  219 ok, 41 FIX-DIFF, 2 FIX-FAIL (mem1, listed), 24 SKIP-HOST, fx1131p / m / a ok; sdl-test direct 64 FIX (all switches,
+  the 64-bit program) unit, contract and e2e with pad1 and present1; sdl-test direct 64 FIX release with present1;
+  the sanitizer rows, the standalone / hardened builds and their ci-tests, both release rows.  `mutrec.py stale` 0 of
+  403.  The lean gate found two things, fixed here: the SDL contract test compiled events.c without the build's switches
+  (native.c's reader needs pfn_pad_get) and the runner's test init measures one more data stub natively with FIX_B1131
+  (tests/fix-expect.txt host:DIFF).  The full matrix (FULL=1, the DOS runs) was not run on the merged tree; on the tree
+  before the merges its DOS rows passed (b4, the five DOS suites 251 ok, test-slow 6 ok).
+
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |

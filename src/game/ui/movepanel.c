@@ -113,3 +113,76 @@ void mouse_poll_move_input(void)
     g_move_forward = 0;
     g_move_strafe = 0;
 }
+
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (docs/fixes.md "B1131"; lane 6.H): the game pad's sticks as movement input.  The values are those of the
+   platform's include/pf_pad.h - a full deflection PAD_ONE, 0 inside the dead zone, x to the right, y down - but the game
+   includes no platform header: the main loop (src/app/code2/main.c) reads the pad and hands the numbers over. */
+#define PAD_ONE     1024                /* include/pf_pad.h PF_PAD_ONE */
+#define PAD_HYST    (PAD_ONE / 8)       /* the left stick's other axis must lead by this much to take over */
+static int pad_clamp(int v) { return v > PAD_ONE ? PAD_ONE : v < -PAD_ONE ? -PAD_ONE : v; }
+
+/* The stick mapping (pure).  The left stick walks (y: forward / back) or sidesteps (x) - one of the two, because a
+   sidestep replaces the forward speed in party_motion_update (the original rule): the dominant axis, chosen when the
+   stick leaves its centre (the larger deflection; forward on a tie) and given to the other axis only when that one
+   leads by PAD_HYST (hysteresis: a stick held near the diagonal does not flicker between the two); the right stick's x
+   turns.  Outside step movement the speeds are proportional: forward = ly * fwd / PAD_ONE (negative: ahead, the
+   game's sign), strafe = lx * strafe / PAD_ONE, turn = rx * turn / PAD_ONE (positive: to the right, as the keypad's 9 and
+   the movement panel's right arrow); the values saturate at PAD_ONE.  In step movement any non-zero value is a whole
+   cell or 90 degrees, so a stick acts once when it leaves its centre (the edge) and again only after it came back: the
+   value given is then the full speed with the stick's sign.  st: three ints the caller keeps (0 at the start): the
+   left stick's axis (0 none, 1 forward, 2 strafe), the left and the right stick held (the edge's memory).
+   out[0] forward, out[1] turn, out[2] strafe (the main loop's mouse-look units, before its scaling).  Returns 1 when a
+   stick is out of its centre (even where step movement gives no value), else 0. */
+int pad_move_map(int *st, int lx, int ly, int rx, int step, int fwd, int turn, int strafe, int *out)
+{
+    int ax, ay, on = 0;
+    lx = pad_clamp(lx); ly = pad_clamp(ly); rx = pad_clamp(rx);
+    ax = lx < 0 ? -lx : lx; ay = ly < 0 ? -ly : ly;
+    out[0] = out[1] = out[2] = 0;
+    if (!lx && !ly) { st[0] = 0; st[1] = 0; }
+    else {
+        on = 1;
+        if (st[0] == 0) st[0] = ax > ay ? 2 : 1;
+        else if (st[0] == 1 && ax > ay + PAD_HYST) st[0] = 2;
+        else if (st[0] == 2 && ay > ax + PAD_HYST) st[0] = 1;
+        if (!step) {
+            if (st[0] == 1) out[0] = ly * fwd / PAD_ONE;
+            else out[2] = lx * strafe / PAD_ONE;
+        } else if (!st[1]) {
+            if (st[0] == 1) out[0] = ly < 0 ? -fwd : fwd;
+            else out[2] = lx < 0 ? -strafe : strafe;
+        }
+        st[1] = 1;
+    }
+    if (!rx) st[2] = 0;
+    else {
+        on = 1;
+        if (!step) out[1] = rx * turn / PAD_ONE;
+        else if (!st[2]) out[1] = rx < 0 ? -turn : turn;
+        st[2] = 1;
+    }
+    return on;
+}
+
+int g_pad_move_state[3];                /* pad_move_map's memory of the main loop's pad */
+/* The main loop's pad input of this step (after mouse_poll_move_input): the sticks' values merged into the movement
+   globals in the mouse look's units - the forward speed added to the mouse's and kept within its +-0xa0, the turn
+   added, the sidestep set (the mouse gives none).  A value the stick does not give leaves the global alone, so the
+   keypad's velocities take over (the main loop's `else` branch) whenever all three are 0 - while a stick is out of
+   its centre its values replace the keypad's for that step.  Returns pad_move_map's answer. */
+int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe)
+{
+    int out[3], on;
+    on = pad_move_map(g_pad_move_state, lx, ly, rx, g_opt_step_movement, fwd, turn, strafe, out);
+    if (out[0]) {
+        g_move_forward += out[0];
+        if (g_move_forward < -0xa0) g_move_forward = -0xa0;
+        if (g_move_forward > 0xa0) g_move_forward = 0xa0;
+    }
+    if (out[1]) g_move_turn += out[1];
+    if (out[2]) g_move_strafe = out[2];
+    return on;
+}
+#endif

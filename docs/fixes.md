@@ -20,7 +20,9 @@ with the camera interpolated between two world steps.  Its one definition is the
 names it (`make SDL=1 BITS=64 STANDALONE=1 FIX=release`, the gate rows `... FIX release`, .github/workflows).  The
 default `make` (no FIX) stays the faithful program, every switch off: build that one with `make SDL=1 BITS=64
 STANDALONE=1` (release v0.1.1 is that build).  The interpolation of FIX_B1130 is turned off at run time with
-`RAVENLOFT_PRESENT=0` in the environment (the frames are then drawn once per world step, as the original).
+`RAVENLOFT_PRESENT=0` in the environment, `--present 0` or `present 0` in RAVENLOFT.INI (lane 6.H; the environment wins;
+the frames are then drawn once per world step, as the original; tested by the e2e scenario present1 of make sdl-test
+whenever the set holds FIX_B1130).
 
 Gate rows (tools/refactor/gates.py; lane 6.I): the routine gate `make gates` (the lean set: gcc, 64 bits, the SDL direct
 backend, no DOS test run) builds and tests FIX=release and FIX=all as the 64-bit SDL direct program (build, `sdl-test`,
@@ -480,3 +482,81 @@ An enhancement, not a defect fix (lane 6.G, stage E4 option (b) of docs/REFACTOR
   lock step with three frames per step: exit codes, files and every screen as the fake and DOS runs (the last frame of an
   interval shows the step's pose), and the program reports the frames it showed.  No test of the manifest changes (with
   no presenter, every frame is the original's): tests/fix-expect.txt has no line for B1130.
+
+## B1131 the party controlled from a game pad - FIX_B1131
+
+An enhancement, not a defect fix (lane 6.H, the owner's design of 2026-12-11: the party moved and fighting from an
+XInput-style pad without a cursor; this is its first slice).  Registered as a switch for the reasons of B1130 (one header,
+`FIX=`, the test selection, `make fix-check`, the FIX=all gate rows); B1131 records the limit of the controls.
+- Original: the party walks with the keypad, the mouse (the movement panel, the view's border zones, mouse look) and
+  fights by clicking each member's hand button (or a monster with the active hand): there is no pad, and an attack of
+  the whole party takes up to eight clicks.  Evidence: the code - `certain`.
+- Where it is built: the native builds only - every game site is `#if FIX_B1131 && !defined(__WATCOMC__)`, the DOS text
+  in its `#else` / outside; the DOS objects of a set with FIX_B1131 are those of the set without it.  Only the SDL direct
+  program reads a pad; the DOS backend compiled natively (the host build, the SDL machine build) defines
+  include/pf_pad.h's reader to 0 (no pad), the fake backend of the integration tests has none (the host runner's stub:
+  0), the tests' own helper sets one.  It does not need FIX_B1124: the sticks give per-step values in the units of the
+  keypad and the mouse look, so the pad is as frame-bound as they are in the original and no more; with FIX_B1124 the
+  steps (and so the pad's speeds) are regular in wall time - recommended, not required.  Nor FIX_B1122.
+- The platform (include/pf_pad.h; src/platform/sdl/sdl.c, src/platform/native/events.c, native.c): the first connected
+  pad that SDL's gamepad API maps (any XInput / DirectInput / HID pad SDL knows), opened at the start or when it is
+  plugged in; unplugged, the next one takes over.  Its raw axes and buttons are posted at every pass of the SDL thread's
+  loop; the game reads them through `pf_pad_read` - the sticks and triggers shaped by the pure `pf_pad_shape` (0 inside
+  the dead zone, linear from its edge to 1024 at full deflection), the buttons as bits (PF_PAD_A .. PF_PAD_RIGHT, the
+  triggers as PF_PAD_LT / PF_PAD_RT from half way, room for every further button), and the user's settings.  In lock step
+  (the tests) only a virtual pad counts.  No SDL type above the platform; the platform knows no game rule.
+- Settings (the SDL program's options and RAVENLOFT.INI, docs/RUNNING.md "Controls"): pad-deadzone (8000 of 32767),
+  pad-forward (120), pad-turn (160), pad-strafe (160) - the speeds at full deflection in the mouse look's units, negative
+  turns an axis round -, pad-attack (x, the west face button: the owner's choice; a b x y back guide start ls rs lb rb up down left right lt rt).
+- Movement (src/app/code2/main.c game_main_loop; src/game/ui/movepanel.c pad_move_map, pad_move_input): once per world
+  step, right after mouse_poll_move_input, the sticks become the step's movement in the mouse look's units: forward =
+  ly * 120 / 1024 (the stick pushed up walks ahead), turn = rx * 160 / 1024 (10 degrees a step at full deflection;
+  right turns right, as the keypad's 9 and the movement panel's right arrow), strafe = lx * 160 / 1024 (the keypad's
+  limit; right as the keypad's 6).  The main loop scales them as the mouse look's (turn * 10 / 8, forward * 20 / 8,
+  strafe unscaled): full forward is 45000 of the distance cap 0xafff.  Merged: the forward speed added to the mouse
+  look's (within its +-0xa0), the turn added, the sidestep set (the mouse gives none); while a stick is out of its dead
+  zone its values replace the keypad's velocities for the step (the loop's mouse-look branch), otherwise the keypad
+  works as before.  The left stick gives one axis only: a sidestep replaces the forward speed in party_motion_update
+  (the original rule, kept), so the dominant axis is taken - the larger deflection when the stick leaves the centre
+  (forward on a tie), the other axis taking over only when it leads by 128 of 1024 (hysteresis).  Step movement
+  (interact_toggle_step_mode): any value is a whole cell or a quarter turn, so a stick acts at its edge only (the full
+  speed with its sign) and again after it came back to the centre.
+- Attack (src/game/items/use.c party_attack_all; called by the main loop after the click dispatch, once per step while
+  the button is held, so it repeats as hands become ready): for each member who is there and can act, each hand without
+  cooldown that member_hand_usable allows (the class lists, the rear rank, two weapons, the two-handed grip), by what
+  item_use_hand would do with it (party_attack_hand_kind, its own order of tests):
+  - melee (blunt, edged and thrown-class weapons, the spell items 0x7e .. 0x86, an empty hand) only when
+    party_attack_reaches: combat_pick_target finds the monster in reach that party_attack would pick, and the rear
+    rank's rule of party_attack_resolve (no sky, member 2 / 3, not two-handed: nobody reached) does not take it away -
+    no swing at air (it would cost the cooldown, break Invisibility, play the miss sound, use up a spell item);
+  - ranged - everything item_is_throwable accepts (spear, throwing knife, javelin, axe of hurling, dagger of throwing,
+    loose stones, loose arrows, oil of fiery burning: the owner's decision of 2026-12-11), the bow with an arrow in the
+    quiver, the slings with a stone - only when a hostile is visible ahead (party_target_ahead): a monster of the
+    draw list on screen (kind 0), present, hostile (mon_type_is_hostile: the types missiles hit), whose hit box (its
+    type's radius around its position, missile_hit_monsters' test) the line from the party along its facing enters,
+    walked as a thrown item flies (move_step_vector, 0.75 cell a step, at most 64 steps) before the line reaches the
+    map's edge, a solid wall cell (wall set, neither mark nor pass) or a door cell (the second sling, 0x5b, then aims
+    itself at a visible monster: the original's item_fire_sling).  A stone held beside a sling is the sling's ammunition: the sling
+    fires once, the stone is not thrown by hand as well.  Without an arrow / a stone nothing (no "no arrows" message);
+  - anything else never (potions, wands and the holy symbol - their pickers wait for the mouse -, scrolls, documents,
+    keys, the story items, the item that ends the game).
+  A hand chosen is clicked as its button is (hud_click_hand(member, hand, 1) -> item_use_hand): the rules, cooldowns,
+  sounds and messages are the original's.  The tests run just before each click, so a monster an earlier hand killed is
+  not swung at.  A hand in cooldown is never clicked (item_use_hand would leave the clock pushed: B520).  Nothing that
+  can attack: nothing happens.
+- Tests (tests/fixes.txt; all `native`): fx1131p (unit: pf_pad_shape and pf_pad_from_raw - dead zone, scaling,
+  saturation, the trigger buttons; pad_move_map - scaling, dominant axis and hysteresis, saturation, custom scales, step
+  movement's edges; pad_move_input's merge), fx1131m (integration, game data: the real main loop from saved states on
+  level 0 - the pad's sticks against the same values as mouse look, the same pose at every step; a pad present and idle
+  against no pad support, the same world; step movement's edges), fx1131a (integration: 34 cases of party_attack_all and
+  Attack held over 400 game ticks); the SDL scenario pad1 of `make sdl-test BACKEND=direct FIX=...` with FIX_B1131 (a
+  virtual pad attached through SDL: walk, turn, attack).  No test of the manifest changes its game behaviour (without a pad the game is the
+  original's); one test of the runner, init, differs natively (host:DIFF in tests/fix-expect.txt: movepanel.c's pad code
+  imports one more data object, whose stub lies between the two the test measures).
+- Found while testing (not changed): the game's ARROW (item 0x39) has no damage dice, so missile_hit_monsters hurts
+  nobody with a plain arrow - shot from the bow or thrown; the test checks that the arrow flies ahead instead.  Oil of fiery burning: its fire (missile 8) stays 20 .. 29 world steps where the flask stopped and burns whoever is
+  within 0x8fa0 (about 0.56 cell) on both axes; at the throw the flask is at least 0.75 cell ahead, so Attack cannot burn
+  the party (no wounds in the cases at one and two cells), walking into the flames afterwards can.
+- Open for the owner: the sidestep that replaces the forward speed (a diagonal of the left stick is one axis, not both);
+  the step movement's edge (no repeat while held); the "ahead" line ignoring a thrown weapon's range (a target beyond it
+  is thrown at and missed); a door cell ends the line even when the door is open.

@@ -1,0 +1,74 @@
+# fx1131p: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131): the dead zone and the scaling of
+# include/pf_pad.h, the stick mapping of src/game/ui/movepanel.c pad_move_map (dominant axis with hysteresis 128, the
+# step movement's edge) and the main loop's merge pad_move_input (tests/fixes/t_fxpad.c)
+fix.B1131 switch on                          1
+shape raw      0 dz  8000 ->     0
+shape raw   8000 dz  8000 ->     0
+shape raw  -8000 dz  8000 ->     0
+shape raw   8001 dz  8000 ->     1
+shape raw  -8001 dz  8000 ->    -1
+shape raw  20383 dz  8000 ->   511
+shape raw  32767 dz  8000 ->  1024
+shape raw -32767 dz  8000 -> -1024
+shape raw -32768 dz  8000 -> -1024
+shape raw  16384 dz     0 ->   512
+shape raw      1 dz     0 ->     1
+shape raw     -1 dz     0 ->    -1
+shape raw    100 dz    -5 ->     3
+shape raw  32767 dz 40000 ->  1024
+shape raw  32766 dz 40000 ->     0
+raw present 1 axes -1024 0 0 0 0 511 buttons 00001
+raw present 1 axes -1024 0 0 0 1024 511 buttons 10000
+raw present 1 axes -1024 0 0 0 0 512 buttons 20000
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map ahead              0 -1024     0 step 0: on 1 fwd -120 turn    0 strafe    0 axis 1
+map half.ahead         0  -512     0 step 0: on 1 fwd  -60 turn    0 strafe    0 axis 1
+map back               0  1024     0 step 0: on 1 fwd  120 turn    0 strafe    0 axis 1
+map turn.half          0     0   512 step 0: on 1 fwd    0 turn   80 strafe    0 axis 0
+map turn.left          0     0 -1024 step 0: on 1 fwd    0 turn -160 strafe    0 axis 0
+map both               0 -1024  1024 step 0: on 1 fwd -120 turn  160 strafe    0 axis 1
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map strafe.right    1024     0     0 step 0: on 1 fwd    0 turn    0 strafe  160 axis 2
+map strafe.left    -1024     0     0 step 0: on 1 fwd    0 turn    0 strafe -160 axis 2
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map diag.x           700  -600     0 step 0: on 1 fwd    0 turn    0 strafe  109 axis 2
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map fwd.first          0  -800     0 step 0: on 1 fwd  -93 turn    0 strafe    0 axis 1
+map hyst.keep        700  -600     0 step 0: on 1 fwd  -70 turn    0 strafe    0 axis 1
+map hyst.over        800  -600     0 step 0: on 1 fwd    0 turn    0 strafe  125 axis 2
+map hyst.keep2       650  -700     0 step 0: on 1 fwd    0 turn    0 strafe  101 axis 2
+map hyst.back        500  -700     0 step 0: on 1 fwd  -82 turn    0 strafe    0 axis 1
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map tie              600  -600     0 step 0: on 1 fwd  -70 turn    0 strafe    0 axis 1
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map saturate           0 -5000  9000 step 0: on 1 fwd -120 turn  160 strafe    0 axis 1
+map saturate.neg   -9000     0 -9000 step 0: on 1 fwd    0 turn -160 strafe -160 axis 2
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map scales 60 -160 0: on 1 fwd -60 turn -160 strafe 0
+map centre             0     0     0 step 0: on 0 fwd    0 turn    0 strafe    0 axis 0
+map step.edge          0  -300     0 step 1: on 1 fwd -120 turn    0 strafe    0 axis 1
+map step.held          0 -1024     0 step 1: on 1 fwd    0 turn    0 strafe    0 axis 1
+map step.held2         0   -50     0 step 1: on 1 fwd    0 turn    0 strafe    0 axis 1
+map step.centre        0     0     0 step 1: on 0 fwd    0 turn    0 strafe    0 axis 0
+map step.again         0   200     0 step 1: on 1 fwd  120 turn    0 strafe    0 axis 1
+map step.centre        0     0     0 step 1: on 0 fwd    0 turn    0 strafe    0 axis 0
+map step.turn          0     0    10 step 1: on 1 fwd    0 turn  160 strafe    0 axis 0
+map step.turnheld      0     0  1024 step 1: on 1 fwd    0 turn    0 strafe    0 axis 0
+map step.turnback      0     0     0 step 1: on 0 fwd    0 turn    0 strafe    0 axis 0
+map step.turnleft      0     0   -10 step 1: on 1 fwd    0 turn -160 strafe    0 axis 0
+map step.strafe     -900  -100     0 step 1: on 1 fwd    0 turn    0 strafe -160 axis 2
+map step.both.held  -900  -100   -10 step 1: on 1 fwd    0 turn -160 strafe    0 axis 2
+map step.centre        0     0     0 step 1: on 0 fwd    0 turn    0 strafe    0 axis 0
+map step.diag.hyst   100  -900     0 step 1: on 1 fwd -120 turn    0 strafe    0 axis 1
+map step.diag.over   900  -100     0 step 1: on 1 fwd    0 turn    0 strafe    0 axis 2
+map step.centre        0     0     0 step 1: on 0 fwd    0 turn    0 strafe    0 axis 0
+input idle         mouse  -30   12    0 stick     0     0     0: fwd  -30 turn   12 strafe    0
+input add          mouse -100   40    0 stick     0 -1024  1024: fwd -160 turn  200 strafe    0
+input clamp.back   mouse  100    0    0 stick     0  1024     0: fwd  160 turn    0 strafe    0
+input strafe       mouse  -50    0    0 stick  1024     0     0: fwd  -50 turn    0 strafe  160
+input turn.only    mouse    0    0    0 stick     0     0  -512: fwd    0 turn  -80 strafe    0
+input centre       mouse    0    0    0 stick     0     0     0: fwd    0 turn    0 strafe    0
+input step.edge    mouse    0    0    0 stick     0 -1024     0: fwd -120 turn    0 strafe    0
+input step.held    mouse    0    0    0 stick     0 -1024     0: fwd    0 turn    0 strafe    0
+input step.turn    mouse    0    0    0 stick     0 -1024   600: fwd    0 turn  160 strafe    0
+PASSED

@@ -38,6 +38,11 @@
      CODE.2 click   (lane 5.V) its button still down when the program waits for a key (the glue's wait point, before
                     the wait's key poll): up there (@T), as the fake mouse lets it go.
    The log (SDL.LOG in the current directory): every event as delivered with the clock, the screen lines.
+   Lane 6.H (FIX_B1131 only; tools/port/sdltest.py pad1), at the main loop's next iteration each:
+     pad attach | detach | axis K V | button K 0|1   the virtual game pad (sdl.c pfsdl_pad_command): attached, detached,
+                        its axis K (include/pf_pad.h's order) to V (-32768 .. 32767), its button K (SDL's order) down / up
+     peek LABEL ADDR N  N bytes at ADDR (hex; the test resolves the program's symbols) to the log, in hex
+     poke ADDR BYTES    the bytes (hex, no spaces) written at ADDR (a test's set-up of the game's state)
    Debugging (lane 5.G): RAVENLOFT_POINTS=1 counts the service points between events; RAVENLOFT_PEEK=ADDR:N logs N bytes at
    the address (hex; `nm build/sdl/ravenloft`) and their CRC at every main-loop iteration. */
 #include <SDL3/SDL.h>
@@ -46,12 +51,13 @@
 #include <string.h>
 #include <ctype.h>
 #include "machine.h"
+#include "fixes.h"
 
 extern void pfsdl_push_and_wait(SDL_Event *ev, int n);
 extern void pfsdl_view_cached(struct pfm_view *v);
 
-enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END };
-struct sev { int kind, a, b, t; char text[64]; };
+enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE };
+struct sev { int kind, a, b, t; char text[64]; unsigned long addr; };
 static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, held_shift, last_x = 320, last_y = 100, held_btn, held_btn2, held_r, held_c;
 static FILE *logf;
 static unsigned long frames, idle, idle_frame, runs, program_taken = (unsigned long)-1; static int auto_on, cmd_ok;               /* main-loop iterations of this run (the Space latch calls), as the fake's fk_frames */
@@ -82,6 +88,16 @@ int pfsdl_script_load(const char *path)
         else if (!strcmp(w, "frameto")) { e.kind = S_FRAMETO; sscanf(line, "%*s %d", &e.a); }
         else if (!strcmp(w, "quit")) e.kind = S_QUIT;
         else if (!strcmp(w, "screen")) { e.kind = S_SCREEN; sscanf(line, "%*s %63s", e.text); }
+#if FIX_B1131
+        else if (!strcmp(w, "pad")) {           /* lane 6.H: a = 0 attach, 1 axis, 2 button, 3 detach; b, t: index, value */
+            char op[16] = ""; int k = 0, v = 0; e.kind = S_PAD; sscanf(line, "%*s %15s %i %i", op, &k, &v);
+            e.a = !strcmp(op, "attach") ? 0 : !strcmp(op, "axis") ? 1 : !strcmp(op, "button") ? 2 : !strcmp(op, "detach") ? 3 : -1;
+            if (e.a < 0) { fprintf(stderr, "script: unknown pad command %s", line); fclose(f); return 0; }
+            e.b = k; e.t = v;
+        }
+        else if (!strcmp(w, "peek")) { e.kind = S_PEEK; sscanf(line, "%*s %63s %lx %i", e.text, &e.addr, &e.a); }
+        else if (!strcmp(w, "poke")) { e.kind = S_POKE; sscanf(line, "%*s %lx %63s", &e.addr, e.text); }
+#endif
         else if (!strcmp(w, "note")) { e.kind = S_NOTE; line[strcspn(line, "\r\n")] = 0; snprintf(e.text, sizeof e.text, "%.63s", line + 5); }
         else { fprintf(stderr, "script: unknown line %s", line); fclose(f); return 0; }
         ev = realloc(ev, sizeof *ev * (size_t)(nev + 1)); ev[nev++] = e;
@@ -220,6 +236,25 @@ static void point(int kind)
         case S_FRAMETO:                     /* the fake's `frames N`: no input before this run's iteration a */
             if (frames < (unsigned long)s->a) return;
             slog("%d frames to %lu", pos, frames); pos++; continue;
+#if FIX_B1131
+        case S_PAD:                         /* lane 6.H: at the main loop's iteration, before its pad read */
+            if (prog != 2 || kind != PT_FRAME) return;
+            { extern void pfsdl_pad_command(int what, int a, int b); pfsdl_pad_command(s->a, s->b, s->t); }
+            slog("%d pad %d %d %d (frame %lu)", pos, s->a, s->b, s->t, frames); pos++; continue;
+        case S_PEEK: {
+            char hx[3 * 64 + 1]; int i, n = s->a > 64 ? 64 : s->a;
+            if (prog != 2 || kind != PT_FRAME) return;
+            for (i = 0; i < n; i++) sprintf(hx + 3 * i, "%02x ", ((const unsigned char *)s->addr)[i]);
+            hx[3 * n] = 0;
+            slog("peek %s frame %lu: %s", s->text, frames, hx); pos++; continue;
+        }
+        case S_POKE: {
+            int i; unsigned v;
+            if (prog != 2 || kind != PT_FRAME) return;
+            for (i = 0; s->text[2 * i] && s->text[2 * i + 1] && sscanf(s->text + 2 * i, "%2x", &v) == 1; i++) ((unsigned char *)s->addr)[i] = (unsigned char)v;
+            slog("%d poke %lx %s (frame %lu)", pos, s->addr, s->text, frames); pos++; continue;
+        }
+#endif
         case S_SCREEN: {
             unsigned long c[4];
             if (!cmd_ok) return;

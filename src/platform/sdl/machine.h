@@ -46,6 +46,12 @@ void pfm_post_key(unsigned char byte);      /* one byte of the keyboard (IRQ 1) 
 void pfm_post_mouse(int x, int y, int buttons, int mickey_x, int mickey_y);
 #define PFM_MOUSE_MOVED 0x100               /* with the buttons: a motion of the mouse (a move event even in place) */
 void pfm_service(void);                     /* a service point on the game's thread */
+/* lane 6.H (register entry B1131; docs/fixes.md "B1131"): the game pad.  The front end posts the state of the first connected pad
+   (present 0: none; the raw axes -32768 .. 32767 in the order of include/pf_pad.h, its buttons as those bits) and the
+   user's settings (RAVENLOFT.INI); the direct backend keeps them for the program (native.c pf_pad_read), the machine
+   model has no pad (both ignored there).  Only in builds with the switch. */
+void pfm_pad_post(int present, const int axis[6], unsigned buttons);
+void pfm_pad_settings(int deadzone, int forward, int turn, int strafe, unsigned attack);
 
 /* interrupt delivery in real time (lane 5.G; docs/REFACTOR.md 6.6 "Status: 5.G"): by a POSIX signal to the game's
    thread (the hardware's asynchronous interrupt), or synchronously at the game's entry points into the machine (sti,

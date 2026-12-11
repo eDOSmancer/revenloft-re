@@ -26,6 +26,7 @@
 #include <time.h>
 #include "machine.h"
 #include "native.h"
+#include "fixes.h"
 
 /* ------------------------------------------------------------------ time mode, the program's thread */
 static int mode = PFM_REALTIME;
@@ -75,6 +76,33 @@ static void post(const struct ev *e0)
 void pfm_post_timer(void) { struct ev e = { EV_TIMER, 0, 0, 0, 0, 0, 0 }; post(&e); }
 void pfm_post_key(unsigned char byte) { struct ev e = { EV_KEY, byte, 0, 0, 0, 0, 0 }; post(&e); }
 void pfm_post_mouse(int x, int y, int buttons, int mx, int my) { struct ev e = { EV_MOUSE, x, y, buttons, mx, my, 0 }; post(&e); }
+#if FIX_B1131
+/* lane 6.H (FIX_B1131): the game pad - a state, not events: the front end's last post is what the program reads at its
+   next look (once per world step); the settings with it */
+static pthread_mutex_t padlock = PTHREAD_MUTEX_INITIALIZER;
+static int pad_present, pad_axis[6], pad_settings[5] = { 8000, 120, 160, 160, 1 << 2 };   /* include/pf_pad.h's defaults */
+static unsigned pad_buttons;
+void pfm_pad_post(int present, const int axis[6], unsigned buttons)
+{
+    pthread_mutex_lock(&padlock);
+    pad_present = present; memcpy(pad_axis, axis, sizeof pad_axis); pad_buttons = buttons;
+    pthread_mutex_unlock(&padlock);
+}
+void pfm_pad_settings(int deadzone, int forward, int turn, int strafe, unsigned attack)
+{
+    pthread_mutex_lock(&padlock);
+    pad_settings[0] = deadzone; pad_settings[1] = forward; pad_settings[2] = turn; pad_settings[3] = strafe; pad_settings[4] = (int)attack;
+    pthread_mutex_unlock(&padlock);
+}
+int pfn_pad_get(int axis[6], unsigned *buttons, int settings[5])
+{
+    int p;
+    pthread_mutex_lock(&padlock);
+    p = pad_present; memcpy(axis, pad_axis, sizeof pad_axis); *buttons = pad_buttons; memcpy(settings, pad_settings, sizeof pad_settings);
+    pthread_mutex_unlock(&padlock);
+    return p;
+}
+#endif
 
 static void dispatch(const struct ev *e);
 static void deliver(void)
