@@ -1037,7 +1037,11 @@ extern void interact_click(int x, int y, int fl); /* module prototype */
 
 
 /* Discards all queued clicks and clears the mouse toggle request and the cursor-busy flag. */
+#if FIX_B1123
+void ui_click_flush(void) { input_drain(); g_mouse_toggle_request = 0; g_cursor_busy = 0; g_click_queue.tail = g_click_queue.head; }   /* FIX_B1123: the recorded clicks are queued (and discarded) first */
+#else
 void ui_click_flush(void) { g_mouse_toggle_request = 0; g_cursor_busy = 0; g_click_queue.tail = g_click_queue.head; }
+#endif
 
 
 /* Handles all queued clicks in order: polls for quit, resets the first saved cursor rectangle to -1 (invalid) and

@@ -15,6 +15,15 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): clock_ticks drains the input ring before it reads the platform's count; here the ring is
+   empty (no handler records into it), so the read is the pass-through's */
+void input_drain(void) { }
+int input_draining(void) { return 0; }
+int input_pending(void) { return 0; }
+volatile int g_ticks;
+#endif
 extern void svc_layout(int *out);   /* svcchk.c: the record sizes and offsets, from both headers */
 
 static char lg[400], b[80]; static int calls;

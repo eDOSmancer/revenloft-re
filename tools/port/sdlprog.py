@@ -190,7 +190,7 @@ def build_program(h, prog, d, log, extra_code=(), extra_data=()):
         ok &= h.cc(h.cflags(prog, True, signed) + extra + ['-fdata-sections'] + (B64_GAME if BITS64 else []), fn, o, log)
         if BITS64 and ok: ok &= bits64_twin(h, prog, fn, o, signed, extra, log)
     gobj = os.path.join(d, 'glue.o')
-    ok &= h.cc([h.m, '-std=gnu99', '-O1', '-w', '-fno-pie', '-fdata-sections'] + (['-DPF_NATIVE'] if NATIVE else []), glue, gobj, log)
+    ok &= h.cc([h.m, '-std=gnu99', '-O1', '-w', '-fno-pie', '-fdata-sections', '-I', h.headers(prog)] + (['-DPF_NATIVE'] if NATIVE else []), glue, gobj, log)   # -I: include/fixes.h of the build's FIX set (lane 6.D)
     # lane 5.N: the sound interface (include/pf_audio.h) on the audio engine, with the program's names
     aud = os.path.join(d, 'pfaudio.c')
     open(aud, 'w', encoding='latin-1').write(tr(AUDIO_IF_C, open(os.path.join(ROOT, AUDIO_IF_C), encoding='latin-1').read()))

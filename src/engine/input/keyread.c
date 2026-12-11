@@ -18,6 +18,16 @@
 #if FIX_B1064
 #define KEY_CODE(key) ((key) < 89 ? g_kbd_code_table[key] : 0)   /* FIX_B1064 (docs/fixes.md): past the 89-entry table, no code */
 #endif
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the keyboard handler only records the byte (src/engine/input/queue.c); a reader applies the
+   recorded events (the sync, input_drain) before it reads the key state, after its poll - but a wait that finds a key
+   current takes it first, so that a key arriving after the main side saw that key is kept for the next read */
+#if FIX_B1064
+#define CODE_OF(key) KEY_CODE(key)
+#else
+#define CODE_OF(key) g_kbd_code_table[key]
+#endif
+#endif
 #include <string.h>
 extern void pf_host_poll(void), pf_host_sync(void);
 /* @modular CODE2 */
@@ -27,6 +37,16 @@ extern void pf_host_poll(void), pf_host_sync(void);
 #include "fixes.h"
 #if FIX_B1064
 #define KEY_CODE(key) ((key) < 89 ? g_kbd_code_table[key] : 0)   /* FIX_B1064 (docs/fixes.md): past the 89-entry table, no code */
+#endif
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the keyboard handler only records the byte (src/engine/input/queue.c); a reader applies the
+   recorded events (the sync, input_drain) before it reads the key state, after its poll - but a wait that finds a key
+   current takes it first, so that a key arriving after the main side saw that key is kept for the next read */
+#if FIX_B1064
+#define CODE_OF(key) KEY_CODE(key)
+#else
+#define CODE_OF(key) g_kbd_code_table[key]
+#endif
 #endif
 #include <string.h>
 extern void pf_host_poll(void), pf_host_sync(void);
@@ -82,7 +102,11 @@ void pf_key_held_add(int key)
 
 /* Returns 1 if the scan code `key` is in the list of held keys, else 0 (then applies the requests of the handler:
    input_drain, step 3.2b). */
+#if FIX_B1123
+int pf_key_is_down(int key) { int i, down = 0; pf_host_sync(); for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { down = 1; break; } pf_host_sync(); return down; }
+#else
 int pf_key_is_down(int key) { int i, down = 0; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { down = 1; break; } pf_host_sync(); return down; }
+#endif
 /* @fragment CODE2:m40700:8 */
 
 /* Returns 1 if the scan code key is in the held-key list, else 0, after which the handler's requests are applied.
@@ -92,6 +116,9 @@ int pf_key_is_down(int key) { int i, down = 0; for (i = 0; i < g_kbd_held_count;
 int pf_key_is_down(int key)
 {
     int i, down = 0;
+#if FIX_B1123
+    pf_host_sync();      /* FIX_B1123: the recorded key events applied before the list is read (docs/fixes.md) */
+#endif
     for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { down = 1; break; }
     pf_host_sync();      /* step 3.2b: a key read applies the handler's requests (src/engine/input/queue.c) */
     return down;
@@ -109,13 +136,21 @@ void pf_key_empty_stub(void)
 
 /* Returns the bits of `mask` (KBD_SHIFT_* values 1 left shift, 2 right shift, 4 alt, 8 ctrl) that are
    currently set in the shift state (then applies the handler's requests: input_drain, step 3.2b). */
+#if FIX_B1123
+int pf_shift_state(int mask) { int bits; pf_host_sync(); bits = g_kbd_shift & mask; pf_host_sync(); return bits; }
+#else
 int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; pf_host_sync(); return bits; }
+#endif
 /* @fragment CODE2:m40700:11 */
 
 /* Returns the shift-state bits selected by mask (1 left shift, 2 right shift, 4 alt, 8 ctrl); then applies the
    handler's requests (input_drain, step 3.2b). */
 
+#if FIX_B1123
+int pf_shift_state(int mask) { int bits; pf_host_sync(); bits = g_kbd_shift & mask; pf_host_sync(); return bits; }
+#else
 int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; pf_host_sync(); return bits; }
+#endif
 /* @fragment CODE1:m17f50:11 */
 
 /* Returns the "space bar pressed" flag and clears it (the handler's requests applied first: input_drain, step 3.2b). */
@@ -130,19 +165,29 @@ int pf_key_take_space(void) { int flag; pf_host_sync(); flag = g_kbd_space_flag;
 
 /* Runs the quit check (sys_poll_quit) and returns non-zero if a key is pending (then applies the handler's
    requests: input_drain, step 3.2b). */
+#if FIX_B1123
+int pf_key_pending(void) { int pending; pf_host_poll(); pf_host_sync(); pending = g_kbd_key != 0; pf_host_sync(); return pending; }
+#else
 int pf_key_pending(void) { int pending; pf_host_poll(); pending = g_kbd_key != 0; pf_host_sync(); return pending; }
+#endif
 /* @fragment CODE2:m40700:13 */
 
 /* Polls the system (quit request) and returns nonzero if a key is waiting; then applies the handler's requests
    (input_drain, step 3.2b). */
 
+#if FIX_B1123
+int pf_key_pending(void) { int pending; pf_host_poll(); pf_host_sync(); pending = g_kbd_key != 0; pf_host_sync(); return pending; }
+#else
 int pf_key_pending(void) { int pending; pf_host_poll(); pending = g_kbd_key != 0; pf_host_sync(); return pending; }
+#endif
 /* @fragment CODE1:m17f50:13 */
 
 /* Waits (running the quit check) until a key is pending, consumes it and returns its key code from
    g_kbd_code_table (ASCII, or 0x100 + code for function and cursor keys); then applies the handler's requests
    (input_drain, step 3.2b). */
-#if FIX_B1064
+#if FIX_B1123
+int pf_key_wait(void) { int code; while (!g_kbd_key) { pf_host_poll(); pf_host_sync(); } code = CODE_OF(g_kbd_key); g_kbd_key = 0; pf_host_sync(); return code; }
+#elif FIX_B1064
 int pf_key_wait(void) { int code; while (!g_kbd_key) pf_host_poll(); code = KEY_CODE(g_kbd_key); g_kbd_key = 0; pf_host_sync(); return code; }
 #else
 int pf_key_wait(void) { int code; while (!g_kbd_key) pf_host_poll(); code = g_kbd_code_table[g_kbd_key]; g_kbd_key = 0; pf_host_sync(); return code; }
@@ -154,7 +199,11 @@ int pf_key_wait(void) { int code; while (!g_kbd_key) pf_host_poll(); code = g_kb
 int pf_key_wait(void)
 {
     int code;
+#if FIX_B1123
+    while (g_kbd_key == 0) { pf_host_poll(); pf_host_sync(); }
+#else
     while (g_kbd_key == 0) pf_host_poll();
+#endif
 #if FIX_B1064
     code = KEY_CODE(g_kbd_key);
 #else
@@ -168,23 +217,39 @@ int pf_key_wait(void)
 
 /* Forgets all held keys (empties the list and the last cursor-pad key); then applies the handler's requests
    (input_drain, step 3.2b). */
+#if FIX_B1123
+void pf_key_clear_held(void) { pf_host_sync(); g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
+#else
 void pf_key_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
+#endif
 /* @fragment CODE2:m40700:15 */
 
 /* Forgets all held keys and the last move key; then applies the
    handler's requests (input_drain, step 3.2b). */
 
+#if FIX_B1123
+void pf_key_clear_held(void) { pf_host_sync(); g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
+#else
 void pf_key_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_host_sync(); }
+#endif
 /* @fragment CODE1:m17f50:15 */
 
 /* Makes the last cursor-pad key the pending key again and clears the space flag (the handler's requests are applied
    between the two: input_drain, step 3.2b). */
+#if FIX_B1123
+void pf_key_restore_last(void) { pf_host_sync(); g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
+#else
 void pf_key_restore_last(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
+#endif
 /* @fragment CODE2:m40700:16 */
 
 /* Makes the last move key the current key again and clears the Space flag (the handler's requests are applied between
    the two: input_drain, step 3.2b). */
+#if FIX_B1123
+void pf_key_restore_last(void) { pf_host_sync(); g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
+#else
 void pf_key_restore_last(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync(); g_kbd_space_flag = 0; }
+#endif
 /* @fragment CODE1:m17f50:16 */
 
 /* Runs the quit check and returns the key code of the pending key without consuming it (the code of
@@ -196,7 +261,9 @@ void pf_key_restore_last(void) { g_kbd_key = g_kbd_last_move_key; pf_host_sync()
 
 
 /* @fragment CODE1:m17f50:17 CODE2:m40700:18 */
-#if FIX_B1064
+#if FIX_B1123
+int pf_key_peek(void) { int code; pf_host_poll(); pf_host_sync(); code = CODE_OF(g_kbd_key); pf_host_sync(); return code; }
+#elif FIX_B1064
 int pf_key_peek(void) { int code; pf_host_poll(); code = KEY_CODE(g_kbd_key); pf_host_sync(); return code; }
 #else
 int pf_key_peek(void) { int code; pf_host_poll(); code = g_kbd_code_table[g_kbd_key]; pf_host_sync(); return code; }   /* then the handler's requests (step 3.2b) */

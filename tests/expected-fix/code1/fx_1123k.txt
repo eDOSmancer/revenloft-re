@@ -1,0 +1,8 @@
+# fx_1123k: expected output of the fix test, written by hand (docs/fixes.md FIX_B1123)
+switch FIX_B1123 = 1
+-- the current key between the read and the take (pf_key_wait reads and clears it)
+key.pending: A pressed, pending=1, B pressed, wait=041, then peek=042 key=30
+key.peek: A pressed, peek=041, B pressed, wait=041, then peek=042 key=30
+key.release: A pressed, peek=041, A released and S pressed, wait=041, then peek=053 key=1f
+key.before_read: A pressed and released before the read, peek=000 key=00 (lost in both: the release came first)
+PASSED

@@ -27,6 +27,10 @@ int main(void)
         t_line("scan %02x: wait %03x, key now %02x", keys[k], code, g_kbd_key);
     }
     t_check("polls (one per peek; wait finds the key at once)", polls, 10);
+#if FIX_B1123
+    t_check("syncs", syncs - 10, 20);          /* FIX_B1123 (FIX=all): each peek also syncs after its poll, before it reads */
+#else
     t_check("syncs", syncs, 20);
+#endif
     return t_done();
 }

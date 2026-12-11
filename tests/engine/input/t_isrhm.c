@@ -1,10 +1,10 @@
 /* Unit test, CODE.2, modular-only (docs/REFACTOR.md 5.8 "What stays untestable: preemption", 6.7 "Status: 6.D"; docs/fixes.md
-   the switch of B1123): the multi-step accesses of the hazard table of 5.8 with the handler fired between the two halves of the
+   FIX_B1123): the multi-step accesses of the hazard table of 5.8 with the handler fired between the two halves of the
    main side's access - at a call the access makes in between (the only place a test can put it; no test makes an
    interrupt land at a chosen instruction).  "Firing the handler" is calling what the platform's interrupt shell calls,
    through the host table: pf_host_tick (the timer), pf_host_key (the keyboard byte), pf_host_mouse (the driver's
    event) - the logic halves at once in the default build (clock_on_tick, kbd_on_key, mouse_on_event, as
-   sys_register_hooks registers them); with the switch of B1123 the input ring's recorders, the logic applied by the drain
+   sys_register_hooks registers them); with FIX_B1123 the input ring's recorders, the logic applied by the drain
    (input_drain) at the main side's next poll.  The fakes: the raw tick count pf_ticks returns g_ticks (as the DOS
    backend) and fires the events the case scripts at its n-th call; the poll hook is what sys_poll_quit does for input
    (input_drain); the screen handler of the click dispatch (automap_click) logs its click and fires the events scripted
@@ -15,6 +15,7 @@
    t_isrhaz.c. */
 #include <stdio.h>
 #include <string.h>
+#include "fixes.h"
 #include "keys.h"
 #include "pf_host.h"
 #include "t.h"
@@ -22,10 +23,17 @@
 extern void clock_on_tick(void), kbd_on_key(int), input_drain(void), clock_set_tick_hook(void (*)(void));
 extern int pf_key_pending(void), pf_key_peek(void), pf_key_wait(void), pf_key_is_down(int);
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_last_move_key, g_kbd_held_keys[];
+#if FIX_B1123
+extern void input_rec_tick(void), input_rec_key(int);
+extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
+#endif
 #ifdef TEST_CODE2
 #include "c2eng.h"
 #include "codes.h"
 extern void mouse_on_event(int, int, int, int, short *), clock_tick_hook(void), ui_click_dispatch(void), pointer_register(void);
+#if FIX_B1123
+extern void mouse_on_driver(int, int, int, int, short *), mouse_on_click(int, int, int, int, short *);
+#endif
 extern short g_mouse_pointer_mode, g_cursor_busy;
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed;
 extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
@@ -69,9 +77,18 @@ static void start(const struct fire *s, int n)
 static void register_host(void)       /* as sys_register_hooks (src/engine/core/hostreg.c) */
 {
     struct pf_host_ops h; memset(&h, 0, sizeof h);
+#if FIX_B1123
+    h.on_tick = input_rec_tick; h.on_key = input_rec_key;
+#ifdef TEST_CODE2
+    h.on_mouse = mouse_on_driver; input_set_appliers(clock_on_tick, kbd_on_key, mouse_on_click);
+#else
+    input_set_appliers(clock_on_tick, kbd_on_key, 0);
+#endif
+#else
     h.on_tick = clock_on_tick; h.on_key = kbd_on_key;
 #ifdef TEST_CODE2
     h.on_mouse = mouse_on_event;
+#endif
 #endif
     h.poll = sys_poll_quit; h.sync = input_drain;
     pf_set_host_ops(&h);
@@ -143,7 +160,7 @@ int main(int argc, char **argv)
         0
 #endif
     );
-    t_line("switch FIX_" "B1123 = %d", 0);   /* the fix switch of B1123 (lane 6.D; off here) */
+    t_line("switch FIX_B1123 = %d", FIX_B1123);
     (void)argc; (void)argv;
 #ifdef TEST_CODE2
     mouse_cases();

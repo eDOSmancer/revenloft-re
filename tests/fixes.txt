@@ -18,3 +18,6 @@ fx_b202   2     fixes/t_fxtrig.c  link=src/game/script/trigger.c stubs modular-o
 fx_b500   2     fixes/t_fxspan.c  link=src/game/ui/spellpanel.c stubs modular-only fix=B500
 fx_b1064  1,2   fixes/t_fxkey.c   link=src/engine/input/keyread.c,src/engine/input/keystate_data.c stubs modular-only fix=B1064
 fx_b1084  2     fixes/t_fxfx.c    link=src/game/spells/cast.c stubs modular-only fix=B1084
+fx_1123q  1,2   fixes/t_fxring.c  link=src/engine/input/queue.c stubs modular-only fix=B1123
+fx_1123k  1,2   engine/input/t_isrhaz.c link=src/engine/input/keyread.c,src/engine/input/keystate_data.c,src/platform/common/pfhost.c newlink=src/engine/input/queue.c,src/engine/input/hwevent.c,src/engine/core/engtick.c,src/engine/core/engclock.c stubs modular-only fix=B1123
+fx_1123m  2     engine/input/t_isrhm.c  link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,src/engine/input/keyread.c,src/engine/input/keystate_data.c,src/platform/common/pfhost.c,src/game/world/interact.c newlink=src/game/ui/pointer.c,src/engine/input/queue.c,src/engine/input/hwevent.c,src/engine/core/engtick.c,src/engine/core/engclock.c,src/engine/input/clickq.c stubs modular-only timeout=120 fix=B1123

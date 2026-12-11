@@ -9,6 +9,13 @@
    every call reaches the function it reached by name.  Made in phase 3: no original. */
 #include "pf_host.h"
 #include "res_host.h"
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the handlers record events into the input ring (src/engine/input/queue.c), which the drain
+   applies with the logic functions */
+extern void input_rec_tick(void), input_rec_key(int);
+extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
+#endif
 
 extern void sys_poll_quit(void), gfx_set_mode(int), sys_exit(int), sys_fatal(char *);
 extern void snd_sfx_shutdown(void), snd_music_shutdown(void);
@@ -17,6 +24,10 @@ extern int sys_quit_enabled(void); extern void sys_quit_disable(void), sys_quit_
 #include "c1eng.h"
 #include "c1snd.h"
 #include "c1svc.h"
+#if FIX_B1123
+#define MOUSE_DRIVER_EVENT mouse_on_event       /* CODE.1's callback only moves the cursor: it stays as it is */
+#define MOUSE_CLICK 0
+#endif
 static void sound_res_types(struct res_host_ops *res)   /* CODE.1 sets its sound resource types in main, not through res */
 {
     res->sfx_set_res_type = 0;
@@ -28,6 +39,11 @@ static void sound_res_types(struct res_host_ops *res)   /* CODE.1 sets its sound
 #include "c2snd.h"
 #include "c2svc.h"
 extern void snd_sfx_set_res_type(int), snd_music_set_res_type(int), snd_music_set_alt_offset(int);
+#if FIX_B1123
+extern void mouse_on_driver(int, int, int, int, short *), mouse_on_click(int, int, int, int, short *);
+#define MOUSE_DRIVER_EVENT mouse_on_driver      /* the callback records the button part and draws the cursor */
+#define MOUSE_CLICK mouse_on_click              /* the button part, applied by the drain */
+#endif
 static void sound_res_types(struct res_host_ops *res)   /* res_load_game_data passes the types read from INIT */
 {
     res->sfx_set_res_type = snd_sfx_set_res_type;
@@ -39,9 +55,16 @@ static void sound_res_types(struct res_host_ops *res)   /* res_load_game_data pa
 void sys_register_hooks(void)
 {
     struct pf_host_ops pf; struct res_host_ops res;
+#if FIX_B1123
+    pf.on_tick = input_rec_tick;
+    pf.on_key = input_rec_key;
+    pf.on_mouse = MOUSE_DRIVER_EVENT;
+    input_set_appliers(clock_on_tick, kbd_on_key, MOUSE_CLICK);
+#else
     pf.on_tick = clock_on_tick;
     pf.on_key = kbd_on_key;
     pf.on_mouse = mouse_on_event;
+#endif
     pf.poll = sys_poll_quit;
     pf.sync = input_drain;
     pf.set_mode = gfx_set_mode;

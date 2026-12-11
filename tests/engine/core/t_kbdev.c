@@ -110,9 +110,21 @@ extern void chargen_register_esc(void);   /* step 3.9z (modular build only) */
 #ifdef TEST_MODULAR
 #include "pf_host.h"
 extern void kbd_on_key(int), input_drain(void);
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the handlers record into the input ring; the drain applies the logic functions (as
+   sys_register_hooks sets it up with the switch) */
+extern void input_rec_tick(void), input_rec_key(int), mouse_on_driver(int, int, int, int, short *), mouse_on_click(int, int, int, int, short *);
+extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
+#endif
 static void register_host(void)   /* step 3.13: what sys_register_hooks gives the platform (the key byte, the readers' poll and sync) */
 {
+#if FIX_B1123
+    struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_key = input_rec_key; h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h);
+    input_set_appliers(0, kbd_on_key, 0);
+#else
     struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h);
+#endif
 }
 #endif
 int main(void)

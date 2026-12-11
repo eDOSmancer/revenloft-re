@@ -141,12 +141,24 @@ static const struct ev space[] = { { 'R', 1, 0x39 }, { 'R', 1, 0xb9 }, { 'M', 3,
 #ifdef TEST_MODULAR
 #include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
 extern void kbd_on_key(int), input_drain(void);
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the handlers record into the input ring; the drain applies the logic functions (as
+   sys_register_hooks sets it up with the switch) */
+extern void input_rec_tick(void), input_rec_key(int), mouse_on_driver(int, int, int, int, short *), mouse_on_click(int, int, int, int, short *);
+extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
+#endif
 #endif
 int main(void)
 {
     static char cfg[256]; int mask;
 #ifdef TEST_MODULAR
+#if FIX_B1123
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_key = input_rec_key; h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h);
+      input_set_appliers(0, kbd_on_key, 0); }
+#else
     { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h); }
+#endif
 #endif
     t_stub_counting = 1; g_cfg = cfg; g_msg_game_paused = "PAUSED"; g_fmt_time_of_day = "TIME %d-%d";
     mask = hw_pic_get(); hw_pic_mask(mask | 3);

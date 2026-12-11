@@ -50,6 +50,19 @@ static void f_alt(int o) { sprintf(b, " alt(%d)", o); L(b); }
 void clock_on_tick(void) { L(" E.tick"); }
 void kbd_on_key(int s) { sprintf(b, " E.key(%x)", s); L(b); }
 void mouse_on_event(int e, int bt, int r, int c, short *x) { sprintf(b, " E.mouse(%d,%d,%d,%d)", e, bt, r, c); L(b); (void)x; }
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): sys_register_hooks gives the platform the input ring's recorders and the drain the logic */
+void input_rec_tick(void) { L(" E.rec_tick"); }
+void input_rec_key(int s) { sprintf(b, " E.rec_key(%x)", s); L(b); }
+void mouse_on_driver(int e, int bt, int r, int c, short *x) { sprintf(b, " E.driver(%d,%d,%d,%d)", e, bt, r, c); L(b); (void)x; }
+void mouse_on_click(int e, int bt, int r, int c, short *x) { (void)e; (void)bt; (void)r; (void)c; (void)x; }
+static int appliers;
+void input_set_appliers(void (*t)(void), void (*k)(int), void (*m)(int, int, int, int, short *))
+{
+    appliers = (t == clock_on_tick) + 2 * (k == kbd_on_key) + 4 * (m == mouse_on_click);
+}
+#endif
 void sys_poll_quit(void) { L(" E.poll"); }
 void input_drain(void) { L(" E.drain"); }
 void gfx_set_mode(int m) { sprintf(b, " E.mode(%x)", m); L(b); }
@@ -124,8 +137,15 @@ int main(int argc, char **argv)
     sys_register_hooks();
     calls(); pf_host_exit(4); pf_host_fatal("m");
     t_line("engine: calls%s", lg);
+#if FIX_B1123
+    t_check("engine (FIX_B1123): the handlers' entries are the ring's recorders", strcmp(lg, V(
+        " E.rec_tick E.rec_key(1e) E.mouse(1,2,3,4) E.poll E.drain E.mode(ff) E.msgbox(w,5) E.sfxoff E.musicoff E.ticks =99 E.mread(7) =1 E.sread(8) =0 E.mfree(1) E.sfree(0) E.qen =1 E.qdis E.qena st(6) mt(5) alt(3) E.exit(4) E.fatal(m)",
+        " E.rec_tick E.rec_key(1e) E.driver(1,2,3,4) E.poll E.drain E.mode(ff) E.msgbox(w,5) E.sfxoff E.musicoff E.ticks =99 E.mread(7) =1 E.sread(8) =0 E.mfree(1) E.sfree(0) E.qen =1 E.qdis E.qena E.st(6) E.mt(5) E.alt(3) E.exit(4) E.fatal(m)")) == 0, 1);
+    t_check("engine (FIX_B1123): the drain applies clock_on_tick, kbd_on_key and (CODE.2) mouse_on_click", appliers, V(3, 7));
+#else
     t_check("engine: every call reaches the engine function the lower layer called by name before", strcmp(lg, V(
         " E.tick E.key(1e) E.mouse(1,2,3,4) E.poll E.drain E.mode(ff) E.msgbox(w,5) E.sfxoff E.musicoff E.ticks =99 E.mread(7) =1 E.sread(8) =0 E.mfree(1) E.sfree(0) E.qen =1 E.qdis E.qena st(6) mt(5) alt(3) E.exit(4) E.fatal(m)",
         " E.tick E.key(1e) E.mouse(1,2,3,4) E.poll E.drain E.mode(ff) E.msgbox(w,5) E.sfxoff E.musicoff E.ticks =99 E.mread(7) =1 E.sread(8) =0 E.mfree(1) E.sfree(0) E.qen =1 E.qdis E.qena E.st(6) E.mt(5) E.alt(3) E.exit(4) E.fatal(m)")) == 0, 1);
+#endif
     return t_done();
 }

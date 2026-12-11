@@ -110,6 +110,116 @@ struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_
 extern struct pointer_game_ops g_pointer_game_ops;
 extern unsigned clock_ticks(void);  /* step 3.3: the engine clock (src/engine/core/engclock.c) */
 
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md; docs/REFACTOR.md 6.7 "Status: 6.D"): the mouse event in two parts.  mouse_on_click is the
+   button part - the end of a held click, the deferred right click and the double click, the click ring, the SWIFT axes
+   as cursor keys (held list, movement intent) - which the input ring's drain applies on the main side
+   (src/engine/input/queue.c); mouse_follow is the cursor part, which stays in the driver's callback, inside the stub's
+   save and restore of the video state (drawing it per frame would make it lag): the cursor drawn at the new position
+   with the clip rectangle saved around it, the callback's button word and position (g_mouse_cb_*) and the game-menu
+   request at row 0.  The platform's callback enters mouse_on_driver (sys_register_hooks), which records the button part
+   (input_rec_mouse) and draws; mouse_on_event runs both parts at once, as the original did. */
+extern void input_rec_mouse(int, int, int, int, short *);
+
+/* The button part of a mouse event, position in screen coordinates; axes: the SWIFT record's words 3..5 (read only for
+   an axis event, mask 0x1000 / 0x2000 / 0x4000). */
+void mouse_on_click(int event_mask, int buttons, int row, int col, short *axes)
+{
+    int tmp, event_rest;
+    if (!(buttons & 3)) {
+        g_move_panel_active = 0;
+        g_view_zone_active = 0;
+        g_pointer_game_ops.held_click_ended();
+    }
+    if (!g_ui_screen && g_mouse_pointer_mode == 1 && (event_mask & 8) && row > 0x113) {
+        event_rest = event_mask & ~8;
+        if (!g_click_defer_pending) {
+            g_click_defer_pending = 1;
+            tmp = clock_ticks();
+            event_mask = event_rest;
+            g_click_defer_row = row;
+            g_click_defer_col = col;
+            g_click_defer_deadline = tmp + g_opt_double_click_speed;
+        } else if (clock_ticks() < g_click_defer_deadline) {
+            ui_click_push(g_click_defer_row, g_click_defer_col, 8);
+            g_click_defer_pending = 0;
+            event_mask = event_rest;
+        }
+    }
+    if (g_mouse_pointer_mode == 1 && (event_mask & 0xa)) ui_click_push(row, col, buttons);
+    if (event_mask & 0xff80) {
+        if (event_mask & 0x1000) {
+            pf_key_held_remove(SCAN_UP);
+            pf_key_held_remove(SCAN_DOWN);
+            if (axes[0] < -SWIFT_THRESHOLD) { pf_key_held_add(SCAN_UP); input_post_move(SCAN_UP); }
+            if (axes[0] > SWIFT_THRESHOLD) { pf_key_held_add(SCAN_DOWN); input_post_move(SCAN_DOWN); }
+        }
+        if (event_mask & 0x4000) {
+            pf_key_held_remove(SCAN_HOME);
+            pf_key_held_remove(SCAN_PAGE_UP);
+            if (axes[2] < -SWIFT_THRESHOLD) { pf_key_held_add(SCAN_PAGE_UP); input_post_move(SCAN_PAGE_UP); }
+            if (axes[2] > SWIFT_THRESHOLD) { pf_key_held_add(SCAN_HOME); input_post_move(SCAN_HOME); }
+        }
+        if (event_mask & 0x2000) {
+            pf_key_held_remove(SCAN_END);
+            pf_key_held_remove(SCAN_PAGE_DOWN);
+            if (axes[1] > SWIFT_THRESHOLD) { pf_key_held_add(SCAN_END); input_post_move(SCAN_END); }
+            if (axes[1] < -SWIFT_THRESHOLD) { pf_key_held_add(SCAN_PAGE_DOWN); input_post_move(SCAN_PAGE_DOWN); }
+        }
+    }
+}
+
+/* The cursor part of a mouse event (in the callback). */
+static void mouse_follow(int buttons, int row, int col)
+{
+    if (pnt->mouse.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {
+        if (pnt->mouse.x != row || pnt->mouse.y != col) {
+            g_mouse_cb_buttons = buttons;
+            g_cb_saved_clip_x = vid->last_clip.x;
+            g_cb_saved_clip_y = vid->last_clip.y;
+            g_cb_saved_clip_w = vid->last_clip.w;
+            g_mouse_cb_row = row;
+            g_cb_saved_clip_h = vid->last_clip.h;
+            g_mouse_cb_col = col;
+            gfx_get_clip(&g_cb_clip_row0);
+            gfx_set_clip(0, 0, 0x18f, 0x13f);
+            cursor_hide();
+            cursor_show();
+            gfx_set_clip(g_cb_clip_row0, g_cb_clip_row1, g_cb_clip_col0, g_cb_clip_col1);
+            vid->last_clip.x = g_cb_saved_clip_x;
+            vid->last_clip.y = g_cb_saved_clip_y;
+            vid->last_clip.w = g_cb_saved_clip_w;
+            vid->last_clip.h = g_cb_saved_clip_h;
+        }
+        g_mouse_cb_buttons = buttons;
+        if (!pnt->mouse.x) g_menu_request = 1;
+    }
+}
+
+/* The mouse event, both parts at once (the original's handler). */
+void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
+{
+    if (pf_mouse_is_swift()) {
+        row = ((swift[1] + 0x1fc0) * 0x18f + 0x1fa0) / 0x3f40;
+        col = ((swift[0] + 0x1fc0) * 0x13f + 0x1fa0) / 0x3f40;
+    }
+    mouse_on_click(event_mask, buttons, row, col, swift + 3);
+    mouse_follow(buttons, row, col);
+}
+
+/* The mouse event as the driver's callback delivers it: the button part recorded for the drain, the cursor drawn. */
+void mouse_on_driver(int event_mask, int buttons, int row, int col, short *swift)
+{
+    if (pf_mouse_is_swift()) {
+        row = ((swift[1] + 0x1fc0) * 0x18f + 0x1fa0) / 0x3f40;
+        col = ((swift[0] + 0x1fc0) * 0x13f + 0x1fa0) / 0x3f40;
+    }
+    input_rec_mouse(event_mask, buttons, row, col, swift + 3);
+    mouse_follow(buttons, row, col);
+}
+#else
+
 /* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c), position in screen coordinates (row
    0..399, col 0..319): what pf_mouse_event_callback above describes, from the SWIFT position and axes on. */
 void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
@@ -184,6 +294,7 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
         if (!pnt->mouse.x) g_menu_request = 1;
     }
 }
+#endif
 /* @fragment CODE1:m150c0:3 */
 
 /* Installs the platform's mouse callback (which enters pf_mouse_event_callback) for the events in the mask

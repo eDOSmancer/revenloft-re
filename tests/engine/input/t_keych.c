@@ -50,6 +50,13 @@ void gfx_set_mode(int m) { (void)m; }  int pf_mouse_reset(void) { return 0; }
 extern void clock_set_tick_hook(void (*)(void));
 #include "pf_host.h"                                /* the engine's services registered with the platform (as sys_register_hooks does) */
 extern void clock_on_tick(void), kbd_on_key(int), input_drain(void);
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the handlers record into the input ring; the drain applies the logic functions (as
+   sys_register_hooks sets it up with the switch) */
+extern void input_rec_tick(void), input_rec_key(int), mouse_on_driver(int, int, int, int, short *), mouse_on_click(int, int, int, int, short *);
+extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
+#endif
 #endif
 
 /* the event as the game reads it */
@@ -106,8 +113,13 @@ int main(void)
 {
     int mask, k, c, t, sh, held, nok = 0; struct t_event e; char s[120];
 #ifdef TEST_MODULAR
+#if FIX_B1123
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_tick = input_rec_tick; h.on_key = input_rec_key; h.poll = sys_poll_quit; h.sync = input_drain;
+      h.set_mode = gfx_set_mode; pf_set_host_ops(&h); input_set_appliers(clock_on_tick, kbd_on_key, 0); }
+#else
     { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_tick = clock_on_tick; h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain;
       h.set_mode = gfx_set_mode; pf_set_host_ops(&h); }
+#endif
     clock_set_tick_hook(clock_tick_hook);
 #endif
     hw_kbc_drain();

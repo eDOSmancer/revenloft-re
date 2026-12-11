@@ -19,3 +19,12 @@ mem1     1,2  dos:DIFF,host:FAIL  B099  mem_free(10): the original's null test o
 spl2     2  DIFF  B050,B200,B201,B204,B1084  pickmon / monat (B050: the prompt with no monster in the list), rayfan
          (B200 / B204: the records past the table and left of the map), cast.crc (B1084: the panel row of an all-members
          effect with nobody alive) and the stub region CRC
+hooks3   1,2  DIFF  B1123  the engine's registration: with FIX_B1123 sys_register_hooks gives the platform the input ring's
+         recorders (input_rec_tick, input_rec_key; CODE.2's mouse callback mouse_on_driver) and the drain the logic functions;
+         the test's own checks of that registration pass, its line of the calls is another
+isrhk    1,2  DIFF  B1123  the current key between a read and the take: today a key pressed after pending / peek saw A is
+         taken in A's place (wait=042) and lost; with FIX_B1123 the take gets A and B stays for the next read (the fixed
+         expectations: tests/expected-fix/*/fx_1123k.txt)
+isrhm    2  DIFF  B1123  the held list and the double-click group with the keyboard / timer fired inside the mouse event: today
+         Up is lost from the held list and the right click is replaced by a stale click at the old place; with FIX_B1123 the
+         events are applied in order (tests/expected-fix/code2/fx_1123m.txt); the click ring line is the same

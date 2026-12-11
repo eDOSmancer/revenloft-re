@@ -106,8 +106,27 @@ def nm(path):
     return d, u
 
 class Host:
+    def fixdir(self, prog):
+        """lane 6.D: the DOS build of this FIX set (build/modular-fix/CODEn, its FIX.TXT this set), or None: the imports,
+        publics and map entries of the switched sources (functions only a switch defines) come from it"""
+        if not self.fix: return None
+        fd = os.path.join(ROOT, 'build', 'modular' + fixes.suffix(self.fix), T.PDIR[prog]); ft = os.path.join(os.path.dirname(fd), 'FIX.TXT')
+        ok = os.path.exists(os.path.join(fd, 'link', 'CODE.MAP')) and os.path.exists(ft) and open(ft).read().strip() == fixes.tag(self.fix)
+        return fd if ok else None
+    def objpath(self, prog, o):
+        """the DOS object whose names (publics, imports) stand for the host object o: the FIX build's when there is one
+        (its switched sources import what the default objects do not), else the configuration's"""
+        fd = self.fixdir(prog); p = os.path.join(fd, 'cc', o.upper() + '.OBJ') if fd else None
+        if p and os.path.exists(p) and o.lower() in self.c_objects(prog): return p     # C objects only (assembler ones: their C references)
+        return os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ')
+    def c_objects(self, prog):
+        if prog not in self._cobjs:
+            self._cobjs[prog] = {l.split()[1].lower() for l in open(os.path.join(ROOT, 'link', 'modular', T.PDIR[prog], 'order.txt'))
+                                 if len(l.split()) > 2 and l.split()[0] == 'c'}
+        return self._cobjs[prog]
     def __init__(self, m64=False, pie=False, verbose=False, long32=False, gaps=False, cc='gcc', linear=False, fix=None):
         self.long32 = long32; self.gaps = gaps; self.compiler = cc; self.linear = linear
+        self._cobjs = {}
         self.fix = list(FIX if fix is None else fix)        # phase 6: the switches on (the copy of include/fixes.h in INC)
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
         self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '') + fixes.suffix(self.fix)); self.cfg = T.config(); self.inc = {}
@@ -242,26 +261,26 @@ class Host:
                 srcs.append(copy(item, 'tc_' + base + '.c')); units.append(('tc_' + base + '.c', False, False))
                 if item in t.link: ref_srcs.append(srcs[-1])
         # phase 3 objects that define what the linked game objects import (testrun.prepare does the same)
-        p3 = [(o, T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[0]) for o, f in T.phase3_objects(prog)]
+        p3 = [(o, T.names(self.objpath(prog, o))[0]) for o, f in T.phase3_objects(prog)]
         p3 = [(o, pub) for o, pub in p3 if not pub & set(T.state_objects(prog))]   # the state objects: generated (below)
         p3 = T.span_skip_objects(t, prog, p3)        # lane 4.G3: a data-only definitions object inside a span: stubs there
         own = set().union(*(T.defined_in_source(x) for x in srcs))
         while True:
             pub_, ext_ = set(), set()
             for o, m in modobjs:
-                a, b = T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ')); pub_ |= a; ext_ |= set(b)
+                a, b = T.names(self.objpath(prog, o)); pub_ |= a; ext_ |= set(b)
             add = [o for o, pub in p3 if o not in [x for x, _ in modobjs] and pub & (ext_ - pub_ - own)]
             if not add: break
             modobjs += [(o, None) for o in add]; seq += [('obj', o) for o in add]
         uses_rng = any(re.search(r'\b(s?rand|rng_next|rng_seed)\b', x) for x in srcs) or any(
-            n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[1])
+            n.strip('_') in ('rng_next', 'rng_seed') for o, m in modobjs for n in T.names(self.objpath(prog, o))[1])
         if uses_rng:
             for o, m in T.rng_objects(prog):
                 if o not in [x for x, _ in modobjs]: modobjs.append((o, m)); seq.append(('obj', o))
         asmdata = set(); pubs = {}
         for o, m in modobjs:
             kind, src, opt = objs[o]
-            pubs[o] = T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[0]
+            pubs[o] = T.names(self.objpath(prog, o))[0]
             if kind == 'asm': asm.append(o); asmdata |= pubs[o]; continue
             import hostprog
             if o in hostprog.HOST_REPLACED:            # the DOS backend's mouse callback stub: the host backend's callback
@@ -286,9 +305,11 @@ class Host:
             a, b = nm(o); have |= a; want += sorted(b)
         # the stub numbers in the order testrun.py gives them (the imports of the linked objects in link order: the
         # stub report prints in that order), then what only the host objects import
-        dos = [n for o, m in modobjs for n in T.names(os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ'))[1]]
+        dos = [n for o, m in modobjs for n in T.names(self.objpath(prog, o))[1]]
         want = dos + [n for n in want if n not in set(dos)]
         mi = T.mapinfo(prog); refmap = T.mapinfo(prog, T.reference.map_path(prog)); init = set(str(t.opt.get('init', '')).split(','))
+        fd = self.fixdir(prog)                          # lane 6.D: what only a switched source defines is in the DOS FIX build's map
+        if fd: mi = dict(T.mapinfo(prog, os.path.join(fd, 'link', 'CODE.MAP')), **mi)
         code, data = [], []
         # step 3.10: the state objects this test needs, generated with a label per member under the original global's
         # name (testrun.state_asm): what the game objects import or the test-side files name

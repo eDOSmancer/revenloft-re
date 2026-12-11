@@ -1,0 +1,42 @@
+# fx_1123q: expected output of the fix test, written by hand (docs/fixes.md FIX_B1123)
+fix.B1123 switch on                          1
+empty: | pending=0 dropped=0
+-- order: an entry is an event and the ticks after it
+entries for 3 events and 3 ticks             3
+order: K1e T T K9e M(2,1,100,50) T | pending=0 dropped=0
+ticks into an empty ring: one entry          1
+ticks_first: T T K30 | pending=0 dropped=0
+-- mouse: moves without a button merged, a move with a button not recorded, SWIFT axes with an axis bit only
+three moves and a tick: one entry            1
+moves_merged: M(1,0,30,31) T | pending=0 dropped=0
+moves_split: M(1,0,10,10) M(1,4,11,11) M(1,0,12,12) M(4,0,14,14) M(1,0,15,15) | pending=0 dropped=0
+axes: M(1000,0,5,6;-2000,1500,7) M(2000,0,5,6;0,-2000,1500) M(8,2,300,150) M(4008,2,7,8;0,0,0) | pending=0 dropped=0
+-- wrap: 40 rounds of 5 keys and a tick, drained after each round (the indices pass 64 three times)
+wrap: keys=200 ticks=40 head=23 tail=23
+wrap: the 200 keys applied in the order recorded 1
+-- overflow: 64 entries, one kept free
+63 pending                                   63
+a key and a click into the full ring: dropped 2
+two ticks into the full ring: counted on the newest entry 2
+overflow: applied keys=63 ticks=2 dropped=2 pending=0
+overflow: the 63 keys recorded first, in order 1
+after_overflow: K31 | pending=0 dropped=2
+-- 65535 ticks on one entry, the 65536th dropped
+saturate: ticks applied 65535, dropped 3
+-- events recorded while the drain applies
+nested: K10[draining=1 pending=1] K11 K2c | pending=0 dropped=3
+nested: quit request applied at the end of the drain sys_flags=01 draining=0
+-- the hold (the fake backend's tick hook): a drain asked for returns at once
+held: | pending=1 dropped=3
+held: before=0
+released: K12 | pending=0 dropped=3
+released: before=1
+-- appliers not set: the events are taken and dropped
+no_appliers: | pending=0 dropped=3
+-- the interrupt flag across a record and a drain
+if_0: record if_before=1 if_after=1
+if_1: record if_before=0 if_after=0
+if_2: drain if_before=1 if_after=1
+if_3: drain if_before=0 if_after=0
+if_left: | pending=0 dropped=3
+PASSED

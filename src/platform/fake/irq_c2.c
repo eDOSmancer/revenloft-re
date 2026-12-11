@@ -20,6 +20,10 @@
 #include "pf_input.h"
 #include "script.h"
 extern void sys_poll_quit(void), clock_tick_hook(void);
+#include "fixes.h"
+#if FIX_B1123
+extern int input_drain_hold(int);
+#endif
 extern int fk_mouse_release_held(void);
 
 unsigned char g_kbd_held_keys[12];
@@ -41,7 +45,12 @@ int pf_ticks(void)
     fk_count(0);
     if (!fk_frozen) {
         if (!(++fk_clock & 0xffff)) ++fk_clock;
+#if FIX_B1123
+        /* FIX_B1123: the virtual clock's tick runs the hook here, as before; a clock read inside it does not drain */
+        if (!in_hook) { int held = input_drain_hold(1); in_hook = 1; clock_tick_hook(); in_hook = 0; input_drain_hold(held); }
+#else
         if (!in_hook) { in_hook = 1; clock_tick_hook(); in_hook = 0; }
+#endif
     }
     g_ticks = (int)fk_clock;
     return (int)fk_clock;

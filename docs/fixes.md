@@ -130,3 +130,60 @@ itself; which of them a release turns on is the owner's decision.
 - Fix: the row starts as member `who`'s (whose portrait the end of the function redraws); a living member's row
   still replaces it as before.
 - Tests: fx_b1084 (none alive: the copy at member 3's row; member 1 alive: its row, as before); spl2 pins the original (FIX-DIFF).
+
+## B1123 interrupt-level events through one ring - FIX_B1123
+
+- Original: the timer handler, the keyboard handler and the mouse driver's callback run the game's input logic at
+  interrupt time and share its state with the main side, which updates parts of it in several steps without masking
+  (docs/REFACTOR.md 5.8, the hazard table; docs/refactor/isr_shared.csv): the current key read and then cleared
+  (pf_key_wait), the held-key list changed by the keyboard handler and by the callback's SWIFT axes, the double-click
+  group written around a clock read by the callback and read by the timer hook, the click ring with two producers in
+  handler context.  Evidence: the code, the review of 5.8, and tests isrhk / isrhm that fire the handler at a call
+  between the two halves (`certain`).
+- Fix (src/engine/input/queue.c, src/engine/core/hostreg.c, engclock.c, src/engine/input/keyread.c, mouse.c,
+  src/game/world/interact.c ui_click_flush; the fake backend's clock src/platform/fake/irq_c2.c): the handlers only
+  record what happened into one ring, each record with interrupts off (pf_irq_save / pf_irq_restore): the timer the tick
+  (input_rec_tick), the keyboard the byte (input_rec_key), CODE.2's callback the button part of the event - mask,
+  buttons, position, the SWIFT axis words (mouse_on_driver -> input_rec_mouse).  The main side drains the ring at the
+  points where it polls today (input_drain, the host table's sync): it copies the pending entries and moves the tail
+  with interrupts off, then applies the logic functions the handlers ran before, in the recorded order - clock_on_tick
+  (the raw tick count, CODE.2's tick hook: the deferred click and the game clock), kbd_on_key (shift bits, held list,
+  current key, the hot keys and the requests of 3.2b: quit, Esc, pause, movement intent, Space latch) and CODE.2's
+  mouse_on_click (the end of a held click, the deferred right click and the double click, the click ring, the SWIFT
+  axes) - and then those requests.  The cursor stays drawn inside the callback, under the stub's save / restore of the
+  video state (mouse_follow: the cursor at the new position with the clip rectangle saved around it, the callback's
+  button word and position g_mouse_cb_*, the game-menu request at row 0; cursor_show still clamps the pointer to a held
+  movement panel or view zone and, on another screen, ends the held click through the game's hook); CODE.1's callback
+  only moves the cursor and is unchanged.  The same drain serves the host and SDL builds, whose platforms deliver the
+  same three entries between frames; the SDL program's tick read (src/platform/sdl/glue.c pfsdl_ticks), which delivers
+  a tick in lock step, applies it (the host table's sync) before it returns the count, as the handler ran there.
+- The ring: 64 entries of 18 bytes (g_input_ring, about 1.2 KB; one entry kept free: 63 pending).  An entry is one
+  event and the ticks after it: a tick adds to the newest entry not yet taken (an entry of its own only in an empty ring),
+  so the ticks keep their place between the events and need no slot while anything is pending.  A move alone (mask 1)
+  with no button down only ends a held click and is merged into a newest entry of the same kind; a move with a button
+  down does nothing in the button part and is not recorded.  Overflow: a key or mouse event that finds the ring full is
+  dropped and counted (g_input_ring.dropped); ticks are never dropped for want of a slot, only past 65535 on one entry
+  (an hour without a drain).  A dropped key release leaves the key held until it is pressed and released again or the
+  list is cleared.  The drain is not re-entered (a drain asked for by a logic function it runs returns at once); events
+  recorded while it applies are taken by the same call.
+- Where the drain runs (every wait for a key or a tick drains on every pass): the key readers of keyread.c before they
+  read (pf_key_is_down, pf_shift_state, pf_key_clear_held, pf_key_restore_last; pf_key_pending, pf_key_peek after their
+  poll) and after (as since 3.2b); pf_key_wait's loop `while no key: poll, drain` - a key already current is taken
+  before the drain, so a key that came after the main side saw it stays for the next read; sys_poll_quit (both programs:
+  the poll of every wait loop, of mouse_poll_buttons and of the click dispatch); clock_ticks and clock_ticks_set (the
+  engine clock: every loop on the raw tick drains, also the frontend's five `while (deadline > clock_ticks())` waits and
+  clock_wait_ticks; a backend whose read delivers a tick - the SDL program in lock step - has it applied before the value
+  is returned); ui_click_flush (the recorded clicks are queued, then discarded); the main loop's and game_pause's own
+  drains (3.2b).  Not drained, as they read the mouse driver and not the ring: the loops on pf_mouse_read_status
+  (src/engine/core/wait.c, the release wait of clock_wait_ticks).  Read as of the last drain (not waits): the game clock
+  (clock_game_ticks, at most one main-loop iteration behind), the drawing seeds of sky.c / sprites.c, which read
+  pf_ticks directly (lane 6.C's sites), and the held-click clamp of cursor_show in the callback (a release ends it at the
+  next drain).
+- Tests: fx_1123q (both programs: the ring alone - order, ticks, merged moves, wrap, overflow, saturation, nesting, the
+  hold, the interrupt flag); fx_1123k (both: the current key with a key fired between the read and the take) and
+  fx_1123m (CODE.2: the keyboard inside the mouse event, the timer inside the double-click group's write, a click during
+  the dispatch's pops); the handler tests irq, irqint, irqhw, irqauto, keych, kbdev, kbdev2, swift2, mhand2 register the
+  recorders and the appliers with the switch on, as sys_register_hooks does, and read after a drain: they pass unchanged.
+  tests/fix-expect.txt: isrhk, isrhm (the same cases with the switch off: the loss pinned as characterisation) and hooks3
+  (the registration's line of calls) DIFF.  The review of what no test reaches (an interrupt at a chosen instruction):
+  docs/REFACTOR.md 6.7 "Status: 6.D", docs/refactor/isr_shared-B1123.csv.

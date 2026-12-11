@@ -71,4 +71,10 @@
 #define FIX_B1084 0
 #endif
 
+/* B1123 the interrupt handlers (timer, keyboard, the mouse callback's button part) only record events into one ring;
+   the main side drains it and applies the handlers' logic (src/engine/input/queue.c) */
+#ifndef FIX_B1123
+#define FIX_B1123 0
+#endif
+
 #endif

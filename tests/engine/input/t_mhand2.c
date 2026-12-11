@@ -14,6 +14,14 @@
 #include "pf_host.h"   /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
 extern void mouse_on_event(int, int, int, int, short *);
 #endif
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the handlers record into the input ring; the drain applies the logic functions (as
+   sys_register_hooks sets it up with the switch) */
+extern void input_rec_tick(void), input_rec_key(int), mouse_on_driver(int, int, int, int, short *), mouse_on_click(int, int, int, int, short *);
+extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
+extern void input_drain(void);
+#endif
 /* covers: pf_mouse_event_callback */
 #pragma aux pf_mouse_event_callback modify exact [eax gs];
 extern void pf_mouse_event_callback(int ev, int btn, int x, int y, short *p);
@@ -36,6 +44,9 @@ static void ev(const char *name, int e, int btn, int cx, int dx, short *p)
 {
     log_[0] = 0; t_stub_reset();
     pf_mouse_event_callback(e, btn, cx, dx, p);
+#if FIX_B1123
+    input_drain();                  /* the button part, recorded by the callback, applied as the main side's next poll does */
+#endif
     printf("%s:%s stubs:", name, log_); t_stub_report();
     t_line(" | a6be=%d a6bc=%d a79c=%d a790=%u a794=%d a798=%d a6b4=%d a6b6=%d a6b8=%d a6c2=%d clip=%d,%d,%d,%d", g_move_panel_active, g_view_zone_active, g_click_defer_pending, g_click_defer_deadline,
            g_click_defer_row, g_click_defer_col, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons, g_menu_request, g_last_clip_row.x, g_last_clip_row.y, g_last_clip_row.w, g_last_clip_row.h);
@@ -46,7 +57,11 @@ int main(void)
 {
     static short joy[6] = { 0, 0, 0, -2000, 2000, -2000 }, sw[6] = { -0x1fc0, 0x1f80, 0, 0, 0, 0 };
 #ifdef TEST_MODULAR
+#if FIX_B1123
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_mouse = mouse_on_driver; pf_set_host_ops(&h); input_set_appliers(0, 0, mouse_on_click); }
+#else
     { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_mouse = mouse_on_event; pf_set_host_ops(&h); }
+#endif
 #endif
 #ifdef TEST_MODULAR
     pointer_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */

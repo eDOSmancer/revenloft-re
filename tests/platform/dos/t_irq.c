@@ -46,6 +46,15 @@ extern void clock_set_tick_hook(void (*)(void));   /* step 3.3: the hook is regi
 #include "pf_host.h"                                /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
 extern void clock_on_tick(void), kbd_on_key(int), input_drain(void);
 #endif
+#include "fixes.h"
+#if FIX_B1123
+/* FIX_B1123 (docs/fixes.md): the handlers record into the input ring and the drain applies clock_on_tick / kbd_on_key, as
+   sys_register_hooks sets it up with the switch; the test reads the tick count as the program does, after a drain */
+extern void input_rec_tick(void), input_rec_key(int);
+extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
+static int ticks_drained(void) { input_drain(); return pf_ticks(); }
+#define pf_ticks ticks_drained
+#endif
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }     /* idle poll of the key readers */
 static int video_mode = -1, video_calls, mouse_resets;                         /* the divide handler's shutdown calls */
 void gfx_set_mode(int m) { video_mode = m; video_calls++; }  int pf_mouse_reset(void) { mouse_resets++; return 0; }
@@ -76,12 +85,21 @@ int main(int argc, char **argv)
 
     mode = argc > 1 ? argv[1][0] : 0;
 #ifdef TEST_MODULAR
+#if FIX_B1123
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_tick = input_rec_tick; h.on_key = input_rec_key; h.poll = sys_poll_quit; h.sync = input_drain;
+      h.set_mode = gfx_set_mode; pf_set_host_ops(&h); input_set_appliers(clock_on_tick, kbd_on_key, 0); }
+#else
     { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_tick = clock_on_tick; h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain;
       h.set_mode = gfx_set_mode; pf_set_host_ops(&h); }
 #endif
+#endif
     if (mode == 'a') {                       /* keys from outside (AUTOTYPE): log every change of the key byte */
         pf_irq_install(); t0 = bios(); last = 0;
+#if FIX_B1123
+        while (bios() - t0 < 73 && ns < 40) { input_drain(); v = g_kbd_key; if (v != last) { if (v) seq[ns++] = v; last = v; } if (v) { _disable(); g_kbd_key = 0; _enable(); last = 0; } }
+#else
         while (bios() - t0 < 73 && ns < 40) { v = g_kbd_key; if (v != last) { if (v) seq[ns++] = v; last = v; } if (v) { _disable(); g_kbd_key = 0; _enable(); last = 0; } }
+#endif
         pf_irq_uninstall();
         printf("keys seen by the handler: %d :", ns); for (k = 0; k < ns; k++) printf(" %02x", seq[k]); printf("\n%s\n", ns ? "PASSED" : "FAILED");
         return ns == 0;
@@ -127,6 +145,9 @@ int main(int argc, char **argv)
     outp(0x21, (inp(0x21) & ~1) | 2);        /* IRQ0 on, IRQ1 still masked */
     hook_calls = 0; b0 = bios(); t0 = pf_ticks(); n = hw_ticks_in_seconds(pf_ticks, 5); r18 = n;
     t_measure("ticks in 5 RTC seconds (18.2 Hz)", n, 68, 114);
+#if FIX_B1123
+    input_drain();                           /* the ticks recorded since the last read counted before the hook calls are */
+#endif
     t_measure("hook calls = ticks", hook_calls - (pf_ticks() - t0), 0, 0);
     t_measure("BIOS ticks = handler ticks", (bios() - b0) - hook_calls, -1, 1);
     t_measure("PIT reloads per 40 ticks (mode 3: 2)", hw_wraps_per_ticks(pf_ticks, 40), 78, 82);
@@ -162,7 +183,11 @@ int main(int argc, char **argv)
     key(0x52); t_check("keypad Ins (52): held count", g_kbd_held_count, 0); key(0xd2);
     for (k = 0; k < 13; k++) key(0x47 + (k % 11)); t_check("held count after 11 keypad keys + 2 repeats", g_kbd_held_count, 11); for (k = 0; k < 11; k++) key(0xc7 + k);
     t_check("held count after releases", g_kbd_held_count, 0);
+#if FIX_B1123
+    if (mode == 'i') { inject(0x1f); soft_int9(); input_drain(); t_check("int 9 instruction: current key", g_kbd_key, 0x1f); }
+#else
     if (mode == 'i') { inject(0x1f); soft_int9(); t_check("int 9 instruction: current key", g_kbd_key, 0x1f); }
+#endif
 
     printf("-- every byte from port 60h (task 1.13: all branches of the handler): 01..ff in order, then E0-prefixed keys\n");
     printf("   code: current key, last keypad key, shift bits, held count, axis, sense, pause, quit bits, space latch\n");

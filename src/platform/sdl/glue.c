@@ -9,8 +9,12 @@
    - pfsdl_ticks: every call of the tick counter pf_ticks in the program (but the DOS backend's own, irq.c) is renamed
      to it at link time, so that the machine sees each read (machine.c pfm_tick_read: lock step delivers one timer
      interrupt per read, real time lets a waiting loop give the CPU away) and the script can set the count (`tick N`). */
+#include "fixes.h"
 extern int pf_ticks(void);
 extern void pf_ticks_set(int ticks);
+#if FIX_B1123
+extern void pf_host_sync(void);
+#endif
 extern void pf_mouse_callback_host(int ax, int bx, int cx, int dx, int si);
 extern int pfm_tick_read(void), pfm_take_tick_set(int *ticks);
 extern int pfm_cb_ax, pfm_cb_bx, pfm_cb_cx, pfm_cb_dx, pfm_cb_si;
@@ -34,6 +38,9 @@ int pfsdl_ticks(void)
     pfm_cursor_at = cursor_at;
     if (pfm_take_tick_set(&set)) pf_ticks_set(set);
     if (pfm_tick_read()) pf_ticks_set(pf_ticks() + 1);
+#if FIX_B1123
+    pf_host_sync();     /* FIX_B1123 (docs/fixes.md): the tick this read delivered was only recorded; applied before the read */
+#endif
     return pf_ticks();
 }
 
