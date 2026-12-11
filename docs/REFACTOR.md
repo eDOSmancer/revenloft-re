@@ -5689,6 +5689,35 @@ DOS default (gates-quick after E1: 256 ok; wstep1 ok, its CRC lines in tests/exp
   native link of kbdev2 with the switched main loop (the host runner does not build castcell.asm); sdl-test with a
   single new switch (only FIX=all, the gate row, was run).
 
+**Status: 6.F (branch `refactor-6f` from refactor d6dea0b9; 2026-12-11): three test gaps of 6.C - 6.E closed.**  No game
+source changed; default builds unchanged (gate b4 CODE1 397 / CODE2 722 equivalent, 0 different).
+- *kbdev2 with FIX_B1125.*  The native FIX-FAIL was not the assembler cell set (castcell.asm's data is a zero block in the
+  host link, as every unbuilt assembler object's): the switched main loop calls world_step_frame, which the driver did
+  not fake, so the real frame ran view_render_scene on the driver's empty view state - natively a read through
+  g_view_scene's null pointers (SIGSEGV), on DOS a read of address 0 and no key delivered at the driver's site R (the
+  DIFF).  A test artefact, not the fix's: the driver fakes world_step_frame with the switch as wstep1 / wclock1 do; DOS
+  now passes with FIX_B1125 (its tests/fix-expect.txt line removed) and the native run gives the verdict
+  tests/host-skip.txt has for kbdev2 in every configuration (DIFF, class DOS: the keyboard controller): SKIP-HOST.  It
+  cannot pass natively.  main1's DIFF with FIX_B1125 is the same kind (its fakes lack world_step_frame); left as recorded.
+- *SDL end-to-end per set.*  `make sdl-test BACKEND=direct` with FIX=B1122, B1123, B1122,B1124, B1125, B1122,B1124,B1125:
+  unit, contract and e2e 12 of 12 each (about 7.5 minutes a set), nothing to fix; the release set's whole DOS suite 30
+  FIX-DIFF, 228 ok.  New gate rows `build FIX release`, `test FIX release`, `build SDL direct FIX release`, `sdl-test
+  direct FIX release` (FIX=B1122,B1124,B1125; docs/fixes.md).
+- *Hardened build.*  `HARDEN=1` (make SDL=1 / sdl-test / ci-test; tools/port/hosttest.py harden()): every compile of the
+  SDL program, its unit tests and the audio tests with -O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -fstack-protector-strong
+  (C++ also -D_GLIBCXX_ASSERTIONS), outputs in build/sdl-direct-64-standalone-hardened, build/port/host/<arch>-hardened,
+  build/audio-hardened.  Gate rows `build SDL standalone 64 hardened`, `ci-test hardened`; ci.yml has the same two steps
+  (not run on GitHub).  Today's tree passes (the program and the unit tests link the _chk functions); with 0f058cd1
+  reverted the row fails as Ubuntu's first CI run did (t_locate: "buffer overflow detected", 32 and 64 bits).
+- *Found by the gates: irqint with FIX_B1123* (one DIFF of CODE.2 in `test FIX`, "set ticks" 1001): a real IRQ0
+  recorded in the ring between the install and the masking was applied after the test's pf_ticks_set.  The test now
+  sets the count as the program does (clock_ticks_set drains first); a forced pending tick reproduces the DIFF without
+  the change and passes with it.  A test artefact: the game's clock_ticks_set already drains.
+- *After the merge of 6.G:* FIX_B1130 did not build at 64 bits (`long long` under the 64-bit build's `#define long int`,
+  tools/port/compat.h PORT_LONG32): int64_t / uint64_t in scene.c, world/frame.c, native/video.c.  Then the hardened
+  standalone 64-bit program with FIX=all: unit, contract, e2e 14 of 14 (walk1p / save1p presenting 321 frames); the
+  release set's rows hold no B1130 (NEEDS: B1122 and B1124 - a release set with B1130 would add walk1p / save1p).
+
 **Status: 6.G (branch `refactor-6g` from refactor-6e d6dea0b9; 2026-12-11): E4 option (b) - the view at the display's rate
 on SDL, the camera interpolated between the last two world steps; switch `FIX_B1130`** (register B1130, `certain`, an
 enhancement registered as a switch: docs/fixes.md "B1130" says why it uses the FIX mechanism).  Default builds unchanged:

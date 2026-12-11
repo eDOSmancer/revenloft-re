@@ -77,13 +77,14 @@ BITSOPT = $(if $(filter 64,$(BITS)),--bits=64,$(if $(BITS),$(error BITS=64 or no
 FIX ?=
 FIXOPT = $(if $(FIX),--fix=$(FIX))
 STANDALONEOPT = $(if $(STANDALONE),--standalone)
+HARDENOPT = $(if $(HARDEN),--harden)   # lane 6.F: the SDL program / its tests with a distribution's hardening flags (build/...-hardened)
 MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
 IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
 GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --statemap link/modular/statemap.txt --callmap link/modular/callmap.txt --fillers link/modular/fillers.txt --splits link/modular/splits.txt --prog
 GATE_B4 = $(if $(IMPL)$(PERTURB),,$(PYTHON) tools/refactor/phase3ref.py b4)
 ifneq ($(SDL),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT) $(BITSOPT) $(STANDALONEOPT) $(FIXOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT) $(BITSOPT) $(STANDALONEOPT) $(FIXOPT) $(HARDENOPT)
 else ifneq ($(HOST),)
 all:
 	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT) $(FIXOPT)
@@ -222,7 +223,7 @@ mutate-branches:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --mutate-branches=$(F) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 cref:
 	$(PYTHON) tools/refactor/cref.py
-sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T) $(BACKENDOPT) $(HOSTOPT) $(SANOPT) $(BITSOPT) $(STANDALONEOPT) $(FIXOPT)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
+sdl-test: ; $(PYTHON) tools/port/sdltest.py $(T) $(BACKENDOPT) $(HOSTOPT) $(SANOPT) $(BITSOPT) $(STANDALONEOPT) $(FIXOPT) $(HARDENOPT)   # phase 5 lane 5.F: the SDL3 program's tests (T=--unit: the unit tests only; docs/REFACTOR.md 6.6 "Status: 5.F")
 audio-test: ; $(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(UPDATE),UPDATE=1)   # phase 5 lane 5.D: the portable audio engine src/platform/audio, four native builds, its tests (tests/audio/audio.mk); UPDATE=1 rewrites their expected files
 #   make sdl-facts-check   lane 6.B: the DOS build's facts the SDL builds used (their records, make SDL=1 / make SDL=1 BITS=64)
 #                    are those committed in link/sdl (tools/port/sdlfacts.py check);  make sdl-facts: write them there
@@ -232,12 +233,16 @@ audio-test: ; $(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $
 #   make ci-test [BITS=64 STANDALONE=1]   the tests that need neither game data nor the DOS build (the GitHub workflows):
 #                    t_sdl, t_vgalin, t_vidnat (32 and 64 bits), t_locate (32 and 64), the program's start without a game, the
 #                    audio engine's tests (tests/audio; the game-data part skips)
+#   make SDL=1 BITS=64 STANDALONE=1 HARDEN=1; make ci-test BITS=64 STANDALONE=1 HARDEN=1   lane 6.F: the same with a
+#                    distribution's hardening flags on every compile (-O2 -D_FORTIFY_SOURCE=3 -fstack-protector-strong, C++
+#                    -D_GLIBCXX_ASSERTIONS; tools/port/hosttest.py HARDEN_C): build/sdl-direct-64-standalone-hardened,
+#                    build/audio-hardened
 sdl-facts-check: ; $(PYTHON) tools/port/sdlfacts.py check
 sdl-facts: ; $(PYTHON) tools/port/sdlfacts.py write
 sdl-compare: ; $(PYTHON) tools/port/sdlfacts.py compare build/sdl-direct-64/ravenloft build/sdl-direct-64-standalone/ravenloft
 ci-test:
-	$(PYTHON) tools/port/sdltest.py --ci --backend=direct $(HOSTOPT) $(BITSOPT) $(STANDALONEOPT)
-	$(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run
+	$(PYTHON) tools/port/sdltest.py --ci --backend=direct $(HOSTOPT) $(BITSOPT) $(STANDALONEOPT) $(HARDENOPT)
+	$(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(HARDEN),HARDEN=1)
 .PHONY: sdl-facts-check sdl-facts sdl-compare ci-test
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)

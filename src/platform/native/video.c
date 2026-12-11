@@ -590,12 +590,12 @@ extern void pf_host_sync(void);
 static int present_n = -2;                      /* -2 not read yet; -1 real time; 0 off; N lock step */
 static int present_k;                           /* frames shown since the step */
 static unsigned long present_frames;
-static unsigned seen_tick; static unsigned long long seen_ns;
-static unsigned long long now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (unsigned long long)t.tv_sec * 1000000000ULL + (unsigned long long)t.tv_nsec; }
-static void present_report(void) { fprintf(stderr, "presented %lu frames\n", present_frames); }
+static unsigned seen_tick; static uint64_t seen_ns;
+static uint64_t now_ns(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (uint64_t)t.tv_sec * 1000000000ULL + (uint64_t)t.tv_nsec; }
+static void present_report(void) { fprintf(stderr, "presented %u frames\n", (unsigned)present_frames); }
 static int present_next(unsigned from, unsigned to, unsigned *frac)
 {
-    unsigned t; unsigned long long now, sub, fine, span;
+    unsigned t; uint64_t now, sub, fine, span;
     if (present_n == -2) {
         const char *e = getenv("RAVENLOFT_PRESENT");
         if (pfm_mode() == 1) present_n = e ? atoi(e) : 0;      /* PFM_LOCKSTEP */
@@ -619,8 +619,8 @@ static int present_next(unsigned from, unsigned to, unsigned *frac)
         present_k++; present_frames++; *frac = 0x10000; return 1;
     }
     sub = now - seen_ns; if (sub > TICK_NS) sub = TICK_NS;
-    fine = (int)(t - from) < 0 ? 0 : (unsigned long long)(unsigned)(t - from) * TICK_NS + sub;
-    span = (unsigned long long)(to - from) * TICK_NS;
+    fine = (int)(t - from) < 0 ? 0 : (uint64_t)(unsigned)(t - from) * TICK_NS + sub;
+    span = (uint64_t)(to - from) * TICK_NS;
     present_k++; present_frames++;
     *frac = fine >= span ? 0x10000u : (unsigned)(fine * 0x10000ULL / span);
     return 1;

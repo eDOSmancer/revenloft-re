@@ -54,6 +54,11 @@ extern void input_rec_tick(void), input_rec_key(int);
 extern void input_set_appliers(void (*)(void), void (*)(int), void (*)(int, int, int, int, short *));
 static int ticks_drained(void) { input_drain(); return pf_ticks(); }
 #define pf_ticks ticks_drained
+/* and sets it as the program does (clock_ticks_set, src/engine/core/engclock.c): the ticks recorded before are drained,
+   then overwritten - else a real IRQ0 recorded between the install and the masking below is applied after the set
+   (seen once under load in the gates: "set ticks" 1001; lane 6.F) */
+static void ticks_set_drained(int t) { input_drain(); pf_ticks_set(t); }
+#define pf_ticks_set ticks_set_drained
 #endif
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }     /* idle poll of the key readers */
 static int video_mode = -1, video_calls, mouse_resets;                         /* the divide handler's shutdown calls */

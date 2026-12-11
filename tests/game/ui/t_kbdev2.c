@@ -83,7 +83,16 @@ void game_menu(void) { R("game_menu"); g_menu_request = 0; }
 void ui_click_dispatch(void) { }
 void mouse_toggle_capture(void) { R("toggle_capture"); }
 void world_step_and_render(void) { site('R'); }
-void snd_update_ambient(void)              /* once per iteration, after the render and the page flip: the iteration's line ends here */
+#ifdef TEST_MODULAR
+#include "fixes.h"
+#if FIX_B1125
+/* FIX_B1125 (docs/fixes.md): the main loop's frame is world_step_frame (world_step_and_render is the rules' redraw):
+   the fake of the loop's frame, as above, so that the keys arrive where they do without the switch (the real one would
+   run the renderer on this test's empty view state) */
+void world_step_frame(void) { site('R'); }
+#endif
+#endif
+void snd_update_ambient(void)             /* once per iteration, after the render and the page flip: the iteration's line ends here */
 {
     t_line("  it %d: %s", iterations, L); L[0] = 0;
     if (++iterations >= limit_iter && armed) { armed = 0; longjmp(jb, 1); }

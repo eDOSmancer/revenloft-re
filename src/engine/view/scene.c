@@ -19,8 +19,10 @@ void view_set_scene(const struct view_scene *scene) { g_view_scene = *scene; }
 
 #if FIX_B1130 && !defined(__WATCOMC__)
 /* FIX_B1130 (lane 6.G; docs/fixes.md "B1130"; native builds only): the camera of a presentation frame and what such a
-   frame must leave as it found it (include/viewscn.h).  Made in phase 6: no original. */
+   frame must leave as it found it (include/viewscn.h).  Made in phase 6: no original.  64-bit values as int64_t: the
+   64-bit build compiles the game with `long` defined to int (tools/port/compat.h PORT_LONG32; lane 6.F). */
 #include <string.h>
+#include <stdint.h>
 #include "c2state.h"
 #include "c2xref.h"
 #include "c2view.h"
@@ -30,13 +32,13 @@ struct view_pose *g_view_camera;
 
 void view_pose_lerp(struct view_pose *out, const struct view_pose *a, const struct view_pose *b, unsigned frac)
 {
-    long long f = frac > 0x10000u ? 0x10000 : (long long)frac;
+    int64_t f = frac > 0x10000u ? 0x10000 : (int64_t)frac;
     int d = (b->facing - a->facing) % 360, t;
     if (d < 0) d += 360;                        /* 0 .. 359: the turn towards b where the facing grows */
     if (d > 180) d -= 360;                      /* the short way round: -179 .. 180 */
-    out->x = (int)(a->x + (((long long)b->x - a->x) * f) / 0x10000);
-    out->y = (int)(a->y + (((long long)b->y - a->y) * f) / 0x10000);
-    t = (int)(((long long)d * f + (d < 0 ? -0x8000 : 0x8000)) / 0x10000);   /* whole degrees, rounded to the nearest */
+    out->x = (int)(a->x + (((int64_t)b->x - a->x) * f) / 0x10000);
+    out->y = (int)(a->y + (((int64_t)b->y - a->y) * f) / 0x10000);
+    t = (int)(((int64_t)d * f + (d < 0 ? -0x8000 : 0x8000)) / 0x10000);   /* whole degrees, rounded to the nearest */
     t = (a->facing + t) % 360;
     out->facing = t < 0 ? t + 360 : t;
 }

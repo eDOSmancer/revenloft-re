@@ -1,0 +1,220 @@
+# Gamepad control: design
+
+Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H; the rest is
+not built. This file is the reference for the later slices.
+
+Scope: the SDL program only, behind a switch that is off by default. The DOS programs and the default builds do not
+change. Mouse and keyboard keep working next to the pad.
+
+## 1. Principles
+
+1. **No cursor.** Nothing on the pad moves a pointer. Where the original needs a click, the pad layer decides the
+   place and sends the click the game already understands.
+2. **The party is controlled as a whole.** Attack, Use and Cast are party functions; a member is chosen only when
+   the choice matters.
+3. **The game's rules are not bypassed.** Every action goes through the game's own path (hand use, view click,
+   inventory lift and place, spell cast), so cooldowns, refusals, sounds and side effects are the original ones.
+   Where the pad does several original steps for the player (use from the pack, keys on locks), it performs exactly
+   those steps.
+4. **One member, one direction.** The four D-pad directions always mean the same four members, in every chooser.
+5. **Layer separation.** The platform knows the pad and not the rules; the game knows an abstract pad state and not
+   SDL. Overlays are drawn by the platform side from descriptions the game side provides.
+
+## 2. Layout in the 3D view
+
+| Control | Function |
+|---|---|
+| Left stick | Move; speed follows the deflection |
+| Right stick left / right | Turn; rate follows the deflection |
+| X | Attack with the whole party (held: repeats as hands become ready) |
+| Y | Use: tap = the one usable item held; hold = Items wheel |
+| A | Interact and pick up; hold on an item = choose who takes it |
+| B | Cast: tap = repeat the last cast; hold = Spells wheel |
+| D-pad | Open that member's wheels; choose a member as a target |
+| LB / RB | Step the interact focus; with a wheel open: previous / next page and wheel |
+| LT | Automap (with the Weapons wheel open: put the pointed weapon in the left hand) |
+| RT | Time of day (with the Weapons wheel open: put the pointed weapon in the right hand) |
+| Start | Menu bar |
+| Back | Inventory |
+
+Free: both stick presses, right stick up / down, hold Start, hold Back. Pause, step mode, quick save and quick load
+have no button (section 9).
+
+All bindings, the dead zone and the stick scales are read from `RAVENLOFT.INI`.
+
+## 3. Movement
+
+- The sticks feed the values the original mouse-look mode feeds into the world step, so no movement rule changes:
+  about 120 forward speeds, turn up to the keyboard's 10 degrees a step.
+- In the original a sidestep replaces forward movement within one step. The left stick therefore follows its
+  stronger axis (with hysteresis). Forward and turn, on two sticks, combine. True diagonal movement would be a rule
+  change and is not part of this design.
+- In step mode a stick push gives one move (a whole square, or 90 degrees), not a speed.
+
+## 4. Attack (X)
+
+One press goes through every living member who can act, and both hands, using the game's own hand action.
+
+| Hand holds | Acts when |
+|---|---|
+| Melee weapon, or an empty hand the rules allow | That member has a monster in reach |
+| Bow, sling | A hostile is visible ahead |
+| Anything throwable (spear, knife, javelin, loose stones, loose arrows, oil, ...) | A hostile is visible ahead |
+| Conjured spell item that is used up | A monster is in reach |
+| Anything else (potion, wand, scroll, document, relic, shield) | Never |
+
+- No swings at air: in the original a miss into nothing still costs the hand's recovery time, breaks the party's
+  invisibility and plays the miss sound, and a melee attack can only ever affect a monster.
+- A stone that is the ammunition of a sling in the member's other hand is not also thrown by hand.
+- Rear members in dungeons attack only with what the rules allow from the rear rank.
+- Only hands that are ready are pressed (pressing a hand in recovery leaves the game clock stopped in the
+  original: register B520).
+
+## 5. The wheels
+
+Each member has three radial wheels, drawn on the member's own portrait.
+
+| Wheel | Contents | Confirm |
+|---|---|---|
+| Weapons | Favourite weapons and shields in the pack, plus "empty hand" | LT = left hand, RT = right hand |
+| Items | Usable items held or in the pack (potions, wands, scrolls, holy symbol, ...) | Uses it |
+| Spells | Favourite memorised spells, with the copies left | Casts it |
+
+**Opening and closing**
+- D-pad direction: that member's wheels, on Weapons. Another direction switches member; the same direction closes.
+- Hold Y: the Items wheel of the member who last used an item. Hold B: the Spells wheel of the last caster. In both,
+  a D-pad direction switches member.
+- Wheels opened by holding confirm on release; centring the stick before release cancels. A wheel opened from the
+  D-pad confirms with A (Items, Spells) or LT / RT (Weapons).
+
+**Inside a wheel**
+- The right stick points at a segment. The left stick keeps moving the party when the world is running; turning is
+  suspended.
+- A wheel has up to eight segments per ring page. LB / RB step through the pages of a wheel and then to the next
+  wheel; dots under the ring show the position.
+- A member with no favourites of a kind shows everything usable of that kind.
+
+**Drawing**
+- The ring is an overlay at the window's resolution, centred on the member's portrait and hand slots, confined to
+  the bottom band of the screen. It never covers the 3D view.
+- One line above the ring names the pointed item or spell with its copies or charges.
+
+**Pause or run.** One option decides whether the world keeps running while a wheel, a chooser or a target pick is
+open. It is in the options menu and in `RAVENLOFT.INI`.
+
+### 5.1 Weapons wheel
+- A swap is the game's own lift and place; the replaced item goes to the slot the new one came from, so a full pack
+  never blocks a swap. A two-handed weapon empties the other hand as the rules say.
+- A bow shows the arrow count of the quiver.
+
+### 5.2 Use (Y) and the Items wheel
+- Tap Y with exactly one usable item held in the whole party: it is used at once. Otherwise tap does nothing and
+  the wheel is the way.
+- Items are used straight from the pack: the wheel puts the item in a hand, uses it with the normal hand action and
+  puts back what was there. It borrows an empty hand first, then a hand with a shield or other non-weapon, then a
+  weapon hand. It costs that hand's recovery time; with no ready hand the segment is dimmed.
+- The relic that ends the game asks for confirmation.
+
+### 5.3 Cast (B) and the Spells wheel
+- Tap B repeats the last cast (same member, same spell) when a copy is left and the member's spell panel is not
+  busy.
+- After a cast the game keeps that pair's spell panel busy for a while; busy casters are dimmed.
+- Conjured weapon spells put an item in a hand; Attack then uses it under the rules of section 4.
+
+### 5.4 Targets
+| The spell or item needs | How it is chosen |
+|---|---|
+| Nothing | Cast at once |
+| A direction | Straight ahead (what the original does in step mode) |
+| A monster | The nearest hostile ahead is marked; D-pad left / right steps, B confirms, A cancels |
+| A party member | The four portraits are highlighted with their directions; a D-pad direction picks, A cancels |
+
+A cancelled pick spends nothing.
+
+## 6. Interact and pick up (A)
+
+- **Focus.** The pad keeps one thing in focus: the interactable nearest the centre of the view that the game's own
+  cursor test says can be clicked from where the party stands. It is marked with the game's "something to click"
+  cursor shape. LB / RB step the focus when no wheel is open. Hostile monsters are not focus targets.
+- **A** sends the game's left click at the focus: pick up, talk, remark, picture, door, switch, lock. With nothing
+  in focus A does nothing (the original's "click the floor to walk" is dropped).
+- **Picking up.** Tap A: the item goes straight to a pack by the game's own put-away rule (quiver, pouch, pack), to
+  the member whose wheel was used last, else the next with room; a line says who took what. Hold A: the portraits
+  light up and a D-pad direction chooses the member. With no room the item stays on the floor.
+- **Locks.** A on a lock tries what the party has: a fitting key from any pack, then the thief's tools. The game's
+  own messages report a wrong key or a lock that cannot be picked.
+
+## 7. Inventory (Back)
+
+The original screen, with a highlight frame instead of the cursor. A lifted item travels with the highlight; an
+info line names the highlighted item or empty slot. The world is stopped, as in the original.
+
+| Control | Action |
+|---|---|
+| Left stick or D-pad | Move the highlight |
+| LB / RB | Previous / next member's column |
+| A | Lift, place or swap |
+| Hold A on an item | Give it to a member chosen on the D-pad |
+| X | Quick equip a pack item (the game picks the slot by item type); an equipped item goes to the first free pack slot |
+| Y | Mark or unmark as favourite (a star on the icon) |
+| LT | Drop on the floor |
+| RT | Throw ahead (closes the inventory) |
+| R3 / L3 | Character sheet or pack, for this member / for all |
+| B | Put a lifted item back; otherwise leave |
+
+- **Pack grid:** slot by slot; past a column's edge the highlight enters the next member's column.
+- **Paper doll:** the highlight uses the game's ten slot rectangles and moves to the nearest slot in the pushed
+  direction (a fixed slot order is an option in `RAVENLOFT.INI`). Empty slots can be highlighted with a fainter
+  frame. Placing needs no aiming: the game chooses the slot from the item type; position only decides which ring
+  and which hand.
+- **Party order:** highlight a name bar, A to lift the member, move sideways, A to place.
+- **Containers and status icons:** A does what the click does.
+
+## 8. Favourites
+
+- Marked with Y in the inventory (items) and in the spellbook (spells).
+- An item's mark follows the item between slots and members.
+- Kept in a small file next to each save slot, not inside the save, so saves stay readable by the original
+  programs. To confirm before building: that items have a stable identity in the save.
+
+## 9. Menus and other screens
+
+- **Every other screen** (menu bar, options, save and load, spellbook, automap buttons, dialogue answers, title
+  menu, character generation): D-pad or left stick moves a highlight, A selects, B goes back.
+- **Spellbook:** as above, plus Y to mark a favourite spell.
+- **Menu bar (Start):** the original entries (rest, pray, memorize, automap, load, save, quit, options). Step mode
+  is a toggle here; the pause-or-run option is in options. Extra entries appear only with the pad switch on.
+- **Message boxes:** A = yes or continue, B = no. B or Start skips intro, cinematics, travel and rest.
+- **Text entry** (names, save names, map notes): the platform's on-screen keyboard where there is one, else a
+  built-in letter grid.
+- **No button:** pause, step mode, quick save, quick load.
+
+## 10. What has to be added to the code
+
+1. Platform: pad input (hot-plug, dead zone, scaling), the overlay drawing, the on-screen keyboard.
+2. A pad interface between platform and game (sticks, buttons; overlay descriptions back).
+3. Game side: the party attack, the focus list, the wheel contents and the "use from the pack" and "keys on locks"
+   sequences, each built from existing operations.
+4. Screen knowledge: about fifteen modal screens have no "I am active" flag today, and several screens have their
+   hot rectangles in code, not tables; each needs a small export so the highlight knows where it can go.
+5. The favourites file.
+
+## 11. Slices
+
+| Slice | Content | State |
+|---|---|---|
+| 1 | Sticks, Attack | Lane 6.H |
+| 2 | Interact and pick up, focus marker, locks | Not started |
+| 3 | Wheels: Weapons, Items (Use), favourites file, overlay, pause-or-run option | Not started |
+| 4 | Spells wheel, Cast, targets | Not started |
+| 5 | Inventory | Not started |
+| 6 | Menus, dialogue, spellbook, automap, text entry, title and character generation | Not started |
+
+Each slice is tested before it is changed: the pure mapping functions as unit tests, the game-side sequences as
+integration tests against the original operations they replace, and a headless end-to-end run with a virtual pad.
+
+## 12. Known effects on play
+
+- Using items from the wheel is faster than through the inventory, and with the world paused it costs no time at
+  all; fights get somewhat easier than with the mouse. Accepted by the owner.
+- Attack never wastes a swing or a missile; the original lets the player do both.
