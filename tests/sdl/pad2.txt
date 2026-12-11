@@ -1,0 +1,34 @@
+# lane 6.J (FIX_B1131), tools/port/sdltest.py pad2_e2e, run 1 of 2: picking up with A through the SDL program in lock step
+# with a virtual game pad (as pad1).  CODE.2 with chars1's CHARS on the start level (22: cell 4, 4 facing 270, the
+# level open there); a potion is put on the floor two cells ahead (`poke`: floor item 0 - row 4.5, column 6.5, cell
+# 4 * 30 + 6, type 0x3f - and the level's floor item count 1).  A held for eight steps opens the chooser (the overlay:
+# the two members' frames and marks), released without a direction cancels it (the potion stays, the overlay is gone);
+# then A tapped picks the potion up into a member's pack (the floor empty, the cursor empty, the message line names
+# who took it).  @name is a symbol of CODE.2 (names/CODE2.csv), resolved by the test; `peek` / `overlay` log what it checks.
+program 2
+click 200 160
+click 200 160
+frameto 10
+peek start.pos @g_party_x 8
+peek start.facing @g_party_facing 4
+peek inv.before @g_party+0x40 42
+poke @g_floor_items 0080040000800600000000007e003f00000000000000
+poke @g_level_header+0x28c 0100
+pad attach
+frameto 12
+pad button 0 1
+frameto 20
+overlay chooser
+peek items.chooser @g_level_header+0x28c 2
+pad button 0 0
+frameto 23
+overlay closed
+peek items.cancelled @g_level_header+0x28c 2
+pad button 0 1
+frameto 24
+pad button 0 0
+frameto 27
+peek items.after @g_level_header+0x28c 2
+peek inv.after @g_party+0x40 42
+peek cursor @g_pointer 8
+peek message @g_head 40

@@ -682,6 +682,7 @@ def e2e(verbose):
         res.append(ok)
     res.append(dropin(verbose, cfg))            # lane 6.B: the program in a copy of the game folder, started with no arguments
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad_e2e(verbose, cfg))   # lane 6.H: the game pad through SDL
+    if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad2_e2e(verbose, cfg))  # lane 6.J: picking up and a door with A
     if 'B1130' in H.fixes.parse(FIXSPEC): res.append(present_ini(verbose, cfg))   # lane 6.H: RAVENLOFT.INI "present N"
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
@@ -802,6 +803,54 @@ def pad_e2e(verbose, cfg):
     check('exit', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
     print('e2e pad1: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     if not ok and p.stderr.strip(): print('  stderr: ' + p.stderr.strip()[-500:])
+    return ok
+
+def pad2_e2e(verbose, cfg):
+    """lane 6.J (FIX_B1131): A through the SDL program with the virtual pad (as pad1) - tests/sdl/pad2.txt on the start
+    level: a potion poked two cells ahead, A held opens the chooser (the overlay: two frames, two marks), released
+    without a direction it cancels (the potion stays, no overlay), A tapped picks it up into a member's pack (no floor
+    item, the cursor empty, "... takes POTION OF HEALING" on the message line); tests/sdl/pad2door.txt on level 1 (the
+    program's developer start-up through the environment) in front of a door that reacts: A moves the door, the party
+    stays."""
+    import csv
+    orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
+    syms = prog2_symbols()
+    def resolve(m): return '%x' % (syms[orig.get(m.group(1), m.group(1))] + int(m.group(2) or '0', 0))
+    def lines(f): return [l if l.startswith('#') else re.sub(r'@(\w+)(?:\+(0x[0-9a-fA-F]+|\d+))?', resolve, l) for l in open(P('tests', 'sdl', f)).read().splitlines()]
+    t0 = time.time(); ok = True
+    def check(what, good, detail):
+        nonlocal ok
+        ok &= bool(good)
+        print('e2e pad2 %-10s %s  %s' % (what, 'ok  ' if good else 'FAIL', detail))
+    def peeks(log):
+        d = {}
+        for l in log:
+            m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
+            if m: d[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
+        return d
+    r = lockstep_run('pad2', cfg, lines('pad2.txt'))
+    log = r[0] if r else []
+    pk = peeks(log)
+    def ovl(label): return [l for l in log if l.startswith('overlay %s item' % label)], [int(m.group(1)) for l in log for m in [re.match(r'overlay %s frame \d+: (\d+) items' % label, l)] if m]
+    items, n = ovl('chooser')
+    check('chooser', n == [4] and sum(' kind 1 ' in l for l in items) == 2 and sum(' kind 3 ' in l for l in items) == 2 and pk.get('items.chooser') == b'\x01\x00',
+          '%s overlay items (2 frames, 2 marks expected), the potion %s' % (n, 'on the floor' if pk.get('items.chooser') == b'\x01\x00' else 'gone'))
+    items, n = ovl('closed')
+    check('cancel', n == [0] and pk.get('items.cancelled') == b'\x01\x00', '%s overlay items after the release, the potion %s' % (n, 'on the floor' if pk.get('items.cancelled') == b'\x01\x00' else 'gone'))
+    inv0 = struct.unpack('<21h', pk['inv.before']) if len(pk.get('inv.before', b'')) == 42 else None
+    inv1 = struct.unpack('<21h', pk['inv.after']) if len(pk.get('inv.after', b'')) == 42 else None
+    took = inv0 is not None and inv1 is not None and [k for k in range(12) if inv0[k] != inv1[k]] == [inv0.index(-1)] and inv1[inv0.index(-1)] == 0x3f
+    msg = pk.get('message', b'').split(b'\0')[0].decode('latin-1')
+    check('pick up', took and pk.get('items.after') == b'\x00\x00' and pk.get('cursor', b'')[4:6] == b'\xff\xff' and msg.endswith(' takes POTION OF HEALING'),
+          'the pack %s -> %s, floor items %s, message "%s"' % (inv0[:12] if inv0 else None, inv1[:12] if inv1 else None, pk.get('items.after'), msg))
+    check('exit 1', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
+    r = lockstep_run('pad2door', cfg, lines('pad2door.txt'), extra_env={'ALSIU': '1', 'KHSSDKJ': '10', 'CANLW': '24', 'SEPVON': '180'})
+    log = r[0] if r else []
+    pk = peeks(log)
+    check('door', pk.get('doors.before') == b'\x00' and pk.get('doors.after') == b'\x01' and pk.get('pos.after') == pk.get('start.pos') and 'start.pos' in pk,
+          'doors moving %s -> %s, the party at %s -> %s' % (pk.get('doors.before'), pk.get('doors.after'), pk.get('start.pos', b'').hex(), pk.get('pos.after', b'').hex()))
+    check('exit 2', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
+    print('e2e pad2: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     return ok
 
 # lane 5.X: the sanitizers' reports of the e2e runs (STDERR.TXT of each scenario), summed up by site.  In the 64-bit build two
