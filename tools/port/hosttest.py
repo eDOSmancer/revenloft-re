@@ -529,7 +529,9 @@ class Host:
                     if any(n in pubs[o] for n, _ in b[0]): self.write_asm_blocks(f, [b], sections=True)
             f.write('.section .note.GNU-stack,"",@progbits\n')
         open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))
-        ok &= self.cc([self.m, '-w', '-O1'] + ([] if self.pie else ['-fno-pie']), os.path.join(d, 'STUBS.c'), os.path.join(d, 'STUBS.o'), log)
+        # (lane 6.I: packed as the test-side files are - tests/t.c reads its view and region tables with -fpack-struct=1; at
+        # 64 bits a {pointer, unsigned} record is 12 bytes there, 16 unpacked)
+        ok &= self.cc([self.m, '-w', '-O1', '-fpack-struct=1'] + ([] if self.pie else ['-fno-pie']), os.path.join(d, 'STUBS.c'), os.path.join(d, 'STUBS.o'), log)
         ok &= self.cc([self.m], os.path.join(d, 'STUBDATA.s'), os.path.join(d, 'STUBDATA.o'), log)
         if not ok: return None, notes + log
         exe = os.path.join(d, 'test')
@@ -568,7 +570,7 @@ class Host:
 
 SKIPLIST = os.path.join(ROOT, 'tests', 'host-skip.txt')
 VERDICTS = ('DIFF', 'FAIL', 'BUILD-FAIL', 'SKIP')
-def host_skips(compiler='gcc'):
+def host_skips(compiler='gcc', bits=32):
     """{(name, prog): (verdict, reason)} of tests/host-skip.txt: the tests that cannot pass in the host configuration
     with the expected files of the original compilers' build (docs/REFACTOR.md 6.6 "Status: 5.C"; the mechanism of
     tests/ow2-skip.txt, stricter: the line names the verdict).  Under --suite a listed test with that verdict is
@@ -578,11 +580,13 @@ def host_skips(compiler='gcc'):
     if os.path.exists(SKIPLIST):
         for l in open(SKIPLIST):
             if not l.strip() or l.lstrip().startswith('#') or l[0] in ' \t': continue
-            w = l.split(None, 3); cc, _, v = w[2].rpartition(':') if len(w) > 2 else ('', '', '')
-            if len(w) < 4 or w[1] not in ('1', '2') or v not in VERDICTS or cc not in ('', 'gcc', 'clang'): raise SystemExit('tests/host-skip.txt: NAME 1|2 [gcc:|clang:]VERDICT REASON expected: %s' % l.strip())
+            w = l.split(None, 3); q = w[2].split(':') if len(w) > 2 else ['']; v = q[-1]; q = q[:-1]
+            cc = [x for x in q if x in ('gcc', 'clang')]; wd = [x for x in q if x in ('32', '64')]   # lane 6.I: 64: / 32: the width
+            if len(w) < 4 or w[1] not in ('1', '2') or v not in VERDICTS or len(cc) > 1 or len(wd) > 1 or len(cc) + len(wd) != len(q):
+                raise SystemExit('tests/host-skip.txt: NAME 1|2 [gcc:|clang:][32:|64:]VERDICT REASON expected: %s' % l.strip())
             reason = w[3].strip()
             # continuation lines (indented) belong to the reason
-            if cc in ('', compiler): out[w[0], 'CODE.' + w[1]] = (v, reason)
+            if cc in ([], [compiler]) and wd in ([], [str(bits)]): out[w[0], 'CODE.' + w[1]] = (v, reason)
     return out
 
 def build_programs(h):
@@ -640,7 +644,7 @@ def main():
     T.reference.require()
     if '--build' in flags:
         fixes.stamp(h.root, h.fix); return 1 if build_programs(h) else 0
-    tests = {t.name: t for t in T.manifest() + (T.fix_manifest(h.fix) if h.fix else [])}; suite = '--suite' in flags; skips = host_skips(h.compiler) if suite else {}
+    tests = {t.name: t for t in T.manifest() + (T.fix_manifest(h.fix) if h.fix else [])}; suite = '--suite' in flags; skips = host_skips(h.compiler, 64 if h.m64 else 32) if suite else {}
     fexp = fixes.expectations(h.fix, 'host') if suite else {}
     for n, p in fexp:
         if n not in tests: raise SystemExit('tests/fix-expect.txt: no test %s in the manifest' % n)
@@ -661,7 +665,8 @@ def main():
         else:
             if t.program:                      # an integration run: the whole program (tools/port/hostprog.py)
                 import hostprog
-                out, notes = hostprog.run(t, prog, h); exe = out is not None; err, rc = '', 0
+                try: out, notes = hostprog.run(t, prog, h); exe = out is not None; err, rc = '', 0
+                except SystemExit as e: out, notes, exe, err, rc = None, ['%s' % e], None, '', 0   # (lane 6.I: a verdict, also in a -j worker)
             else: exe, notes = h.build(t, prog)
             if not exe: st = 'SKIP' if notes and notes[-1].startswith('asm fixture') else 'BUILD-FAIL'
             else:

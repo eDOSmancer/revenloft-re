@@ -27,8 +27,17 @@ static char **s_argv, **s_envp;
 
 static void *low_map(size_t n)
 {
-    void *p = mmap(0, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT | MAP_NORESERVE, -1, 0);
+    /* at 1.75 GB and up (a hint, not MAP_FIXED): the kernel randomises the break of a -no-pie program up to 1 GB, and
+       MAP_32BIT places a block from 1 GB on - right above such a break, where the heap must grow (tools/port/host/heap.c
+       takes 32 MB from it: "no memory for the heap model" in about one run of thirty) */
+    static unsigned char *hint = (unsigned char *)0x70000000;
+    void *p = mmap(hint, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    if (p == MAP_FAILED || (unsigned long)p + n > 0x80000000UL) {
+        if (p != MAP_FAILED) munmap(p, n);
+        p = mmap(0, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT | MAP_NORESERVE, -1, 0);
+    }
     if (p == MAP_FAILED) { perror("low64.c: no memory below 2 GB (MAP_32BIT)"); _exit(0x7e); }
+    hint = (unsigned char *)p + ((n + 0xfffff) & ~0xfffffUL);
     return p;
 }
 

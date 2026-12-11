@@ -43,6 +43,10 @@ unsigned port_strlen(const char *);
 #define memcpy port_memcpy
 #define memmove port_memmove
 #define strlen port_strlen
+/* lane 6.I: Watcom's strcmp answers -1, 0 or 1 (as i386 glibc's does); x86-64 glibc's the difference of the first two
+   bytes that differ - a test printing the value (t_spanel.c) saw 53 for 1 */
+int port_strcmp(const char *, const char *);
+#define strcmp port_strcmp
 #endif
 /* read / write / close of a handle: Watcom's text-mode handles (src/platform/host/dosfs.c); on a 64-bit host also the
    sources' own declarations with Watcom's 32-bit size_t */
@@ -57,6 +61,30 @@ int port_close(int);
    and generator states in unsigned long, which they assume to be 32 bits (tests/t.c t_crc: ~c over 64 bits) */
 #ifdef PORT_LONG32
 #define long int
+/* lane 6.I: on a 64-bit host the formats of these units name a long ("%ld") for an int: the formatted I/O through
+   wrappers that take that `l` out (host/dosshim.c l32_fmt), as the 32-bit builds convert */
+#if defined(__LP64__)
+int port_l32_printf(const char *, ...);
+int port_l32_fprintf(FILE *, const char *, ...);
+int port_l32_sprintf(char *, const char *, ...);
+int port_l32_snprintf(char *, unsigned, const char *, ...);
+int port_l32_vprintf(const char *, va_list);
+int port_l32_vfprintf(FILE *, const char *, va_list);
+int port_l32_vsprintf(char *, const char *, va_list);
+int port_l32_vsnprintf(char *, unsigned, const char *, va_list);
+int port_l32_sscanf(const char *, const char *, ...);
+int port_l32_fscanf(FILE *, const char *, ...);
+#define printf port_l32_printf
+#define fprintf port_l32_fprintf
+#define sprintf port_l32_sprintf
+#define snprintf port_l32_snprintf
+#define vprintf port_l32_vprintf
+#define vfprintf port_l32_vfprintf
+#define vsprintf port_l32_vsprintf
+#define vsnprintf port_l32_vsnprintf
+#define sscanf port_l32_sscanf
+#define fscanf port_l32_fscanf
+#endif
 #endif
 
 /* video memory: the accesses of include/vram.h go to the VGA model of the host backend (src/platform/host/vga.c) */
