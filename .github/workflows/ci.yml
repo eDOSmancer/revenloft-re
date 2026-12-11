@@ -38,3 +38,9 @@ jobs:
         run: make SDL=1 BITS=64 STANDALONE=1
       - name: Tests without game data
         run: make ci-test BITS=64 STANDALONE=1 J=4
+      # lane 6.F: the same with a distribution's hardening flags on every compile (-O2 -D_FORTIFY_SOURCE=3
+      # -fstack-protector-strong, C++ -D_GLIBCXX_ASSERTIONS), in directories of their own (build/...-hardened)
+      - name: Build (hardened)
+        run: make SDL=1 BITS=64 STANDALONE=1 HARDEN=1
+      - name: Tests without game data (hardened build)
+        run: make ci-test BITS=64 STANDALONE=1 HARDEN=1 J=4
