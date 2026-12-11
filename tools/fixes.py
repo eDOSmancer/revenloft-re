@@ -58,7 +58,7 @@ NEEDS = {'B1130': ('B1122', 'B1124')}
 # that ends the run when called, a zeroed data object of the size given here (a zero is "off": no camera, no presenter)
 NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_present_end', 'world_pose_before',
                                   'world_present_step', 'world_present_frame', 'world_present_pose', 'world_pose_is_motion'),
-                         'data': {'g_view_camera': 4, 'g_clock_held': 4, 'g_view_pose_cuts': 4, 'pf_video_present_next': 4}}}
+                         'data': {'g_view_camera': 4, 'g_clock_held': 4, 'g_view_pose_cuts': 4, 'pf_video_present_next': 4, 'g_view_presenter': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""

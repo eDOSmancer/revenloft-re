@@ -96,7 +96,7 @@ static void world_clock_count(void)
 /* Whether the step starting now (the frame mark just taken) gets a frame: 1 unless the clock is a whole step or more
    behind and fewer than MAX_UNDRAWN steps in a row went without one. */
 #if FIX_B1130 && !defined(__WATCOMC__)
-#include "pf_video.h"
+#include "viewscn.h"
 static int clk_present;                     /* FIX_B1130: this step's frame is drawn, the platform shows the frames */
 void world_pose_before(void);
 void world_present_step(int presenting, unsigned from, unsigned to);
@@ -117,7 +117,7 @@ int world_clock_begin(void)
     /* FIX_B1130 (docs/fixes.md): 2 - the step's frame is drawn but not shown, the platform shows the frames between the
        steps (world_clock_end); the pose the step starts from is kept (the interpolation's cuts) */
     world_pose_before();
-    clk_present = draw && pf_video_present_next && pf_video_present_next(0, 0, 0);
+    clk_present = draw && g_view_presenter && g_view_presenter(0, 0, 0);
     if (clk_present) draw = 2;
 #endif
     return draw;
@@ -217,6 +217,6 @@ void world_present_step(int presenting, unsigned from, unsigned to)
     if (!presenting) return;
     memcpy(g_view_draw_list[g_draw_page ^ 1], g_view_draw_list[g_draw_page], sizeof g_view_draw_list[0]);
     g_view_draw_count[g_draw_page ^ 1] = g_view_draw_count[g_draw_page];
-    while (pf_video_present_next(from, to, &frac)) world_present_frame(frac);
+    while (g_view_presenter(from, to, &frac)) world_present_frame(frac);
 }
 #endif

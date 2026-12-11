@@ -28,7 +28,7 @@
 #include "script.h"
 #include "fixes.h"
 struct view_pose { int x, y, facing; };
-extern int (*pf_video_present_next)(unsigned from_tick, unsigned to_tick, unsigned *frac);
+extern int (*g_view_presenter)(unsigned from_tick, unsigned to_tick, unsigned *frac);   /* the engine's copy of the platform's hook */
 extern int world_clock_begin(void);
 extern void world_clock_end(void), world_present_pose(struct view_pose *out, unsigned frac);
 extern void clock_frame_mark(void), party_motion_update(void), door_anim_step(void), hud_draw_party_panels(int);
@@ -86,7 +86,7 @@ int fk_pr_save(void)
     return 0;
 }
 
-/* the presenter (include/pf_video.h): M frames per interval */
+/* the presenter (include/pf_video.h, as the engine holds it: g_view_presenter): M frames per interval */
 static int pm, pk, frames, cam_checked, cam_wrong, cam_moved, open_frame;
 static unsigned last_frac;
 static const unsigned odd[5] = { 0, 0x2492, 0x10000, 0xffff, 0x8000 };   /* the last one mid-way: the rules read after it */
@@ -135,10 +135,10 @@ static const struct { int fwd, turn, strafe; } in[6] = { { -0x80, 0, 0 }, { 0, 3
 int fk_pr_path(int m)
 {
     int i, k, draw, clock_in = 0, mouse_in = 0; long c0, c4; unsigned long c[NT + 4]; char line[400]; int n = 0;
-    int (*was)(unsigned, unsigned, unsigned *) = pf_video_present_next;
+    int (*was)(unsigned, unsigned, unsigned *) = g_view_presenter;
     restore();                              /* the script pins the generator before (srand) */
     pm = m; frames = cam_checked = cam_wrong = cam_moved = 0; open_frame = 0;
-    pf_video_present_next = m == 100 ? 0 : presenter;
+    g_view_presenter = m == 100 ? 0 : presenter;
     for (i = 0; i < 6; i++) {
         g_move_forward = in[i].fwd; g_move_turn = in[i].turn; g_move_strafe = in[i].strafe;
         clock_frame_mark();
@@ -160,7 +160,7 @@ int fk_pr_path(int m)
         g_frame_mark_tick = 0;
     }
     if (open_frame) check_frame();
-    pf_video_present_next = was;
+    g_view_presenter = was;
     for (k = 0; k < NT; k++) c[k] = fk_crc(0, tb[k].p, tb[k].n);
     c[NT] = fk_crc(0, g_view_draw_list + (g_draw_page ^ 1) * 8800, 8800); c[NT + 1] = g_view_draw_count[g_draw_page ^ 1];
     c[NT + 2] = clicks(); c[NT + 3] = (unsigned long)rand();

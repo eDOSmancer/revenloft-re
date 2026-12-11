@@ -412,7 +412,8 @@ An enhancement, not a defect fix (lane 6.G, stage E4 option (b) of docs/REFACTOR
   through a pit, the mirror, the fixtures that take the party to another level).  A blocked walk leaves the pose: nothing
   slides.  The first step after the start is a cut.
 - The main loop (src/app/code2/main.c, world_clock_begin's answer 2): when the platform shows frames between the steps
-  (asked at every step: include/pf_video.h pf_video_present_next(0, 0, 0)), the step's own frame is drawn as before -
+  (asked at every step through the engine: g_view_presenter, the copy view_set_scene takes of include/pf_video.h's
+  pf_video_present_next - the game includes no platform header), the step's own frame is drawn as before -
   the visibility pass, the sprite pass and the draw list the rules read are the step's - but not shown or flipped; at the
   step's end (world_clock_end, before the loop's wait) its draw list goes to the slot of the page on screen (the one the
   rules read) and the presentation frames are drawn until the next step is due: per frame the platform gives the

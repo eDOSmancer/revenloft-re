@@ -8,7 +8,14 @@
 struct view_scene g_view_scene;
 
 /* Registers the game's scene description (copied). */
+#if FIX_B1130 && !defined(__WATCOMC__)
+#include "pf_video.h"
+int (*g_view_presenter)(unsigned from_tick, unsigned to_tick, unsigned *frac);
+/* FIX_B1130: with the scene, the platform's presenter (include/pf_video.h; 0 without one) for the game's main loop */
+void view_set_scene(const struct view_scene *scene) { g_view_scene = *scene; g_view_presenter = pf_video_present_next; }
+#else
 void view_set_scene(const struct view_scene *scene) { g_view_scene = *scene; }
+#endif
 
 #if FIX_B1130 && !defined(__WATCOMC__)
 /* FIX_B1130 (lane 6.G; docs/fixes.md "B1130"; native builds only): the camera of a presentation frame and what such a

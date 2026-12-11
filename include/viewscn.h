@@ -54,6 +54,9 @@ extern void view_pose_lerp(struct view_pose *out, const struct view_pose *a, con
    frame is drawn); view_present_end, after the frame is drawn and its page shown and flipped, releases the clock, takes
    the camera back and puts all of it back, the draw list into the slot of the page now on screen. */
 extern void view_present_begin(struct view_pose *pose);
+/* the platform's presenter of the frames between the steps (include/pf_video.h pf_video_present_next), taken by
+   view_set_scene: the game asks the engine, not the platform (src/game/world/frame.c); 0 without one */
+extern int (*g_view_presenter)(unsigned from_tick, unsigned to_tick, unsigned *frac);
 extern void view_present_end(void);
 #endif
 
