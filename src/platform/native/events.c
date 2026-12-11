@@ -80,7 +80,7 @@ void pfm_post_mouse(int x, int y, int buttons, int mx, int my) { struct ev e = {
 /* lane 6.H (FIX_B1131): the game pad - a state, not events: the front end's last post is what the program reads at its
    next look (once per world step); the settings with it */
 static pthread_mutex_t padlock = PTHREAD_MUTEX_INITIALIZER;
-static int pad_present, pad_axis[6], pad_settings[5] = { 8000, 120, 160, 160, 1 << 17 };   /* include/pf_pad.h's defaults */
+static int pad_present, pad_axis[6], pad_settings[5] = { 8000, 120, 160, 160, 1 << 2 };   /* include/pf_pad.h's defaults */
 static unsigned pad_buttons;
 void pfm_pad_post(int present, const int axis[6], unsigned buttons)
 {

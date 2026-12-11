@@ -42,7 +42,7 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 #define PF_PAD_FORWARD  120             /* the game's forward speed at full deflection (the mouse look's units) */
 #define PF_PAD_TURN     160             /* the turn speed (160: 10 degrees a step) */
 #define PF_PAD_STRAFE   160             /* the sidestep speed (the keypad's limit) */
-#define PF_PAD_ATTACK   PF_PAD_RT
+#define PF_PAD_ATTACK   PF_PAD_X        /* the owner's choice (2026-12-11): the west face button */
 
 struct pf_pad {
     int present;                        /* 0: no pad connected (everything below 0) */

@@ -36,7 +36,7 @@
    Lane 6.H (FIX_B1131 only, docs/RUNNING.md "Controls"): the game pad's settings - --pad-deadzone N (raw units of an
    axis, 0 .. 32000; default 8000), --pad-forward N, --pad-turn N, --pad-strafe N (the speeds at full deflection, -1000 ..
    1000; defaults 120, 160, 160: a negative one turns the axis round), --pad-attack BUTTON (a, b, x, y, back, guide,
-   start, ls, rs, lb, rb, up, down, left, right, lt, rt; default rt) - also in RAVENLOFT.INI ("pad-deadzone 6000"). */
+   start, ls, rs, lb, rb, up, down, left, right, lt, rt; default x) - also in RAVENLOFT.INI ("pad-deadzone 6000"). */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -312,7 +312,7 @@ int main(int argc, char **argv)
     int scale, aspect, fullscreen, opl2, nosound, soundcfg; pthread_t t; pthread_attr_t at;
     memset(&o, 0, sizeof o); o.scale = 2; o.irq = getenv("RAVENLOFT_IRQ");
 #if FIX_B1131
-    o.pad[0] = 8000; o.pad[1] = 120; o.pad[2] = 160; o.pad[3] = 160; o.pad[4] = 1 << 17;   /* include/pf_pad.h's defaults */
+    o.pad[0] = 8000; o.pad[1] = 120; o.pad[2] = 160; o.pad[3] = 160; o.pad[4] = 1 << 2;    /* include/pf_pad.h's defaults */
 #endif
     options(&o, argc, argv, 0);
     /* lane 6.B: the game directory - --game, the program's directory, the current one, RAVENLOFT_GAME */
