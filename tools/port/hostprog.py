@@ -148,7 +148,7 @@ def build(h, t, prog):
             return None, notes + ['link: ' + ('undefined: ' + ' '.join(und[:16]) if und else 'multiple: ' + ' '.join(mult[:16]) if mult else p.stderr.strip().splitlines()[-1][:300])]
         natd = {x: z_ for f_ in (h.fix or ()) for x, z_ in H.fixes.NATIVE_ONLY.get(f_, {}).get('data', {}).items()}
         for n in und:
-            if n in natd and n not in mi: data.append((n, natd[n], None)); continue   # lane 6.H: a switch's native-only data (tools/fixes.py NATIVE_ONLY): zeroed (pf_pad_read 0: no pad)
+            if n in natd and n not in mi: data.append((n, max(natd[n], 8) if h.m64 else natd[n], None)); continue   # (lane 6.I: at 64 bits at least a native pointer's 8 zero bytes: pf_pad_read, g_view_presenter are function pointers)   # lane 6.H: a switch's native-only data (tools/fixes.py NATIVE_ONLY): zeroed (pf_pad_read 0: no pad)
             s_, off, z = mi.get(n, (1, 0, 4))
             if s_ == 2: data.append((n, z, T.image_bytes(prog, h.cfg, s_, off, z) if n in refmap else None))
             else: code.append(n)

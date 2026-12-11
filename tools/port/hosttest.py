@@ -387,7 +387,7 @@ class Host:
         # lane 6.G: what a switch of the set adds to the native builds only (tools/fixes.py NATIVE_ONLY; no DOS map names
         # it): a function stub, a zeroed data stub of the size given there
         natc = {n for x in (self.fix or ()) for n in fixes.NATIVE_ONLY.get(x, {}).get('code', ())}
-        natd = {n: z_ for x in (self.fix or ()) for n, z_ in fixes.NATIVE_ONLY.get(x, {}).get('data', {}).items()}
+        natd = {n: (max(z_, 8) if self.m64 else z_) for x in (self.fix or ()) for n, z_ in fixes.NATIVE_ONLY.get(x, {}).get('data', {}).items()}   # lane 6.I: a native pointer's 8 bytes at 64 bits
         if 'stubs' in t.opt or asmdata:
             for n in dict.fromkeys(want):
                 if n in have or n in lib or n in asmlabels or n.startswith(('t_stub', 't_regions')): continue
