@@ -94,4 +94,15 @@
 #define FIX_B1125 0
 #endif
 
+/* B1130 (an enhancement registered as a switch, lane 6.G; docs/fixes.md "B1130"): the SDL program draws the 3D view at
+   the display's rate between the world steps of FIX_B1124, the camera interpolated between the last two steps (one step
+   behind); the world keeps its fixed clock.  Native builds only (the host and SDL builds, whose ray caster is the C
+   reference): the DOS builds compile the original text with the switch on.  Needs FIX_B1122 and FIX_B1124. */
+#ifndef FIX_B1130
+#define FIX_B1130 0
+#endif
+#if FIX_B1130 && !(FIX_B1122 && FIX_B1124)
+#error FIX_B1130 needs FIX_B1122 (a generator of the drawing) and FIX_B1124 (the world on a fixed clock)
+#endif
+
 #endif
