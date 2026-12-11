@@ -5416,7 +5416,7 @@ two runs of the same input script give the same game state on DOS, host and SDL 
   lines from the reference, only the game generator's next value written by hand: the first value after the case's
   seed, i.e. untouched; the sky's clouds against the original's code on the game generator; whole frames with a sky and
   dying monsters).  All five pass on DOS and on the host (gcc -m32); with
-  FIX=all as the gate rows run them: DOS 32 FIX-DIFF, 1 FIX-FAIL, 236 ok; host 30 FIX-DIFF, 3 FIX-FAIL, 24 SKIP-HOST, 212
+  FIX=all as the gate rows run them (after the fmw follow-up): DOS 33 FIX-DIFF, 236 ok; host 31 FIX-DIFF, 2 FIX-FAIL (6.A's), 24 SKIP-HOST, 212
   ok; sdl-test direct FIX unit + e2e 12 of 12.
 - *Verdicts* (tests/fix-expect.txt, from the runs with FIX=B1122 alone and FIX=all, DOS and host alike): DIFF - vcol, shade,
   hud2, inv1, amap3, amap4, ui1, opts1, svgame1, story1, misc2c, comb, comb2, crule1, mon1, the game runs levels1, levels2,
