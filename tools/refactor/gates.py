@@ -150,14 +150,18 @@ GATES = [
     ('test HOST FIX',   ['test', 'HOST=1', 'FIX=all'],               True,  r'^tests \('),
     ('build SDL direct FIX', ['all', 'SDL=1', 'BACKEND=direct', 'FIX=all'], False, r'^SDL program|^direct backend'),
     ('sdl-test direct FIX', ['sdl-test', 'BACKEND=direct', 'FIX=all'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
-    # lane 6.F (docs/fixes.md "Gate rows"): the likely release set alone - the dice apart from drawing, the world on a fixed
-    # clock, the rules' redraws without a world step - built and tested on DOS (the whole suite, tests/fix-expect.txt's
-    # verdicts for this set) and as the SDL direct program (unit, contract, e2e against the DOS runs of this set); these
-    # rows leave build/modular-fix and build/sdl-direct-fix holding this set
-    ('build FIX release', ['all', 'FIX=B1122,B1124,B1125'],         False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
-    ('test FIX release', ['test', 'FIX=B1122,B1124,B1125'],         True,  r'^tests \('),
-    ('build SDL direct FIX release', ['all', 'SDL=1', 'BACKEND=direct', 'FIX=B1122,B1124,B1125'], False, r'^SDL program|^direct backend'),
-    ('sdl-test direct FIX release', ['sdl-test', 'BACKEND=direct', 'FIX=B1122,B1124,B1125'], True, r'^(?:unit|e2e|contract|sdl tests):?'),
+    # lane 6.F (docs/fixes.md "Gate rows"): the release set alone (the owner's set of 2026-12-11, FIX=release -
+    # the Makefile's RELEASE_FIX, its one definition: B1122, B1124, B1125, B1130) - built and tested on DOS (the whole suite,
+    # tests/fix-expect.txt's verdicts for this set; B1130 is native-only: the DOS programs compile its sites' original text,
+    # its tests are skipped there) and as the SDL direct program (unit, contract, e2e against the DOS runs of this set,
+    # with B1130's walk1p / save1p); these rows leave build/modular-fix and build/sdl-direct-fix holding this set
+    ('build FIX release', ['all', 'FIX=release'],                   False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),
+    ('test FIX release', ['test', 'FIX=release'],                   True,  r'^tests \('),
+    ('build SDL direct FIX release', ['all', 'SDL=1', 'BACKEND=direct', 'FIX=release'], False, r'^SDL program|^direct backend'),
+    ('sdl-test direct FIX release', ['sdl-test', 'BACKEND=direct', 'FIX=release'], True, r'^(?:unit|e2e|contract|sdl tests):?'),
+    # the release set (2026-12-11): what the release ships - the hardened 64-bit standalone program with the release set, and its ci-test
+    ('build SDL standalone 64 hardened release', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'STANDALONE=1', 'HARDEN=1', 'FIX=release'], False, r'^SDL program'),
+    ('ci-test hardened release', ['ci-test', 'BITS=64', 'STANDALONE=1', 'HARDEN=1', 'FIX=release'], False, r'^(?:smoke|sdl tests|audio tests)'),
 ]
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test', 'ci-test'}
 
@@ -185,7 +189,7 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64', 'build SDL direct FIX', 'build SDL standalone 64 hardened', 'build SDL direct FIX release'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64', 'build SDL direct FIX', 'build SDL standalone 64 hardened', 'build SDL direct FIX release', 'build SDL standalone 64 hardened release'): return '; '.join(l for l in lines if 'bytes' in l)
     if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang', 'sdl-test direct FIX', 'sdl-test direct FIX release') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
