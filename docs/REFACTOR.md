@@ -5713,6 +5713,10 @@ source changed; default builds unchanged (gate b4 CODE1 397 / CODE2 722 equivale
   recorded in the ring between the install and the masking was applied after the test's pf_ticks_set.  The test now
   sets the count as the program does (clock_ticks_set drains first); a forced pending tick reproduces the DIFF without
   the change and passes with it.  A test artefact: the game's clock_ticks_set already drains.
+- *After the merge of 6.G:* FIX_B1130 did not build at 64 bits (`long long` under the 64-bit build's `#define long int`,
+  tools/port/compat.h PORT_LONG32): int64_t / uint64_t in scene.c, world/frame.c, native/video.c.  Then the hardened
+  standalone 64-bit program with FIX=all: unit, contract, e2e 14 of 14 (walk1p / save1p presenting 321 frames); the
+  release set's rows hold no B1130 (NEEDS: B1122 and B1124 - a release set with B1130 would add walk1p / save1p).
 
 **Status: 6.G (branch `refactor-6g` from refactor-6e d6dea0b9; 2026-12-11): E4 option (b) - the view at the display's rate
 on SDL, the camera interpolated between the last two world steps; switch `FIX_B1130`** (register B1130, `certain`, an
