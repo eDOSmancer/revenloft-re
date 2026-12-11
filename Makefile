@@ -248,8 +248,18 @@ sdl-compare: ; $(PYTHON) tools/port/sdlfacts.py compare build/sdl-direct-64/rave
 ci-test:
 	$(PYTHON) tools/port/sdltest.py --ci --backend=direct $(HOSTOPT) $(BITSOPT) $(STANDALONEOPT) $(HARDENOPT) $(FIXOPT)
 	$(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(HARDEN),HARDEN=1)
-.PHONY: sdl-facts-check sdl-facts sdl-compare ci-test
-gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
+#   make fix-goldens FIX=...   lane 6.I: the DOS runs of the e2e steps that tests/fix-expect.txt lists for the set (ldmenu
+#                    with B1122), on the DOS FIX build under DOSBox-X, saved to tests/expected-local-fix/<set>/ (local, as the
+#                    goldens: CRCs of the game's data); `make sdl-test FIX=... T='--fix-dos=saved'` (the lean `make gates`)
+#                    compares with them instead of a fresh DOS run
+fix-goldens:
+	$(if $(FIX),,$(error make fix-goldens FIX=...))$(MAKE) --no-print-directory all FIX=$(FIX) J=$(J)
+	$(MAKE) --no-print-directory test FIX=$(FIX) J=$(J) T="$$($(PYTHON) tools/port/sdltest.py --fix=$(FIX) --fix-dos-steps)"
+	$(PYTHON) tools/port/sdltest.py --fix=$(FIX) --save-fix-dos
+.PHONY: sdl-facts-check sdl-facts sdl-compare ci-test fix-goldens
+#   make gates [FULL=1]   lane 6.I: the lean gate by default (gcc, 64 bits, the SDL direct backend, no DOS test run; rows run
+#                    side by side where their directories are apart: tools/refactor/gates.py LEAN); FULL=1 the complete matrix
+gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FULL),--full) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
 gates-quick: ; $(PYTHON) tools/refactor/gates.py --quick $(SINCE) -j $(J)
 host-test: ; $(PYTHON) tools/port/hosttest.py $(if $(M64),--m64) $(T)   # phase 5 probe: the unit tests of tests/host.txt built natively with gcc (docs/refactor/port-probe.md)
 #   make phase4-work     the work list of phase 4: docs/refactor/phase4-work.csv (tools/refactor/phase4work.py)

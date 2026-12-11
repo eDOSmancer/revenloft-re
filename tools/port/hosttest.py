@@ -61,6 +61,10 @@ FIX = []            # --fix=SPEC (phase 6, tools/fixes.py): the switches every H
 # directories of their own (Host.root -hardened).  The first CI run found what no local gate saw: Ubuntu's gcc fortifies
 # by default (tests/sdl/t_locate.c, 0f058cd1)
 HARDEN = []
+# lane 6.I: ROOT_TAG, appended to every Host's work directory of the process (sdltest.py: one per SDL build tested, sdlprog.py
+# --sanitize): builds and tests of different configurations that `make gates` runs side by side never share a directory
+# (the copied headers of INC, dosshim.o, the fake runs' build and run directories)
+ROOT_TAG = []
 HARDEN_C = ['-O2', '-U_FORTIFY_SOURCE', '-D_FORTIFY_SOURCE=3', '-fstack-protector-strong']
 HARDEN_CXX = HARDEN_C + ['-D_GLIBCXX_ASSERTIONS']
 def harden(cmd):
@@ -72,6 +76,7 @@ def harden(cmd):
 
 T.CONFIG = 'modular'; T.IMPL = 'c'
 sys.modules.setdefault('testrun', T)
+if __name__ == '__main__': sys.modules.setdefault('hosttest', sys.modules['__main__'])   # lane 6.I: one module (FIX, ROOT_TAG) for sdlprog.py / hostprog.py too
 PORT = os.path.join(ROOT, 'tools', 'port')
 HOSTLIST = os.path.join(ROOT, 'tests', 'host.txt')
 HOST_BACKEND = ['src/platform/host/vga.c', 'src/platform/host/dosfs.c']     # linked into every host test program (genuine backend services)
@@ -142,7 +147,7 @@ class Host:
         self._cobjs = {}
         self.fix = list(FIX if fix is None else fix)        # phase 6: the switches on (the copy of include/fixes.h in INC)
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
-        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '') + fixes.suffix(self.fix) + ('-hardened' if HARDEN else '')); self.cfg = T.config(); self.inc = {}
+        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '') + fixes.suffix(self.fix) + ('-hardened' if HARDEN else '') + ''.join(ROOT_TAG)); self.cfg = T.config(); self.inc = {}
     def cdrive(self):
         """an empty directory: drive C: of the DOS file model (src/platform/host/dosfs.c), as the DOS runs have one"""
         d = os.path.join(self.root, 'drive-c'); os.makedirs(d, exist_ok=True); return d
