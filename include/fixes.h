@@ -105,4 +105,13 @@
 #error FIX_B1130 needs FIX_B1122 (a generator of the drawing) and FIX_B1124 (the world on a fixed clock)
 #endif
 
+/* B1131 (an enhancement registered as a switch, lane 6.H; docs/fixes.md "B1131"): the party is controlled from a game
+   pad without a cursor - the left stick walks / sidesteps, the right stick turns (speeds proportional to the
+   deflection), one Attack button makes every member whose hand is ready attack where an attack can reach (melee with a
+   monster in reach, ranged with a hostile visible ahead).  Native builds only (the SDL direct program reads the pad;
+   every other platform answers "no pad"): the DOS builds compile the original text with the switch on. */
+#ifndef FIX_B1131
+#define FIX_B1131 0
+#endif
+
 #endif

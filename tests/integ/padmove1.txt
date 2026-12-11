@@ -1,0 +1,83 @@
+# CODE.2 the game pad's sticks in the main loop (FIX_B1131; lane 6.H: docs/REFACTOR.md 6.7, docs/fixes.md B1131; a test
+# of tests/fixes.txt, native builds only).  The game is started as in wstep1 (CHARS of chars1, two start-up clicks); on
+# levels 0 and 1 (the game's own level_enter) the party is placed, the state saved (fk_pd_save) and the real main loop
+# run for ten steps along the paths of tests/fake/pad/pad_fk.c: the pad's sticks against the same values given as the
+# mouse look (the same pose at every step), a pad present and idle against no pad support (the same pose and monsters
+# at every step, the same world after it), and in step movement the sticks held against one value at each edge.  The
+# fake checks every path itself and ends the run with exit code 4d only when all held (fk_pd_end; manifest option
+# verdict: the PASSED / FAILED line is the result, tests/expected-fix/code2/fx1131m.txt).
+# covers: pad_move_input pad_move_map
+# reaches: game_main_loop mouse_poll_move_input party_motion_update
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+void level_enter
+note ---- level 0
+call level_enter 0
+frames 1
+note pd.L0.door1 cell 10,25 facing 90
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+call fk_pd_save
+srand 4321
+call fk_pd_path 1
+frames 10
+call fk_pd_done 1 0
+srand 4321
+call fk_pd_path 2
+frames 10
+call fk_pd_done 2 1
+srand 4321
+call fk_pd_path 3
+frames 10
+call fk_pd_done 3 0
+srand 4321
+call fk_pd_path 4
+frames 10
+call fk_pd_done 4 3
+call interact_toggle_step_mode
+call fk_pd_save
+srand 4321
+call fk_pd_path 5
+frames 10
+call fk_pd_done 5 0
+srand 4321
+call fk_pd_path 6
+frames 10
+call fk_pd_done 6 5
+call interact_toggle_step_mode
+note pd.L0.corner135 cell 37,25 facing 135
+set g_party_x 4 0x258000
+set g_party_y 4 0x198000
+set g_party_facing 4 135
+call fk_pd_save
+srand 4321
+call fk_pd_path 1
+frames 10
+call fk_pd_done 1 0
+srand 4321
+call fk_pd_path 2
+frames 10
+call fk_pd_done 2 1
+srand 4321
+call fk_pd_path 3
+frames 10
+call fk_pd_done 3 0
+srand 4321
+call fk_pd_path 4
+frames 10
+call fk_pd_done 4 3
+call interact_toggle_step_mode
+call fk_pd_save
+srand 4321
+call fk_pd_path 5
+frames 10
+call fk_pd_done 5 0
+srand 4321
+call fk_pd_path 6
+frames 10
+call fk_pd_done 6 5
+call interact_toggle_step_mode
+call fk_pd_end

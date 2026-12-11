@@ -1,0 +1,26 @@
+# CODE.2 the game pad's Attack (FIX_B1131; lane 6.H: docs/REFACTOR.md 6.7, docs/fixes.md B1131; a test of
+# tests/fixes.txt, native builds only).  The game is started as in wstep1 (CHARS of chars1, two start-up clicks); on
+# level 0 (the game's own level_enter) the party is placed in an open hall (cell 24,21 facing 180: four cells ahead and
+# both sides open) and party_attack_all runs in the cases of tests/fake/pad/pad_fk.c (fk_pa_case): every member a
+# fighter, the hands of the case, one hostile monster of the level placed ahead / beside / far, the view drawn so that
+# the draw list on screen holds it, then Attack once and twelve world steps for the missiles.  Per case the hands
+# clicked (their cooldown set), the hands used up, whether the monster was hurt, the clock's stopped-state depth (never
+# left pushed: B520), Invisibility kept where nothing attacked; and Attack held over 60 game ticks.  The fake checks
+# every case itself and ends the run with exit code 4d only when all held (manifest option verdict;
+# tests/expected-fix/code2/fx1131a.txt).
+# covers: party_attack_all party_attack_hand_kind party_attack_reaches party_target_ahead party_attack_has_ammo
+# reaches: hud_click_hand item_use_hand party_attack item_shoot_bow item_fire_sling thrown_item_throw
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+void level_enter
+call level_enter 0
+frames 1
+set g_party_x 4 0x188000
+set g_party_y 4 0x158000
+set g_party_facing 4 180
+call fk_pa_items
+call fk_pa_all
+call fk_pa_repeat
+call fk_pd_end

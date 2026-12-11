@@ -1,0 +1,10 @@
+# fx1131m: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131); manifest option verdict: only the
+# last line is compared - the fake (tests/fake/pad/pad_fk.c) checks every path itself and ends the run with exit code
+# 4d only when all held.  The lines the checks print, for the record (per position):
+#   path 1: the party moved and turned;  path 2 against path 1: the same pose at every step
+#   path 3: the party did not move;  path 4 against path 3: the same world after the path
+#   path 5: one cell ahead, one cell aside, turned 90 degrees;  path 6 against path 5: the same pose at every step
+#   every check held
+exit=4d
+runs: 2, identical results: yes
+PASSED

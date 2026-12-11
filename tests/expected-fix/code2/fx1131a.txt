@@ -1,0 +1,10 @@
+# fx1131a: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131); manifest option verdict: only the
+# last line is compared - the fake (tests/fake/pad/pad_fk.c fk_pa_case, fk_pa_repeat) checks every case against the
+# expectations written there by hand and ends the run with exit code 4d only when all held.  Per case: the hands
+# clicked (their cooldown set) and their number, the hands used up, the monster hurt or not (an arrow: flown ahead), the
+# clock's stopped-state depth unchanged, Invisibility kept where nothing attacked; Attack held: a swing at once, again
+# only once the cooldown ended, none while it lasted.
+#   every check held
+exit=4d
+runs: 2, identical results: yes
+PASSED
