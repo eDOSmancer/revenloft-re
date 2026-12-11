@@ -13,6 +13,16 @@ itself - but FIX_B1124 (the world's rate on a machine slower than the original's
 monsters stand still during the rules' redraws: a balance decision); which of them a release turns on is the owner's
 decision.
 
+Gate rows (tools/refactor/gates.py): FIX=all - DOS build and suite, Open Watcom 2 build, host build and suite, SDL direct
+program and its tests; and (lane 6.F) the likely release set FIX=B1122,B1124,B1125 alone - DOS build and the whole DOS
+suite (`build FIX release`, `test FIX release`), the SDL direct program and `sdl-test` (unit, contract, the 12 e2e
+scenarios against the DOS runs of the same set: `build SDL direct FIX release`, `sdl-test direct FIX release`; about 10
+minutes more).  Lane 6.F also ran `make sdl-test BACKEND=direct` with FIX=B1122, B1123, B1122,B1124, B1125 and
+B1122,B1124,B1125 (each after `make FIX=...` and the DOS runs of the e2e steps, `make test FIX=... T="chars1 sdtitle
+sdchars sdgame sdwalk sdinv sdsave ldmenu ldtitle xqsave xqload slsave slload"`): unit, contract and e2e 12 of 12 in
+every set, nothing to fix (the steps tests/fix-expect.txt lists for the set - ldmenu with B1122 - compared with the DOS
+run of the set).  Other sets are not gated: run them the same way.
+
 ## B099 pf_mem_free(0) - FIX_B099
 
 - Original: `pf_mem_free` (src/platform/common/heap.c, both programs; CODE.1's twin is B015) tests the header address
