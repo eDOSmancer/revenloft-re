@@ -44,8 +44,9 @@ comb2    2  DIFF  B1122  gameover.* / wipe.*: the wipe draws from the drawing ge
          from the tick counter
 crule1   2  DIFF  B1122  strike.*: combat_monster_strike no longer reseeds (the log's seed(4321) is gone)
 mon1     2  DIFF  B1122  think.*: mon_think no longer reseeds on entry and exit (the log's seed(N) is gone, other dice)
-fmw      2  FAIL  B1122  front_manual_word_check seeds through rng_draw_seed_from_ticks, which the test's fakes do not define: its
-         generated stub fails the test (the fakes define the original's rng_seed_from_ticks)
+fmw      2  DIFF  B1122  plan.*: next= only - the manual check (panel and question) draws from the drawing generator, seeded
+         by the fakes' drawing twin as their rng_seed_from_ticks seeds the game's (the same log and CRC: the same picture
+         and question); the game generator, which the driver seeds, is no longer drawn from
 levels1  2  DIFF  B1122  the work files of the levels walked: the monsters' dice (no clock reseeds) and the drawing's draws no
          longer from the game generator give other monster records
 levels2  2  DIFF  B1122  the same

@@ -158,8 +158,8 @@ itself; which of them a release turns on is the owner's decision.
   reference's output for the same seed - with only the game generator's next value written by hand (the first value
   after the case's seed).  Tests of the manifest that pin the shared generator change (tests/fix-expect.txt): unit tests
   that seed the generator before a drawing function or log the reseeds (vcol, shade, hud2, inv1, amap3, amap4, ui1, opts1,
-  svgame1, story1, misc2c, comb, comb2, crule1, mon1, rest1, dlg2; fmw fails: its fakes have no drawing twin of the tick
-  seeding, whose stub then fails the test) and the game runs whose monsters roll differently or whose frames and menus
+  svgame1, story1, misc2c, comb, comb2, crule1, mon1, rest1, dlg2, fmw - whose fakes have a drawing twin of the tick seeding
+  under the switch: the same picture and question, only the game generator's next value changes) and the game runs whose monsters roll differently or whose frames and menus
   draw other tiles (levels1, levels2, combat1, cine1, ldmenu, view1, rstep1, curs2).
 
 The call sites of the generator, both programs (CODE.1 has only the game's: it draws nothing at random).  "Game": the

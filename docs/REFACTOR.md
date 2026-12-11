@@ -5416,12 +5416,14 @@ two runs of the same input script give the same game state on DOS, host and SDL 
   lines from the reference, only the game generator's next value written by hand: the first value after the case's
   seed, i.e. untouched; the sky's clouds against the original's code on the game generator; whole frames with a sky and
   dying monsters).  All five pass on DOS and on the host (gcc -m32); with
-  FIX=all as the gate rows run them: DOS 32 FIX-DIFF, 1 FIX-FAIL, 236 ok; host 30 FIX-DIFF, 3 FIX-FAIL, 24 SKIP-HOST, 212
+  FIX=all as the gate rows run them (after the fmw follow-up): DOS 33 FIX-DIFF, 236 ok; host 31 FIX-DIFF, 2 FIX-FAIL (6.A's), 24 SKIP-HOST, 212
   ok; sdl-test direct FIX unit + e2e 12 of 12.
 - *Verdicts* (tests/fix-expect.txt, from the runs with FIX=B1122 alone and FIX=all, DOS and host alike): DIFF - vcol, shade,
   hud2, inv1, amap3, amap4, ui1, opts1, svgame1, story1, misc2c, comb, comb2, crule1, mon1, the game runs levels1, levels2,
-  combat1, cine1, ldmenu, view1, rstep1, curs2, and rest1 / dlg2 (already listed for B035 / B068: B1122 added); FAIL - fmw
-  (its fakes define rng_seed_from_ticks, not the drawing twin, whose generated stub fails the test).
+  combat1, cine1, ldmenu, view1, rstep1, curs2, fmw, and rest1 / dlg2 (already listed for B035 / B068: B1122 added).
+  fmw first failed (its fakes had no drawing twin of the tick seeding, whose generated stub failed the test); its fakes
+  have the twin under the switch since the merge follow-up: the same log and CRC, only the game generator's next value
+  differs (DIFF).
 - *Tools* (minimal, for FIX builds only): testrun.py / hosttest.py link rng.o for objects that call only the drawing
   generator; hosttest.py gives a generated stub to a function only the DOS FIX build's map names (the default objects'
   imports were its only source: amap1-4, front1-2 and fmw did not link natively); sdltest.py compares an e2e step whose
