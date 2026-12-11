@@ -5588,6 +5588,107 @@ callers) no longer advances the world. (E4, SDL only, after E2) drawing at the d
 interpolated between steps is open. Tests: a step without a frame gives the level bytes of a step with one (E1);
 N ticks give N/2 steps at any drawing rate (E2); a spell effect's redraws leave the monster records unchanged (E3).
 
+**Status: 6.E (branch `refactor-6e` from refactor-int ec04a929; 2026-12-11): the world step and drawing - E1 lossless, the
+switches `FIX_B1124` (E2, the fixed clock) and `FIX_B1125` (E3, the rules' redraws without the step), E4 a design.**
+Default builds unchanged: gate b4 CODE1 397 / CODE2 722 equivalent, 0 different, splits VERIFIED; every switched text
+keeps the original in its `#else`.
+- *E1 (lossless, no switch; commit "6.E (E1)").*  What phase 3 had already separated: the world step `world_step` is a
+  function of its own, the ray cast leaves the crossed cells in g_view_cast_cells and the game applies bits 6 and 10
+  (level_apply_view_cells, step 3.7), the wall animation is the game's level_animate_wall_textures (step 3.12), and
+  world_step_and_render is a caller that runs the parts in the original order.  E1 adds, without touching a default
+  caller: `world_step_unrendered` (a step without a frame: the wall animation, the visibility pass - view_cast, which only
+  computes, and level_apply_view_cells - and world_step, in the frame's order) and `world_render_unstepped` (the frame
+  without its step) in src/game/world/frame.c; the renderer output the rules read by name in include/c2view.h:
+  `SHOWN_PAGE` / `SHOWN_DRAW_COUNT` / `SHOWN_DRAW_LIST` (the draw list of the page on screen: target selection
+  combat_find_target_on_side, spell_monster_at_point, spell_view_has_monster, the cursor's view_target_at_cursor, the
+  sprite clicks interact_click_sprites, the thrown weapon's target in item_use_hand) and `CAST_COLUMN(c)` (the per-column
+  records: interact_wall_hit_far, the wall click of ui_click_dispatch, spell_lock_door, spell_knock) - macros that expand to
+  the original expressions, so the code is the same (the names VIEW_* are reserved for generated names by tools/names.py).
+  Test wstep1 (integration, modular-only, data; tests/fake/view/wstep_fk.c): ten positions on levels 0, 1, 19 (three with an
+  ambient sleeper that the step wakes by bit 6): from the same saved state and seed, a step without a frame gives the map
+  words, header, monsters, fixtures, missiles, floor items, party, column records and crossed cells of a step inside a
+  frame and leaves the draw lists; a frame without the step leaves monsters, fixtures, missiles, items.  Found by it: the
+  column records after a frame differ from the cast's in their shade member where a light source is in view (the sprite
+  pass adds the sources' light to it, view_add_light_source: drawing's, read by no rule) - compared apart.  Not done
+  losslessly, so not in E1: making world_step_and_render itself a caller of the two halves (its code would change), and
+  function accessors for the draw list / columns (other code at every reader); neither is needed by E2 / E3.  sdl-facts:
+  link/sdl/CODE2.json regenerated (make SDL=1, make SDL=1 BITS=64, make sdl-facts): the two new functions in the DOS
+  map's code names, nothing else.
+- *E2 - FIX_B1124 (register B1124, `certain`: the world's speed bound to the frame rate, 3.3).*  The clock
+  (src/game/world/frame.c world_clock_begin / world_clock_end; game_main_loop; world_step counts g_world_steps): one world
+  step per 2 ticks; the due time moves by 2 with every world step made anywhere; at the start of an iteration (its own
+  frame mark - no clock read added) a step that is 2 ticks or more behind runs without a frame (world_step_unrendered: no
+  page drawn, shown or flipped, no panels), at most 4 in a row (a frame at least every fifth step: a machine drawing a
+  frame in up to 10 ticks keeps the original rate); a lag of more than 10 ticks (or a clock 10 ahead) is dropped, so time
+  in menus, dialogues, the pause, scenes, a load is not caught up and a machine slower still runs the world slower, as the
+  original; before the wait the frame mark is set to the due time - 2, so clock_wait_ticks(2, 0) ends when the next step
+  is due.  Faster than the original: one frame per step, the rest waited (an extra frame would show the same picture).
+  At the original rate every decision is "frame" and every mark the loop's own: the same calls and waits.  The data the
+  rules read when no frame was drawn: bits 6 / 10 and the column records from each step's visibility pass (wstep1 shows
+  it equals the frame's), the draw lists from the last frame drawn (the picture on screen: read only for input); the one
+  mismatch, between a step without a frame and the next frame, is a wall click reading columns up to 4 steps newer than
+  the picture.  Without FIX_B1122 a step's dice depend on whether it had a frame (the sky reseeds before the step, the
+  sprite pass after it): E2 is meant with B1122.
+- *E3 - FIX_B1125 (register B1125, `certain`, group (e): balance).*  world_step_and_render (the 13 callers of the rules:
+  view_redraw_screen, combat_damage_monster's revival, game_over_sequence, story_mirror_touch, story_mirror_flight,
+  item_use_hand's ending item, story_end_game, story_strahd_returns, missile_launch, spell_flame_strike, spell_ray_fan,
+  spell_wizard_eye, story_gather_relics_scene) draws without the step (world_render_unstepped: the wall textures still
+  animate and the cast's cells are applied - the picture's); the main loop's frame is world_step_frame (the original
+  body).  Choices for the owner: view_redraw_screen without its step (here: yes); the wall animation with the drawn frame
+  (here) or with the step.
+- *Tests, per configuration* (expected values of the fix tests written by hand; verdicts from the runs):
+DOS default (gates-quick after E1: 256 ok; wstep1 ok, its CRC lines in tests/expected-local as every
+  integration test's).  `make test FIX=B1124` (switches B1122 / B1123 off): fx1124c ok - the hand-written lines: the
+  drawing costs 0, 1, 2 give the default build's calls, waits and marks (wclock1's lines), 3 .. 10 give 59 .. 56 steps in
+  120 ticks (60 less the frame in flight), 12 the lag dropped after each frame (30), 20 the original's 6, the scene 60
+  steps where the default makes 74, the pause not caught up; wclock1 FIX-DIFF; every other test ok, every integration
+  run included (the fake's virtual clock is a slow machine: the lag is dropped at every iteration and every step has its
+  frame - the runs are the default build's), main1 ok.  `make test FIX=B1125`: fx1125r ok (main loop 1 step; redraw
+  screen, flame strike, ray fan, wizard eye twice, mirror 0 steps; timers unchanged where no spell damages); FIX-DIFF
+  rstep1, hud2, main1, kbdev2, levels1, levels2, cine1, view1, curs2, ring1; 242 ok.  `make test FIX=all` (B1122 and
+  B1123 on as well): 238 ok, 43 FIX-DIFF (wstep1 for B1122: other monster dice, its property holds in every case),
+  fx1124c / fx1125r ok.  `make test HOST=1 FIX=all`: 215 ok, 40 FIX-DIFF, 3 FIX-FAIL (mem1 twice as before; kbdev2: its
+  native link with the switched main loop needs the assembler cell set, listed host:FAIL), 23 SKIP-HOST; fx1124c and
+  fx1125r ok natively.  `make sdl-test BACKEND=direct FIX=all`: unit ok, e2e 12 of 12 (the lock step is a slow machine:
+  the clock drops the lag, every step has its frame; the redraws without steps are compared with the DOS runs of the
+  same FIX build).  Mutation records: fmw (stale since 6.C) and keych (6, stale since 6.D) run again; `mutrec.py stale` 0.
+- *E4 - design only (drawing at the display's rate on SDL).*  With FIX_B1124 the world steps at 9.1 Hz whatever is drawn; a display runs at 60 Hz or more.  Options:
+  (a) more frames of the same step (no interpolation): the main loop draws again while it waits for the next step.  The
+      3D view would show the same picture (nothing moved), only the cursor and the HUD would refresh more often - which
+      the SDL program already does outside the game (the cursor is drawn by the callback, the window presented by the
+      platform).  Cost low (a loop in the SDL build's wait), gain none for the view; it also needs FIX_B1122, because
+      without it every extra sprite pass reseeds the game's generator.  Not recommended.
+  (b) the camera interpolated between the last two steps (the party's position and facing), monsters, missiles and items
+      drawn at their step positions: walking and turning - the bulk of what looks choppy at 9 Hz (a turn of 15 degrees
+      a step) - become smooth; the world still moves at 9 Hz.  Cost: a view pose object the renderer reads instead of the
+      game's g_party_x / g_party_y / g_party_facing (the ray caster raycast.asm and its C reference read the party's
+      position and facing by address; the sprite collectors and the floor / sky code the same through g_view_scene), so
+      the renderer's inputs become a camera the game sets per step and the SDL loop per display frame; the presentation
+      cast at an interpolated pose must not apply its crossed cells to the map (bits 6 / 10 stay the step's visibility
+      pass - E1 already separates them) and must not leave its column records and camera for the rules (a wall click
+      reads them: the step's cast must be the one the rules see, e.g. cast again at the step pose or keep two sets);
+      facing interpolated in whole degrees (the sine table has one entry per degree), position in 16.16.  One step of
+      latency (the picture runs between the previous and the current step) unless extrapolated.  DOS keeps today's path
+      (the pose is the party's).  Medium cost, one lane; needs FIX_B1122 and FIX_B1124.
+  (c) also the monsters, missiles and thrown items interpolated: their previous positions kept per step (records of
+      22 bytes in four tables), the sprite collectors drawing at interpolated positions; a sprite whose interpolated
+      position lies in another cell than its record's (the visibility test uses the cell's bit 6) and the animation
+      frames (stepped, not interpolated) need rules of their own; the draw list built from interpolated boxes is what a
+      click hits.  High cost, touches the sprite pass and its tests; worth it only after (b).
+  (d) a faster world (sub-steps with scaled speeds and timers) - a change of the game's rules and of every timer
+      (balance, save files): not a presentation change; not recommended.
+  Recommendation: E2 with FIX_B1122 first (released as the owner decides), then (b) as an SDL-only lane - the camera pose
+  object with the visibility pass at the step pose and the drawing cast at the display frame's pose; (c) only if the
+  owner finds the monsters' 9 Hz movement disturbing once the camera is smooth.
+- *Open for the owner:* (1) whether a release turns FIX_B1124 on, and only together with FIX_B1122 (recommended: a step's dice then do
+  not depend on whether it was drawn); (2) MAX_UNDRAWN 4 and the lag bound of 10 ticks (5 steps): a larger bound catches
+  up slower machines but makes a jump after a short dialogue; an explicit "do not catch up" after the blocking screens
+  is the alternative to the bound; (3) the columns of a step without a frame (current pose) against the picture's
+  (keep the last frame's columns and camera: a copy of 7 KB and of the cast's globals); (4) FIX_B1125 at all (balance), with
+  view_redraw_screen included, and the wall animation per drawn frame or per step; (5) E4: option (b).  Not done: a
+  native link of kbdev2 with the switched main loop (the host runner does not build castcell.asm); sdl-test with a
+  single new switch (only FIX=all, the gate row, was run).
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
