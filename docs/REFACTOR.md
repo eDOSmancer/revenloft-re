@@ -5689,6 +5689,75 @@ DOS default (gates-quick after E1: 256 ok; wstep1 ok, its CRC lines in tests/exp
   native link of kbdev2 with the switched main loop (the host runner does not build castcell.asm); sdl-test with a
   single new switch (only FIX=all, the gate row, was run).
 
+**Status: 6.G (branch `refactor-6g` from refactor-6e d6dea0b9; 2026-12-11): E4 option (b) - the view at the display's rate
+on SDL, the camera interpolated between the last two world steps; switch `FIX_B1130`** (register B1130, `certain`, an
+enhancement registered as a switch: docs/fixes.md "B1130" says why it uses the FIX mechanism).  Default builds unchanged:
+every site is `#if FIX_B1130 && !defined(__WATCOMC__)` with the original text in its `#else`.  Needs FIX_B1122 and
+FIX_B1124 (include/fixes.h `#error`, tools/fixes.py NEEDS refuses the set).
+- *Where it is built.*  The native builds only (host, SDL; their ray caster is the C reference): the DOS programs of a set
+  with FIX_B1130 are those of the set without it (make FIX=B1122,B1124 and FIX=B1122,B1124,B1130: CODE.1 and CODE.2
+  byte-identical).  Only the SDL direct backend shows frames between the steps
+  (src/platform/native/video.c sets include/pf_video.h's hook pf_video_present_next, which the engine takes with the scene -
+  g_view_presenter, so that the game includes no platform header (gate layers); vga_modex.c - the host backend of the
+  tests, the SDL machine build - leaves it 0: one frame per step as before).
+- *The camera.*  struct view_pose { x, y (16.16), facing (whole degrees) } and the engine's g_view_camera
+  (include/viewscn.h, src/engine/view/scene.c), 0 always but while a presentation frame is drawn; every read of the
+  party's pose in the renderer (raycast.c: the cast's origin, vectors, cache; frame.c: the sub-cell fractions, the plane
+  table's facing; floor.c, sky.c, sprites.c, decal.c, gfx/misc.c's compass) is `CAMERA_OR(member, original expression)`,
+  so every frame the game draws (the steps', the rules' redraws, every test's) reads what it read.  The game keeps the
+  steps' poses (src/game/world/frame.c: before the walk in world_clock_begin, after the step in world_clock_end) and the
+  presentation sets the camera per display frame (view_pose_lerp of the last two poses at the platform's fraction).
+- *A presentation frame* (world_present_frame): view_present_begin keeps what the renderer leaves for the rules and for
+  the next cast - column records (shade too), the cast's camera, scratch and cache, crossed cells, the shown draw list and
+  count - sets the camera and holds the engine clock (clock_ticks returns the last count: no platform read, no input
+  drained); the scene, the sprites (at their step positions), the view's frame and the compass are drawn, the page shown
+  and flipped; view_present_end puts everything back (the list into the slot of the page now on screen).  The sky and the
+  sprite pass do not reseed the drawing generator from the clock in such a frame.  Not run: the wall animation, the
+  map's bits 6 / 10, the world step, the quit poll; the game's generator is not drawn from.
+- *The main loop* (src/app/code2/main.c; world_clock_begin answers 2 when the platform presents): the step's frame is
+  drawn as before (visibility pass and the draw list the rules read are the step's) but not shown; world_clock_end copies
+  its list into the slot of the page on screen and draws the frames until the next step is due.  A step without a frame
+  (FIX_B1124's catch-up) gets no presentation frames.
+- *Cuts* (no interpolation, the picture jumps): the first step; a pose at the start of a step that is not the last
+  step's (something moved the party between the steps: load, click, menu, story scene, the view spin); another level;
+  level_enter or party_teleport ran (g_view_pose_cuts: teleports, pits, the mirror, the fixtures that take the party
+  away); a move of more than one cell along an axis; a turn of more than 90 degrees (the spin marker's half turn).  A
+  blocked walk keeps the pose.  Turns interpolate the short way round in whole degrees.
+- *Tests* (test first; both `native`: tools/refactor/testrun.py skips them on DOS with a SKIPPED line, the host runner
+  runs them; tools/port/hosttest.py gives the switch's native-only names - tools/fixes.py NATIVE_ONLY - a stub where a
+  test links a file referencing one without its definition): fx1130p (unit: view_pose_lerp - ends, midpoints, the facing's
+  wrap at 0 / 359 both ways, rounding, clamp; world_pose_is_motion at its bounds; the step record and its cuts) and
+  fx1130w (integration, game data: six positions on levels 0, 1, 19, six main-loop steps with walk / turn / strafe / back
+  along five paths - no presenter, a presenter showing no frame, 1, 3, 5 frames per interval (the five at 0, 1/7, 1,
+  0.99998, 1/2: the last frame of an interval half-way, so that what the rules read after it is read after a frame from
+  another camera): the same world, the same column records / camera / crossed cells / shown draw list, the same click results
+  (view_target_at_cursor on a grid, view_pick_wall_point / interact_wall_hit_far per column) and the same next value of the
+  game's generator on every path; no clock read and no input poll inside the presentation; every frame drawn from the
+  interpolated camera (the scene's sub-cell fractions read back), some away from the step's pose).  SDL
+  (tools/port/sdltest.py, when the set holds B1130): walk1p and save1p - walk1 / save1 in lock step with
+  RAVENLOFT_PRESENT=3: exit codes, files and every screen as the fake and the DOS runs (the last frame of an interval is
+  at the step's pose; 3 flips a step keep the shown page's parity), and the program reports the frames it showed.
+- *Results* (logs build/6g/ of the worktree).  Host (`make test HOST=1 FIX=B1122,B1124,B1130`): fx1130p and fx1130w ok;
+  three hand mutants of the implementation, each killed by fx1130w: the column records not put back (path 5: "OTHER
+  STATE"; before the last frame of path 5 was made half-way, this mutant survived - every path ended at the step's pose),
+  the clock not held (1128 / 3325 clock reads inside the presentation), the scene's sub-cell fractions from the party
+  instead of the camera (frames "wrong").  SDL direct FIX=all: unit ok, e2e 14 of 14 (walk1p: 8 screens, 321 frames
+  shown; save1p: 5 screens and 5 files, 126 frames).  A one-off real-time run (headless, not in the suite): CODE.2 from
+  chars1's CHARS, the start-up clicks, the quick save after 6 s, closed at 7.5 s - exit 0, "presented 383 frames", the
+  save's level with its monster; with RAVENLOFT_PRESENT=0 exit 0 and no frames.  `make gates J=3`: every row PASS (the
+  first run stopped at gate layers - the game included include/pf_video.h: the presenter is now the engine's
+  g_view_presenter -, the second at test HOST FIX - evict1 DIFF: a static named keep was read by the integration
+  harness as the word of `res keep G`, renamed; resumed from build FIX: all PASS): gate b4 CODE1 397 / CODE2 722
+  equivalent, 0 different; test FIX 43 FIX-DIFF, 2 SKIPPED native, 238 ok; test HOST FIX 40 FIX-DIFF, 3 FIX-FAIL (6.E's),
+  23 SKIP-HOST, 217 ok; sdl-test direct FIX unit ok, e2e 14 of 14.  `mutrec.py stale`: 0 of 403.  No line of
+  tests/fix-expect.txt for B1130: no test of the manifest changes.
+- *Not done / limits.*  Nobody has looked at the moving picture: every check is of state, CRCs and counts, and the only
+  pictures compared are those at the step's pose; whether the interpolated frames look right (and how the 70 Hz frames,
+  not synchronised with the monitor, look) is unverified.  One step of latency; sprites at their step positions (option
+  (c) not done); a sprite in a cell the interpolated camera sees but the step's cast did not mark is not drawn until the
+  step; the rules (target selection, cursor shape, sprite and wall clicks) see the step's view, up to one step's camera
+  motion away from the picture; everything that changes the pose between two steps is a jump.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
