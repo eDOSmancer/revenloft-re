@@ -34,12 +34,13 @@ jobs:
           echo "LD_LIBRARY_PATH=$HOME/sdl3/lib" >> "$GITHUB_ENV"
           if [ "$GITHUB_REF_TYPE" = tag ]; then v="$GITHUB_REF_NAME"; else v="$(echo "$GITHUB_SHA" | cut -c1-12)"; fi
           echo "PKG_NAME=ravenloft-$v-linux-x86_64" >> "$GITHUB_ENV"
-      - name: Build (the 64-bit direct program, standalone)
-        run: make SDL=1 BITS=64 STANDALONE=1
+      # the release set (the Makefile's RELEASE_FIX, docs/fixes.md "The release set"): FIX=release
+      - name: Build (the 64-bit direct program, standalone, the release set)
+        run: make SDL=1 BITS=64 STANDALONE=1 FIX=release
       - name: Tests without game data
-        run: make ci-test BITS=64 STANDALONE=1 J=4
+        run: make ci-test BITS=64 STANDALONE=1 FIX=release J=4
       - name: Package
-        run: tools/ci/package.sh "$PKG_NAME" build/sdl-direct-64-standalone/ravenloft "$HOME/sdl3" dist
+        run: tools/ci/package.sh "$PKG_NAME" build/sdl-direct-64-standalone-fix/ravenloft "$HOME/sdl3" dist
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.PKG_NAME }}
