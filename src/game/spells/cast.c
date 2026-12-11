@@ -198,11 +198,11 @@ extern int g_draw_page;
 int spell_monster_at_point(int x, int y)
 {
     int order, entry; struct draw_entry *ent;
-    for (order = g_view_draw_count[g_draw_page ^ 1] - 1; order >= 0; order--) {
-        for (entry = 0; entry < g_view_draw_count[g_draw_page ^ 1]; entry++) {
-            if (g_view_draw_list[g_draw_page ^ 1][entry].order == order) break;
+    for (order = SHOWN_DRAW_COUNT - 1; order >= 0; order--) {
+        for (entry = 0; entry < SHOWN_DRAW_COUNT; entry++) {
+            if (SHOWN_DRAW_LIST[entry].order == order) break;
         }
-        ent = &g_view_draw_list[g_draw_page ^ 1][entry];
+        ent = &SHOWN_DRAW_LIST[entry];
         if (ent->kind == 0 && mon_type_is_hostile(gh->monsters[ent->index].type) && view_sprite_screen_box(ent, 0)
             && x >= ent->top && x < ent->bottom && y >= ent->left && y < ent->right)
             return ent->index;
@@ -719,7 +719,7 @@ int spell_dexterity_boost(int member)
    NOTE (original behaviour): the cell's coordinates are computed as pos % width and pos % height; the row should be pos / width. */
 void spell_lock_door(int column)
 {
-    int cell_index = gv->columns[column].cell;
+    int cell_index = CAST_COLUMN(column).cell;
     int cell_x, cell_y;
     struct cell_object *object;
     cell_x = cell_index % gd->level_header.width;
@@ -737,7 +737,7 @@ extern void script_run_trigger(int), hud_party_say(int, int);  extern int intera
    NOTE (original behaviour): the cell's coordinates are computed as pos % width and pos % height; the row should be pos / width. */
 void spell_knock(int column)
 {
-    int cell_index = gv->columns[column].cell;
+    int cell_index = CAST_COLUMN(column).cell;
     int cell_x, cell_y, saved_open; struct cell_object *object;
     cell_x = cell_index % gd->level_header.width;
     cell_y = cell_index % gd->level_header.height;

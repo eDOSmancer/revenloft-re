@@ -879,7 +879,7 @@ int interact_click_sprites(int x, int y, int fl)
 {
     int rank, k, index, kind, type, page, count; unsigned item;
     struct draw_entry *entry;
-    page = g_draw_page ^ 1;             /* the page on screen */
+    page = SHOWN_PAGE;             /* the page on screen */
     count = g_view_draw_count[page];
     for (rank = count - 1; rank >= 0; rank--) {
         for (k = 0; k < count; k++) {
@@ -939,7 +939,7 @@ int interact_click_sprites(int x, int y, int fl)
 void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex, int *out_tex_col, int *out_tex_row, int *out_cell_col, int *out_cell_row)
 {
     struct view_column *rec; int k, span, base;
-    rec = &gv->columns[column];
+    rec = &CAST_COLUMN(column);
     *out_wall_tex = rec->tex_wall;
     *out_tex_col = rec->tex_col >> 6;
     *out_cell_col = rec->cell % gd->level_header.width;
@@ -991,7 +991,7 @@ void interact_click(int x, int y, int fl)
         else {
             y -= 0x20;
             if (!interact_click_sprites(x, y, fl)) {
-                wall_size = gv->columns[y].height / 8;
+                wall_size = CAST_COLUMN(y).height / 8;
                 if (wall_size >= 0x2d) {
                     if (wall_size >= g_sintab_tile_count) interact_wall_hit_far(wall_size, x, y, &wall_tex, &tex_col, &tex_row, &cell_col, &cell_row);
                     else view_pick_wall_point(wall_size, x, y, &wall_tex, &tex_col, &tex_row, &cell_col, &cell_row);

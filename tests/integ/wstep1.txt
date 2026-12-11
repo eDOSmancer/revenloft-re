@@ -1,0 +1,183 @@
+# CODE.2 the world step without a frame (lane 6.E, stage E1: docs/REFACTOR.md 6.7, sections 3.3 / 3.4): the game started
+# as in view1 (CHARS of chars1, two start-up clicks); on levels 0, 1 and 19 (the game's own level_enter) the party is
+# placed at positions of view1 (door, corner, object wall, grate; one turned by 17 degrees) and, at three of them, a
+# monster made an ambient sleeper two cells ahead or beside (it wakes in the world step when its cell has bit 6, "in
+# view").  From the same state (fk_ws_save: map, level header, monsters, fixtures, missiles, floor items, party, column
+# records, crossed cells, draw lists) and with the generator pinned (srand) before each path:
+#   the step inside a frame       world_step_and_render - the CRCs of the world's tables after it are kept (fk_ws_keep)
+#   the step without a frame      world_step_unrendered: the same tables expected, i.e. the same map words (bits 6 and
+#                                 10 from the visibility pass), header (wall animation), monsters, fixtures, missiles,
+#                                 floor items, party, the same per-column records (but their shade member, which the
+#                                 frame's sprite pass raises by the light sources it draws: printed apart) and crossed
+#                                 cells; the draw lists not touched (fk_ws_same prints "the same tables" / "untouched")
+#   the frame without the step    world_render_unstepped: monsters, fixtures, missiles, floor items and the missile
+#                                 count unchanged (fk_ws_unchanged)
+# The view's sky option is off (g_opt_sky 0): with it on, the default build's sky reseeds the game's generator from
+# the facing before the step inside a frame (B1122), which a step without a frame does not draw.  The positions keep
+# the monsters of the levels away from the party (no monster attack in the step: the default build's attack reseeds
+# from the tick counter, which a frame's drawing moves - B1122 again).
+# Expected (written by hand, the CRC values from the run): every case "the same tables ... draw lists untouched" and
+# five "unchanged" lines.  The helpers: tests/fake/view/wstep_fk.c.
+# covers: world_step_unrendered world_render_unstepped
+# reaches: level_enter world_step_and_render world_step view_cast level_apply_view_cells level_animate_wall_textures
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+void level_enter
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+set g_opt_sky 1 0
+note ---- level 0
+call level_enter 0
+frames 1
+note ws.L0.door1 cell 10,25 facing 90
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ws.L0.door1.sleeper cell 10,25 facing 90 sleeper +2,+0
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+call fk_ws_sleeper 0 2 0
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ws.L0.door1.sleeper.side cell 10,25 facing 90 sleeper +0,+2
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+call fk_ws_sleeper 0 0 2
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ws.L0.corner135 cell 37,25 facing 135
+set g_party_x 4 0x258000
+set g_party_y 4 0x198000
+set g_party_facing 4 135
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ws.L0.object cell 24,21 facing 270
+set g_party_x 4 0x188000
+set g_party_y 4 0x158000
+set g_party_facing 4 270
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ws.L0.door1.r17 cell 10,25 facing 107
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 107
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ---- level 1
+call level_enter 1
+frames 1
+note ws.L1.door1 cell 19,15 facing 270
+set g_party_x 4 0x138000
+set g_party_y 4 0xf8000
+set g_party_facing 4 270
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ws.L1.grate cell 1,14 facing 180
+set g_party_x 4 0x18000
+set g_party_y 4 0xe8000
+set g_party_facing 4 180
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ---- level 19
+call level_enter 19
+frames 1
+note ws.L19.door1 cell 3,8 facing 180
+set g_party_x 4 0x38000
+set g_party_y 4 0x88000
+set g_party_facing 4 180
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+note ws.L19.object.sleeper cell 3,9 facing 0 sleeper +0,-2
+set g_party_x 4 0x38000
+set g_party_y 4 0x98000
+set g_party_facing 4 0
+call fk_ws_sleeper 0 0 -2
+call fk_ws_save
+srand 4321
+call fk_ws_frame
+call fk_ws_keep
+srand 4321
+call fk_ws_unrendered
+call fk_ws_same
+srand 4321
+call fk_ws_unstepped
+call fk_ws_unchanged
+call exit 77

@@ -72,6 +72,16 @@ extern short g_sky_tile_base[10];
 /* 4.H: the draw lists, one per page (sprites_data.c; struct draw_entry: records.h) */
 #include "records.h"
 extern struct draw_entry g_view_draw_list[2][400];
+/* lane 6.E (E1; docs/REFACTOR.md 3.4, 6.7): the renderer's output that the game's rules read, by name.  The draw list of
+   the page on screen (the page not being drawn, g_draw_page ^ 1: the last frame drawn and shown) is what the player sees
+   and clicks: target selection, the cursor's shape, the sprite clicks and the thrown weapon's target read it.  The
+   per-column records g_view.columns (include/c2state.h) are those of the last ray cast (view_cast: a frame's, or the
+   visibility pass of a step without a frame, world_step_unrendered): what is in front of the party for a wall click and
+   for the spells aimed at a view column.  The macros name the objects as the original reads them (the same code). */
+#define SHOWN_PAGE         (g_draw_page ^ 1)
+#define SHOWN_DRAW_COUNT   g_view_draw_count[SHOWN_PAGE]
+#define SHOWN_DRAW_LIST    g_view_draw_list[SHOWN_PAGE]
+#define CAST_COLUMN(c)     (gv->columns[c])
 /* 4.H: the decal corner tables (decal_data.c; struct decal_corner: records.h) */
 extern struct decal_corner g_decal_near_corner[32], g_decal_far_corner[32];
 #endif

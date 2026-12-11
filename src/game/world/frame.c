@@ -27,3 +27,30 @@ void world_step_and_render(void)
     hud_draw_view_frame();
     view_render_finish();
 }
+
+/* The two halves of world_step_and_render, callable on their own (lane 6.E, stage E1: docs/REFACTOR.md 6.7; the
+   default build's callers are unchanged, world_step_and_render keeps the order above).  Made in phase 6: no original.
+   world_step_unrendered: one world step without a frame - the wall textures animated, the visibility pass (the ray cast
+   without drawing: it fills the per-column records and the crossed cells, view_cast) applied to the map (bits 6 "in
+   view" and 10 "seen", level_apply_view_cells) and the world step, in the order of the frame; nothing is drawn and the
+   draw lists (the sprite pass's output) are left as the last frame made them.  What the frame does besides before the
+   step does not reach the world's tables: the draw page and its address, the sub-cell fractions and the floor and
+   ceiling tables are the drawing's (the sky's reseed of the random generator is the one difference: B1122, docs/fixes.md).
+   world_render_unstepped: the frame of world_step_and_render without its world step. */
+void view_cast(void);
+void world_step_unrendered(void)
+{
+    level_animate_wall_textures();
+    view_cast();
+    level_apply_view_cells();
+    world_step();
+}
+void world_render_unstepped(void)
+{
+    level_animate_wall_textures();
+    view_render_scene();
+    level_apply_view_cells();
+    view_draw_sprites();
+    hud_draw_view_frame();
+    view_render_finish();
+}

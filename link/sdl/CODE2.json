@@ -1595,6 +1595,8 @@
 "view_scene_object_facing",
 "view_set_scene",
 "view_set_scene_ops",
+"world_render_unstepped",
+"world_step_unrendered",
 "write"
 ], "seg2": {
 "__nullarea": [0, 5728],

@@ -345,9 +345,9 @@ extern int g_draw_page;
 int combat_find_target_on_side(int side)
 {
     int order, entry; const struct draw_entry *list, *drawn;
-    list = g_view_draw_list[g_draw_page ^ 1];
-    for (order = g_view_draw_count[g_draw_page ^ 1] - 1; order >= 0; order--) {
-        for (entry = 0; entry < g_view_draw_count[g_draw_page ^ 1]; entry++)
+    list = SHOWN_DRAW_LIST;
+    for (order = SHOWN_DRAW_COUNT - 1; order >= 0; order--) {
+        for (entry = 0; entry < SHOWN_DRAW_COUNT; entry++)
             if (list[entry].order == order) break;
         drawn = &list[entry];
         if (drawn->kind) continue;

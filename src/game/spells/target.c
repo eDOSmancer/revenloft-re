@@ -46,7 +46,7 @@ int spell_direction_default(int mode)
    whose entry behind the end is not a monster either counts as "has a monster" (the scan stops at count + 1). */
 int spell_view_has_monster(void)
 {
-    int entry, page = g_draw_page ^ 1;
+    int entry, page = SHOWN_PAGE;
 #if FIX_B050
     for (entry = 0; entry < g_view_draw_count[page]; entry++) {       /* FIX_B050 (docs/fixes.md) */
 #else

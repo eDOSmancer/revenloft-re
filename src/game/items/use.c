@@ -537,11 +537,11 @@ void item_fire_sling(int member, int sling_item, int slot)
             if (sling_item == ITEM_SLING) {
                 thrown_item_throw(ammo_item, ammo_flag, THROW_DIR_AHEAD, member);
             } else {
-                for (depth = g_view_draw_count[g_draw_page ^ 1] - 1; depth >= 0; depth--) {
-                    for (k = 0; k < g_view_draw_count[g_draw_page ^ 1]; k++) {
-                        if (g_view_draw_list[g_draw_page ^ 1][k].order == depth) break;
+                for (depth = SHOWN_DRAW_COUNT - 1; depth >= 0; depth--) {
+                    for (k = 0; k < SHOWN_DRAW_COUNT; k++) {
+                        if (SHOWN_DRAW_LIST[k].order == depth) break;
                     }
-                    entry = &g_view_draw_list[g_draw_page ^ 1][k];
+                    entry = &SHOWN_DRAW_LIST[k];
                     if (entry->kind == 0 && gh->monsters[entry->index].type < 0x22) {
                         thrown_item_throw(ammo_item, ammo_flag, entry->col, member);
                         break;

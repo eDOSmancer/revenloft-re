@@ -31,6 +31,8 @@ extern void ui_click_dispatch(void);
 extern void ui_click_flush(void);
 extern void ui_click_push(int,int,int);
 extern void world_step(void);
+/* lane 6.E (E1): the step without a frame and the frame without the step (src/game/world/frame.c) */
+extern void world_step_unrendered(void), world_render_unstepped(void);
 #ifdef TEST_CODE2   /* lane 4.G3: the original global for the test drivers (a state member in the game: include/c2state.h) */
 extern struct level_header g_level_header;
 #endif

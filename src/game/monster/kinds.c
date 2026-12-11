@@ -80,8 +80,8 @@ int view_target_at_cursor(int x, int y)
 {
     int i, type; struct DE2 *entry;
     if (g_ui_screen) return 0;
-    entry = (struct DE2 *)((char *)g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES);
-    for (i = 0; i < g_view_draw_count[g_draw_page ^ 1]; i++) {
+    entry = (struct DE2 *)((char *)g_view_draw_list + SHOWN_PAGE * DRAW_LIST_PAGE_BYTES);
+    for (i = 0; i < SHOWN_DRAW_COUNT; i++) {
         if (entry[i].kind == 0) {
             if (mon_type_is_hostile(gh->monsters[entry[i].idx].type)) {
                 if ((int)(entry[i].dist - DIST_DRAWN) >> 3 < 0x39) continue;
