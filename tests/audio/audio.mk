@@ -12,7 +12,11 @@
 # the game-data report with the local golden tests/expected-local/audio/gamedata.txt (git-ignored).
 #   make audio-test UPDATE=1   rewrites tests/audio/expected/*.txt and the local golden from this run (review the diff)
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
-OUT := $(ROOT)/build/audio
+# lane 6.F: HARDEN=1 (make ci-test HARDEN=1) - a distribution's hardening flags on every compile, build/audio-hardened
+HARDEN ?=
+OUT := $(ROOT)/build/audio$(if $(HARDEN),-hardened)
+HARDEN_C := $(if $(HARDEN),-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -fstack-protector-strong)
+HARDEN_CXX := $(if $(HARDEN),$(HARDEN_C) -D_GLIBCXX_ASSERTIONS)
 SRC := $(ROOT)/src/platform/audio
 YM := $(ROOT)/src/thirdparty/ymfm
 T := $(ROOT)/tests/audio
@@ -23,9 +27,9 @@ ENGINE_C := pfa.c pfa_seq.c pfa_fm.c pfa_voc.c pfa_parse.c
 YMFM_CPP := ymfm_opl.cpp ymfm_adpcm.cpp ymfm_pcm.cpp
 PROGS := t_audio t_audio_replay t_audio_data
 
-CFLAGS_ALL := -std=c99 -O2 -Wall -Wextra -pedantic -Werror -I$(SRC)
-CXXFLAGS_ALL := -std=c++14 -O2 -Wall -Wextra -Werror -I$(SRC) -isystem $(YM)
-YMFLAGS := -std=c++14 -O2 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Werror
+CFLAGS_ALL := -std=c99 -O2 -Wall -Wextra -pedantic -Werror -I$(SRC) $(HARDEN_C)
+CXXFLAGS_ALL := -std=c++14 -O2 -Wall -Wextra -Werror -I$(SRC) -isystem $(YM) $(HARDEN_CXX)
+YMFLAGS := -std=c++14 -O2 -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Werror $(HARDEN_CXX)
 
 cc_gcc32 := gcc -m32
 cc_gcc64 := gcc -m64

@@ -2,7 +2,9 @@
 """The SDL3 program (docs/REFACTOR.md 6.6 "Status: 5.F", docs/RUNNING.md; `make SDL=1`): CODE.1 and CODE.2 in one
 native 32-bit executable on the modern backend, build/sdl/ravenloft.
 
-usage: tools/port/sdlprog.py [--cc=gcc|clang] [--sanitize] [--backend=machine|direct] [--fix=SPEC] [-v]
+usage: tools/port/sdlprog.py [--cc=gcc|clang] [--sanitize] [--backend=machine|direct] [--fix=SPEC] [--harden] [-v]
+  --harden    (lane 6.F, `make SDL=1 ... HARDEN=1`) every compile with a distribution's hardening flags appended
+              (tools/port/hosttest.py HARDEN_C / HARDEN_CXX): the output directory gets -hardened
   --fix=SPEC  (phase 6, `make SDL=1 FIX=...`; tools/fixes.py) the game compiled with the switches of SPEC on: the output
               directory gets -fix (build/sdl-direct-fix/ravenloft)
 
@@ -141,6 +143,7 @@ PREFIX_MAP = ['-ffile-prefix-map=%s=.' % ROOT]
 def run(cmd, log, **kw):
     if os.path.basename(cmd[0]) in ('gcc', 'g++', 'clang', 'clang++') and '-c' in cmd: cmd = cmd[:1] + PREFIX_MAP + cmd[1:]
     if SAN and os.path.basename(cmd[0]) in ('gcc', 'g++', 'clang', 'clang++') and '-c' in cmd: cmd = cmd[:1] + san_flags('clang' if 'clang' in cmd[0] else 'gcc', False) + cmd[1:]
+    if os.path.basename(cmd[0]) in ('gcc', 'g++', 'clang', 'clang++'): cmd = H.harden(cmd)     # lane 6.F: --harden
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
     if p.returncode: log.append('%s: %s' % (os.path.basename(cmd[0]), (p.stderr or p.stdout).strip()[-600:]))
     return not p.returncode
@@ -294,7 +297,7 @@ def bits64_twin(h, prog, fn, o, signed, extra, log):
     s32 = os.path.splitext(o)[0] + '.32.s'
     fl = h32.cflags(prog, True, signed) + extra + ['-fdata-sections', '-g0', '-fno-asynchronous-unwind-tables']
     if h.compiler == 'clang': fl = [f for f in fl if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin'] + ['-fno-addrsig']
-    p = subprocess.run([h.compiler] + PREFIX_MAP + fl + ['-S', fn, '-o', s32], capture_output=True, text=True, errors='replace')
+    p = subprocess.run(H.harden([h.compiler] + PREFIX_MAP + fl + ['-S', fn, '-o', s32]), capture_output=True, text=True, errors='replace')
     if p.returncode: log.append('%s (32-bit twin): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
     t32 = open(s32, encoding='latin-1').read()
     o32 = os.path.splitext(o)[0] + '.32.o'
@@ -316,7 +319,7 @@ def bits64_twin(h, prog, fn, o, signed, extra, log):
     s64 = os.path.splitext(o)[0] + '.64.s'
     fl64 = h.cflags(prog, True, signed) + extra + ['-fdata-sections'] + B64_GAME
     if h.compiler == 'clang': fl64 = [f for f in fl64 if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin'] + ['-fno-addrsig']
-    p = subprocess.run([h.compiler] + PREFIX_MAP + fl64 + ['-S', fn, '-o', s64], capture_output=True, text=True, errors='replace')
+    p = subprocess.run(H.harden([h.compiler] + PREFIX_MAP + fl64 + ['-S', fn, '-o', s64]), capture_output=True, text=True, errors='replace')
     if p.returncode: log.append('%s (64-bit assembly): %s' % (os.path.basename(fn), p.stderr.strip()[-400:])); return False
     secs64, order64, glob64 = _sections_s(open(s64, encoding='latin-1').read())
     ren = lambda l: re.sub(r'\.L([A-Za-z_.0-9]+)', r'.L32_\1', l)     # local labels (gcc .LCn, clang .L.str.n)
@@ -551,5 +554,7 @@ if __name__ == '__main__':
     if '--sanitize' in a: SAN.append(1); OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-clang' if cc == 'clang' else ''))   # lane 5.X: build/sdl-san-direct-64[-clang]
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     OUT += H.fixes.suffix(H.FIX)                 # phase 6: build/sdl-direct-fix
+    if '--harden' in a:                          # lane 6.F: the distribution hardening flags (hosttest.HARDEN), build/...-hardened
+        H.HARDEN.append(1); OUT += '-hardened'
     if H.FIX: H.fixes.stamp(OUT, H.FIX)
     sys.exit(build(cc, '-v' in a))

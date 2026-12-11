@@ -133,6 +133,11 @@ GATES = [
     ('build SDL standalone 64', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'STANDALONE=1'], False, r'^SDL program'),
     ('sdl-compare standalone 64', ['sdl-compare'],                    False, r'^sdl compare'),
     ('ci-test',         ['ci-test', 'BITS=64', 'STANDALONE=1'],      False, r'^(?:smoke|sdl tests|audio tests)'),
+    # lane 6.F: the same build and ci-test with a distribution's hardening flags on every compile (HARDEN=1: -O2
+    # -D_FORTIFY_SOURCE=3 -fstack-protector-strong, C++ -D_GLIBCXX_ASSERTIONS; build/sdl-direct-64-standalone-hardened,
+    # build/audio-hardened) - Ubuntu's gcc fortifies by default, which no row above saw (t_locate, 0f058cd1)
+    ('build SDL standalone 64 hardened', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'STANDALONE=1', 'HARDEN=1'], False, r'^SDL program'),
+    ('ci-test hardened', ['ci-test', 'BITS=64', 'STANDALONE=1', 'HARDEN=1'], False, r'^(?:smoke|sdl tests|audio tests)'),
     # phase 6 lane 6.A (docs/REFACTOR.md 6.7 "Status: 6.A", docs/fixes.md): every row above is the default build, every fix
     # switch of include/fixes.h off; these build and test the configuration with all of them on (FIX=all): the DOS build
     # (Watcom, its tests under DOSBox-X; Open Watcom 2 built), the host build and suite, the SDL direct program and its
@@ -172,7 +177,7 @@ def run(name, margs, jobs, rx, extra=()):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64', 'build SDL direct FIX'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64', 'build SDL direct FIX', 'build SDL standalone 64 hardened'): return '; '.join(l for l in lines if 'bytes' in l)
     if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang', 'sdl-test direct FIX') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):

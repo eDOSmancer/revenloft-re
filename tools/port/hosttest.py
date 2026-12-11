@@ -56,6 +56,19 @@ os.environ.setdefault('CONFIG', 'modular')
 import testrun as T
 import build, fragments, names, fixes
 FIX = []            # --fix=SPEC (phase 6, tools/fixes.py): the switches every Host of this process turns on (sdlprog.py, sdltest.py set it too)
+# lane 6.F: --harden (sdlprog.py, sdltest.py; `make SDL=1 ... HARDEN=1`, `make ci-test ... HARDEN=1`): every C / C++ compile
+# of the process with a distribution's hardening flags, appended last (-O2 overrides the build's -O1), its outputs in
+# directories of their own (Host.root -hardened).  The first CI run found what no local gate saw: Ubuntu's gcc fortifies
+# by default (tests/sdl/t_locate.c, 0f058cd1)
+HARDEN = []
+HARDEN_C = ['-O2', '-U_FORTIFY_SOURCE', '-D_FORTIFY_SOURCE=3', '-fstack-protector-strong']
+HARDEN_CXX = HARDEN_C + ['-D_GLIBCXX_ASSERTIONS']
+def harden(cmd):
+    """cmd (a compiler command) with the hardening flags when HARDEN is on and it compiles (-c / -S): C++ by the driver's
+    name (g++, clang++) or a .cpp source"""
+    if not HARDEN or not ('-c' in cmd or '-S' in cmd): return cmd
+    cxx = os.path.basename(cmd[0]).endswith('++') or any(str(x).endswith('.cpp') for x in cmd)
+    return list(cmd) + (HARDEN_CXX if cxx else HARDEN_C)
 
 T.CONFIG = 'modular'; T.IMPL = 'c'
 sys.modules.setdefault('testrun', T)
@@ -129,7 +142,7 @@ class Host:
         self._cobjs = {}
         self.fix = list(FIX if fix is None else fix)        # phase 6: the switches on (the copy of include/fixes.h in INC)
         self.arch = 'x86_64' if m64 else 'i386'; self.m = '-m64' if m64 else '-m32'; self.pie = pie; self.verbose = verbose
-        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '') + fixes.suffix(self.fix)); self.cfg = T.config(); self.inc = {}
+        self.root = os.path.join(ROOT, 'build', 'port', 'host', self.arch + ('' if cc == 'gcc' else '-' + cc) + ('-linear' if linear else '') + fixes.suffix(self.fix) + ('-hardened' if HARDEN else '')); self.cfg = T.config(); self.inc = {}
     def cdrive(self):
         """an empty directory: drive C: of the DOS file model (src/platform/host/dosfs.c), as the DOS runs have one"""
         d = os.path.join(self.root, 'drive-c'); os.makedirs(d, exist_ok=True); return d
@@ -218,7 +231,7 @@ class Host:
     def cc(self, flags, src, obj, log):
         if self.compiler == 'clang':                  # what clang does not take: -fpermissive (C), gcc's data alignment option
             flags = [f for f in flags if f not in ('-fpermissive', '-malign-data=abi', '-fno-toplevel-reorder')] + ['-Wno-everything', '-fno-builtin']
-        p = subprocess.run([self.compiler] + flags + ['-c', src, '-o', obj], capture_output=True, text=True, errors='replace')
+        p = subprocess.run(harden([self.compiler] + flags + ['-c', src, '-o', obj]), capture_output=True, text=True, errors='replace')
         if p.returncode:
             log.append('%s: %s' % (os.path.basename(src), next((l for l in p.stderr.splitlines() if 'error' in l), p.stderr.strip()[:300])))
             return False

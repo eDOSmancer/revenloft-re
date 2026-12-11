@@ -57,11 +57,17 @@ if SAN:      # every finding reported, the run goes on (as -fsanitize-recover=al
 FIXSPEC = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--fix=')), '')
 # lane 6.B: --standalone tests the build without the DOS toolchain (sdlprog.py --standalone: build/sdl-direct[-64]-standalone)
 BUILD = ('sdl-san' if SAN else 'sdl') + ('-direct' if DIRECT else '') + ('-64' if B64 else '') + ('-standalone' if '--standalone' in sys.argv[1:] else '') + ('-clang' if CC == 'clang' else '') + ('-fix' if FIXSPEC else '')
+# lane 6.F: --harden tests the hardened build (sdlprog.py --harden: build/...-hardened) and compiles its unit tests with the same
+# flags (tools/port/hosttest.py HARDEN_C / HARDEN_CXX: every compile of sh() and of the Host objects)
+HARDEN = '--harden' in sys.argv[1:]
+BUILD += '-hardened' if HARDEN else ''
 EXE = os.path.abspath(os.environ.get('RAVENLOFT_EXE') or os.path.join(ROOT, 'build', BUILD, 'ravenloft'))
 if os.environ.get('RAVENLOFT_EXE') or BUILD != 'sdl': OUT = os.path.join(os.path.dirname(EXE), 'test')
 P = lambda *a: os.path.join(ROOT, *a)
 
 def sh(cmd, **kw):
+    if HARDEN and cmd and cmd[0] in (CC, CXX):
+        import hosttest as H; cmd = H.harden(cmd)
     return subprocess.run(cmd, capture_output=True, text=True, errors='replace', **kw)
 
 def unit(verbose):
@@ -832,6 +838,8 @@ def main():
     if FIXSPEC:                                  # phase 6: every Host of this run (the fake runs, the unit tests) with the switches
         import hosttest as H; H.FIX[:] = H.fixes.parse(FIXSPEC)
         H.fixes.require(os.path.dirname(EXE), H.FIX, 'the SDL program')
+    if HARDEN:
+        import hosttest as H; H.HARDEN[:] = [1]
     want = [x for x in ('--unit', '--e2e', '--rt') if x in a] or ([] if '--ci' in a else ['--unit', '--e2e'])
     t0 = time.time(); res = {}
     if '--ci' in a:                              # lane 6.B: what needs no game data and no DOS build (make ci-test, GitHub): the unit
