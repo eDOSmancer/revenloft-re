@@ -75,6 +75,11 @@ SANOPT = $(if $(SAN),--sanitize)
 BITS ?=
 BITSOPT = $(if $(filter 64,$(BITS)),--bits=64,$(if $(BITS),$(error BITS=64 or nothing)))
 FIX ?=
+# the release set (the owner's decision of 2026-12-11; docs/fixes.md "The release set"): the switches the released
+# binaries are built with - the one definition, taken by FIX=release (the gate rows "... FIX release", the GitHub
+# workflows); the default build has none (FIX empty: the faithful program)
+RELEASE_FIX = B1122,B1124,B1125,B1130
+override FIX := $(if $(filter release,$(FIX)),$(RELEASE_FIX),$(FIX))
 FIXOPT = $(if $(FIX),--fix=$(FIX))
 STANDALONEOPT = $(if $(STANDALONE),--standalone)
 HARDENOPT = $(if $(HARDEN),--harden)   # lane 6.F: the SDL program / its tests with a distribution's hardening flags (build/...-hardened)
@@ -241,7 +246,7 @@ sdl-facts-check: ; $(PYTHON) tools/port/sdlfacts.py check
 sdl-facts: ; $(PYTHON) tools/port/sdlfacts.py write
 sdl-compare: ; $(PYTHON) tools/port/sdlfacts.py compare build/sdl-direct-64/ravenloft build/sdl-direct-64-standalone/ravenloft
 ci-test:
-	$(PYTHON) tools/port/sdltest.py --ci --backend=direct $(HOSTOPT) $(BITSOPT) $(STANDALONEOPT) $(HARDENOPT)
+	$(PYTHON) tools/port/sdltest.py --ci --backend=direct $(HOSTOPT) $(BITSOPT) $(STANDALONEOPT) $(HARDENOPT) $(FIXOPT)
 	$(MAKE) --no-print-directory -f tests/audio/audio.mk -j $(J) run $(if $(HARDEN),HARDEN=1)
 .PHONY: sdl-facts-check sdl-facts sdl-compare ci-test
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')
