@@ -1140,6 +1140,7 @@ static int pad_sprite_at(int page, int x, int y)
     count = g_view_draw_count[page];
     for (rank = count - 1; rank >= 0; rank--) {
         for (k = 0; k < count; k++) if (g_view_draw_list[page][k].order == rank) break;
+        if (k >= 400) continue;             /* a full list without the rank: the original reads behind the list (B141) */
         e = g_view_draw_list[page][k];      /* k == count when no entry has the rank: the original reads that one too (B141) */
         if (e.kind == SPRITE_KIND_MISSILE) continue;
         if (e.kind == SPRITE_KIND_FIXTURE && !fixture_type_is_clickable(gw->fixtures[e.index].type)) continue;
