@@ -542,7 +542,7 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
   saturation, the trigger buttons; pad_move_map - scaling, dominant axis and hysteresis, saturation, custom scales, step
   movement's edges; pad_move_input's merge), fx1131m (integration, game data: the real main loop from saved states on
   level 0 - the pad's sticks against the same values as mouse look, the same pose at every step; a pad present and idle
-  against no pad support, the same world; step movement's edges), fx1131a (integration: 33 cases of party_attack_all and
+  against no pad support, the same world; step movement's edges), fx1131a (integration: 34 cases of party_attack_all and
   Attack held over 400 game ticks); the SDL scenario pad1 of `make sdl-test BACKEND=direct FIX=...` with FIX_B1131 (a
   virtual pad attached through SDL: walk, turn, attack).  No test of the manifest changes (without a pad the game is the
   original's): tests/fix-expect.txt has no line for B1131.

@@ -276,6 +276,8 @@ enum { P = -2, SWORD = -3, TWOH = -4, STONE = -5, ARROW = -6, SCROLL = -7 };
 #define GONE01  128             /* members 0 and 1 gone (empty slots) */
 #define BYSTAND 256             /* the monster made a type that is no hostile (0x22: talks) */
 #define MAGE0   512             /* member 0 a mage */
+#define WALL1   1024            /* after the view is drawn (the monster in the draw list on screen), the cell one ahead made
+                                   a solid wall: a hostile visible but behind a wall on the line ahead */
 struct pacase { const char *name; int hands[4][2], ahead, aside, hp, flags, clicked, emptied, hurt; };
 static const struct pacase cases[] = {
     { "melee.reach",        { { SWORD, P }, { P, P }, { P, P }, { P, P } }, 1, 0, 1, 0, 0x01, 0, 1 },
@@ -296,6 +298,7 @@ static const struct pacase cases[] = {
     { "sling.stone.first",  { { STONE, IT_SLING }, { P, P }, { P, P }, { P, P } }, 3, 0, 1, 0, 0x02, 0x01, 1 },
     { "thrown.ahead",       { { IT_SPEAR, P }, { P, P }, { P, P }, { P, P } }, 2, 0, 1, 0, 0x01, 0x01, 1 },
     { "thrown.beside",      { { IT_SPEAR, P }, { P, P }, { P, P }, { P, P } }, 3, 1, 1, 0, 0, 0, 0 },
+    { "thrown.behind.wall", { { IT_SPEAR, P }, { P, P }, { P, P }, { P, P } }, 2, 0, 1, WALL1, 0, 0, 0 },
     { "thrown.none",        { { IT_SPEAR, P }, { P, P }, { P, P }, { P, P } }, 0, 0, 1, 0, 0, 0, 0 },
     { "stone.loose",        { { STONE, P }, { P, P }, { P, P }, { P, P } }, 2, 0, 1, 0, 0x01, 0x01, 1 },
     { "arrow.loose",        { { ARROW, P }, { P, P }, { P, P }, { P, P } }, 2, 0, 1, 0, 0x01, 0x01, -2 },
@@ -361,6 +364,11 @@ int fk_pa_case(int k)
         if (c->flags & BYSTAND) mon->type = 0x22;
     }
     world_render_unstepped(); gfx_page_show(g_draw_page); g_draw_page ^= 1;   /* the view on screen: the case's */
+    if (c->flags & WALL1) {                 /* the wall between: wall number 1, no mark / pass / door bit (a solid wall) */
+        offset(g_party_facing, 1, 0, &dc, &dr);
+        i = ((g_party_y >> 16) + dr) * g_level_header.width + (g_party_x >> 16) + dc;
+        g_level_map[i] = (unsigned short)((g_level_map[i] & ~0x3fu & ~0x1880u) | 1);
+    }
     for (m = 0; m < 4; m++) hp_party += g_party_v[m].hp_max - g_party_v[m].hp;   /* wounds (a level gained raises both) */
     depth = g_clock_state_depth;
     nfloor = g_level_header.n_floor_items;
