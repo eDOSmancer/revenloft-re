@@ -137,7 +137,8 @@ void pfm_service(void) { if (vif) service_queue(); }
 #if FIX_B1131
 /* lane 6.H (FIX_B1131): the machine model has no game pad - the PC's programs know none */
 void pfm_pad_post(int present, const int axis[6], unsigned buttons) { (void)present; (void)axis; (void)buttons; }
-void pfm_pad_settings(int deadzone, int forward, int turn, int strafe, unsigned attack) { (void)deadzone; (void)forward; (void)turn; (void)strafe; (void)attack; }
+void pfm_pad_settings(const int s[PFM_PAD_SETTINGS]) { (void)s; }
+int pfm_overlay_get(struct pf_overlay_item *items, int max) { (void)items; (void)max; return 0; }     /* lane 6.J: no overlay */
 #endif
 
 static void point(int kind)

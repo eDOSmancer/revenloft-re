@@ -61,8 +61,13 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                          'data': {'g_view_camera': 4, 'g_clock_held': 4, 'g_view_pose_cuts': 4, 'pf_video_present_next': 4, 'g_view_presenter': 4}},
                # lane 6.H: the game pad (FIX_B1131); pf_pad_read zeroed is "no pad"
                'B1131': {'code': ('pad_move_map', 'pad_move_input', 'party_attack_all', 'party_attack_hand_kind', 'party_attack_reaches',
-                                  'party_target_ahead', 'party_attack_has_ammo'),
-                         'data': {'g_pad_move_state': 12, 'pf_pad_read': 4}}}
+                                  'party_target_ahead', 'party_attack_has_ammo',
+                                  # lane 6.J: interact and pick up, the cursor hidden for the pad, the overlay
+                                  'pad_step_due', 'pad_cursor_next', 'pad_cursor_update', 'cursor_set_suppressed', 'pad_focus_pick',
+                                  'pad_focus_mark', 'pad_focus_draw', 'pad_ui_map', 'pad_ui_input', 'pad_ui_act', 'pad_room',
+                                  'pad_overlay_describe', 'pad_cand_get'),
+                         'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
+                                  'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""

@@ -37,6 +37,10 @@
    axis, 0 .. 32000; default 8000), --pad-forward N, --pad-turn N, --pad-strafe N (the speeds at full deflection, -1000 ..
    1000; defaults 120, 160, 160: a negative one turns the axis round), --pad-attack BUTTON (a, b, x, y, back, guide,
    start, ls, rs, lb, rb, up, down, left, right, lt, rt; default x) - also in RAVENLOFT.INI ("pad-deadzone 6000").
+   Lane 6.J: --pad-interact BUTTON (default a), --pad-prev / --pad-next (lb, rb: the interact focus left / right),
+   --pad-member1 .. --pad-member4 (left, up, down, right: who takes an item in the pick-up chooser), --pad-step-delay N
+   (0 .. 100 world steps, default 5; 0: a stick held in step movement acts once), --pad-step-repeat N (1 .. 100, default
+   1), --pad-hold N (1 .. 100 world steps the interact button is held for the chooser, default 4).
    With FIX_B1130: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT for the frames between the world steps
    (0 off; in real time on by default) - the environment wins. */
 #define _GNU_SOURCE
@@ -55,6 +59,9 @@
 #include "locate.h"
 #include "isofs.h"
 #include "fixes.h"
+#if FIX_B1131
+#include "pf_pad.h"                             /* lane 6.J: the settings' defaults */
+#endif
 
 struct pfm_prog { int (*entry)(int, char **); unsigned char *start, *end, *copy; };
 extern int pfm_prog_run(int prog, struct pfm_prog *p, int argc, char **argv);
@@ -243,26 +250,32 @@ static int ini_options(const char *gamedir, char **av, int max)
 }
 
 /* the options of the command line (pass 0) and, behind them, of RAVENLOFT.INI (pass 1: what the command line set stays) */
-struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[16];
+struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[32];
 #if FIX_B1130 && FIX_B1124
               const char *present;      /* lane 6.H: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT */
 #endif
 #if FIX_B1131
-              int pad[5];               /* lane 6.H: dead zone, forward, turn, strafe, the attack button's mask */
+              int pad[15];              /* lane 6.H: dead zone, forward, turn, strafe, the attack button's mask; lane 6.J: the
+                                           interact, focus-left / -right, member 1 .. 4 buttons, step repeat delay / rate, hold
+                                           (src/platform/sdl/machine.h PFM_PAD_SETTINGS) */
 #endif
             };
 #if FIX_B1131
-/* lane 6.H: a pad setting's value - a number in lo .. hi, or (attack) a button's name; -99999 when it is no such value */
+/* lane 6.H: a pad setting's value - a number in lo .. hi, or (attack; lane 6.J: settings 4 .. 11) a button's name; -99999
+   when it is no such value */
+static const char *const pad_words[15] = { "deadzone", "forward", "turn", "strafe", "attack", "interact", "prev", "next",
+    "member1", "member2", "member3", "member4", "step-delay", "step-repeat", "hold" };
 static int pad_value(int which, const char *v)
 {
     static const char *const names[] = { "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right", "", "lt", "rt", 0 };
+    static const int lo[15] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 }, hi[15] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100 };
     char *e; long n; int k;
-    if (which == 4) {
+    if (which >= 4 && which <= 11) {
         for (k = 0; names[k]; k++) if (names[k][0] && !strcmp(v, names[k])) return 1 << k;
         return -99999;
     }
     n = strtol(v, &e, 10);
-    if (*e || e == v || (which == 0 ? n < 0 || n > 32000 : n < -1000 || n > 1000)) return -99999;
+    if (*e || e == v || n < lo[which] || n > hi[which]) return -99999;
     return (int)n;
 }
 #endif
@@ -290,12 +303,12 @@ static void options(struct opts *o, int argc, char **argv, int ini)
 #endif
 #if FIX_B1131
         else if (!strncmp(a, "--pad-", 6) && v) {   /* lane 6.H: the game pad's settings */
-            static const char *const w[5] = { "deadzone", "forward", "turn", "strafe", "attack" }; int i, x;
-            for (i = 0; i < 5 && strcmp(a + 6, w[i]); i++) ;
-            if (i == 5) { if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a); else usage(); continue; }
+            int i, x;
+            for (i = 0; i < 15 && strcmp(a + 6, pad_words[i]); i++) ;
+            if (i == 15) { if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a); else usage(); continue; }
             k++;
             if ((x = pad_value(i, argv[k])) == -99999) { fprintf(stderr, "ravenloft: %s %s: not a value of the option (ignored)\n", a, argv[k]); continue; }
-            SET(10 + i, o->pad[i] = x);
+            SET(16 + i, o->pad[i] = x);
         }
 #endif
         else if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a);
@@ -320,7 +333,11 @@ int main(int argc, char **argv)
     int scale, aspect, fullscreen, opl2, nosound, soundcfg; pthread_t t; pthread_attr_t at;
     memset(&o, 0, sizeof o); o.scale = 2; o.irq = getenv("RAVENLOFT_IRQ");
 #if FIX_B1131
-    o.pad[0] = 8000; o.pad[1] = 120; o.pad[2] = 160; o.pad[3] = 160; o.pad[4] = 1 << 2;    /* include/pf_pad.h's defaults */
+    {   /* include/pf_pad.h's defaults */
+        static const int d[15] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE, PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV,
+            PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4, PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD };
+        memcpy(o.pad, d, sizeof o.pad);
+    }
 #endif
     options(&o, argc, argv, 0);
     /* lane 6.B: the game directory - --game, the program's directory, the current one, RAVENLOFT_GAME */
@@ -374,7 +391,7 @@ int main(int argc, char **argv)
 #endif
     pfm_init(lockstep ? PFM_LOCKSTEP : PFM_REALTIME);
 #if FIX_B1131
-    pfm_pad_settings(o.pad[0], o.pad[1], o.pad[2], o.pad[3], (unsigned)o.pad[4]);   /* lane 6.H */
+    pfm_pad_settings(o.pad);                    /* lane 6.H, 6.J */
 #endif
     if (irq && strcmp(irq, "sync") && strcmp(irq, "signal")) usage();
     pfm_set_delivery(irq && !strcmp(irq, "signal") ? PFM_DELIVER_SIGNAL : irq ? PFM_DELIVER_SYNC : PFM_DELIVER_DEFAULT);

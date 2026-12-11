@@ -154,6 +154,56 @@ static void shot(const unsigned *argb, int rows)
     if ((s = SDL_CreateSurfaceFrom(320, rows, SDL_PIXELFORMAT_ARGB8888, (void *)argb, 320 * 4)) != 0) { SDL_SaveBMP(s, f); SDL_DestroySurface(s); }
 }
 
+#if FIX_B1131
+/* ------------------------------------------------------------------ the overlay (lane 6.J, include/pf_overlay.h) */
+#include "pf_overlay.h"
+static const Uint8 ovl_rgb[PF_OVL_COLOURS][3] = { { 255, 208, 64 }, { 255, 255, 255 }, { 128, 128, 128 } };
+/* the digits 0 .. 9 in 3 x 5 cells (bit 2 the left column, rows top down) */
+static const Uint8 ovl_digit[10][5] = { { 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 }, { 7, 1, 3, 1, 7 }, { 5, 5, 7, 1, 1 },
+    { 7, 4, 7, 1, 7 }, { 7, 4, 7, 5, 7 }, { 7, 1, 1, 1, 1 }, { 7, 5, 7, 5, 7 }, { 7, 5, 7, 1, 7 } };
+/* the program's overlay over the picture, at the window's resolution (after the picture, before the present) */
+static void draw_overlay(void)
+{
+    struct pf_overlay_item it[PF_OVERLAY_MAX]; int n = pfm_overlay_get(it, PF_OVERLAY_MAX), k, x0, y0, x1, y1, t, r, c;
+    SDL_FRect f;
+    t = view.vw / PF_OVERLAY_COLS; if (t < 2) t = 2;
+    for (k = 0; k < n; k++) {
+        const Uint8 *rgb;
+        if (!pf_overlay_clip(&it[k])) continue;
+        rgb = ovl_rgb[it[k].colour];
+        pf_overlay_to_window(it[k].col, it[k].row, view.vx, view.vy, view.vw, view.vh, &x0, &y0);
+        pf_overlay_to_window(it[k].col + it[k].w, it[k].row + it[k].h, view.vx, view.vy, view.vw, view.vh, &x1, &y1);
+        if (it[k].kind == PF_OVL_FILL) {
+            SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+            SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 96);
+            f.x = (float)x0; f.y = (float)y0; f.w = (float)(x1 - x0); f.h = (float)(y1 - y0); SDL_RenderFillRect(ren, &f);
+            SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+        } else if (it[k].kind == PF_OVL_FRAME) {
+            SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
+            for (r = 0; r < t; r++) { f.x = (float)(x0 + r); f.y = (float)(y0 + r); f.w = (float)(x1 - x0 - 2 * r); f.h = (float)(y1 - y0 - 2 * r); if (f.w > 0 && f.h > 0) SDL_RenderRect(ren, &f); }
+        } else if (it[k].glyph >= PF_OVL_DIGIT_0) {
+            int d = it[k].glyph - PF_OVL_DIGIT_0, cw = (x1 - x0) / 3, ch = (y1 - y0) / 5;
+            SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
+            for (r = 0; r < 5; r++) for (c = 0; c < 3; c++) if (ovl_digit[d][r] & (4 >> c)) {
+                f.x = (float)(x0 + c * cw); f.y = (float)(y0 + r * ch); f.w = (float)cw; f.h = (float)ch; SDL_RenderFillRect(ren, &f);
+            }
+        } else {                                /* an arrow: a filled triangle pointing that way */
+            SDL_Vertex v[3]; float cx = (x0 + x1) / 2.0f, cy = (y0 + y1) / 2.0f, hw = (x1 - x0) / 2.0f, hh = (y1 - y0) / 2.0f, s = hw < hh ? hw : hh;
+            int i;
+            memset(v, 0, sizeof v);
+            switch (it[k].glyph) {
+            case PF_OVL_ARROW_LEFT:  v[0].position.x = cx - s; v[0].position.y = cy; v[1].position.x = cx + s; v[1].position.y = cy - s; v[2].position.x = cx + s; v[2].position.y = cy + s; break;
+            case PF_OVL_ARROW_RIGHT: v[0].position.x = cx + s; v[0].position.y = cy; v[1].position.x = cx - s; v[1].position.y = cy - s; v[2].position.x = cx - s; v[2].position.y = cy + s; break;
+            case PF_OVL_ARROW_UP:    v[0].position.x = cx; v[0].position.y = cy - s; v[1].position.x = cx - s; v[1].position.y = cy + s; v[2].position.x = cx + s; v[2].position.y = cy + s; break;
+            default:                 v[0].position.x = cx; v[0].position.y = cy + s; v[1].position.x = cx - s; v[1].position.y = cy - s; v[2].position.x = cx + s; v[2].position.y = cy - s; break;
+            }
+            for (i = 0; i < 3; i++) { v[i].color.r = rgb[0] / 255.0f; v[i].color.g = rgb[1] / 255.0f; v[i].color.b = rgb[2] / 255.0f; v[i].color.a = 1.0f; }
+            SDL_RenderGeometry(ren, 0, v, 3, 0, 0);
+        }
+    }
+}
+#endif
+
 static void present(void)
 {
     static unsigned char pix[320 * 400], rgb[768]; static unsigned argb[320 * 400];
@@ -168,6 +218,9 @@ static void present(void)
         dst.x = (float)view.vx; dst.y = (float)view.vy; dst.w = (float)view.vw; dst.h = (float)view.vh * (float)rows / 400.0f;
         { SDL_FRect src = { 0, 0, 320, (float)rows }; SDL_RenderTexture(ren, tex, &src, &dst); }
     }
+#if FIX_B1131
+    draw_overlay();                         /* lane 6.J */
+#endif
     SDL_RenderPresent(ren);
 }
 

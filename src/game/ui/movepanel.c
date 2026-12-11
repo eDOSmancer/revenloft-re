@@ -130,13 +130,30 @@ static int pad_clamp(int v) { return v > PAD_ONE ? PAD_ONE : v < -PAD_ONE ? -PAD
    turns.  Outside step movement the speeds are proportional: forward = ly * fwd / PAD_ONE (negative: ahead, the
    game's sign), strafe = lx * strafe / PAD_ONE, turn = rx * turn / PAD_ONE (positive: to the right, as the keypad's 9 and
    the movement panel's right arrow); the values saturate at PAD_ONE.  In step movement any non-zero value is a whole
-   cell or 90 degrees, so a stick acts once when it leaves its centre (the edge) and again only after it came back: the
-   value given is then the full speed with the stick's sign.  st: three ints the caller keeps (0 at the start): the
-   left stick's axis (0 none, 1 forward, 2 strafe), the left and the right stick held (the edge's memory).
+   cell or 90 degrees, so a stick acts once when it leaves its centre (the edge); held, it acts again after `delay` world
+   steps and from then on every `repeat` steps (lane 6.J: what a held key does - pad_step_due; delay 0: never again
+   until it came back): the value given is then the full speed with the stick's sign.  st: three ints the caller keeps
+   (0 at the start): the left stick's axis (0 none, 1 forward, 2 strafe), the steps the left and the right stick have
+   been held (the edge's and the repeat's memory).
    out[0] forward, out[1] turn, out[2] strafe (the main loop's mouse-look units, before its scaling).  Returns 1 when a
    stick is out of its centre (even where step movement gives no value), else 0. */
-int pad_move_map(int *st, int lx, int ly, int rx, int step, int fwd, int turn, int strafe, int *out)
+/* Lane 6.J: does a stick held for *held steps act in this step (pure but for the counter)?  At the edge (*held 0)
+   always; with delay > 0 again when it has been held `delay` steps, then every `repeat` steps (repeat < 1 counts as 1).
+   The counter goes up by one (it cycles inside delay .. delay + repeat - 1 so that it never grows without bound). */
+int pad_step_due(int *held, int delay, int repeat)
 {
+    int due;
+    if (repeat < 1) repeat = 1;
+    due = *held == 0 || (delay > 0 && *held >= delay && (*held - delay) % repeat == 0);
+    ++*held;
+    if (delay > 0 && *held >= delay + repeat) *held = delay;
+    else if (delay <= 0 && *held > 1) *held = 1;
+    return due;
+}
+
+int pad_move_map(int *st, int lx, int ly, int rx, int step, int fwd, int turn, int strafe, int delay, int repeat, int *out)
+{
+    int due;
     int ax, ay, on = 0;
     lx = pad_clamp(lx); ly = pad_clamp(ly); rx = pad_clamp(rx);
     ax = lx < 0 ? -lx : lx; ay = ly < 0 ? -ly : ly;
@@ -147,21 +164,21 @@ int pad_move_map(int *st, int lx, int ly, int rx, int step, int fwd, int turn, i
         if (st[0] == 0) st[0] = ax > ay ? 2 : 1;
         else if (st[0] == 1 && ax > ay + PAD_HYST) st[0] = 2;
         else if (st[0] == 2 && ay > ax + PAD_HYST) st[0] = 1;
+        due = pad_step_due(&st[1], delay, repeat);
         if (!step) {
             if (st[0] == 1) out[0] = ly * fwd / PAD_ONE;
             else out[2] = lx * strafe / PAD_ONE;
-        } else if (!st[1]) {
+        } else if (due) {
             if (st[0] == 1) out[0] = ly < 0 ? -fwd : fwd;
             else out[2] = lx < 0 ? -strafe : strafe;
         }
-        st[1] = 1;
     }
     if (!rx) st[2] = 0;
     else {
         on = 1;
+        due = pad_step_due(&st[2], delay, repeat);
         if (!step) out[1] = rx * turn / PAD_ONE;
-        else if (!st[2]) out[1] = rx < 0 ? -turn : turn;
-        st[2] = 1;
+        else if (due) out[1] = rx < 0 ? -turn : turn;
     }
     return on;
 }
@@ -171,11 +188,12 @@ int g_pad_move_state[3];                /* pad_move_map's memory of the main loo
    globals in the mouse look's units - the forward speed added to the mouse's and kept within its +-0xa0, the turn
    added, the sidestep set (the mouse gives none).  A value the stick does not give leaves the global alone, so the
    keypad's velocities take over (the main loop's `else` branch) whenever all three are 0 - while a stick is out of
-   its centre its values replace the keypad's for that step.  Returns pad_move_map's answer. */
-int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe)
+   its centre its values replace the keypad's for that step.  delay / repeat: step movement's repeat of a held stick
+   (lane 6.J).  Returns pad_move_map's answer. */
+int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe, int delay, int repeat)
 {
     int out[3], on;
-    on = pad_move_map(g_pad_move_state, lx, ly, rx, g_opt_step_movement, fwd, turn, strafe, out);
+    on = pad_move_map(g_pad_move_state, lx, ly, rx, g_opt_step_movement, fwd, turn, strafe, delay, repeat, out);
     if (out[0]) {
         g_move_forward += out[0];
         if (g_move_forward < -0xa0) g_move_forward = -0xa0;
@@ -184,5 +202,34 @@ int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe)
     if (out[1]) g_move_turn += out[1];
     if (out[2]) g_move_strafe = out[2];
     return on;
+}
+
+/* Lane 6.J (docs/gamepad.md 6; the owner's decision A of 2026-12-11): the mouse cursor and the pad.  At the first pad
+   input the game's cursor is hidden, at new mouse input it is shown again, at the next pad input hidden again.  Pad
+   input: a stick out of its dead zone or any button; mouse input: the mouse moved or a button changed.  Both in one
+   step: the mouse wins (the cursor is shown; a stick held while the mouse moves hides it again in the next step without
+   mouse input).  The pure rule: */
+int pad_cursor_next(int hidden, int pad_input, int mouse_input) { return mouse_input ? 0 : pad_input ? 1 : hidden; }
+
+extern short g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
+extern void cursor_set_suppressed(int on);
+int g_pad_cursor_hidden;                /* the cursor is hidden for the pad (the focus marker is shown instead) */
+static short pad_seen_row = -1, pad_seen_col = -1, pad_seen_buttons = -1;
+/* The main loop, once per world step right after the mouse look is read (mouse_poll_move_input: the movement globals
+   hold the mouse's alone) and before the pad's sticks are merged: mouse input is a change of the mouse callback's
+   position or buttons since the last step, or motion of the captured mouse look; the cursor is then hidden or shown
+   by the engine (cursor_set_suppressed: it is not drawn, but everything the game does with the mouse position - the
+   clicks, the shape test, the menu bar at the top edge, the held zones - is unchanged; the menu bar opens only on a
+   mouse event at row 0, which a hidden cursor never makes).  A carried item is drawn as the cursor and is hidden with
+   it (it stays carried).  Returns the new state. */
+int pad_cursor_update(int pad_input)
+{
+    int mouse_input;
+    mouse_input = pad_seen_buttons != -1 && (g_mouse_cb_row != pad_seen_row || g_mouse_cb_col != pad_seen_col || g_mouse_cb_buttons != pad_seen_buttons);
+    if (!g_mouse_pointer_mode && (g_move_forward || g_move_turn)) mouse_input = 1;
+    pad_seen_row = g_mouse_cb_row; pad_seen_col = g_mouse_cb_col; pad_seen_buttons = g_mouse_cb_buttons;
+    g_pad_cursor_hidden = pad_cursor_next(g_pad_cursor_hidden, pad_input, mouse_input);
+    cursor_set_suppressed(g_pad_cursor_hidden);
+    return g_pad_cursor_hidden;
 }
 #endif

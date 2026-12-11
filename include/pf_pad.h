@@ -37,12 +37,24 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 #define PF_PAD_RT       (1u << 17)
 /* bits 15 and 18 .. 31: the pad's further buttons (SDL's misc / paddle / touchpad buttons 15 ..) */
 
-/* the defaults of the settings (RAVENLOFT.INI: pad-deadzone, pad-forward, pad-turn, pad-strafe, pad-attack) */
+/* the defaults of the settings (RAVENLOFT.INI: pad-deadzone, pad-forward, pad-turn, pad-strafe, pad-attack; lane 6.J:
+   pad-interact, pad-prev, pad-next, pad-member1 .. pad-member4, pad-step-delay, pad-step-repeat, pad-hold) */
 #define PF_PAD_DEADZONE 8000            /* raw units of an axis */
 #define PF_PAD_FORWARD  120             /* the game's forward speed at full deflection (the mouse look's units) */
 #define PF_PAD_TURN     160             /* the turn speed (160: 10 degrees a step) */
 #define PF_PAD_STRAFE   160             /* the sidestep speed (the keypad's limit) */
 #define PF_PAD_ATTACK   PF_PAD_X        /* the owner's choice (2026-12-11): the west face button */
+#define PF_PAD_INTERACT PF_PAD_A        /* lane 6.J (docs/gamepad.md 6): interact and pick up */
+#define PF_PAD_PREV     PF_PAD_LB       /* the interact focus one to the left */
+#define PF_PAD_NEXT     PF_PAD_RB       /* ... one to the right */
+#define PF_PAD_MEMBER1  PF_PAD_LEFT     /* the four members in every chooser (the owner's mapping): member 1 left, */
+#define PF_PAD_MEMBER2  PF_PAD_UP       /* 2 up, */
+#define PF_PAD_MEMBER3  PF_PAD_DOWN     /* 3 down, */
+#define PF_PAD_MEMBER4  PF_PAD_RIGHT    /* 4 right */
+#define PF_PAD_STEP_DELAY  5            /* step movement, a stick held: the first repeat after 5 world steps (0: none) - the
+                                           keyboard's typematic delay (0.5 s) rounded to world steps of 9.1 a second */
+#define PF_PAD_STEP_REPEAT 1            /* then one move every world step: what a held key does (one move per step) */
+#define PF_PAD_HOLD     4               /* the interact button held 4 world steps (0.44 s): "hold" */
 
 struct pf_pad {
     int present;                        /* 0: no pad connected (everything below 0) */
@@ -50,6 +62,11 @@ struct pf_pad {
     unsigned buttons;                   /* PF_PAD_* */
     int forward, turn, strafe;          /* the user's settings: the speeds at full deflection */
     unsigned attack;                    /* the user's setting: the buttons that attack (a mask of PF_PAD_*) */
+    /* lane 6.J: the user's further settings (0 in a reader that sets none: no button bound, no repeat) */
+    unsigned interact, prev, next;      /* the buttons of interact, focus left, focus right (masks) */
+    unsigned member[4];                 /* the buttons that choose member 1 .. 4 */
+    int step_delay, step_repeat;        /* step movement's repeat of a held stick, in world steps (delay 0: none) */
+    int hold;                           /* world steps the interact button is held for "hold" */
 };
 
 /* the platform's reader: fills *pad, returns pad->present; 0 (no function) on a platform without pads */

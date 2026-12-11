@@ -241,7 +241,44 @@ extern void world_step_frame(void);
 #endif
 #if FIX_B1131 && !defined(__WATCOMC__)
 #include "pf_pad.h"                     /* FIX_B1131: the game pad (the app reads the platform; the game gets numbers) */
-extern int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe), party_attack_all(void);
+#include "pf_overlay.h"
+#include "padui.h"
+extern int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe, int delay, int repeat), party_attack_all(void);
+extern int pad_cursor_update(int pad_input), pad_focus_mark(int page), pad_ui_act(void), pad_overlay_describe(int *out, int max);
+extern void pad_ui_input(unsigned bits, int hold);
+/* lane 6.J: the buttons the user bound as the game's abstract ones (include/padui.h) */
+static unsigned pad_abstract(const struct pf_pad *p)
+{
+    unsigned b = 0; int k;
+    if (p->buttons & p->interact) b |= PADUI_INTERACT;
+    if (p->buttons & PF_PAD_B) b |= PADUI_CANCEL;
+    if (p->buttons & p->prev) b |= PADUI_PREV;
+    if (p->buttons & p->next) b |= PADUI_NEXT;
+    for (k = 0; k < 4; k++) if (p->buttons & p->member[k]) b |= PADUI_MEMBER(k);
+    return b;
+}
+/* lane 6.J: the game's overlay description to the platform; a member's mark is the glyph of the button bound to him */
+static void pad_overlay_hand_over(const struct pf_pad *p)
+{
+    static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS];
+    int d[PF_OVERLAY_MAX * PADOVL_INTS], n, k; struct pf_overlay_item it[PF_OVERLAY_MAX]; unsigned mk;
+    if (!pf_overlay_set) return;
+    n = p ? pad_overlay_describe(d, PF_OVERLAY_MAX) : 0;     /* no pad: no overlay */
+    if (n == last_n && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n)) return;
+    for (k = 0; k < n; k++) {
+        const int *e = d + PADOVL_INTS * k;
+        it[k].kind = e[0] == PADOVL_MEMBER ? PF_OVL_GLYPH : e[0];
+        it[k].glyph = 0;
+        if (e[0] == PADOVL_MEMBER) {
+            mk = p->member[e[1] & 3];
+            it[k].glyph = mk & PF_PAD_LEFT ? PF_OVL_ARROW_LEFT : mk & PF_PAD_UP ? PF_OVL_ARROW_UP : mk & PF_PAD_DOWN ? PF_OVL_ARROW_DOWN
+                        : mk & PF_PAD_RIGHT ? PF_OVL_ARROW_RIGHT : PF_OVL_DIGIT_0 + 1 + (e[1] & 3);
+        }
+        it[k].colour = e[2]; it[k].col = e[3]; it[k].row = e[4]; it[k].w = e[5]; it[k].h = e[6];
+    }
+    pf_overlay_set(it, n);
+    last_n = n; memcpy(last, d, sizeof d[0] * PADOVL_INTS * n);
+}
 #endif
 void game_main_loop(void)
 {
@@ -252,7 +289,7 @@ void game_main_loop(void)
 #endif
 #if FIX_B1131 && !defined(__WATCOMC__)
     struct pf_pad pad;
-    int pad_attack = 0;
+    int pad_attack = 0, pad_on = 0;
 #endif
 
     input_drain();
@@ -276,10 +313,20 @@ void game_main_loop(void)
         /* FIX_B1131 (docs/fixes.md): the pad, once per world step where the mouse look is read - the sticks merged into
            the movement of this step, the Attack button kept for the click dispatch below; without a pad nothing */
         pad_attack = 0;
-        if (pf_pad_read && pf_pad_read(&pad)) {
-            pad_move_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY], pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe);
+        pad_on = pf_pad_read && pf_pad_read(&pad);
+        if (pad_on) {
+            /* lane 6.J: the cursor hidden at pad input (a stick out of its dead zone, any button), shown at mouse input -
+               read here, where the movement globals still hold the mouse's alone */
+            pad_cursor_update(pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX] || pad.axis[PF_PAD_RY]
+                              || pad.axis[PF_PAD_LTRIG] || pad.axis[PF_PAD_RTRIG]);
+            pad_move_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY], pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe, pad.step_delay, pad.step_repeat);
             pad_attack = (pad.buttons & pad.attack) != 0;
-        } else pad_move_input(0, 0, 0, 0, 0, 0);    /* no pad (unplugged): the sticks' memory back to the centre */
+            pad_ui_input(pad_abstract(&pad), pad.hold);
+        } else {
+            pad_move_input(0, 0, 0, 0, 0, 0, 0, 0);     /* no pad (unplugged): the sticks' memory back to the centre */
+            pad_cursor_update(0);                       /* the mouse shows the cursor again */
+            pad_overlay_hand_over(0);
+        }
 #endif
         eng_next_event(&ev, ENG_EVENT_PEEK);
         switch ((unsigned short)ev.code) {
@@ -392,6 +439,9 @@ void game_main_loop(void)
 #else
         world_step_and_render();
 #endif
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (pad_on) pad_focus_mark(g_draw_page);     /* lane 6.J: the interact focus of this frame, its marker */
+#endif
 #if FIX_B1130 && !defined(__WATCOMC__)
         if (draw != 2) {                /* FIX_B1130: 2 - the frame is not shown, the platform shows the frames between
                                            the steps (world_clock_end) */
@@ -417,6 +467,7 @@ void game_main_loop(void)
         ui_click_dispatch();
 #if FIX_B1131 && !defined(__WATCOMC__)
         if (pad_attack) party_attack_all();     /* FIX_B1131: held, it repeats as the hands become ready */
+        if (pad_on) { pad_ui_act(); pad_overlay_hand_over(&pad); }   /* lane 6.J: interact, pick up; the chooser's overlay */
 #endif
         hud_msg_draw();
         hud_msg_expire();

@@ -43,6 +43,9 @@
                         its axis K (include/pf_pad.h's order) to V (-32768 .. 32767), its button K (SDL's order) down / up
      peek LABEL ADDR N  N bytes at ADDR (hex; the test resolves the program's symbols) to the log, in hex
      poke ADDR BYTES    the bytes (hex, no spaces) written at ADDR (a test's set-up of the game's state)
+   Lane 6.J (FIX_B1131 only; pad2):
+     overlay LABEL      the overlay the program has set (include/pf_overlay.h, machine.h pfm_overlay_get) to the log,
+                        one item per line (kind, glyph, colour, column, row, width, height)
    Debugging (lane 5.G): RAVENLOFT_POINTS=1 counts the service points between events; RAVENLOFT_PEEK=ADDR:N logs N bytes at
    the address (hex; `nm build/sdl/ravenloft`) and their CRC at every main-loop iteration. */
 #include <SDL3/SDL.h>
@@ -52,11 +55,14 @@
 #include <ctype.h>
 #include "machine.h"
 #include "fixes.h"
+#if FIX_B1131
+#include "pf_overlay.h"                     /* lane 6.J: the overlay command */
+#endif
 
 extern void pfsdl_push_and_wait(SDL_Event *ev, int n);
 extern void pfsdl_view_cached(struct pfm_view *v);
 
-enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE };
+enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE, S_OVERLAY };
 struct sev { int kind, a, b, t; char text[64]; unsigned long addr; };
 static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, held_shift, last_x = 320, last_y = 100, held_btn, held_btn2, held_r, held_c;
 static FILE *logf;
@@ -97,6 +103,7 @@ int pfsdl_script_load(const char *path)
         }
         else if (!strcmp(w, "peek")) { e.kind = S_PEEK; sscanf(line, "%*s %63s %lx %i", e.text, &e.addr, &e.a); }
         else if (!strcmp(w, "poke")) { e.kind = S_POKE; sscanf(line, "%*s %lx %63s", &e.addr, e.text); }
+        else if (!strcmp(w, "overlay")) { e.kind = S_OVERLAY; sscanf(line, "%*s %63s", e.text); }    /* lane 6.J */
 #endif
         else if (!strcmp(w, "note")) { e.kind = S_NOTE; line[strcspn(line, "\r\n")] = 0; snprintf(e.text, sizeof e.text, "%.63s", line + 5); }
         else { fprintf(stderr, "script: unknown line %s", line); fclose(f); return 0; }
@@ -253,6 +260,14 @@ static void point(int kind)
             if (prog != 2 || kind != PT_FRAME) return;
             for (i = 0; s->text[2 * i] && s->text[2 * i + 1] && sscanf(s->text + 2 * i, "%2x", &v) == 1; i++) ((unsigned char *)s->addr)[i] = (unsigned char)v;
             slog("%d poke %lx %s (frame %lu)", pos, s->addr, s->text, frames); pos++; continue;
+        }
+        case S_OVERLAY: {                   /* lane 6.J */
+            struct pf_overlay_item it[PF_OVERLAY_MAX]; int i, n;
+            if (prog != 2 || kind != PT_FRAME) return;
+            n = pfm_overlay_get(it, PF_OVERLAY_MAX);
+            slog("overlay %s frame %lu: %d items", s->text, frames, n);
+            for (i = 0; i < n; i++) slog("overlay %s item %d: kind %d glyph %d colour %d at %d %d size %d %d", s->text, i, it[i].kind, it[i].glyph, it[i].colour, it[i].col, it[i].row, it[i].w, it[i].h);
+            pos++; continue;
         }
 #endif
         case S_SCREEN: {

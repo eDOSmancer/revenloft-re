@@ -1072,3 +1072,519 @@ void ui_click_dispatch(void)
         }
     } while (more);
 }
+
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* ------------------------------------------------------------------------------------------------------------------
+   FIX_B1131 (docs/fixes.md "B1131"; lane 6.J, docs/gamepad.md 6): interact and pick up from the game pad.
+
+   The focus.  A focus candidate is a thing the game's own click in the 3D view acts on from where the party stands:
+   the real click (interact_click) at the candidate's point would take it.  Sprites (interact_click_sprites' scan of the
+   draw list on screen, from the front): a floor item, a monster one talks to or that greets (the cursor test's shape 1,
+   view_target_at_cursor's 2), a clickable fixture (shape 1 too) - each big enough to be clicked (CLICK_MIN_SCALE), at a
+   point where no sprite in front of it takes the click first (a hostile monster in front would be attacked: hostile
+   monsters are never candidates and block the points behind them); walls (interact_click's wall branch: a wall column
+   at least 0x2d high, the cell's object): a door that reacts (door_try_toggle's flags), an enabled switch at a point of
+   its hit rectangle, a locked lock at a point of its keyhole, a picture - at a point no sprite takes and above row 0xbc
+   (below it a click with a carried item drops the item).  The candidate list is made from the frame just drawn, before
+   it is shown (pad_focus_mark: its draw list is the one on screen when A is pressed); the focus is the candidate
+   nearest the view's centre (the distance with a column counted twice: the picture's columns are twice as wide as its
+   rows are high), unless LB / RB chose one (stepping through the candidates ordered by column, then row, with wrap):
+   then that one while it stays a candidate.  While the cursor is hidden for the pad, the focus is marked with the
+   game's "something to click" cursor shape (shape 1) drawn centred on its point in the 3D view.
+
+   A.  Tap (released before `hold` steps): the game's left click at the focus point (pad_click: what ui_click_dispatch
+   does for a click of the view - interact_click -, without the original's walk towards a click that nothing took).  A
+   floor item: first the member who takes it - the one chosen last (member 0 at the start) and then the next ones (who
+   is there and alive) with room by the game's put-away rule (pad_room: hud_click_member with a carried item - arrows to
+   the quiver, sling stones to a pouch in hand, anything else and what did not fit to the first free pack slot); nobody:
+   the game's "NOT ENOUGH SPACE IN INVENTORY." and the item stays on the floor.  Then the click picks it up (the
+   original's message, story events) and the item goes from the cursor to that member by hud_click_member (flag 8);
+   the message line says who took it.  Hold A on a floor item: the portraits are highlighted (pad_overlay_describe) and
+   a member's direction chooses who takes it (the next tap's first choice too); A or B released without a direction
+   cancels.  A lock: the party's fitting key (item_container_holds on every inventory slot: a key or a key ring that
+   holds it), else the thief's tools, else any key or key ring (the game's "wrong key"), each carried as the mouse
+   would carry it - taken from its slot onto the cursor, the keyhole clicked, put back into the same slot with its
+   identified flag (the tools may break: then they are gone, as in the original); no key and no tools: a message.
+   With an item carried on the cursor (the mouse left it there), A first puts it away by the same rule and does
+   nothing else.  Everything the click does - the rules, sounds, story events, messages - is the original's. */
+#include "padui.h"
+#include "pfcodes.h"                        /* CURSOR_WIDTH, CURSOR_HEIGHT */
+#define PADK_ITEM       1
+#define PADK_TALK       2
+#define PADK_FIXTURE    3
+#define PADK_DOOR       4
+#define PADK_SWITCH     5
+#define PADK_LOCK       6
+#define PADK_PICTURE    7
+#define PAD_CANDS       32
+#define PAD_VIEW_ROW0   4                   /* the 3D view's click box (g_click_boxes[0]) */
+#define PAD_VIEW_ROW1   0x103
+#define PAD_VIEW_COL0   0x20
+#define PAD_CARRY_ROW   0xbc                /* interact_click drops a carried item clicked below this row */
+#define PAD_CENTRE_ROW  0x84                /* the view's centre */
+#define PAD_CENTRE_COL  0xa0
+struct pad_cand { int kind, id, row, col; unsigned char *object; };
+static struct pad_cand pad_cands[PAD_CANDS];
+static int pad_ncand = -1;                  /* -1: no list yet */
+static int pad_focus_kind, pad_focus_id = -1, pad_focus_manual;
+int g_pad_focus = -1;                       /* the index of the focus in the list, -1 none (the tests read it) */
+int g_pad_last_member;                      /* the member who takes a tapped item first */
+extern int g_pad_cursor_hidden;
+
+/* the draw-list entry that interact_click_sprites would act on for a left click at (x, y) - row, view column - on the
+   list of `page` (-1: no sprite takes it); a copy of its scan without its side effects (it writes the boxes into the
+   list: here a copy of the entry is measured) */
+static int pad_sprite_at(int page, int x, int y)
+{
+    int rank, k, count, type; struct draw_entry e;
+    count = g_view_draw_count[page];
+    for (rank = count - 1; rank >= 0; rank--) {
+        for (k = 0; k < count; k++) if (g_view_draw_list[page][k].order == rank) break;
+        e = g_view_draw_list[page][k];      /* k == count when no entry has the rank: the original reads that one too (B141) */
+        if (e.kind == SPRITE_KIND_MISSILE) continue;
+        if (e.kind == SPRITE_KIND_FIXTURE && !fixture_type_is_clickable(gw->fixtures[e.index].type)) continue;
+        if (!view_sprite_screen_box(&e, CLICK_MIN_SCALE)) continue;
+        if (e.top > x || e.bottom < x || e.left > y || e.right < y) continue;
+        if (e.kind == SPRITE_KIND_FLOOR_ITEM) return k;
+        if (e.kind == SPRITE_KIND_MONSTER) {
+            type = gh->monsters[e.index].type;
+            if (mon_type_is_talk_target(type) || mon_type_is_bystander(type)) return k;
+            if (!mon_type_is_hostile(type)) continue;
+            if (gh->monsters[e.index].absent) continue;
+            if (((e.distance - 0x7d00) >> 3) < ATTACK_MIN_SCALE) continue;
+            return k;                       /* a hostile monster in reach: the click attacks it */
+        }
+        if (e.kind == SPRITE_KIND_FIXTURE) return k;
+    }
+    return -1;
+}
+
+/* the texture point of a click at (x, y) - row, view column - on a wall column of height class size, as
+   interact_click finds it; 0 when the click hits no texture row */
+static int pad_wall_point(int size, int x, int y, int *tex, int *tex_col, int *tex_row, int *cell_col, int *cell_row)
+{
+    *tex_row = -1;
+    if (size >= g_sintab_tile_count) interact_wall_hit_far(size, x, y, tex, tex_col, tex_row, cell_col, cell_row);
+    else view_pick_wall_point(size, x, y, tex, tex_col, tex_row, cell_col, cell_row);
+    return *tex_row >= 0 && *tex_row < 0x80;
+}
+/* interact_click_switch's hit test without its effects (the table's end is its 0xffff: see B139) */
+static int pad_switch_hit(int tex_row, int tex_col, unsigned wall_tex)
+{
+    int k;
+    for (k = 0; swt->hit[k].tex != 0xffff; k++)
+        if (wall_tex == swt->hit[k].tex || wall_tex == swt->hit[k].tex + 1u)
+            return tex_row >= swt->hit[k].v0 && tex_row <= swt->hit[k].v1 && tex_col >= swt->hit[k].u0 && tex_col <= swt->hit[k].u1;
+    return 0;
+}
+/* interact_click_lock's keyhole test without its effects */
+static int pad_lock_hit(int tex_row, int tex_col, int wall_tex)
+{
+    int k;
+    if (wall_tex == 0x15b) return tex_row >= 0x12 && tex_row <= 0x33 && tex_col >= 0x15 && tex_col <= 0x29;
+    if (wall_tex == 0x182) return tex_row >= 0x26 && tex_row <= 0x42 && tex_col >= 0x17 && tex_col <= 0x29;
+    if (wall_tex == 0x18b) return tex_row >= 0x1c && tex_row <= 0x35 && tex_col >= 0x19 && tex_col <= 0x29;
+    for (k = 0; swt->lock_wall_types[k] != -1; k++)
+        if (swt->lock_wall_types[k] == wall_tex) return tex_row >= 0x1d && tex_row <= 0x35 && tex_col >= 0x1d && tex_col <= 0x28;
+    return 0;
+}
+/* the kind of focus candidate a wall object is (0: none - a door that does not react, a disabled switch, an open lock) */
+static int pad_object_kind(unsigned char *object)
+{
+    switch (*object) {
+    case MAP_OBJECT_DOOR: return (*(int *)(object + 1) & 4) && !(*(int *)(object + 1) & 0x40) ? PADK_DOOR : 0;
+    case MAP_OBJECT_SWITCH: return ((struct cell_object *)object)->enabled ? PADK_SWITCH : 0;
+    case MAP_OBJECT_LOCK: return *(int *)object & 0x400 ? PADK_LOCK : 0;
+    case MAP_OBJECT_PICTURE: return PADK_PICTURE;
+    }
+    return 0;
+}
+static int pad_add(int kind, int id, int row, int col, unsigned char *object)
+{
+    if (pad_ncand >= PAD_CANDS) return 0;
+    pad_cands[pad_ncand].kind = kind; pad_cands[pad_ncand].id = id; pad_cands[pad_ncand].object = object;
+    pad_cands[pad_ncand].row = row; pad_cands[pad_ncand].col = col;   /* screen coordinates */
+    pad_ncand++;
+    return 1;
+}
+/* a wall object seen in view columns c0 .. c1: its point, searched from the middle column and the centre row outwards */
+static void pad_wall_cand(int page, unsigned char *object, int kind, int c0, int c1)
+{
+    int mid = (c0 + c1) / 2, dc, dr, c, x, size, tex, tc, tr, cc, cr, sides;
+    for (dc = 0; dc <= c1 - c0; dc++) {
+        for (sides = 0; sides < 2; sides++) {
+            c = sides ? mid - dc : mid + dc;
+            if ((sides && !dc) || c < c0 || c > c1) continue;
+            size = CAST_COLUMN(c).height / 8;
+            if (size < 0x2d) continue;
+            for (dr = 0; dr <= PAD_CENTRE_ROW; dr++) {
+                for (x = PAD_CENTRE_ROW - dr; x <= PAD_CENTRE_ROW + dr; x += dr ? 2 * dr : 1) {
+                    if (x < PAD_VIEW_ROW0 || x > PAD_CARRY_ROW) continue;
+                    if (!pad_wall_point(size, x, c, &tex, &tc, &tr, &cc, &cr) || tc < 0) continue;
+                    if (level_find_cell_object(cc, cr) != object) continue;
+                    if (kind == PADK_SWITCH && !pad_switch_hit(tr, tc, tex)) continue;
+                    if (kind == PADK_LOCK && !pad_lock_hit(tr, tc, tex)) continue;
+                    if (pad_sprite_at(page, x, c) >= 0) continue;
+                    pad_add(kind, cr * gd->level_header.width + cc, x, c + PAD_VIEW_COL0, object);
+                    return;
+                }
+            }
+        }
+    }
+}
+
+/* the candidates of the frame whose draw list is `page`'s and whose cast is the current one */
+static void pad_collect(int page)
+{
+    int k, kind, type, x, y, gx, gy, ny, nx, sx, sy; struct draw_entry e; unsigned char *seen[PAD_CANDS], *object; int c0[PAD_CANDS], c1[PAD_CANDS], ko[PAD_CANDS], nseen = 0, c, j, size, tex, tc, tr, cc, cr;
+    pad_ncand = 0;
+    if (g_ui_screen != UI_SCREEN_VIEW) return;
+    for (k = 0; k < g_view_draw_count[page]; k++) {
+        e = g_view_draw_list[page][k];
+        kind = 0;
+        if (e.kind == SPRITE_KIND_FLOOR_ITEM) kind = PADK_ITEM;
+        else if (e.kind == SPRITE_KIND_MONSTER) {
+            type = gh->monsters[e.index].type;
+            if (mon_type_is_talk_target(type) || mon_type_is_bystander(type)) kind = PADK_TALK;
+        } else if (e.kind == SPRITE_KIND_FIXTURE && fixture_type_is_clickable(gw->fixtures[e.index].type)) kind = PADK_FIXTURE;
+        if (!kind || !view_sprite_screen_box(&e, CLICK_MIN_SCALE)) continue;
+        /* the box's centre first, then a grid over the box (6 x 6) */
+        for (j = -1; j < 36; j++) {
+            if (j < 0) { x = (e.top + e.bottom) / 2; y = (e.left + e.right) / 2; }
+            else {
+                gx = j / 6; gy = j % 6; ny = e.right - e.left; nx = e.bottom - e.top;
+                x = e.top + (2 * gx + 1) * nx / 12; y = e.left + (2 * gy + 1) * ny / 12;
+            }
+            sx = x; sy = y;
+            if (sx < PAD_VIEW_ROW0 || sx > PAD_VIEW_ROW1 || sy < 0 || sy > 0xff) continue;
+            if (pad_sprite_at(page, sx, sy) == k) { pad_add(kind, e.kind * 1000 + e.index, sx, sy + PAD_VIEW_COL0, 0); break; }
+        }
+    }
+    for (c = 0; c < 0x100; c++) {           /* the wall objects, with the columns they are seen in */
+        size = CAST_COLUMN(c).height / 8;
+        if (size < 0x2d) continue;
+        pad_wall_point(size, PAD_CENTRE_ROW, c, &tex, &tc, &tr, &cc, &cr);    /* the column's cell (whatever the row) */
+        object = level_find_cell_object(cc, cr);
+        if (!object || !(kind = pad_object_kind(object))) continue;
+        for (j = 0; j < nseen && seen[j] != object; j++) ;
+        if (j == nseen) { if (nseen == PAD_CANDS) continue; seen[nseen] = object; c0[nseen] = c1[nseen] = c; ko[nseen] = kind; nseen++; }
+        else c1[j] = c;
+    }
+    for (j = 0; j < nseen; j++) pad_wall_cand(page, seen[j], ko[j], c0[j], c1[j]);
+}
+
+/* The focus rule (pure): n candidates at (cols[k], rows[k]) in screen coordinates; cur the current focus or -1;
+   step 0 keep (or, cur -1, the one nearest the view's centre: the distance with a column counted twice, the first of
+   equals), -1 the next one to the left, 1 the next one to the right in the order by column, then row, then index -
+   with wrap.  Returns the new focus, -1 when n is 0. */
+int pad_focus_pick(const int *cols, const int *rows, int n, int cur, int step)
+{
+    int k, best = -1, bd = 0, d, dc, dr, before;
+    if (n <= 0) return -1;
+    if (cur < 0 || cur >= n) {
+        for (k = 0; k < n; k++) {
+            dc = 2 * (cols[k] - PAD_CENTRE_COL); dr = rows[k] - PAD_CENTRE_ROW; d = dc * dc + dr * dr;
+            if (best < 0 || d < bd) { best = k; bd = d; }
+        }
+        if (!step) return best;
+        cur = best;
+    }
+    if (!step) return cur;
+#define PAD_BEFORE(a, b) (cols[a] < cols[b] || (cols[a] == cols[b] && (rows[a] < rows[b] || (rows[a] == rows[b] && (a) < (b)))))
+    best = -1;
+    for (k = 0; k < n; k++) {               /* the nearest in the order on that side */
+        if (k == cur) continue;
+        before = PAD_BEFORE(k, cur);
+        if (step < 0 ? !before : before) continue;
+        if (best < 0 || (step < 0 ? PAD_BEFORE(best, k) : PAD_BEFORE(k, best))) best = k;
+    }
+    if (best >= 0) return best;
+    for (k = 0; k < n; k++)                 /* none: wrap to the far end */
+        if (best < 0 || (step < 0 ? PAD_BEFORE(best, k) : PAD_BEFORE(k, best))) best = k;
+#undef PAD_BEFORE
+    return best;
+}
+
+/* the focus on the current list: the one chosen before while it is a candidate, else the nearest the centre */
+static void pad_focus_refresh(int step)
+{
+    int k, cur = -1, cols[PAD_CANDS], rows[PAD_CANDS];
+    for (k = 0; k < pad_ncand; k++) {
+        cols[k] = pad_cands[k].col; rows[k] = pad_cands[k].row;
+        if (pad_focus_manual && pad_cands[k].kind == pad_focus_kind && pad_cands[k].id == pad_focus_id) cur = k;
+    }
+    if (cur < 0) pad_focus_manual = 0;
+    g_pad_focus = pad_focus_pick(cols, rows, pad_ncand, cur, step);
+    if (step && g_pad_focus >= 0) pad_focus_manual = 1;
+    if (g_pad_focus >= 0) { pad_focus_kind = pad_cands[g_pad_focus].kind; pad_focus_id = pad_cands[g_pad_focus].id; }
+    else { pad_focus_kind = 0; pad_focus_id = -1; }
+}
+
+/* candidate k of the list as out[0..3] = kind (PADK_*), id, screen row, screen column; returns the number of candidates
+   (for the tests) */
+int pad_cand_get(int k, int *out)
+{
+    if (k >= 0 && k < pad_ncand) { out[0] = pad_cands[k].kind; out[1] = pad_cands[k].id; out[2] = pad_cands[k].row; out[3] = pad_cands[k].col; }
+    return pad_ncand < 0 ? 0 : pad_ncand;
+}
+
+/* the focus marker: the cursor's shape 1 centred on the focus point, clipped to the 3D view, on `page` */
+void pad_focus_draw(int page)
+{
+    int clip[4], lx, ly, lw, lh;
+    if (!g_pad_cursor_hidden || g_pad_focus < 0 || g_pad_focus >= pad_ncand || !pnt->cursor.enabled) return;
+    lx = vid->last_clip.x; ly = vid->last_clip.y; lw = vid->last_clip.w; lh = vid->last_clip.h;
+    gfx_get_clip(clip);
+    gfx_set_clip(PAD_VIEW_ROW0, PAD_VIEW_COL0, PAD_VIEW_ROW1, 0x11f);
+    pagestack_push(page);
+    gfx_draw_image_clipped(1, pad_cands[g_pad_focus].row - CURSOR_WIDTH / 2, pad_cands[g_pad_focus].col - CURSOR_HEIGHT / 2, pnt->shapes);
+    pagestack_pop();
+    gfx_set_clip(clip[0], clip[2], clip[1], clip[3]);
+    vid->last_clip.x = lx; vid->last_clip.y = ly; vid->last_clip.w = lw; vid->last_clip.h = lh;
+}
+/* The main loop, after the step's frame is drawn and before it is shown (its draw list will be the one on screen):
+   the candidates, the focus, the marker.  Returns the number of candidates. */
+int pad_focus_mark(int page)
+{
+    pad_collect(page);
+    pad_focus_refresh(0);
+    pad_focus_draw(page);
+    return pad_ncand;
+}
+
+/* The buttons' state machine (pure but for st: four ints the caller keeps, 0 at the start - the steps the interact
+   button is held (-1: held, its press used up), the chooser open, the bits of the last step).  bits: this step's
+   PADUI_* bits; hold: the steps that make a hold (< 1: 1); item: the focus is a floor item.  Returns PAD_ACT_*, the
+   member chosen in *member. */
+#define PAD_ACT_NONE    0
+#define PAD_ACT_TAP     1                   /* interact with the focus (released before a hold, or held on no item) */
+#define PAD_ACT_PREV    2
+#define PAD_ACT_NEXT    3
+#define PAD_ACT_CHOOSE  4                   /* the chooser opens (the portraits lit) */
+#define PAD_ACT_MEMBER  5                   /* the chooser's member chosen: *member */
+#define PAD_ACT_CANCEL  6                   /* the chooser closed without a choice */
+int pad_ui_map(int *st, unsigned bits, int hold, int item, int *member)
+{
+    unsigned pressed = bits & ~(unsigned)st[2]; int k, act = PAD_ACT_NONE;
+    if (hold < 1) hold = 1;
+    st[2] = (int)bits;
+    if (st[1]) {                            /* the chooser is open */
+        for (k = 0; k < 4; k++)
+            if (pressed & PADUI_MEMBER(k)) { *member = k; st[1] = 0; st[0] = (bits & PADUI_INTERACT) ? -1 : 0; return PAD_ACT_MEMBER; }
+        if (!(bits & PADUI_INTERACT) || (pressed & PADUI_CANCEL)) { st[1] = 0; st[0] = (bits & PADUI_INTERACT) ? -1 : 0; return PAD_ACT_CANCEL; }
+        return PAD_ACT_NONE;
+    }
+    if (bits & PADUI_INTERACT) {
+        if (st[0] >= 0 && ++st[0] >= hold && item) { st[1] = 1; st[0] = -1; return PAD_ACT_CHOOSE; }
+    } else {
+        if (st[0] > 0) act = PAD_ACT_TAP;
+        st[0] = 0;
+        if (act) return act;
+    }
+    if (pressed & PADUI_PREV) return PAD_ACT_PREV;
+    if (pressed & PADUI_NEXT) return PAD_ACT_NEXT;
+    return PAD_ACT_NONE;
+}
+
+/* 1 when member m can take item `item` by the game's put-away rule (hud_click_member with a carried item: an arrow
+   into the container of the quiver slot, a stone into a pouch held in either hand, else - and when that is full - the
+   first free pack slot) */
+int pad_room(int m, int item)
+{
+    struct party_member *who = &g->party[m]; struct container_type *bag; int hand, k, slot;
+    if (who->status & MEMBER_GONE) return 0;
+    if (P32_GET(gw->item_types)[item].cls == ITEM_CLASS_ARROW && who->inv[SLOT_KEY] != -1) {
+        bag = &g_container_types[P32_GET(gw->item_types)[who->inv[SLOT_KEY]].sub];   /* as the original: the slot's item's sub */
+        for (k = 0; k < bag->capacity; k++) if (P32_GET(bag->slots)[k] == -1) return 1;
+    } else if (P32_GET(gw->item_types)[item].cls == ITEM_CLASS_BULLET) {
+        for (slot = SLOT_HAND0; slot <= SLOT_HAND1; slot++) {
+            hand = who->inv[slot];
+            if (hand != -1 && P32_GET(gw->item_types)[hand].cls == ITEM_CLASS_CONTAINER && g_container_types[P32_GET(gw->item_types)[hand].sub].kind == CONTAINER_KIND_BULLETS) {
+                bag = &g_container_types[P32_GET(gw->item_types)[hand].sub];
+                for (k = 0; k < bag->capacity; k++) if (P32_GET(bag->slots)[k] == -1) return 1;
+                break;                      /* the first pouch in hand is the one the rule fills */
+            }
+        }
+    }
+    for (k = 0; k < PACK_SLOTS; k++) if (who->inv[k] == -1) return 1;
+    return 0;
+}
+/* who takes item `item`: member `want` (>= 0, the chooser's) if there and with room, else (want -1) the last one and the
+   next ones who are there, alive and have room; -1 nobody */
+static int pad_taker(int item, int want)
+{
+    int k, m;
+    if (want >= 0) return pad_room(want, item) ? want : -1;
+    for (k = 0; k < PARTY_SIZE; k++) {
+        m = (g_pad_last_member + k) % PARTY_SIZE;
+        if (g->party[m].status >= MEMBER_DEAD) continue;
+        if (pad_room(m, item)) return m;
+    }
+    return -1;
+}
+/* the carried item to member m by the put-away rule (hud_click_member, flag 8: a portrait clicked with a carried item;
+   a spell panel open over the member would take that click, so it is closed for the call and opened again); returns 1
+   when the cursor is empty afterwards */
+static int pad_stow(int m)
+{
+    unsigned char open = pnl->spellpanel_open[m / 2];
+    pnl->spellpanel_open[m / 2] = 0;
+    hud_click_member(m, 0, 0, 8);
+    pnl->spellpanel_open[m / 2] = open;
+    return pnt->cursor.held_item == -1;
+}
+/* "NAME takes ITEM [+N]" on the message line (the original's "You pick up ITEM [+N]" with the member's name) */
+static void pad_took_message(int m, int item, int identified)
+{
+    strcpy(g_text_buf, g->party[m].name);
+    strcat(g_text_buf, " takes ");
+    strcat(g_text_buf, P32_GET(gw->item_types)[item].name);
+    if (identified && P32_GET(gw->item_types)[item].enchantment) {
+        strcat(g_text_buf, " +");
+        strcat(g_text_buf, str_int_to_dec(P32_GET(gw->item_types)[item].enchantment));
+    }
+    hud_msg_post(g_text_buf);
+}
+
+/* the game's left click at screen (row, col), as ui_click_dispatch hands one to the view (interact_click), but without
+   the walk that the original starts when nothing took the click (the movement intent, the held view zone and the speed
+   limits as they were) */
+static void pad_click(int row, int col)
+{
+    int a = gd->move_intent_a, b = gd->move_intent_b, k; short zone = g_view_zone_active, lim[6];
+    for (k = 0; k < 6; k++) lim[k] = (&g_move_limit)[k];
+    pnt->save_rects[0].x = -1; pnt->save_rects[0].y = -1; pnt->save_rects[0].w = -1; pnt->save_rects[0].h = -1;
+    interact_click(row, col, 1);
+    if (g_view_zone_active != zone) {
+        g_view_zone_active = zone; gd->move_intent_a = a; gd->move_intent_b = b;
+        for (k = 0; k < 6; k++) (&g_move_limit)[k] = lim[k];
+    }
+}
+
+/* the carried item (the mouse's) put away: to the first member with room; 1 done */
+static int pad_put_away_carried(void)
+{
+    int item = pnt->cursor.held_item, ident = pnt->cursor.held_identified, m = pad_taker(item, -1);
+    if (m < 0) { hud_msg_post(P32_GET(g_msg_inventory_full.inventory_full)); return 0; }
+    if (!pad_stow(m)) return 0;
+    pad_took_message(m, item, ident);
+    return 1;
+}
+
+/* pick up the focused floor item for member `want` (-1: the tap's choice); returns 1 when a member took it */
+static int pad_take(const struct pad_cand *c, int want)
+{
+    int index = c->id % 1000, item, ident, m, row, col;
+    if (index >= gd->level_header.n_floor_items) return 0;
+    item = g->floor_items[index].type;
+    m = pad_taker(item, want);
+    if (m < 0) { hud_msg_post(P32_GET(g_msg_inventory_full.inventory_full)); return 0; }
+    row = g->floor_items[index].row; col = g->floor_items[index].col;
+    pad_click(c->row, c->col);
+    if (pnt->cursor.held_item == -1) return 0;
+    item = pnt->cursor.held_item; ident = pnt->cursor.held_identified;
+    if (want >= 0) g_pad_last_member = want;
+    if (pad_stow(m)) { pad_took_message(m, item, ident); return 1; }
+    /* not taken after all (the put-away rule disagreed with pad_room): back where it lay, the cursor empty */
+    floor_item_drop(0xa0, item, ident, col, row, 0, 1);
+    return 0;
+}
+
+/* the lock sequence: the item at (m, slot) carried to the keyhole and put back; 1 when an item was tried */
+static int pad_try_on_lock(const struct pad_cand *c, int m, int slot)
+{
+    int item = g->party[m].inv[slot], ident = party_slot_identified(m, slot);
+    g->party[m].inv[slot] = -1;
+    cursor_set_held_item(item, ident);
+    pad_click(c->row, c->col);
+    if (pnt->cursor.held_item == item) {    /* still carried (the tools may have broken: then they are gone) */
+        g->party[m].inv[slot] = item;
+        party_set_slot_identified(m, slot, pnt->cursor.held_identified);
+        cursor_set_held_item(-1, 0);
+    }
+    return 1;
+}
+static int pad_find(int (*fits)(int item, int lock_type), int lock_type, int *m, int *slot)
+{
+    int k, s, it;
+    for (k = 0; k < PARTY_SIZE; k++) {
+        if (g->party[k].status & MEMBER_GONE) continue;
+        for (s = 0; s < 21; s++) {
+            it = g->party[k].inv[s];
+            if (it != -1 && fits(it, lock_type)) { *m = k; *slot = s; return 1; }
+        }
+    }
+    return 0;
+}
+static int pad_fits_key(int item, int lock_type) { return item_container_holds((short)item, (short)lock_type); }
+static int pad_is_tools(int item, int lock_type) { (void)lock_type; return item == (int)ITEM_THIEVES_TOOLS; }
+static int pad_is_key(int item, int lock_type)
+{
+    (void)lock_type;
+    return P32_GET(gw->item_types)[item].cls == ITEM_CLASS_KEY || (P32_GET(gw->item_types)[item].cls == ITEM_CLASS_CONTAINER
+           && g_container_types[P32_GET(gw->item_types)[item].sub].kind == CONTAINER_KIND_KEYS);
+}
+static int pad_lock(const struct pad_cand *c)
+{
+    int m, slot, type = c->object[6];
+    if (pad_find(pad_fits_key, type, &m, &slot) || pad_find(pad_is_tools, type, &m, &slot) || pad_find(pad_is_key, type, &m, &slot))
+        return pad_try_on_lock(c, m, slot);
+    hud_msg_post("You have no key.");
+    return 0;
+}
+
+static int pad_ui_state[3 + 1], pad_ui_bits, pad_ui_hold;
+static int pad_choosing_index = -1;         /* the floor item the chooser is open for (its candidate id) */
+/* The main loop, once per world step where the pad is read: this step's buttons (PADUI_* bits) and the user's hold */
+void pad_ui_input(unsigned bits, int hold) { pad_ui_bits = (int)bits; pad_ui_hold = hold; }
+/* The main loop, after the click dispatch (the frame of the candidates is on screen): this step's action.  Returns
+   PAD_ACT_* (for the tests). */
+int pad_ui_act(void)
+{
+    int member = -1, act, item, k;
+    if (pad_ncand < 0) pad_ncand = 0;
+    item = g_pad_focus >= 0 && g_pad_focus < pad_ncand && pad_cands[g_pad_focus].kind == PADK_ITEM;
+    act = pad_ui_map(pad_ui_state, (unsigned)pad_ui_bits, pad_ui_hold, item, &member);
+    if (g_ui_screen != UI_SCREEN_VIEW) return PAD_ACT_NONE;
+    switch (act) {
+    case PAD_ACT_PREV: case PAD_ACT_NEXT: pad_focus_refresh(act == PAD_ACT_PREV ? -1 : 1); break;
+    case PAD_ACT_CHOOSE: pad_choosing_index = pad_focus_id; break;
+    case PAD_ACT_MEMBER:
+        for (k = 0; k < pad_ncand && !(pad_cands[k].kind == PADK_ITEM && pad_cands[k].id == pad_choosing_index); k++) ;
+        pad_choosing_index = -1;
+        if (k < pad_ncand && !(g->party[member].status & MEMBER_GONE)) {
+            if (pnt->cursor.held_item != -1 && !pad_put_away_carried()) break;
+            pad_take(&pad_cands[k], member);
+        }
+        break;
+    case PAD_ACT_CANCEL: pad_choosing_index = -1; break;
+    case PAD_ACT_TAP:
+        if (pnt->cursor.held_item != -1) { pad_put_away_carried(); break; }
+        if (g_pad_focus < 0 || g_pad_focus >= pad_ncand) break;     /* nothing in focus: nothing (no walk) */
+        switch (pad_cands[g_pad_focus].kind) {
+        case PADK_ITEM: pad_take(&pad_cands[g_pad_focus], -1); break;
+        case PADK_LOCK: pad_lock(&pad_cands[g_pad_focus]); break;
+        default: pad_click(pad_cands[g_pad_focus].row, pad_cands[g_pad_focus].col); break;
+        }
+        pad_ncand = 0; g_pad_focus = -1;    /* the world changed: the next frame's list */
+        break;
+    }
+    return act;
+}
+
+/* The overlay the game wants shown (docs/gamepad.md 1.5): while the chooser is open, each member who is there gets a
+   frame around his portrait and hand buttons and the mark of the button that chooses him above it.  PADOVL_INTS ints
+   per item into out (at most max items); returns the number of items. */
+int pad_overlay_describe(int *out, int max)
+{
+    static const short col0[4] = { 4, 0x39, 0xd7, 0x10c };
+    int m, n = 0;
+    if (!pad_ui_state[1]) return 0;
+    for (m = 0; m < PARTY_SIZE && n + 2 <= max; m++) {
+        if (g->party[m].status & MEMBER_GONE) continue;
+        out[0] = PADOVL_FRAME; out[1] = 0; out[2] = PADOVL_HIGHLIGHT; out[3] = col0[m] - 2; out[4] = 0x112; out[5] = 0x34; out[6] = 0x78; out += PADOVL_INTS; n++;
+        out[0] = PADOVL_MEMBER; out[1] = m; out[2] = PADOVL_HIGHLIGHT; out[3] = col0[m] + 0x11; out[4] = 0x151; out[5] = 0x0e; out[6] = 0x1c; out += PADOVL_INTS; n++;
+    }
+    return n;
+}
+#endif

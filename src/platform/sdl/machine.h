@@ -51,7 +51,15 @@ void pfm_service(void);                     /* a service point on the game's thr
    user's settings (RAVENLOFT.INI); the direct backend keeps them for the program (native.c pf_pad_read), the machine
    model has no pad (both ignored there).  Only in builds with the switch. */
 void pfm_pad_post(int present, const int axis[6], unsigned buttons);
-void pfm_pad_settings(int deadzone, int forward, int turn, int strafe, unsigned attack);
+/* the settings, PFM_PAD_SETTINGS ints in this order (lane 6.J): dead zone, forward, turn, strafe, the attack buttons, the
+   interact, focus-left and focus-right buttons, the buttons of members 1 .. 4, step movement's repeat delay and rate, the
+   hold time (the buttons as masks of include/pf_pad.h's bits) */
+#define PFM_PAD_SETTINGS 15
+void pfm_pad_settings(const int s[PFM_PAD_SETTINGS]);
+/* lane 6.J: the overlay the program last set (include/pf_overlay.h), for the front end to draw: copies at most max items
+   into items, returns their number (the direct backend; the machine model has none: 0) */
+struct pf_overlay_item;
+int pfm_overlay_get(struct pf_overlay_item *items, int max);
 
 /* interrupt delivery in real time (lane 5.G; docs/REFACTOR.md 6.6 "Status: 5.G"): by a POSIX signal to the game's
    thread (the hardware's asynchronous interrupt), or synchronously at the game's entry points into the machine (sti,

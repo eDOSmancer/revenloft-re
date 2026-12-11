@@ -160,6 +160,9 @@ void world_clock_end(void)
 #include "viewscn.h"
 extern int g_draw_page, g_level;
 extern void gfx_page_show(int), view_draw_compass(void);
+#if FIX_B1131
+extern void pad_focus_draw(int page);       /* lane 6.J: src/game/world/interact.c */
+#endif
 unsigned g_view_pose_cuts;                  /* counted by level_enter and party_teleport: the pose jumps */
 static struct view_pose pose_prev, pose_cur, pose_before, pose_shown;
 static unsigned pose_cuts_seen;
@@ -202,6 +205,9 @@ void world_present_frame(unsigned frac)
     view_present_begin(&pose_shown);
     view_render_scene();
     view_draw_sprites();
+#if FIX_B1131
+    pad_focus_draw(g_draw_page);        /* FIX_B1131 (lane 6.J): the pad's focus marker, at the step's point */
+#endif
     hud_draw_view_frame();
     view_draw_compass();
     gfx_page_show(g_draw_page);

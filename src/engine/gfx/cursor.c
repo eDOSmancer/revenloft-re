@@ -315,6 +315,13 @@ extern struct pointer_game_ops g_pointer_game_ops;
    arrow shape of a view-border zone while one is held; otherwise the normal arrow), unless cursor shapes are switched off.
    NOTE: this function is defined here, after cursor_hide_at, on purpose: mouse_toggle_capture ends in a call of
    it, which the compiler turns into a jump, and the layout of the code depends on the order of the definitions. */
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+int g_cursor_suppressed;                /* FIX_B1131 (lane 6.J): the cursor is not drawn (cursor_set_suppressed) */
+#define CURSOR_DRAWN (g_cursor_shapes_enabled && !g_cursor_suppressed)
+#else
+#define CURSOR_DRAWN g_cursor_shapes_enabled
+#endif
 void cursor_show(void)
 {
     int target;
@@ -324,7 +331,7 @@ void cursor_show(void)
         mouse_get_clamped(&pnt->mouse.x, &pnt->mouse.y, &pnt->mouse.buttons);
         gfx_get_block(g_cursor_save_under[pnt->mouse.page], pnt->mouse.x, pnt->mouse.y, CURSOR_WIDTH, CURSOR_HEIGHT);
         target = g_pointer_game_ops.target_at(pnt->mouse.x, pnt->mouse.y);
-        if (g_cursor_shapes_enabled) {
+        if (CURSOR_DRAWN) {
             if (target == 2) gfx_draw_image_clipped(1, pnt->mouse.x, pnt->mouse.y, pnt->shapes);
             else if (target == 1) gfx_draw_image_clipped(2, pnt->mouse.x, pnt->mouse.y, pnt->shapes);
             else if (pnt->cursor.sprite != -1) {
@@ -337,3 +344,23 @@ void cursor_show(void)
     }
     pnt->mouse.on++;
 }
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (docs/fixes.md "B1131"; lane 6.J): the game pad hides the cursor (docs/gamepad.md 6, the owner's decision A).
+   A suppressed cursor is handled as a shown one in every respect - the position read and clamped, the background saved
+   and put back, the shape test asked, the show count - but its shape (and a carried item's icon) is not drawn.  Turning
+   it on or off redraws a cursor that is on the screen once (the show count 1, as in the main loop): it is taken off and
+   put on again, as the mouse callback does when the mouse moves (the cursor busy meanwhile, so that the callback leaves
+   it alone); in any other state the change shows at the next draw. */
+void cursor_set_suppressed(int on)
+{
+    on = on != 0;
+    if (on == g_cursor_suppressed) return;
+    if (pnt->cursor.enabled && pnt->mouse.on == 1) {
+        g_cursor_busy = 1;
+        cursor_hide();
+        g_cursor_suppressed = on;
+        cursor_show();
+        g_cursor_busy = 0;
+    } else g_cursor_suppressed = on;
+}
+#endif

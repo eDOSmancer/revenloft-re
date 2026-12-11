@@ -79,8 +79,12 @@ void pfm_post_mouse(int x, int y, int buttons, int mx, int my) { struct ev e = {
 #if FIX_B1131
 /* lane 6.H (FIX_B1131): the game pad - a state, not events: the front end's last post is what the program reads at its
    next look (once per world step); the settings with it */
+#include "pf_pad.h"
+#include "pf_overlay.h"
 static pthread_mutex_t padlock = PTHREAD_MUTEX_INITIALIZER;
-static int pad_present, pad_axis[6], pad_settings[5] = { 8000, 120, 160, 160, 1 << 2 };   /* include/pf_pad.h's defaults */
+static int pad_present, pad_axis[6], pad_settings[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE,
+    PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV, PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4,
+    PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD };   /* include/pf_pad.h's defaults */
 static unsigned pad_buttons;
 void pfm_pad_post(int present, const int axis[6], unsigned buttons)
 {
@@ -88,19 +92,38 @@ void pfm_pad_post(int present, const int axis[6], unsigned buttons)
     pad_present = present; memcpy(pad_axis, axis, sizeof pad_axis); pad_buttons = buttons;
     pthread_mutex_unlock(&padlock);
 }
-void pfm_pad_settings(int deadzone, int forward, int turn, int strafe, unsigned attack)
+void pfm_pad_settings(const int s[PFM_PAD_SETTINGS])
 {
     pthread_mutex_lock(&padlock);
-    pad_settings[0] = deadzone; pad_settings[1] = forward; pad_settings[2] = turn; pad_settings[3] = strafe; pad_settings[4] = (int)attack;
+    memcpy(pad_settings, s, sizeof pad_settings);
     pthread_mutex_unlock(&padlock);
 }
-int pfn_pad_get(int axis[6], unsigned *buttons, int settings[5])
+int pfn_pad_get(int axis[6], unsigned *buttons, int settings[PFM_PAD_SETTINGS])
 {
     int p;
     pthread_mutex_lock(&padlock);
     p = pad_present; memcpy(axis, pad_axis, sizeof pad_axis); *buttons = pad_buttons; memcpy(settings, pad_settings, sizeof pad_settings);
     pthread_mutex_unlock(&padlock);
     return p;
+}
+/* lane 6.J: the overlay (include/pf_overlay.h) - set by the program (native.c), drawn by the front end (pfm_overlay_get) */
+static struct pf_overlay_item ovl[PF_OVERLAY_MAX]; static int novl;
+void pfn_overlay_put(const struct pf_overlay_item *items, int n)
+{
+    if (n < 0) n = 0;
+    if (n > PF_OVERLAY_MAX) n = PF_OVERLAY_MAX;
+    pthread_mutex_lock(&padlock);
+    memcpy(ovl, items, sizeof ovl[0] * (size_t)n); novl = n;
+    pthread_mutex_unlock(&padlock);
+}
+int pfm_overlay_get(struct pf_overlay_item *items, int max)
+{
+    int n;
+    pthread_mutex_lock(&padlock);
+    n = novl < max ? novl : max;
+    memcpy(items, ovl, sizeof ovl[0] * (size_t)n);
+    pthread_mutex_unlock(&padlock);
+    return n;
 }
 #endif
 

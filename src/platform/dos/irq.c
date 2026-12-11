@@ -243,4 +243,6 @@ int pf_irq_installed(void) { return g_irq_installed; }
    natively: the SDL machine build and the host build; the DOS programs have no such code) */
 struct pf_pad;
 int (*pf_pad_read)(struct pf_pad *pad) = 0;
+struct pf_overlay_item;                 /* lane 6.J: include/pf_overlay.h - no overlay either */
+void (*pf_overlay_set)(const struct pf_overlay_item *items, int n) = 0;
 #endif
