@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: story_possessed_speaks CODE2 (4.S13)
  *   source: src/game/level/load.c at phase3; case ids of tests/expected/code2/lev1.txt (possessed: levels 0..0x20 x flag 0x37
  *           x six member patterns 0x8000 0x100 0x140 0 0x8100 0x1100; the "all patterns" CRC lines have every level with each)
@@ -116,15 +117,15 @@ extern unsigned char g_level_header[676];
 extern unsigned char g_party[4 * 0x248];
 extern unsigned short g_level_map[128 * 128];
 extern unsigned char g_automap_cells[16384], g_automap_notes[2048];
-extern unsigned char *g_level_col_wall_objects[128], *g_level_col_doors[130], *g_level_trigger_scripts;
+extern P32T(uchar) g_level_col_wall_objects[128]; extern P32T(uchar) g_level_col_doors[130]; extern P32T(uchar) g_level_trigger_scripts;
 extern unsigned char g_monsters[2200], g_floor_items[6600], g_fixtures[9900];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 extern short g_cell_ring1[16], g_cell_ring2[16], g_view_group_fixture[10];
 extern unsigned char g_level_save_inhibit, g_world_active, g_opt_distancing, g_view_fog_limit, g_opt_step_movement, g_doors_moving, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3;
 extern int g_speech_voice, g_timed_script_phase, g_timed_script_mark, g_palette_set, g_missile_count, g_sky_last_hour;
 extern unsigned g_level, g_pending_story_event, g_time_of_day;
 extern char g_level_work_path[16];
-extern char *g_msg_no_work_space, *g_msg_work_open_error, *g_msg_no_levels_dat;
+extern P32T(char) g_msg_no_work_space; extern P32T(char) g_msg_work_open_error; extern P32T(char) g_msg_no_levels_dat;
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 
 #define HW (*(short *)(g_level_header + 1))
@@ -286,13 +287,13 @@ static void make_levels(void)
 }
 
 /* state dump ---------------------------------------------------------------------------------------------------------------- */
-static unsigned long crc_cols(unsigned char **t, int w, int walls)
+static unsigned long crc_cols(P32T(uchar) *t, int w, int walls)
 {
     unsigned long c = 0; int k, n;
     for (k = 0; k < w; k++) {
-        if (!t[k]) { c = t_crc_long(c, -1); continue; }
-        n = 0; while (n < 40 && (t[k][n * 10] || (walls && (*(int *)&t[k][n * 10 + 1] & 0x10)))) n++;
-        c = t_crc_long(c, n); c = t_crc(c, t[k], (unsigned)(n + 1) * 10);
+        if (!P32_GET(t[k])) { c = t_crc_long(c, -1); continue; }
+        n = 0; while (n < 40 && (P32_GET(t[k])[n * 10] || (walls && (*(int *)&P32_GET(t[k])[n * 10 + 1] & 0x10)))) n++;
+        c = t_crc_long(c, n); c = t_crc(c, P32_GET(t[k]), (unsigned)(n + 1) * 10);
     }
     return c;
 }
@@ -302,7 +303,7 @@ static void dump(const char *tag)
     t_line("%s level=%u w=%d h=%d mon=%d items=%d fix=%d music=%d sky=%02x fog=%d", tag, g_level, w, h, HNMON, HNITEM, HNFIX, g_level_header[0x29c], g_level_header[0x290], *(short *)(g_level_header + 0x29a));
     t_line("%s  crc header=%08lx map=%08lx walls=%08lx doors=%08lx mon=%08lx fix=%08lx items=%08lx trig=%08lx cells=%08lx notes=%08lx", tag, t_crc(0, g_level_header, 676), t_crc(0, g_level_map, (unsigned)(w * h * 2)),
            crc_cols(g_level_col_wall_objects, w, 1), crc_cols(g_level_col_doors, w, 0), t_crc(0, g_monsters, (unsigned)HNMON * 22), t_crc(0, g_fixtures, (unsigned)HNFIX * 22), t_crc(0, g_floor_items, (unsigned)HNITEM * 22),
-           g_level_trigger_scripts ? t_crc(0, g_level_trigger_scripts, 0x514) : 0, t_crc(0, g_automap_cells, (unsigned)(w * h)), t_crc(0, g_automap_notes, 0x800));
+           P32_GET(g_level_trigger_scripts) ? t_crc(0, P32_GET(g_level_trigger_scripts), 0x514) : 0, t_crc(0, g_automap_cells, (unsigned)(w * h)), t_crc(0, g_automap_notes, 0x800));
     t_line("%s  state pending=%u palette=%d missiles=%d world=%d fog_limit=%d sky_hour=%d phase=%d mark=%d portraits=%d%d%d%d doors_moving=%d groupfix=%04x.%04x.%04x ring1=%d,%d ring2=%d,%d", tag,
            g_pending_story_event, g_palette_set, g_missile_count, g_world_active, g_view_fog_limit, g_sky_last_hour, g_timed_script_phase, g_timed_script_mark, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2,
            g_portrait_dirty_3, g_doors_moving, g_view_group_fixture[0] & 0xffff, g_view_group_fixture[4] & 0xffff, g_view_group_fixture[9] & 0xffff, g_cell_ring1[3], g_cell_ring1[7], g_cell_ring2[3], g_cell_ring2[15]);
@@ -311,7 +312,7 @@ static void dump(const char *tag)
 static void reset_level_state(void)
 {
     int k; apos = 0; memset(arena, 0xaa, sizeof arena);
-    for (k = 0; k < 128; k++) g_level_col_wall_objects[k] = 0; for (k = 0; k < 130; k++) g_level_col_doors[k] = 0; g_level_trigger_scripts = 0;
+    for (k = 0; k < 128; k++) P32_SET(g_level_col_wall_objects[k], 0); for (k = 0; k < 130; k++) P32_SET(g_level_col_doors[k], 0); P32_SET(g_level_trigger_scripts, 0);
     memset(g_level_header, 0, sizeof g_level_header); memset(g_level_map, 0, sizeof g_level_map); memset(g_monsters, 0, sizeof g_monsters); memset(g_fixtures, 0, 22 * 40); memset(g_floor_items, 0, 22 * 40);
     memset(g_view_group_fixture, 0xff, sizeof g_view_group_fixture); memset(g_automap_cells, 0, 64); memset(g_automap_notes, 0xcd, 0x800); g_level = (unsigned)-1;
 }
@@ -382,7 +383,7 @@ int main(void)
     /* level_set_monster_presence ------------------------------------------------------------------------------------------------------------ */
     {
         static const int levels[] = { 3, 0x12, 0x1f, 0x19, 0x1a, 0xb, 0x18 }, hours[] = { 0, 4, 5, 12, 20, 21, 23 };
-        memset(types, 0, sizeof types); for (i = 0; i < 48; i++) types[i * 0x45 + 0x1d] = (char)(2 + i % 3); g_monster_types = types;
+        memset(types, 0, sizeof types); for (i = 0; i < 48; i++) types[i * 0x45 + 0x1d] = (char)(2 + i % 3); P32_SET(g_monster_types, types);
         for (i = 0; i < 4; i++) STATUS(i) = 0;
         for (i = 0; i < 7; i++) {
             crc = 0; qn = 0; qcrc = 0;
@@ -412,7 +413,7 @@ int main(void)
     /* the synthetic levels file; the monster type table the loader reads --------------------------------------------------------------------- */
     memset(types, 0, sizeof types);
     t_seed(55); for (i = 0; i < 48; i++) { *(unsigned *)(types + i * 0x45 + 0x35) = (t_rand_n(2) ? 0x10000000u : 0) | (t_rand_n(3) ? 0 : 0x20000000u) | t_rand_n(256); types[i * 0x45 + 0x1d] = (char)(1 + i % 6); }
-    g_monster_types = types; make_levels();
+    P32_SET(g_monster_types, types); make_levels();
 
     /* level_save_work: states of levels 3, 4, 8, 15 loaded from the file, saved under different numbers ------------------------------------------------------ */
     {

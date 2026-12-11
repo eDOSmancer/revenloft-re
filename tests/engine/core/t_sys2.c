@@ -20,6 +20,7 @@
 #ifdef TEST_MODULAR
 #include "pf_host.h"                       /* step 3.13: the engine's fatal error registered with the platform (as sys_register_hooks does) */
 #endif
+#include "p32.h"
 /* branch-review: sys_init CODE1 (4.X5)
  *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code1/sys2.txt
  *   if#1    _argc != 2: taken init.0 .. init.11 (cfg=own, A256); not taken init.12 .. init.23 (cfg=argument)
@@ -131,7 +132,7 @@
 /* covers: ui_msgbox sys_poll_quit sys_request_quit sys_shutdown_devices sys_shutdown sys_exit sys_fatal sys_init */
 extern int ui_msgbox(char *msg, int mode);
 extern void sys_poll_quit(void), sys_request_quit(void), sys_shutdown_devices(void), sys_shutdown(int), sys_exit(int), sys_fatal(char *), sys_init(int a, int b), sys_set_idle_hook(void (*)(void));
-extern int g_ui_font_index; extern char *g_cfg, *g_game_title, *g_res_groups; extern unsigned char g_sys_flags, g_sys_quit_prompt_busy, g_msgbox_colour; extern short *g_mouse_state;
+extern int g_ui_font_index; extern P32T(char) g_cfg; extern P32T(char) g_game_title; extern P32T(char) g_res_groups; extern unsigned char g_sys_flags, g_sys_quit_prompt_busy, g_msgbox_colour; extern P32T(short) g_mouse_state;
 extern int _argc; extern char **_argv;
 #ifdef TEST_CODE1
 unsigned char VID_000323d4[0x40];
@@ -203,8 +204,8 @@ void snd_sfx_shutdown(void) { ln += sprintf(lg + ln, "SS;"); }
 void pf_irq_uninstall(void) { ln += sprintf(lg + ln, "IR;"); }
 void pf_irq_install(void) { ln += sprintf(lg + ln, "II;"); }
 unsigned short rng_seed_from_ticks(unsigned short a) { ln += sprintf(lg + ln, "RNG%d;", a); return a; }
-void snd_sfx_init(char *p, int a, int b, int c, int d) { ln += sprintf(lg + ln, "SFX(%ld,%d,%d,%d,%d);", (long)(p - (char *)g_cfg), a, b, c, d); }
-void snd_music_init(char *p, int a, int b, int c, int d) { ln += sprintf(lg + ln, "MUS(%ld,%d,%d,%d,%d);", (long)(p - (char *)g_cfg), a, b, c, d); }
+void snd_sfx_init(char *p, int a, int b, int c, int d) { ln += sprintf(lg + ln, "SFX(%ld,%d,%d,%d,%d);", (long)(p - (char *)P32_GET(g_cfg)), a, b, c, d); }
+void snd_music_init(char *p, int a, int b, int c, int d) { ln += sprintf(lg + ln, "MUS(%ld,%d,%d,%d,%d);", (long)(p - (char *)P32_GET(g_cfg)), a, b, c, d); }
 static int fopens;
 int pf_file_open_read(char *n) { ln += sprintf(lg + ln, "O(%s);", n); return strcmp(n, "sound.cfg") == 0 ? 55 : -1; }
 int pf_file_read(void *p, unsigned n, int h) { unsigned i; ln += sprintf(lg + ln, "R%u@%d;", n, h); for (i = 0; i < n; i++) ((unsigned char *)p)[i] = (unsigned char)(0x70 + i); return (int)n; }
@@ -244,7 +245,7 @@ int main(void)
 #if defined(TEST_MODULAR) && defined(TEST_CODE1)
     chargen_register_esc();   /* step 3.9z: CODE.1 registers its Esc action with the engine at start-up (the reference has it built in) */
 #endif
-    t_stub_counting = 1; g_mouse_state = mrec; mrec[0] = 0;
+    t_stub_counting = 1; P32_SET(g_mouse_state, mrec); mrec[0] = 0;
     GFX_ROWS = 12; g_msgbox_colour = 0x30; g_sys_flags = 0; g_sys_quit_prompt_busy = 0;
 
     /* ui_msgbox: video mode (off, 0, 5) x pages x font x message x answer mode x split row */
@@ -271,12 +272,12 @@ int main(void)
     /* sys_poll_quit / sys_request_quit.  The exit path shuts the devices down by the configuration block's device words
        (+8: 0x71 = none; +14h: music); before lane 5.C g_cfg was still 0 here and the words were read from address 0 (under
        DOS/4GW the real-mode interrupt table: +8 not 0x71, +14h not 0).  A block with those values instead */
-    { static unsigned char cfg0[0x100]; *(short *)(cfg0 + 0x14) = 1; g_cfg = (char *)cfg0; }
+    { static unsigned char cfg0[0x100]; *(short *)(cfg0 + 0x14) = 1; P32_SET(g_cfg, (char *)cfg0); }
     crc = 0; c2 = 0;
     for (fl = 0; fl < 7; fl++) for (bz = 0; bz < 2; bz++) for (hk = 0; hk < 2; hk++) for (tl = 0; tl < 2; tl++) for (an = 0; an < 3; an++) for (k = 0; k < 2; k++) {
         static const int flags[] = { 0, 1, 2, 3, 0x80, 0x81, 0x82 }, ans[] = { 0x4e, 0x59, 0x53 };
         int ex2;
-        clear(); GFX_MODE = 0; GFX_DRAW = GFX_SHOW = 0; g_ui_font_index = 3; g_sys_flags = (unsigned char)flags[fl]; g_sys_quit_prompt_busy = (unsigned char)bz; g_game_title = tl ? "RAVENLOFT" : 0;
+        clear(); GFX_MODE = 0; GFX_DRAW = GFX_SHOW = 0; g_ui_font_index = 3; g_sys_flags = (unsigned char)flags[fl]; g_sys_quit_prompt_busy = (unsigned char)bz; P32_SET(g_game_title, tl ? "RAVENLOFT" : 0);
         sys_set_idle_hook(hk ? hook : 0); nkeys = 1; keys[0] = ans[an]; key_fallback = 0x4e;
         ex2 = guarded_exit(k ? f_req : f_poll);
         crc = t_crc(c2 ? crc : 0, lg, (unsigned)ln); crc = t_crc_long(crc, ex2 * 1000 + g_sys_flags * 10 + g_sys_quit_prompt_busy); c2++;
@@ -290,8 +291,8 @@ int main(void)
     crc = 0; c2 = 0;
     for (k = 0; k < 3; k++) for (i = 0; i < 2; i++) for (mg = 0; mg < 4; mg++) for (ex = 0; ex < 2; ex++) {
         static const int cv[] = { 0x71, 0x79, 0x05 }; static unsigned char grp[16];
-        clear(); memset(cfg, 0, sizeof cfg); *(short *)(cfg + 8) = (short)cv[k]; *(short *)(cfg + 0x14) = (short)i; g_cfg = (char *)cfg;
-        g_snd_music_ready = mg & 1; g_snd_sfx_ready = mg >> 1; g_res_groups = 0; (void)grp;
+        clear(); memset(cfg, 0, sizeof cfg); *(short *)(cfg + 8) = (short)cv[k]; *(short *)(cfg + 0x14) = (short)i; P32_SET(g_cfg, (char *)cfg);
+        g_snd_music_ready = mg & 1; g_snd_sfx_ready = mg >> 1; P32_SET(g_res_groups, 0); (void)grp;
         guarded_exit(f_dev); crc = t_crc(c2 ? crc : 0, lg, (unsigned)ln); c2++;
         if (ex == 0 && mg == 3) t_line("devices cfg8=%02x cfg14=%d ready=%d%d -> %s", cv[k], i, g_snd_music_ready, g_snd_sfx_ready, lg);
     }
@@ -303,7 +304,7 @@ int main(void)
     for (i = 0; i < 12; i++) {
         static const int fi[] = { -1, 3 }, fg[] = { 0, 0x80 }, vm[] = { 0xff, 0 }, an2[] = { 0x20, 0x54, 0x20 };
         clear(); g_ui_font_index = fi[i & 1]; g_sys_flags = (unsigned char)fg[(i >> 1) & 1]; GFX_MODE = (unsigned char)vm[(i >> 2) & 1]; GFX_DRAW = GFX_SHOW = 0; g_snd_music_ready = g_snd_sfx_ready = 0;
-        memset(cfg, 0, sizeof cfg); *(short *)(cfg + 8) = 0x71; g_cfg = (char *)cfg; g_res_groups = 0; nkeys = 1; keys[0] = an2[(i / 4) % 3]; key_fallback = 0x54;
+        memset(cfg, 0, sizeof cfg); *(short *)(cfg + 8) = 0x71; P32_SET(g_cfg, (char *)cfg); P32_SET(g_res_groups, 0); nkeys = 1; keys[0] = an2[(i / 4) % 3]; key_fallback = 0x54;
         a_str = "Fatal text"; guarded_exit(f_fatal);
         t_line("fatal.%d font=%d flags=%02x video=%02x ans=%02x exits=%d code=%d log=%s", i, g_ui_font_index, g_sys_flags, GFX_MODE, an2[(i / 4) % 3], nexit, exit_code, lg);
     }
@@ -317,10 +318,10 @@ int main(void)
         *(short *)(cfg + 0xa) = 0x220; *(short *)(cfg + 0xc) = 7; *(short *)(cfg + 0xe) = 1; *(short *)(cfg + 0x10) = 5; *(short *)(cfg + 0) = 1; *(short *)(cfg + 2) = 2; *(short *)(cfg + 4) = 3; *(short *)(cfg + 6) = 4;
         sprintf(argbuf, "%lu", (unsigned long)cfg); av[0] = "game"; av[1] = argbuf; myargc = (i / 12) ? 2 : 1;
         { int sa = _argc; char **sv = _argv; _argc = myargc; _argv = av;
-          GFX_MODE = 0; g_ui_font_index = 5; GFX_182 = 0; GFX_ROWS = 0; GFX_F68 = 0; g_res_groups = 0;
+          GFX_MODE = 0; g_ui_font_index = 5; GFX_182 = 0; GFX_ROWS = 0; GFX_F68 = 0; P32_SET(g_res_groups, 0);
           a_int = (i % 4 == 3) ? (int)"RES" : 0; a_int2 = 2; guarded_exit(f_init); _argc = sa; _argv = sv; }
-        t_line("init.%d argc=%d cfg=%s b64=%d flags: 182=%04x rows=%d f68=%d mode=%02x font=%d title=%s log=%s", i, myargc, g_cfg == (char *)cfg ? "argument" : "own", g_cfg[0x64],
-               (unsigned short)GFX_182, GFX_ROWS, GFX_F68, GFX_MODE, g_ui_font_index, g_game_title ? g_game_title : "-", lg);
+        t_line("init.%d argc=%d cfg=%s b64=%d flags: 182=%04x rows=%d f68=%d mode=%02x font=%d title=%s log=%s", i, myargc, P32_GET(g_cfg) == (char *)cfg ? "argument" : "own", P32_GET(g_cfg)[0x64],
+               (unsigned short)GFX_182, GFX_ROWS, GFX_F68, GFX_MODE, g_ui_font_index, P32_GET(g_game_title) ? P32_GET(g_game_title) : "-", lg);
     }
     /* lane 4.X5: the mixer write of device code 0x79 seen on a device.  sys_init writes 0x83 to the port io + 4 and 0x0b to the
        port io + 5 of the sound card (io = configuration word 0x0a: the mixer's index and data ports); the cases above cannot see
@@ -336,7 +337,7 @@ int main(void)
         sprintf(argbuf, "%lu", (unsigned long)cfg); av[0] = "game"; av[1] = argbuf;
         outp(0x3c7, 0x83); for (k = 0; k < 6; k++) old[k] = (unsigned char)inp(0x3c9);
         outp(0x3c8, 0x83); outp(0x3c9, 0x15); outp(0x3c9, 0x16); outp(0x3c9, 0x17);
-        { int sa = _argc; char **sv = _argv; _argc = 2; _argv = av; g_res_groups = 0; a_int = 0; a_int2 = 2; guarded_exit(f_init); _argc = sa; _argv = sv; }
+        { int sa = _argc; char **sv = _argv; _argc = 2; _argv = av; P32_SET(g_res_groups, 0); a_int = 0; a_int2 = 2; guarded_exit(f_init); _argc = sa; _argv = sv; }
         outp(0x3c9, 0x26); outp(0x3c9, 0x27);
         outp(0x3c7, 0x83); now[0] = (unsigned char)inp(0x3c9); now[1] = (unsigned char)inp(0x3c9); now[2] = (unsigned char)inp(0x3c9);
         outp(0x3c8, 0x83); for (k = 0; k < 6; k++) outp(0x3c9, old[k]);

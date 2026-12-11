@@ -43,6 +43,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* covers: text_width text_width_n text_char_width text_font_height text_draw_char text_draw_string text_draw_string_n text_draw_centred text_draw_right text_draw_at text_draw_clipped gfx_grab_sprite res_sprite_free */
 extern int text_width(signed char *s, int font), text_width_n(signed char *s, int font, int n), text_char_width(signed char c, int id), text_font_height(int n);
 extern void text_draw_char(int c, int font), text_draw_string(signed char *s, int font), text_draw_string_n(signed char *s, int font, int n);
@@ -88,7 +89,7 @@ int main(void)
     register_host();
 #endif
     for (i = 0; i < 256; i++) fontbuf[4 + i] = (unsigned char)(1 + (i * 7 + 3) % 13);
-    *(unsigned short **)fontbuf = fonthdr;
+    P32_SET(*(P32T(ushort) *)fontbuf, fonthdr);
     for (k = 0; k < 6; k++) for (f = 0; f < 3; f++) {
         lreset(); r = text_width((signed char *)strs[k], f); sprintf(nm, "width.s%d.f%d -> %d", k, f, r); lprint(nm);
         lreset(); r = text_width((signed char *)strs[k], 7); (void)r;

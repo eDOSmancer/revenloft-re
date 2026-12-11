@@ -17,7 +17,7 @@ T_STATEDEF4 unsigned char g_portrait_dirty[4];   /* the four portrait flags, wri
    stub the flag is one byte, and the writes for members 1..3 land in whatever stub follows it - step 3.10) */
 extern unsigned short g_level_map[128 * 128];
 extern struct party_member g_party[4];
-extern unsigned char *g_level_trigger_scripts;
+extern P32T(uchar) g_level_trigger_scripts;
 extern int g_pending_story_event, g_draw_page;
 extern short g_held_item; extern unsigned char g_held_item_flag;
 
@@ -108,7 +108,7 @@ int trig_case(void)
             op[5] = (unsigned char)t_rand_n(t_rand_n(2) ? 9 : 256);
         }
     }
-    g_level_trigger_scripts = scripts;
+    P32_SET(g_level_trigger_scripts, scripts);
     return t_rand_n(20) ? (int)t_rand_n(4) : -1;
 }
 

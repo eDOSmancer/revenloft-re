@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "c14da7fa84d0aa4dc9e117dabcb87b7b5fb4790a",
  "config": "modular",
- "files": "c1b8d15ce0c02a1a20ea481ccb965c13ea34d3e5",
+ "files": "765d1eb2c9a81b941ed82f744a1a41363cb50c2f",
  "function": "member_insert_quest_piece",
  "killed": 3,
  "object": "INVRULES.OBJ",

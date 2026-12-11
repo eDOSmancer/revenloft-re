@@ -7,11 +7,12 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* covers: clock_wait_ticks sys_poll_quit sys_request_quit gfx_draw_resource_picture */
 extern int clock_wait_ticks(int t, int f);
 extern void sys_poll_quit(void), sys_request_quit(void), clock_frame_mark(void), sys_set_idle_hook(int v);
 extern void gfx_draw_resource_picture(int a, int b, int c, int d);
-extern int g_frame_mark_tick; extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern int g_sys_idle_hook; extern short *g_mouse_state;
+extern int g_frame_mark_tick; extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern int g_sys_idle_hook; extern P32T(short) g_mouse_state;
 static char lg[1500]; static unsigned ll; static int ln; static unsigned long lcrc;
 static void put(const char *s) { unsigned l = (unsigned)strlen(s); lcrc = t_crc(lcrc, s, l + 1); ln++; if (ll + l + 2 < sizeof lg) { if (ll) lg[ll++] = ' '; memcpy(lg + ll, s, l + 1); ll += l; } }
 static void lreset(void) { ll = 0; lg[0] = 0; ln = 0; lcrc = 0; }
@@ -37,7 +38,7 @@ int main(void)
     t_stub_counting = 1;
     for (i = 0; i < 8; i++) for (j = 0; j < 6; j++) {
         /* j: 0 nothing happens (times out), 1 key at once, 2 key later, 3 mouse at once, 4 mouse later, 5 frame mark set */
-        g_mouse_state = (i & 2) ? ms : ms + 2;   /* mouse present or not */
+        P32_SET(g_mouse_state, (i & 2) ? ms : ms + 2);   /* mouse present or not */
         now = 100; npoll = 0; nstat = 0; key_at = (j == 1) ? 0 : (j == 2 ? 2 : -1); key_val = 65 + i; mouse_at = (j == 3) ? 0 : (j == 4 ? 2 : -1); mouse_btn = 1 + j;
         g_frame_mark_tick = j == 5 ? 90 : 0; g_sys_flags = 0; g_sys_idle_hook = 0;
         lreset(); r = clock_wait_ticks(3 + j, flags[i]); sprintf(nm, "wait.f%d.j%d -> %d", flags[i], j, r); lprint(nm); t_line("  mark=%d", g_frame_mark_tick);

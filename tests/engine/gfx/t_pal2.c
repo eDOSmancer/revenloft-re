@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: pal_fade_out CODE2 (4.S15)
  *   source: src/engine/gfx/palette.c at phase3; case ids of tests/expected/code2/pal2.txt
  *   loop#1  for (; 0 <= step; step--): exit at the bound fade_out.* (eight steps shown: shown=8); no early exit
@@ -32,7 +33,7 @@ extern void FUN_0001c254(unsigned char *dst, int i, int k, char *name, int n);
 extern void pal_load(char *buf, int off, int idx, int name, int n);
 #endif
 extern unsigned char g_pal_work[768];
-extern char *g_cfg;
+extern P32T(char) g_cfg;
 
 static unsigned long setlog[16]; static int nset; static int ndis, nen; static char fatal_msg[80]; static int nfatal;
 static char flog[300]; static int fl;
@@ -73,7 +74,7 @@ int main(void)
     { int nf = nfatal, r = pal_open_file("XYZ"); t_line("open XYZ -> %d fatal=%d msg=%s", r, nf, fatal_msg); }
     t_line("open log %s", flog);
     /* pal_load: brightness level of the configuration block 0, 20, 63 applies to the whole buffer at its start */
-    g_cfg = (char *)blk;
+    P32_SET(g_cfg, (char *)blk);
     for (i = 0; i < 6; i++) {
         static const int idx[] = { 0, 1, 3, 10, 0, 2 }, off[] = { 0, 0, 5, 100, 250, 0 }, n[] = { 256, 1, 20, 100, 6, 0 }, lv[] = { 0, 0, 20, 63, 40, 70 };
         memset(pal, 0xaa, 768); blk[0x6c] = (unsigned char)lv[i]; fl = 0; flog[0] = 0; nfatal = 0;

@@ -18,7 +18,7 @@
 #include "c2strike.h"
 #include "t.h"
 extern unsigned char g_monsters[2200];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 extern unsigned short g_level_map[16384];
 extern unsigned char g_missiles[150 * 0x16];
 extern int g_party_x, g_party_y, g_party_facing, g_missile_count;
@@ -36,7 +36,7 @@ void missile_remove(int i) { (void)i; }
 static unsigned char *mrec(int i) { return g_monsters + i * 0x16; }
 static void level(int n_monsters)
 {
-    memset(mtypes, 0, sizeof mtypes); g_monster_types = (char *)mtypes;
+    memset(mtypes, 0, sizeof mtypes); P32_SET(g_monster_types, (char *)mtypes);
     memset(&g_level_header, 0, sizeof g_level_header);
     g_level_header.width = 30; g_level_header.height = 28; g_level_header.n_monsters = (short)n_monsters;
     memset(g_monsters, 0, sizeof g_monsters); memset(g_missiles, 0, sizeof g_missiles);

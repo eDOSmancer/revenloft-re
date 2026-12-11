@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "98b00f08cbcda0c3493a80eaf169416de8f246c8",
  "config": "modular",
- "files": "383a6285ff7f07bbdb2a49e5fb062d7063a66761",
+ "files": "65704d62b2922c8db20466d6e504f0e296437267",
  "function": "combat_damage_monster",
  "killed": 5,
  "object": "COMBAT.OBJ",

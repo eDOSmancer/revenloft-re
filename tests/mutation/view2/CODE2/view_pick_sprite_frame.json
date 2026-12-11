@@ -2,7 +2,7 @@
  "base": "d6abdfa6d573a313a0da48211954384044a1f31c",
  "code": "9c58f0bac9c9c403992e15fb172ab7bb1f99495c",
  "config": "reference",
- "files": "a8161312d140bfc8c7c66534829568298f575cb5",
+ "files": "6243ffff64fc079816a4dd45999a8dc8a69da2c5",
  "function": "view_pick_sprite_frame",
  "killed": 24,
  "object": "M3AC80.OBJ",

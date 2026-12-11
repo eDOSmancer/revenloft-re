@@ -73,7 +73,7 @@ int main(void)
 #ifdef TEST_MODULAR
     scene_ops_register();   /* the game registers its scene with the engine at start-up (the reference reads the objects by name) */
 #endif
-    g_item_types = (struct item_type *)itypes; all = 0;
+    P32_SET(g_item_types, (struct item_type *)itypes); all = 0;
     for (s = 0; s < 100; s++) {
         t_seed(9300 + s); memset(g_view_draw_list, 0x5a, 2 * DRAW_LIST_PAGE_BYTES);
         for (i = 0; i < 0x60; i++) {

@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "a3c346611355af68b99260ebe375d5492b5eb620",
  "config": "modular",
- "files": "c1b8d15ce0c02a1a20ea481ccb965c13ea34d3e5",
+ "files": "765d1eb2c9a81b941ed82f744a1a41363cb50c2f",
  "function": "member_equipment_changed",
  "killed": 5,
  "object": "INVRULES.OBJ",

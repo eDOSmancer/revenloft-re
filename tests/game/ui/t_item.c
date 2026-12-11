@@ -179,7 +179,7 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 extern void party_set_slot_identified(int, int, int), container_set_slot_identified(int, int, int), party_remove_item(int), party_glove_item_effects(int, int, int);
 
 extern struct party_member g_party[4];
-extern unsigned char *g_item_types;
+extern P32T(uchar) g_item_types;
 extern short g_held_item;
 extern int g_draw_page;
 extern struct container_type g_container_types[];
@@ -200,7 +200,7 @@ extern unsigned t_region_get(const unsigned char *lo, const unsigned char *hi, u
 extern void t_region_put(unsigned char *lo, unsigned char *hi, const unsigned char *buf);
 extern long t_region_offset(const unsigned char *lo, const unsigned char *hi, const void *p);
 extern const unsigned char *t_region_base(const unsigned char *lo, const unsigned char *hi);
-extern char *g_charges_label, *g_scribe_not_understood, *g_spell_scribed, *g_spell_already_known; extern void *g_desc_bar_save;
+extern P32T(char) g_charges_label; extern P32T(char) g_scribe_not_understood; extern P32T(char) g_spell_scribed; extern P32T(char) g_spell_already_known; extern P32T(void) g_desc_bar_save;
 extern unsigned char g_desc_msg_active; extern short g_detect_magic_count;
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static unsigned char dsave[0x1300], dorig[0x1300], dmask[0x1300], dnow[0x1300], pcsave[sizeof g_party];
@@ -249,7 +249,7 @@ static void mk_items(unsigned long seed)
         p[0x34] = (unsigned char)(t_rand_n(3) == 0 ? t_rand_n(256) : t_rand_n(9));      /* base armour value (signed) */
     }
     IT(0x50)[0x2f] = 1; IT(0x50)[0x31] = 20;                                             /* item 0x50: container type 0x14 */
-    g_item_types = itemtab;
+    P32_SET(g_item_types, itemtab);
 }
 
 /* fill the slot arrays of all 62 container types: a container of type t holds only containers of a higher type */
@@ -258,7 +258,7 @@ static void mk_slots(unsigned long seed, unsigned dens)
     int t, k, n, tries;
     t_seed(seed);
     for (t = 0; t < 62; t++) {
-        short *p = g_container_types[t].slots;
+        short *p = P32_GET(g_container_types[t].slots);
         for (k = 0; k < g_container_types[t].capacity; k++) {
             p[k] = -1;
             if (t_rand_n(100) >= dens) continue;
@@ -434,9 +434,9 @@ int main(void)
         tt = IT(a)[0x2f] == 1 ? (signed char)IT(a)[0x31] : 0;
         b = -1;
         if (IT(a)[0x2f] == 1 && tt >= 0 && tt < 62 && cases % 5 != 4) {
-            for (tries = 0; tries < 8; tries++) { k = (int)t_rand_n(g_container_types[tt].capacity); if (g_container_types[tt].slots[k] != -1) { b = g_container_types[tt].slots[k]; break; } }
+            for (tries = 0; tries < 8; tries++) { k = (int)t_rand_n(g_container_types[tt].capacity); if (P32_GET(g_container_types[tt].slots)[k] != -1) { b = P32_GET(g_container_types[tt].slots)[k]; break; } }
             if (b != -1 && cases % 5 == 3) {                  /* go one level down if possible */
-                if (IT(b)[0x2f] == 1) { int t2 = (signed char)IT(b)[0x31]; for (tries = 0; tries < 8; tries++) { k = (int)t_rand_n(g_container_types[t2].capacity); if (g_container_types[t2].slots[k] != -1) { b = g_container_types[t2].slots[k]; break; } } }
+                if (IT(b)[0x2f] == 1) { int t2 = (signed char)IT(b)[0x31]; for (tries = 0; tries < 8; tries++) { k = (int)t_rand_n(g_container_types[t2].capacity); if (P32_GET(g_container_types[t2].slots)[k] != -1) { b = P32_GET(g_container_types[t2].slots)[k]; break; } } }
             }
         }
         if (b == -1) b = (int)t_rand_n(NITEMS);
@@ -460,7 +460,7 @@ int main(void)
         b = (int)t_rand_n(NITEMS);
         if (i == 0 && hand != -1) b = hand;
         if (i == 1) { j = (int)t_rand_n(4); k = (int)t_rand_n(21); if (g_party[j].inv[k] != -1) b = g_party[j].inv[k]; }
-        if (i == 2) { for (j = 0; j < 4 && !seen; j++) for (k = 0; k < 21 && !seen; k++) { int h = g_party[j].inv[k]; if (h != -1 && IT(h)[0x2f] == 1) { int t2 = (signed char)IT(h)[0x31]; if (t2 >= 0 && t2 < 62) { int q; for (q = 0; q < g_container_types[t2].capacity; q++) if (g_container_types[t2].slots[q] != -1) { b = g_container_types[t2].slots[q]; seen = 1; break; } } } } }
+        if (i == 2) { for (j = 0; j < 4 && !seen; j++) for (k = 0; k < 21 && !seen; k++) { int h = g_party[j].inv[k]; if (h != -1 && IT(h)[0x2f] == 1) { int t2 = (signed char)IT(h)[0x31]; if (t2 >= 0 && t2 < 62) { int q; for (q = 0; q < g_container_types[t2].capacity; q++) if (P32_GET(g_container_types[t2].slots)[q] != -1) { b = P32_GET(g_container_types[t2].slots)[q]; seen = 1; break; } } } } }
         r = party_has_item((short)b);
         t_line("f4b0.%d hand=%d b=%d gone=%02x%02x%02x%02x -> %d", cases, hand, b, g_party[0].status >> 15, g_party[1].status >> 15, g_party[2].status >> 15, g_party[3].status >> 15, r);
         snap(); hand_calls = 0; hand_arg = 0;

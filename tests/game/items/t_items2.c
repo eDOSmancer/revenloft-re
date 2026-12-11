@@ -149,8 +149,8 @@ extern unsigned short g_level_map[128 * 128];
 extern struct container_type g_container_types[62];
 extern unsigned short g_view_draw_count[2];
 extern struct draw_entry g_view_draw_list[2][400];
-extern char *g_msg_no_quiver, *g_msg_no_arrows, *g_msg_no_stones, *g_msg_need_sling_stone, *g_fmt_no_healing_needed, *g_fmt_feels_better;   /* the module's own strings */
-extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted;   /* m32e40's: data stubs here, set by the driver */
+extern P32T(char) g_msg_no_quiver; extern P32T(char) g_msg_no_arrows; extern P32T(char) g_msg_no_stones; extern P32T(char) g_msg_need_sling_stone; extern P32T(char) g_fmt_no_healing_needed; extern P32T(char) g_fmt_feels_better;   /* the module's own strings */
+extern P32T(char) g_spell_msg_casts; extern P32T(char) g_spell_msg_fails; extern P32T(char) g_spell_msg_aborted;   /* m32e40's: data stubs here, set by the driver */
 
 /* ---- fakes */
 static int quest[0x100], quest_set_log;
@@ -269,7 +269,7 @@ static void reset(void)
     lg_reset(); quest_set_log = 0; ticks = 7000; grab_n = grab_hash = free_hash = free_n = 0; grab_log = 0; sprite_ret = 1000; mouse_script = 0; mi = ki = polls = 0; memset(ms, 0, sizeof ms); memset(ks, 0, sizeof ks); ks[1] = ks[2] = 1;   /* default script: a key press ends item_read_document's waits */
     cast_result = 1; music_group = -1; music_song = 5; party_ident = 1; container_ident = 40;
     memset(pic, 0, sizeof pic); pic[2] = 2; pic[4] = 40; pic[6] = 20;
-    g_item_types = (struct IT *)tab;
+    P32_SET(g_item_types, (struct item_type *)tab);
     strcpy(g_party[0].name, "ALPHA"); strcpy(g_party[1].name, "BETA"); strcpy(g_party[2].name, "GAMMA"); strcpy(g_party[3].name, "DELTA");
 }
 #define ENT(i) (g_monsters + (i) * 0x16)
@@ -316,7 +316,7 @@ int main(void)
     if (!t_region("m33df0.bss", &blo, &bhi)) blo = bhi = 0;
     t_stub_counting = 1;
     for (k = 0; k < (int)sizeof tab; k++) tab[k] = (unsigned char)(k * 5 + 3);
-    g_spell_msg_casts = "%s CASTS "; g_spell_msg_fails = "FAILS"; g_spell_msg_aborted = "ABORTED";
+    P32_SET(g_spell_msg_casts, "%s CASTS "); P32_SET(g_spell_msg_fails, "FAILS"); P32_SET(g_spell_msg_aborted, "ABORTED");
 
     /* ---- story_end_game */
     reset(); before = world_crc(0, 0); story_end_game(); lg_dump("story_end_game"); same("story_end_game", before, 0, 0);
@@ -386,7 +386,7 @@ int main(void)
         for (k = 0; k < 14; k++) {
             reset(); i = k & 3; a = 4 + k % 3; tab[a * 0x41 + 0x31] = 5;
             g_party[i].inv[19] = (short)(k == 0 ? -1 : a);
-            g_container_types[5].capacity = 4; g_container_types[5].slots = slotsA;
+            g_container_types[5].capacity = 4; P32_SET(g_container_types[5].slots, slotsA);
             for (j = 0; j < 4; j++) slotsA[j] = -1;
             if (k >= 2 && k < 6) slotsA[k - 2] = (short)(60 + k);
             if (k >= 6 && k < 9) { slotsA[3] = (short)(70 + k); slotsA[1] = (short)(80 + k); }
@@ -406,7 +406,7 @@ int main(void)
         if (mode == 0) g_party[i].inv[SLOT_HAND0 + slot] = -1;
         else g_party[i].inv[SLOT_HAND0 + slot] = (short)wid;
         tab[wid * 0x41 + 0x2f] = (unsigned char)(mode == 1 ? ITEM_CLASS_BULLET : mode == 5 ? 7 : ITEM_CLASS_CONTAINER);
-        tab[wid * 0x41 + 0x31] = 6; g_container_types[6].capacity = 4; g_container_types[6].kind = (unsigned char)(mode == 4 ? 2 : 3); g_container_types[6].slots = slotsB;
+        tab[wid * 0x41 + 0x31] = 6; g_container_types[6].capacity = 4; g_container_types[6].kind = (unsigned char)(mode == 4 ? 2 : 3); P32_SET(g_container_types[6].slots, slotsB);
         for (j = 0; j < 4; j++) slotsB[j] = (short)((mode == 3 || mode == 4) ? -1 : (j == 2 || j == 3) ? 90 + j : -1);
         if (mode == 2) slotsB[1] = 55;
         N = 5; g_view_draw_count[g_draw_page ^ 1] = (unsigned short)N;

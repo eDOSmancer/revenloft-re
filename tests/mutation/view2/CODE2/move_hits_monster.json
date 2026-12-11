@@ -2,7 +2,7 @@
  "base": "d6abdfa6d573a313a0da48211954384044a1f31c",
  "code": "d7e9498245abb4b92c25e778dad9ad4400456a35",
  "config": "reference",
- "files": "a8161312d140bfc8c7c66534829568298f575cb5",
+ "files": "6243ffff64fc079816a4dd45999a8dc8a69da2c5",
  "function": "move_hits_monster",
  "killed": 7,
  "object": "M3C800.OBJ",

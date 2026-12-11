@@ -115,15 +115,15 @@ T_STATEDEF unsigned short g_level_map[128 * 128];
 T_STATEDEF unsigned char g_monsters[400 * 22];
 T_STATEDEF4 unsigned char g_fixtures[8 * 22];   /* members of g_world in the modular configuration (lane 4.G3) */
 unsigned char g_mtypes[4 * 0x45], g_ftypes[0xb0 * 7];
-T_STATEDEF4 unsigned char *g_monster_types, *g_fixture_types;
+T_STATEDEF4 P32T(uchar) g_monster_types; T_STATEDEF4 P32T(uchar) g_fixture_types;
 T_STATEDEF4 unsigned g_party_x, g_party_y; T_STATEDEF4 int g_party_facing; int g_level, g_pending_story_event, g_view_spin, g_view_overlay_mode, g_draw_page;
 T_STATEDEF4 int g_res_base_view_pics;   /* a member of g_world_data in the modular configuration (lane 4.G3) */
 int g_turn_accum, g_move_turn, g_move_strafe, g_move_forward; unsigned char g_opt_step_movement;
 T_STATEDEF unsigned char g_party[0x920];
 T_STATEDEF4 unsigned char g_portrait_dirty[4];
 short g_cell_ring1[16];
-T_STATEDEF4 char *g_snd_base_world;
-int *g_sintab_block_a_part, *g_sintab_block_a;
+T_STATEDEF4 int g_snd_base_world;
+P32T(int) g_sintab_block_a_part; P32T(int) g_sintab_block_a;
 
 /* fakes ---------------------------------------------------------------- */
 static unsigned char mk[16][10]; static signed char mk_at[MW * MH]; static unsigned short ds[MW * MH];
@@ -346,8 +346,8 @@ int main(void)
     int k;
     t_region("m3c800.data", &dlo, &dhi); t_check("region m3c800.bss", t_region("m3c800.bss", &blo, &bhi), 1);
     for (k = 0; k < 360; k++) { costab[k] = sn(k + 90); sintab[k] = sn(k); }
-    g_sintab_block_a_part = costab; g_sintab_block_a = sintab; g_snd_base_world = (char *)0 + 1000;
-    g_monster_types = g_mtypes; g_fixture_types = g_ftypes;
+    P32_SET(g_sintab_block_a_part, costab); P32_SET(g_sintab_block_a, sintab); g_snd_base_world = 1000;
+    P32_SET(g_monster_types, g_mtypes); P32_SET(g_fixture_types, g_ftypes);
     memset(g_mtypes, 0, sizeof g_mtypes); for (k = 0; k < 4; k++) put(g_mtypes, k * 0x45 + 0x16, 0x2000, 2);
     g_mtypes[1 * 0x45 + 0x39] = 0x40; g_mtypes[2 * 0x45 + 0x39] = 0x80; g_mtypes[3 * 0x45 + 0x39] = 0xc0;
     fixtypes();

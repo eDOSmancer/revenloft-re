@@ -24,7 +24,7 @@ extern int rng_draw_next(void);
 extern struct party_member g_party[4];
 extern struct monster g_monsters[100];
 extern unsigned short g_level_map[128 * 128];
-extern struct monster_type *g_monster_types;
+extern P32S(monster_type) g_monster_types;
 extern unsigned char g_monster_target_by_dir[10];
 extern int g_party_x, g_party_y, g_party_facing, g_snd_base_monster;
 
@@ -47,7 +47,7 @@ static void setup(void)
         types[i].attack_count = (unsigned char)(1 + i % 3); types[i].attack_sides = (unsigned char)(4 + i % 6); types[i].attack_add = (unsigned char)(i % 3);
         types[i].to_hit = (unsigned char)(i % 10);
     }
-    g_monster_types = types; g_snd_base_monster = 1000;
+    P32_SET(g_monster_types, types); g_snd_base_monster = 1000;
     g_level_header.width = 64; g_level_header.height = 48; g_level_header.n_monsters = 4; g_level_header.sky_set = 0;
     memset(g_level_map, 0, 64 * 48 * 2);
     memset(g_party, 0, sizeof g_party);

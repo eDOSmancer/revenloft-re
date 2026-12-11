@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "2631fd33b89e05fc6baa1525e682fe95b259aaf2",
  "config": "modular",
- "files": "bd3ece85536e85a846070a6bb51c1ed77df13597",
+ "files": "44a3c05fa4cbfde73cc42809974982321d3464df",
  "function": "spell_death_spell",
  "killed": 1,
  "object": "CAST.OBJ",

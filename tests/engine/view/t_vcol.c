@@ -63,7 +63,7 @@ struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char
 extern int view_collect_monsters(int), view_collect_missiles(int);
 extern unsigned char g_monsters[], g_missiles[], g_view_draw_list[];
 extern unsigned short g_level_map[];
-extern unsigned char *g_monster_types, *g_missile_types, g_view_fog_limit;
+extern unsigned char g_view_fog_limit; extern P32T(uchar) g_monster_types; extern P32T(uchar) g_missile_types;
 extern int g_draw_page, g_missile_count, g_party_facing, g_sintab_param3;
 extern short g_view_sprite_base[4];
 extern struct view_column g_view_columns[256];   /* lane 4.G4: the lights (view_add_light_source) */
@@ -110,7 +110,7 @@ int main(void)
 #ifdef TEST_MODULAR
     scene_ops_register();   /* the game registers its scene with the engine at start-up (lane 4.G4: also the scene description) */
 #endif
-    g_monster_types = (unsigned char *)types; g_missile_types = mtypes;
+    P32_SET(g_monster_types, (unsigned char *)types); P32_SET(g_missile_types, mtypes);
     all = 0;
     for (s = 0; s < 120; s++) {
         t_seed(7000 + s); memset(g_view_draw_list, 0x5a, 2 * DRAW_LIST_PAGE_BYTES);

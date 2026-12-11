@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "073250f0a27259ab32c125edca8bdc824e7b1585",
  "config": "modular",
- "files": "1b24cedc54ca6cdf927730d45e82071829fceb2c",
+ "files": "753dbc4f1af7c0aa5304f0bbb937828a6a7348e5",
  "function": "automap_centre_on_party",
  "killed": 2,
  "object": "AUTOMAP.OBJ",

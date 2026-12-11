@@ -214,7 +214,7 @@ extern int g_face_res_base; extern int g_card_state[];
 #define g_caption_bottom g_card_state[19]    /* the spr field of card 9 and 10: views of the table (no symbols of their own) */
 #define g_caption_second g_card_state[21]
 extern unsigned char g_draw_page; extern char g_chargen_text_buf[];
-extern void *g_member_card_0, *g_member_card_1;
+extern P32T(void) g_member_card_0; extern P32T(void) g_member_card_1;
 extern char g_chargen_msg[];
 static int bad;
 static unsigned char timg[1000];
@@ -266,7 +266,7 @@ static void report(const char *nm, unsigned long before)
     unsigned long after = snap(); char b[400];
     flog_print(nm);
     sprintf(b, "  state page=%d msg=\"%s\" txt=\"%.12s\" cards=%08lx mc=%d,%d hi=%02x rest=%s", *(int *)&g_draw_page, g_chargen_msg, g_chargen_text_buf,
-            t_crc(0, g_card_state, 12 * 8), g_member_card_0 != 0, g_member_card_1 != 0, g_text_colour_map_hi[0], after == before ? "same" : "CHANGED");
+            t_crc(0, g_card_state, 12 * 8), P32_GET(g_member_card_0) != 0, P32_GET(g_member_card_1) != 0, g_text_colour_map_hi[0], after == before ? "same" : "CHANGED");
     t_line("%s", b); if (after != before) bad++;
 }
 
@@ -332,7 +332,7 @@ int main(void)
     }
     /* the two member cards: both slots empty / made, old sprites freed */
     for (seed = 0; seed < 8; seed++) {
-        fixture(0, seed); g_member_card_0 = (seed & 1) ? (void *)g_chargen_text_buf : 0; g_member_card_1 = (seed & 2) ? (void *)g_chargen_text_buf : 0;
+        fixture(0, seed); P32_SET(g_member_card_0, (seed & 1) ? (void *)g_chargen_text_buf : 0); P32_SET(g_member_card_1, (seed & 2) ? (void *)g_chargen_text_buf : 0);
         g_chargen_made[0] = (unsigned char)((seed >> 2) & 1);
         before = snap(); flog_reset(); chargen_build_member_cards(); sprintf(nm, "members.s%d", seed); report(nm, before);
     }

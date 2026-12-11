@@ -2,7 +2,7 @@
  "base": "6ec221d95b348f455a07272e96bc94587c7dc833",
  "code": "b761269525d563768ebed7ab22c3443d77df741a",
  "config": "modular",
- "files": "a416101b669e43b8691100589afd167d3d6fb1cd",
+ "files": "dae65a05cb6573e5780535d0a1dab4c92f55d256",
  "function": "spellbook_leave_palette",
  "killed": 2,
  "object": "BOOK.OBJ",

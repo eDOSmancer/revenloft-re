@@ -65,9 +65,9 @@ extern unsigned short g_level_map[128 * 128];
 extern unsigned char g_monsters[];
 extern int g_party_x, g_party_y, g_rest_enclosed, g_level, g_view_spin;
 extern unsigned char g_sintab_block_a_part[100], g_opt_step_movement;
-extern void *g_sintab_block_a;
-extern unsigned char *g_monster_types;
-extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
+extern P32T(void) g_sintab_block_a;
+extern P32T(uchar) g_monster_types;
+extern P32T(uchar) g_level_col_wall_objects[]; extern P32T(uchar) g_level_col_doors[];
 
 static int costab[360], sintab[360];
 static unsigned char types[0x60 * 0x45];
@@ -83,7 +83,7 @@ static void trig(void)
 {
     int a;
     for (a = 0; a < 360; a++) { costab[a] = sn(a + 90); sintab[a] = sn(a); }
-    *(int **)g_sintab_block_a_part = costab; g_sintab_block_a = sintab;
+    P32_SET(*(P32T(int) *)g_sintab_block_a_part, costab); P32_SET(g_sintab_block_a, sintab);
 }
 
 static int w, h;
@@ -93,7 +93,7 @@ static void room(unsigned seed)
     t_seed(seed); w = 8 + (int)t_rand_n(12); h = 8 + (int)t_rand_n(12);
     g_level_header.width = (short)w; g_level_header.height = (short)h;
     memset(g_level_map, 0, sizeof g_level_map); memset(lists, 0, sizeof lists);
-    for (x = 0; x < 40; x++) { g_level_col_wall_objects[x] = 0; g_level_col_doors[x] = 0; }
+    for (x = 0; x < 40; x++) { P32_SET(g_level_col_wall_objects[x], 0); P32_SET(g_level_col_doors[x], 0); }
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
         unsigned v = t_rand_n(9) == 0 ? 0x400 : 0;                                      /* flag bit read by rest_blocked */
         if (t_rand_n(10) == 0) v |= 0x40;                                               /* the "seen" bit */
@@ -104,10 +104,10 @@ static void room(unsigned seed)
     for (x = 1; x < w - 1; x++) {                                                      /* decorations of the doors, some blocking (p6 == 8) */
         e = lists[x][1]; n = 0;
         for (y = 1; y < h - 1; y++) if ((g_level_map[y * w + x] & 0x80) && t_rand_n(2)) { e[0] = 1; e[4] = (unsigned char)y; e[6] = (unsigned char)(t_rand_n(3) ? t_rand_n(16) : 8); e += 10; if (++n == 7) break; }
-        e[0] = 0; g_level_col_doors[x] = lists[x][1];
+        e[0] = 0; P32_SET(g_level_col_doors[x], lists[x][1]);
     }
     for (k = 0; k < 0x60; k++) { *(unsigned short *)(types + k * 0x45 + 0x16) = (unsigned short)(0x2000 + t_rand_n(0xa000)); }
-    g_monster_types = types;
+    P32_SET(g_monster_types, types);
 }
 
 static void monsters(unsigned seed, int n)
@@ -177,17 +177,17 @@ int main(void)
             memset(e, 0, 10 * 8);
             e[0] = (unsigned char)t; *(int *)(e + 1) = f ? 4 : 0; e[4] = (unsigned char)(y + (in ? 0 : 1)); e[6] = (unsigned char)(p6 ? 3 : 0); e[1] |= 0x10;   /* 0x10: the list goes on */
             e[10] = 0; *(int *)(e + 11) = 0;                                          /* terminator */
-            g_level_col_wall_objects[col] = e; g_level_header.width = (short)(x + 3); g_level_header.height = (short)(y + 3);   /* the cell is inside the map */
+            P32_SET(g_level_col_wall_objects[col], e); g_level_header.width = (short)(x + 3); g_level_header.height = (short)(y + 3);   /* the cell is inside the map */
             g_party_x = (col << 16) | 0x1234; g_party_y = (y << 16) | 0x4321;
             g_view_spin = 55; save_update_fixture_flag(); c = t_crc_long(c, g_view_spin); hit += g_view_spin == 1;
             if (g_view_spin != 0 && g_view_spin != 1) bad++;
-            g_level_col_wall_objects[col] = 0;
+            P32_SET(g_level_col_wall_objects[col], 0);
         }
         t_line("lectern crc=%08lx hits=%d", c, hit);
     }
     /* outside the map and with no list: flag 0 */
     g_level_header.width = 5; g_level_header.height = 5; g_party_x = 6 << 16; g_party_y = 1 << 16; g_view_spin = 9; save_update_fixture_flag(); t_check("lectern outside the map", g_view_spin, 0);
-    g_party_x = 1 << 16; g_level_col_wall_objects[1] = 0; g_level_col_doors[1] = 0; g_view_spin = 9; save_update_fixture_flag(); t_check("lectern no list", g_view_spin, 0);
+    g_party_x = 1 << 16; P32_SET(g_level_col_wall_objects[1], 0); P32_SET(g_level_col_doors[1], 0); g_view_spin = 9; save_update_fixture_flag(); t_check("lectern no list", g_view_spin, 0);
     memcpy(g_sintab_block_a_part, saved, 100);
     t_check("property failures", bad, 0);
     return t_done();

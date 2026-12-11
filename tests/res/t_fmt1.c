@@ -73,7 +73,7 @@ int main(void)
     t_check("record11 round trip", r2.type == r.type && r2.col_cell == r.col_cell && r2.col_frac == r.col_frac && r2.row_cell == r.row_cell && r2.row_frac == r.row_frac && r2.facing == r.facing, 1);
 
     /* ---- save */
-    fill(&a, sizeof a); a.missile_count = 3; a.charges_buffer = a.template_buffer = 0;
+    fill(&a, (unsigned)((char *)&a.charges_buffer - (char *)&a) + 2 * 4); a.missile_count = 3; a.charges_buffer = a.template_buffer = 0;
     for (k = 0; k < SAVE_CONTAINER_TYPES; k++) { a.container_capacity[k] = (unsigned char)(k % 5); a.container_listed[k] = 1; }
     calls[0] = 0; fsize = fpos = 0; k = save_fmt_write(1, &a, SAVE_NAME, SAVE_END);
     t_line("save.write returned %d size=%ld crc=%08lx calls crc=%08lx", k, fsize, t_crc(0, file, (unsigned)fsize), t_crc(0, calls, strlen(calls)));

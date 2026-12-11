@@ -56,10 +56,10 @@
 /* covers: automap_draw_overlay_frame automap_draw_backdrop automap_draw_facing_marker automap_draw_notes automap_draw_cell_objects automap_redraw_window */
 extern void automap_draw_overlay_frame(void), automap_draw_backdrop(void), automap_draw_facing_marker(int x, int y), automap_draw_notes(int a, int b), automap_draw_cell_objects(int x, int y, int px, int py),
             automap_redraw_window(int x0, int y0, int w, int h, int t);
-extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live, g_automap_show_notes; extern char *g_automap_saved_fixtures; extern unsigned char g_automap_title[52];
+extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live, g_automap_show_notes; extern P32T(char) g_automap_saved_fixtures; extern unsigned char g_automap_title[52];
 extern short g_automap_saved_fixture_count, g_automap_width, g_automap_height; extern int g_automap_level, g_draw_page, g_party_facing;
 extern unsigned char g_fixtures[450 * 0x16], g_floor_items[300 * 0x16], g_monsters[100 * 0x16]; extern unsigned short g_level_map[128 * 128];
-extern int g_party_x, g_party_y, g_res_base_hud; extern char *g_monster_types; extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned char g_sprite_colour_a, g_sprite_colour_b;
+extern int g_party_x, g_party_y, g_res_base_hud; extern P32T(char) g_monster_types; extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned char g_sprite_colour_a, g_sprite_colour_b;
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void); extern void fk_L(const char *fmt, ...);
 extern int (*fk_fn_mon_type_is_hostile)(int, int, int, int, int, int), (*fk_fn_mon_type_is_talk_target)(int, int, int, int, int, int), (*fk_fn_mon_type_is_bystander)(int, int, int, int, int, int),
@@ -119,7 +119,7 @@ int main(void)
         for (i = 0; i < 0x60; i++) *(int *)(mtypes + i * 0x45 + 0x3a) = i % 2 ? 0x20 : 0x10;
         memset(g_fixtures, 0, sizeof g_fixtures); memset(saved, 0, sizeof saved); memset(g_floor_items, 0, sizeof g_floor_items); memset(g_monsters, 0, sizeof g_monsters); memset(g_level_map, 0, 128);
         g_automap_width = 4; g_automap_height = 4; memset(g_automap_cells, 1, 16); if (k & 1) g_automap_cells[1 * 4 + 1] = 0xff; g_automap_live = (unsigned char)((k >> 1) & 1);
-        g_monster_types = (char *)mtypes; g_detect_enemies_count = (short)(k == 6); g_detect_undead_count = 0;
+        P32_SET(g_monster_types, (char *)mtypes); g_detect_enemies_count = (short)(k == 6); g_detect_undead_count = 0;
         set_rec(REC(g_fixtures, 0), 1, 1, 0x3c, 0x4000, 0x6666); set_rec(REC(g_fixtures, 1), 1, 1, 0x43, 0x2000, 0x3333); set_rec(REC(g_fixtures, 2), 1, 1, 0xad, 0, 0); set_rec(REC(g_fixtures, 3), 1, 1, 0x50, 0x8000, 0x9999);
         set_rec(REC(g_fixtures, 4), 1, 1, 0x54, 0x1000, 0x1111);
         set_rec(REC(saved, 0), 1, 1, 0x3c, 0x4000, 0x6666); set_rec(REC(saved, 1), 1, 1, 0x44, 0x2000, 0x3333); set_rec(REC(saved, 2), 1, 1, 0x54, 0x7000, 0x7777);
@@ -127,7 +127,7 @@ int main(void)
         set_rec(REC(g_monsters, 0), 1, 1, 0, 0x3000, 0x2222); set_rec(REC(g_monsters, 1), 1, 1, 2, 0x5000, 0x4444); set_rec(REC(g_monsters, 2), 1, 1, 3, 0x1000, 0x5555); g_monsters[2 * 0x16 + 11] = 0; g_monsters[0 * 0x16 + 11] = 0;
         for (i = 0; i < 3; i++) *(unsigned short *)(g_monsters + i * 0x16 + 12) = 1;
         g_level_map[1] = 0x40;
-        g_level_header.n_fixtures = 5; g_level_header.n_floor_items = 2; g_level_header.n_monsters = 3; g_automap_saved_fixtures = (char *)saved; g_automap_saved_fixture_count = 3;
+        g_level_header.n_fixtures = 5; g_level_header.n_floor_items = 2; g_level_header.n_monsters = 3; P32_SET(g_automap_saved_fixtures, (char *)saved); g_automap_saved_fixture_count = 3;
         g_party_x = (1 << 16) | 0x5000; g_party_y = (1 << 16) | 0x2800; g_party_facing = 90;
         if (k == 7) { g_party_x = 5 << 16; g_party_y = 5 << 16; }
         fk_reset(); before = snap(ex, 3); automap_draw_cell_objects(1, 1, 50, 60); after = snap(ex, 3); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }

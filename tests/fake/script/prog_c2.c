@@ -11,6 +11,7 @@
 #include <io.h>
 #include "script.h"
 #include "vram.h"
+#include "p32.h"
 extern void save_read(void), level_save_work(int);
 extern int save_write(int);
 extern int g_level, g_game_clock, g_party_facing, g_party_x, g_party_y;
@@ -45,9 +46,9 @@ static void dump(void)
    pointer: sprite sets, sound, music and packed blocks are plain data). */
 /* the 16 bits of the first word named as include/records.h struct res_entry has them: a bit-field unit gcc does not cut short
    (lane 5.C: with only 5 bits named, gcc put `loaded` into the word's second byte, Watcom behind the word) */
-struct fk_rec { unsigned short type : 4, locked : 1, bits5 : 3, byte1 : 8; unsigned char loaded; unsigned short used; unsigned char *data; };
-struct fk_grp { int fh, nloaded, n; struct fk_rec *rec; };
-extern struct fk_grp *g_res_groups; extern void res_load(int, int), res_release(int, int);
+struct fk_rec { unsigned short type : 4, locked : 1, bits5 : 3, byte1 : 8; unsigned char loaded; unsigned short used; P32T(uchar) data; };
+struct fk_grp { int fh, nloaded, n; P32T(void) rec; };
+extern P32T(void) g_res_groups; extern void res_load(int, int), res_release(int, int);
 /* The length of the block a type's loader made (lane 5.B: no longer read from the C library's heap header, whose
    rounding is the library's), as the loader computes it from the resource: the entry in the file is magic, type, u16
    length, then `length` bytes (read here; the file position is put back).  A sprite set (type 1) is the 8-byte header
@@ -66,7 +67,7 @@ static unsigned long set_len(const unsigned char *h)    /* a sprite file header:
 }
 static unsigned long entry_size(int g, int k, int type)  /* what the type's loader allocates for entry k */
 {
-    unsigned char h[28]; int fh = g_res_groups[g].fh; long here = lseek(fh, 0, SEEK_CUR), off = 0; unsigned short len = 0;
+    unsigned char h[28]; int fh = ((struct fk_grp *)P32_GET(g_res_groups))[g].fh; long here = lseek(fh, 0, SEEK_CUR), off = 0; unsigned short len = 0;
     unsigned long n = 0;
     lseek(fh, k * 4L + 4, SEEK_SET); read(fh, &off, 4); lseek(fh, off + 3, SEEK_SET); read(fh, &len, 2);
     if (type == 1 || type == 5) { lseek(fh, off + 5, SEEK_SET); read(fh, h, 28); }
@@ -82,28 +83,28 @@ static unsigned long entry_size(int g, int k, int type)  /* what the type's load
     }
     return 0;
 }
-static unsigned long block_size(struct fk_rec *r, int g, int k) { return r->data ? entry_size(g, k, r->type) : 0; }
+static unsigned long block_size(struct fk_rec *r, int g, int k) { return P32_GET(r->data) ? entry_size(g, k, r->type) : 0; }
 static void resources(int g)
 {
     int k, was_loaded; unsigned long all = 0, z, c; struct fk_rec *r; FILE *f;
-    for (k = 0; k < g_res_groups[g].n; k++) {
-        was_loaded = g_res_groups[g].rec[k].loaded; fk_auto_keys = 0;
+    for (k = 0; k < ((struct fk_grp *)P32_GET(g_res_groups))[g].n; k++) {
+        was_loaded = ((struct fk_rec *)P32_GET(((struct fk_grp *)P32_GET(g_res_groups))[g].rec))[k].loaded; fk_auto_keys = 0;
         if (!was_loaded) {                      /* an unused slot of the offset table: the game would stop ("non-resource") */
-            long off = 0; unsigned short magic = 0; int fh = g_res_groups[g].fh;
+            long off = 0; unsigned short magic = 0; int fh = ((struct fk_grp *)P32_GET(g_res_groups))[g].fh;
             lseek(fh, k * 4L + 4, SEEK_SET); read(fh, &off, 4); lseek(fh, off, SEEK_SET); read(fh, &magic, 2);
             if (magic != 0x4845) { fk_out("res %d.%d no resource (offset %lx)", g, k, off); continue; }
         }
-        res_load(k, g); r = &g_res_groups[g].rec[k];
+        res_load(k, g); r = &((struct fk_rec *)P32_GET(((struct fk_grp *)P32_GET(g_res_groups))[g].rec))[k];
         z = block_size(r, g, k);
-        if (!r->data) c = 0;
-        else if (r->type == 2 && z >= 4) { unsigned char *set = *(unsigned char **)r->data; c = crc(0, r->data + 4, z - 4); if (set) c = crc(c, set, glyph_len); }
-        else c = crc(0, r->data, z);
+        if (!P32_GET(r->data)) c = 0;
+        else if (r->type == 2 && z >= 4) { unsigned char *set = P32_GET(*(P32T(uchar) *)P32_GET(r->data)); c = crc(0, P32_GET(r->data) + 4, z - 4); if (set) c = crc(c, set, glyph_len); }
+        else c = crc(0, P32_GET(r->data), z);
         f = fopen("DUMP.TXT", "a");
         if (f) { fprintf(f, "res %d.%d type %d crc %08lx (%lu)\n", g, k, r->type, c, z); fclose(f); }
         all = crc(all, (unsigned char *)&z, 4);
         if (!was_loaded) res_release(k, g);     /* released again (by the game's own function): memory stays free */
     }
-    fk_out("res %d: %d entries", g, g_res_groups[g].n);
+    fk_out("res %d: %d entries", g, ((struct fk_grp *)P32_GET(g_res_groups))[g].n);
 }
 int fk_program_command(const char *w, int n, char a[5][48])
 {

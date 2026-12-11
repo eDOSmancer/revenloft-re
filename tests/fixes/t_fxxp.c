@@ -11,7 +11,7 @@
 #include "t.h"
 extern void party_award_xp(int xp);
 extern struct party_member g_party[4];
-extern char *g_fmt_gains_level;
+extern P32T(char) g_fmt_gains_level;
 
 int spell_caster_slot(int a, int b) { (void)a; (void)b; return -1; }
 void hud_msg_post(char *s) { (void)s; }
@@ -21,7 +21,7 @@ int advance_thac0(int m) { (void)m; return 20; }
 static void party(unsigned short s0, unsigned short s1, unsigned short s2, unsigned short s3)
 {
     int k; static char fmt[] = "%s gains a level";
-    memset(g_party, 0, sizeof g_party); g_fmt_gains_level = fmt;
+    memset(g_party, 0, sizeof g_party); P32_SET(g_fmt_gains_level, fmt);
     for (k = 0; k < 4; k++) { strcpy(g_party[k].name, "MEMBER"); g_party[k].cls[0] = 0; g_party[k].cls[1] = g_party[k].cls[2] = CLASS_NONE; g_party[k].xp[0] = 1000 * k; }
     g_party[0].status = s0; g_party[1].status = s1; g_party[2].status = s2; g_party[3].status = s3;
 }

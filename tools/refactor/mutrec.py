@@ -29,6 +29,9 @@ usage: tools/refactor/mutrec.py stale [TEST ...]   the stale records, one line e
        tools/refactor/mutrec.py import [FILE]     merge a build/test/mutate-branches.json (default: this worktree's)
                                                    into tests/mutation/ (a record already there with a newer time wins)
        tools/refactor/mutrec.py list [TEST ...]    one line per record
+       tools/refactor/mutrec.py rekey-equiv REV    lane 6.I: records whose test files changed since REV only into the same
+                                                   32-bit code (rekey_equiv: the P32 macros of the 64-bit test programs)
+                                                   get the files' present key
        tools/refactor/mutrec.py rekey REV          after a rename (link/modular/renames.txt; lane 4.R1): the records of
                                                    commit REV's test files get the key of the renamed files (rekey)"""
 import collections, json, os, subprocess, sys
@@ -212,8 +215,85 @@ def rekey(rev):
                 if r2 != r or k2 != key: write(tn, P, k2, r2)
     print('mutrec rekey (%s): %s' % (rev[:10], ', '.join('%s %d' % kv for kv in sorted(counts.items())) or 'nothing to do'))
 
+def _asm32(t, prog, rel, text, d):
+    """lane 6.I: the 32-bit host assembly (gcc -m32 -S, the flags of the 32-bit host test build: tools/port/hosttest.py) of
+    test t's file rel (tests/...) with the text `text`, translated as the test build translates it; None on an error"""
+    import testrun
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'port'))
+    import hosttest as H
+    if 'h' not in _ASM: _ASM['h'] = H.Host()
+    h = _ASM['h']; inc = h.headers(prog)
+    tr, mods = testrun.translator(prog, t.twin)
+    txt = testrun.original_names(rel[len('tests/'):], text, prog, t.twin)
+    if tr: txt = tr(txt)
+    if t.program:                                           # a fake of an integration test: hostprog.build's -I and headers
+        for dp, dn, fn in os.walk(os.path.join(ROOT, 'tests', 'fake')):
+            for f in fn:
+                if f.endswith('.h') and not os.path.exists(os.path.join(inc, f)): import shutil; shutil.copy(os.path.join(dp, f), os.path.join(inc, f))
+    src = os.path.join(d, 'x.c'); open(src, 'w', encoding='latin-1').write(txt)
+    fl = h.cflags(prog, False) + (['-I', inc] if t.program else [])
+    r = subprocess.run(['gcc'] + fl + ['-g0', '-fno-asynchronous-unwind-tables', '-S', src, '-o', '-'], capture_output=True, text=True, errors='replace')
+    if r.returncode: return None
+    return '\n'.join(l for l in r.stdout.splitlines() if not l.lstrip().startswith(('.file', '.ident')))
+_ASM = {}
+
+def rekey_equiv(rev):
+    """lane 6.I: after the test-side files took include/p32.h's macros (the 64-bit test programs, tools/port/hosttest.py
+    --m64): a record whose `files` is its test's key at commit REV gets the test's key of the working tree when every file
+    of the test that differs from REV compiles, for each of the test's programs, to the same 32-bit assembly as at REV
+    (gcc -m32 -S with the 32-bit host test flags; in the 32-bit and DOS builds every P32 macro is the plain expression it
+    stands for) and the manifest options and the set of files are the same.  Any other record is left as it is."""
+    import io, tarfile, testrun
+    rev = subprocess.run(['git', 'rev-parse', rev], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    tmp = os.path.join(ROOT, 'build', 'rekey', rev[:12])
+    if not os.path.isdir(tmp):
+        arc = subprocess.run(['git', 'archive', rev, 'tests', 'src/platform/fake'], cwd=ROOT, capture_output=True, check=True).stdout
+        tf = tarfile.open(fileobj=io.BytesIO(arc))
+        try: tf.extractall(tmp, filter='data')
+        except TypeError: tf.extractall(tmp)
+    variants = [(r, lg) for r in (True, False) for lg in (False, True)]
+    save = testrun.TESTS, testrun.ROOT
+    try:
+        testrun.TESTS, testrun.ROOT = os.path.join(tmp, 'tests'), tmp
+        old = {t.name: t for t in testrun.manifest()}
+        okeys = {n: {v: testrun.files_key(t, *v) for v in variants} for n, t in old.items()}
+    finally: testrun.TESTS, testrun.ROOT = save
+    new = {t.name: t for t in testrun.manifest()}
+    nkeys = {n: {v: testrun.files_key(t, *v) for v in variants} for n, t in new.items()}
+    opts = lambda t: ' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str))
+    work = os.path.join(ROOT, 'build', 'rekey', 'asm'); os.makedirs(work, exist_ok=True)
+    def same(n):
+        a, b = old.get(n), new.get(n)
+        if a is None or b is None: return 'the test is not in both manifests'
+        fa, fb = key_files(a, tmp), key_files(b, ROOT)
+        if fa != fb: return 'its set of files'
+        if opts(a) != opts(b): return 'its manifest options'
+        for f in fa:
+            ta, tb = open(os.path.join(tmp, f), 'rb').read(), open(os.path.join(ROOT, f), 'rb').read()
+            if ta == tb: continue
+            if not f.endswith('.c') or f in ('tests/t.c', 'tests/tstub.c') or f.startswith('src/'): return f + ' (not a test-side C file)'
+            for prog in b.progs:
+                xa = _asm32(b, prog, f, ta.decode('latin-1'), work); xb = _asm32(b, prog, f, tb.decode('latin-1'), work)
+                if xa is None or xb is None: return f + ' (does not compile for %s)' % prog
+                if xa != xb: return f + ' (other 32-bit code for %s)' % prog
+        return None
+    cache = {}; counts = collections.Counter()
+    for tn, v in sorted(load().items()):
+        for P, fs in sorted(v.items()):
+            for key, r in sorted(fs.items()):
+                if r.get('files') in nkeys.get(tn, {}).values(): continue
+                var = next((x for x, k in okeys.get(tn, {}).items() if k == r.get('files')), None)
+                if var is None: counts['not current at REV (left)'] += 1; continue
+                if tn not in cache: cache[tn] = same(tn)
+                if cache[tn]:
+                    counts['changed otherwise (left)'] += 1
+                    print('mutrec rekey-equiv: %s %s %s: %s (left as it is)' % (tn, P, key, cache[tn])); continue
+                write(tn, P, key, dict(r, files=nkeys[tn][var])); counts['re-keyed'] += 1
+    print('mutrec rekey-equiv (%s): %s' % (rev[:10], ', '.join('%s %d' % kv for kv in sorted(counts.items())) or 'nothing to do'))
+
 def main():
     a = sys.argv[1:]
+    if a[:1] == ['rekey-equiv'] and len(a) == 2: rekey_equiv(a[1]); return 0
     if a[:1] == ['import']: import_json(a[1] if len(a) > 1 else LEGACY); return 0
     if a[:1] == ['rekey'] and len(a) == 2: rekey(a[1]); return 0
     if a[:1] == ['key-reference']: key_reference(); return 0

@@ -2,7 +2,7 @@
  "base": "fdaf1c90eed348f24c7338cf44ac7fd51f20c735",
  "code": "fd9c6567bdb9c10c4a0567f741a523945812abd1",
  "config": "modular",
- "files": "b74c73a919332492fc37f3d28ea72768e8078dfc",
+ "files": "980fc14fbf2302e563f74f730806680057560b66",
  "function": "inventory_click_doll",
  "killed": 21,
  "object": "INVENTOR.OBJ",

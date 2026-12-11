@@ -34,7 +34,7 @@ struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned sho
 extern int view_collect_fixtures(int);
 extern unsigned char g_fixtures[], g_view_draw_list[];
 extern unsigned short g_level_map[];
-extern unsigned char *g_fixture_types, g_view_fog_limit;
+extern unsigned char g_view_fog_limit; extern P32T(uchar) g_fixture_types;
 extern int g_draw_page, g_party_facing, g_sintab_param3;
 extern short g_view_sprite_base[4];
 extern struct view_column g_view_columns[256];
@@ -81,7 +81,7 @@ int main(void)
 #ifdef TEST_MODULAR
     scene_ops_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
 #endif
-    g_fixture_types = ftypes; all = 0;
+    P32_SET(g_fixture_types, ftypes); all = 0;
     for (s = 0; s < 100; s++) {
         t_seed(9100 + s); memset(g_view_draw_list, 0x5a, 2 * DRAW_LIST_PAGE_BYTES);
         for (i = 0; i < 0xa0; i++) {

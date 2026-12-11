@@ -24,11 +24,12 @@
 #include <conio.h>
 #include "t.h"
 #include "vgat.h"
+#include "p32.h"
 /* covers: view_draw_scaled_sprite */
 extern void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut, int depth);
 extern int g_sintab_tile_count, g_sintab_shade_max, g_sintab_param1, g_sintab_param5;
-extern unsigned char *g_tile_data_ptr[256];
-extern unsigned short *g_shade_table;
+extern P32T(uchar) g_tile_data_ptr[256];
+extern P32T(ushort) g_shade_table;
 extern unsigned char g_gfx_draw_page, g_opt_sprite_dither;
 #include "state.h"
 T_STATEDEF unsigned char g_view_columns[300 * 0x1c];   /* as in vsprite: the routine reads past the 256 records (B203) */
@@ -62,7 +63,7 @@ static void mktile(void)
         row += (long)r;
     }
     tilelen = off;
-    for (k = 0; k < 256; k++) g_tile_data_ptr[k] = tile + 0x204;
+    for (k = 0; k < 256; k++) P32_SET(g_tile_data_ptr[k], tile + 0x204);
     tilecrc = t_crc(0, tile, tilelen);
 }
 /* the picture as in vsprite (+0 width W, +2 first, +4 last column, +10 the column offsets; a column: runs (end line * 2,
@@ -106,7 +107,7 @@ static void defaults(void)
     g_sintab_tile_count = 140; g_sintab_shade_max = 60; g_sintab_param1 = 300; g_sintab_param5 = 80 * 20;
     g_gfx_draw_page = 0; g_opt_sprite_dither = 0;
     for (k = 0; k < 256; k++) shadebuf[k] = (unsigned short)((k * 5 & 7) | (k * 3 & 7) << 8);   /* below 0x808 */
-    g_shade_table = shade; setcols(0, 100); mkpic(20, 0, 19, 17);
+    P32_SET(g_shade_table, shade); setcols(0, 100); mkpic(20, 0, 19, 17);
 }
 static void run(const char *id, int col, int pc, int size, int sadd, int cut, int depth)
 {

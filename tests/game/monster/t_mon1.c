@@ -207,6 +207,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* covers: mon_pick_heading mon_wander_next_target mon_think_type8_stalker mon_think_type15_static mon_step_toward_party mon_move_ambient mon_cannot_see_party mon_think mon_move world_step */
 #pragma pack(1)
 struct MOB { int row, col; unsigned fl; unsigned short cell, type; short s10, s12; unsigned short bits; };
@@ -223,7 +224,7 @@ extern struct MOB g_monsters[100], g_floor_items[300], g_fixtures[450], g_missil
 extern unsigned short g_level_map[128 * 128];
 extern unsigned char g_level_header[676];
 extern unsigned char g_party[4 * 0x248];
-extern char *g_monster_types; extern unsigned char *g_missile_types, *g_fixture_types;
+extern P32T(char) g_monster_types; extern P32T(uchar) g_missile_types; extern P32T(uchar) g_fixture_types;
 extern int g_quest_flags[8];
 
 #define HDR_W (*(short *)(g_level_header + 1))
@@ -233,7 +234,7 @@ extern int g_quest_flags[8];
 #define HDR_NFIX (*(short *)(g_level_header + 0x28e))
 #define MEMBER_STATUS(k) (*(unsigned short *)(g_party + (k) * 0x248 + 0x10))
 #define MEMBER_EFFECTS(k) (*(int *)(g_party + (k) * 0x248 + 0x132))
-#define QF_TYPES (*(char **)((char *)g_quest_flags + 0x30))   /* the game reads the type table pointer here; in the stub layout it aliases g_fixtures[0].fl */
+#define QF_TYPES (*(P32T(char) *)((char *)g_quest_flags + 0x30))   /* the game reads the type table pointer here; in the stub layout it aliases g_fixtures[0].fl */
 #define DIR(m) (((m)->bits >> 3) & 7)
 #define STEP(m) (((m)->bits >> 6) & 7)
 #define TOP(m) ((m)->bits >> 14)
@@ -262,7 +263,7 @@ unsigned short rng_seed_from_ticks(unsigned short p) { LOGF(" seed(%u)", p); ret
 int pf_boot_ticks(void) { tick_ctr += 0x1111; return tick_ctr; }
 void combat_monster_attack(struct MOB *m, unsigned char *def, int ctx)
 {
-    LOGF(" attack(%d,t%d)", ctx, (int)(((char *)def - g_monster_types) / 0x45)); m->s12 = (short)(m->s12 + 100);
+    LOGF(" attack(%d,t%d)", ctx, (int)(((char *)def - P32_GET(g_monster_types)) / 0x45)); m->s12 = (short)(m->s12 + 100);
 }
 int thrown_item_step(struct MOB *p, int flag)
 {
@@ -303,7 +304,7 @@ int main(void)
     t_check("m2af90.bss", t_region("m2af90.bss", &blo, &bhi), 1);
     ex[0].p = &g_monster_types; ex[0].n = 4; ex[1].p = &g_missile_types; ex[1].n = 4; ex[2].p = &g_fixture_types; ex[2].n = 4;
     ex[3].p = g_monster_dir_rank; ex[3].n = 8;
-    g_monster_types = types; g_missile_types = (unsigned char *)mtypes; g_fixture_types = (unsigned char *)ftypes;
+    P32_SET(g_monster_types, types); P32_SET(g_missile_types, (unsigned char *)mtypes); P32_SET(g_fixture_types, (unsigned char *)ftypes);
 
     /* mon_pick_heading ------------------------------------------------- */
     srand(11);
@@ -389,7 +390,7 @@ int main(void)
     for (i = 0; i < 48; i++) { types[i * 0x45 + 0x19] = (char)(2 + i % 5); *(short *)(types + i * 0x45 + 0x25) = (short)(3 + i % 4); *(unsigned short *)(types + i * 0x45 + 0x3d) = (unsigned short)(i * 3); *(unsigned *)(types + i * 0x45 + 0x3a) = 0x20 * (unsigned)(i & 1); types[i * 0x45 + 0x1d] = (char)(i % 6); }
     HDR_W = 64; HDR_H = 48; g_snd_base_monster = 1000;
     memset(g_level_map, 0, 16 * 2); for (i = 0; i < 8; i++) g_level_map[i] = (unsigned short)(i & 1 ? 0x40 : 0x3f);
-    QF_TYPES = types;      /* aliases g_fixtures[0].fl in the stubs: restored below */
+    P32_SET(QF_TYPES, types);      /* aliases g_fixtures[0].fl in the stubs: restored below */
     { static const int typ[7] = { 1, 2, 8, 9, 0xf, 0x21, 9 };
       static const unsigned flw[8] = { 0, 0x10, 0x20000000, 0x10000000, 0x40000000, 0x30000000, 0x10000010, 0x20000010 };
       static const int cx[2] = { 40, 0x18 }, cy[2] = { 30, 7 }, dd[14] = { 0, 1, -1, 2, 9, 10, 11, 12, 13, 14, -9, -10, -13, -14 };
@@ -417,7 +418,7 @@ int main(void)
       }
       t_prop("some state changes", tot > 0);
     }
-    QF_TYPES = 0;
+    P32_SET(QF_TYPES, 0);
 
     /* mon_move_ambient ---------------------------------------------------------------- */
     HDR_W = 64; HDR_H = 48;
@@ -442,7 +443,7 @@ int main(void)
     /* mon_move: types 1, 8, 9; step movement option; held monsters with a counter ----------------------------------- */
     memset(types, 0, sizeof types);
     for (i = 0; i < 48; i++) { types[i * 0x45 + 0x19] = (char)(2 + i % 5); *(short *)(types + i * 0x45 + 0x25) = 4; for (j = 0; j < 8; j++) *(unsigned short *)(types + i * 0x45 + 0x29 + j * 2) = (unsigned short)(0x1000 * (1 + (j + i) % 5)); }
-    QF_TYPES = types;
+    P32_SET(QF_TYPES, types);
     { static const int typ[4] = { 1, 8, 9, 0x21 }; unsigned long grp[8];
       for (k = 0; k < 8; k++) {
         g_opt_step_movement = (unsigned char)(k >> 2); srand(1200 + k); t_seed(600 + k); grp[k] = 0;
@@ -463,7 +464,7 @@ int main(void)
         }
         t_line("move k=%d type=%d step_option=%d 400 calls crc=%08lx", k, typ[k & 3], k >> 2, grp[k]);
       } }
-    g_opt_step_movement = 0; QF_TYPES = 0;
+    g_opt_step_movement = 0; P32_SET(QF_TYPES, 0);
 
     /* world_step ------------------------------------------------------------------------------------------------- */
     for (i = 0; i < 64; i++) { ftypes[i * 7 + 5] = (char)(2 + i % 4); }

@@ -2,7 +2,7 @@
  "base": "accff169892e70575558d4ecf71a9c7a2b2b0a32",
  "code": "72e18b29a59533e61ab365f23919b64abc187077",
  "config": "modular",
- "files": "37b0ee9e32add5839d4ebb465e5f0fb5eaad1d55",
+ "files": "e0bf066c637b2251b5d1830c27088152281932ab",
  "function": "party_init_new",
  "killed": 9,
  "object": "NEWPARTY.OBJ",

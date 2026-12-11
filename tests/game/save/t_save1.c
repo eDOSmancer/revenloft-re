@@ -62,11 +62,11 @@ extern struct party_member g_party[4]; extern struct container_type g_container_
 extern int save_write(int slot), save_read(void), save_edit_slot_name(char *text, int row), save_screen_save(void), save_screen_load(void);
 extern void save_list_slots(int a), save_free_slot_images(void), save_draw_slot_screen(int m);
 extern int g_draw_page, g_palette_set, g_level, g_party_x, g_party_y, g_party_facing, g_time_of_day, g_game_clock, g_missile_count, g_ambient_level, g_light_boost, g_spellpanel_member[2], g_pending_story_event,
-           g_member_sheet_mode[4], g_view_spin; extern char *g_res_base_hud;
+           g_member_sheet_mode[4], g_view_spin; extern int g_res_base_hud;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[14], g_open_container[16], g_portrait_dirty[4], g_spellpanel_open, g_spellpanel_open_1,
            g_opt_step_movement, g_quest_flags[0x20], g_missiles[150 * 0x16], g_npc_member_templates[5840], g_dir_work[5], g_see_illusions_count[8];
 extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2];
-extern char g_save_slot_names[551], g_save_dir_template[16], g_save_path[160], g_save_name_edit[80]; extern void *g_ui_saved_strips[10];
+extern char g_save_slot_names[551], g_save_dir_template[16], g_save_path[160], g_save_name_edit[80]; extern P32T(void) g_ui_saved_strips[10];
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
 extern int (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_pf_key_get)(int, int, int, int, int, int), (*fk_fn_pf_file_open_read)(int, int, int, int, int, int),
@@ -132,7 +132,7 @@ static void world(int v)
     g_time_of_day = 0x1234 + v; g_game_clock = 777 + v; g_held_item = (short)(12 + v); g_held_item_flag = (unsigned char)(1 + v); g_missile_count = 2 + v; for (i = 0; i < 150 * 0x16; i++) g_missiles[i] = (unsigned char)(i * 3);
     g_spellpanel_member[0] = 1; g_spellpanel_member[1] = 2; g_ambient_level = 9; g_light_boost = 4; for (i = 0; i < 14; i++) g_item_charges[i] = (unsigned char)i;
     for (i = 0; i < 5840; i++) g_npc_member_templates[i] = (unsigned char)(i * 5 + v); for (i = 0; i < 16; i++) g_open_container[i] = (unsigned char)(i + 1);
-    for (i = 0; i < 62; i++) { g_container_types[i].capacity = (unsigned char)(i % 4); g_container_types[i].slots = (i & 1) ? slots_a + i * 4 : slots_b + i * 4; g_container_types[i].id_mask = (unsigned char)(i * 3); }
+    for (i = 0; i < 62; i++) { g_container_types[i].capacity = (unsigned char)(i % 4); P32_SET(g_container_types[i].slots, (i & 1) ? slots_a + i * 4 : slots_b + i * 4); g_container_types[i].id_mask = (unsigned char)(i * 3); }
     for (i = 0; i < 300; i++) { slots_a[i] = (short)(i * 11); slots_b[i] = (short)(i * 13 + 1); }
     strcpy((char *)g_dir_work, "WORK"); for (k = 0; k < 11; k++) sprintf(g_save_slot_names + k * 0x32, "NAME%d", k);
     g_opt_step_movement = 0;
@@ -147,12 +147,12 @@ int main(void)
 #endif
     t_check("region m13a78.data known", t_region("m13a78.data", &dlo, &dhi), 1);
     t_check("region m13a78.bss known", t_region("m13a78.bss", &blo, &bhi), 1);
-    t_stub_counting = 1; g_res_base_hud = (char *)1000; g_palette_set = 3; open_ok = 1;
+    t_stub_counting = 1; g_res_base_hud = 1000; g_palette_set = 3; open_ok = 1;
     fk_fn_mouse_poll_buttons = h_poll; fk_fn_pf_key_get = h_key; fk_fn_pf_file_open_read = h_open_read; fk_fn_pf_file_open_rw = h_open_rw; fk_fn_pf_file_create = h_create; fk_fn_pf_file_write = h_write;
     fk_fn_pf_file_read = h_read; fk_fn_pf_file_seek = h_seek; fk_fn_pf_ticks = h_ticks; fk_fn_mem_alloc = h_alloc; fk_fn_gfx_grab_sprite = h_grab; fk_fn_text_width = h_width;
     nex = 0;
 #define EX(obj, len) do { ex[nex].p = (const void *)(obj); ex[nex++].n = (unsigned)(len); } while (0)
-    EX(&g_draw_page, 4); EX(g_mouse, 2); EX(g_mouse_col, 2); EX(g_mouse_buttons, 2); EX(g_ui_saved_strips, sizeof(void *) * 10); EX(g_save_slot_names, 551); EX(g_save_dir_template, 16); EX(g_save_path, 160); EX(g_save_name_edit, 80);
+    EX(&g_draw_page, 4); EX(g_mouse, 2); EX(g_mouse_col, 2); EX(g_mouse_buttons, 2); EX(g_ui_saved_strips, sizeof g_ui_saved_strips); EX(g_save_slot_names, 551); EX(g_save_dir_template, 16); EX(g_save_path, 160); EX(g_save_name_edit, 80);
     EX(g_party, sizeof g_party); EX(g_quest_flags, 0x20); EX(&g_level, 4); EX(&g_party_x, 4); EX(&g_party_y, 4); EX(&g_party_facing, 4); EX(&g_detect_undead_count, 2); EX(&g_detect_enemies_count, 2); EX(g_see_illusions_count, 8);
     EX(&g_detect_magic_count, 2); EX(&g_time_of_day, 4); EX(&g_game_clock, 4); EX(&g_held_item, 2); EX(&g_held_item_flag, 1); EX(&g_missile_count, 4); EX(g_missiles, 150 * 0x16); EX(g_spellpanel_member, 8);
     EX(&g_ambient_level, 4); EX(&g_light_boost, 4); EX(g_item_charges, 14); EX(g_npc_member_templates, 5840); EX(g_open_container, 16); EX(g_container_types, sizeof g_container_types); EX(g_portrait_dirty, 4);

@@ -71,6 +71,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: party_load_chars CODE2 (4.V1)
  *   source: src/game/party/newparty.c at phase3; case ids of tests/expected/code2/ldr1.txt
  *   none:   straight-line code (load_chars: open, read of the four records, close, party_init_new)
@@ -82,8 +83,8 @@ extern void res_load_monster_types(void), res_load_item_types(void), res_load_fi
 extern int res_init_read_entry(int, int);
 extern unsigned char g_party[4 * 0x248];
 extern int g_monster_type_count, g_item_type_count, g_fixture_type_count, g_missile_type_count;
-extern char *g_monster_types, *g_item_types, *g_fixture_types, *g_missile_types;
-extern short g_sky_tile_base[10]; extern char **g_sky_sets;
+extern P32T(char) g_monster_types; extern P32T(char) g_item_types; extern P32T(char) g_fixture_types; extern P32T(char) g_missile_types;
+extern short g_sky_tile_base[10]; extern P32SP(SKY) g_sky_sets;
 extern int g_res_base_hud, g_res_base_item_icons, g_res_base_portraits, g_res_base_textures, g_snd_base_ui, g_snd_base_monster, g_snd_base_world,
            g_snd_base_combat, g_snd_base_script, g_res_base_view_pics, g_res_base_dialogue, g_snd_base_dialogue, g_dialogue_script_base;
 extern short g_view_sprite_base[4];
@@ -185,13 +186,13 @@ static void report(const char *tag)
 {
     int i;
     t_line("%s counts mon=%d item=%d fix=%d mis=%d ptr mon=%d item=%d fix=%d mis=%d sky=%d arena_used=%u crc=%08lx", tag, g_monster_type_count, g_item_type_count, g_fixture_type_count, g_missile_type_count,
-           off_(g_monster_types), off_(g_item_types), off_(g_fixture_types), off_(g_missile_types), off_(g_sky_sets), apos, arena_crc());
+           off_(P32_GET(g_monster_types)), off_(P32_GET(g_item_types)), off_(P32_GET(g_fixture_types)), off_(P32_GET(g_missile_types)), off_(P32_GET(g_sky_sets)), apos, arena_crc());
     t_line("%s  log:%s", tag, lg);
-    for (i = 0; i < 10; i++) if (g_sky_tile_base[i]) { t_line("%s  sky_base[%d]=%04x set=%d", tag, i, g_sky_sets ? (unsigned short)g_sky_tile_base[i] : 0, g_sky_sets ? off_(g_sky_sets[i]) : -1); }
+    for (i = 0; i < 10; i++) if (g_sky_tile_base[i]) { t_line("%s  sky_base[%d]=%04x set=%d", tag, i, P32_GET(g_sky_sets) ? (unsigned short)g_sky_tile_base[i] : 0, P32_GET(g_sky_sets) ? off_(P32_GET(P32_GET(g_sky_sets)[i])) : -1); }
 }
 static void clear_loader(void)
 {
-    g_monster_type_count = g_item_type_count = g_fixture_type_count = g_missile_type_count = 0; g_monster_types = g_item_types = g_fixture_types = g_missile_types = 0; g_sky_sets = 0;
+    g_monster_type_count = g_item_type_count = g_fixture_type_count = g_missile_type_count = 0; P32_SET(g_monster_types, P32_SET(g_item_types, P32_SET(g_fixture_types, P32_SET(g_missile_types, 0)))); P32_SET(g_sky_sets, 0);
     memset(g_sky_tile_base, 0, sizeof g_sky_tile_base);
 }
 
@@ -212,7 +213,7 @@ int main(void)
         int h;
         make_counted(0, 0x45, cnt[v], 100 + v); make_counted(1, 0x41, cnt[v], 200 + v);
         clear_loader(); reset(); before = snap(ex, NALL); res_load_monster_types(); after = snap(ex, NALL); if (before != after) bad++;
-        report("monsters"); if (cnt[v]) t_check("monster record bytes", memcmp(g_monster_types, fdata[0] + 4, cnt[v] * 0x45), 0);
+        report("monsters"); if (cnt[v]) t_check("monster record bytes", memcmp(P32_GET(g_monster_types), fdata[0] + 4, cnt[v] * 0x45), 0);
         clear_loader(); reset(); before = snap(ex, NALL); res_load_item_types(); after = snap(ex, NALL); if (before != after) bad++;
         report("items");
         /* counted tables of 7-byte records through an open handle (the count is the first u16 of the file at the handle position) */
@@ -223,7 +224,7 @@ int main(void)
         clear_loader(); reset(); nopen = 1; hfile[0] = 2; fpos[0] = 0;
         before = snap(ex, NALL); res_load_missile_types(h); after = snap(ex, NALL); if (before != after) bad++;
         report("missiles");
-        if (cnt[v]) { t_check("missile record bytes", memcmp(g_missile_types, fdata[2] + 2, cnt[v] * 7), 0); }
+        if (cnt[v]) { t_check("missile record bytes", memcmp(P32_GET(g_missile_types), fdata[2] + 2, cnt[v] * 7), 0); }
     }
     /* a file with fewer bytes than the count says: the reads are short and the result is as found */
     make_counted(0, 0x45, 6, 9); flen[0] = 4 + 2 * 0x45; clear_loader(); reset(); res_load_monster_types(); report("monsters short file");

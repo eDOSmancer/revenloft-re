@@ -58,7 +58,7 @@
 extern int chargen_class_combo(int p);
 extern void chargen_assign_start_equipment(void);
 extern struct party_member g_chargen_party[4];
-extern unsigned char *g_chargen_item_types;
+extern P32T(uchar) g_chargen_item_types;
 static const signed char SET[][3] = {
     {0,-1,-1}, {1,-1,-1}, {2,-1,-1}, {3,-1,-1}, {4,-1,-1}, {5,-1,-1},
     {0,5,-1}, {0,3,-1}, {0,4,-1}, {5,0,-1}, {5,3,-1}, {5,4,-1}, {2,0,-1}, {2,3,-1}, {2,5,-1},
@@ -90,7 +90,7 @@ int part_equip(void)
 
     t_seed(99);
     for (k = 0; k < (int)sizeof block; k++) block[k] = t_rand_n(3);          /* flag byte +0x2f is 1 for a third of the items */
-    g_chargen_item_types = block + 0x41;
+    P32_SET(g_chargen_item_types, block + 0x41);
     for (a = 0; a < (int)NSET; a++) {
         crc = 0;
         for (b = 0; b < (int)NSET; b++) for (race0 = 0; race0 < 6; race0 += (b == a ? 1 : 5)) for (race1 = 0; race1 < 6; race1 += (race0 == 0 || b != a) ? 5 : 100) {
@@ -98,7 +98,7 @@ int part_equip(void)
             memcpy(g_chargen_party[0].cls, SET[a], 3); memcpy(g_chargen_party[1].cls, SET[b], 3);
             g_chargen_party[0].race = race0; g_chargen_party[1].race = race1;
             for (m = 0; m < 21; m++) { g_chargen_party[0].inv[m] = 0x7e7e; g_chargen_party[1].inv[m] = 0x7e7e; }
-            g_chargen_item_types = block + 0x41;
+            P32_SET(g_chargen_item_types, block + 0x41);
             before = t_crc_except(lo, hi, ex, 1);
             chargen_assign_start_equipment();
             after = t_crc_except(lo, hi, ex, 1); if (before != after) changed++;

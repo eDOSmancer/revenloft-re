@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "22c5b9c1fb3c590d7a8c79b1b1b44ecab7ff34f3",
  "config": "modular",
- "files": "244b56f9c20bffe1347bdf5454a81a67c6ecb224",
+ "files": "4ce010f0d1205bf76b07b989f0496aa35ed9a236",
  "function": "chargen_edit_attributes",
  "killed": 10,
  "object": "CHARGEN.OBJ",

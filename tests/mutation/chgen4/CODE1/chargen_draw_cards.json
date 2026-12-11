@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "92a234a479c71d19e505c3a319ed81299b7b42fe",
  "config": "reference",
- "files": "30e632b8d997140d51e7f288681c34a3858dee35",
+ "files": "ed3294b7db3e404dc42c56aa5cc680e52722fca4",
  "function": "chargen_draw_cards",
  "killed": 10,
  "object": "M10010.OBJ",

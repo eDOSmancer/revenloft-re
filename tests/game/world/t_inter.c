@@ -105,7 +105,7 @@ extern void party_find_thief(int *w, int *lvl), floor_item_take(int i), story_ch
 
 extern struct party_member g_party[4];
 extern unsigned char g_monsters[2200], g_opt_step_movement, g_doors_moving;
-extern unsigned char *g_level_col_doors[128];
+extern P32T(uchar) g_level_col_doors[128];
 extern unsigned short g_level_map[128 * 128];
 extern int g_party_facing, g_snd_base_world, g_level, g_pending_story_event;
 extern unsigned char g_party_x[4], g_party_y[4];
@@ -239,7 +239,7 @@ int main(void)
         for (i = 0; i < 3; i++) { memset(doorbuf[i], 0, sizeof doorbuf[i]); }
         doorbuf[0][0] = 1; doorbuf[0][6] = (unsigned char)(k % 9); doorbuf[0][7] = (unsigned char)((k & 1) ? 1 : 0xff); doorbuf[0][10] = 2; doorbuf[0][16] = (unsigned char)(8 - k % 3); doorbuf[0][17] = (unsigned char)(k & 2 ? 0 : 1);
         doorbuf[1][0] = 3; doorbuf[1][6] = (unsigned char)(k % 7 + 1); doorbuf[1][7] = (unsigned char)(k % 5 == 0 ? 0 : 0xff);
-        g_level_col_doors[0] = doorbuf[0]; g_level_col_doors[2] = doorbuf[1]; g_level_col_doors[3] = 0;
+        P32_SET(g_level_col_doors[0], doorbuf[0]); P32_SET(g_level_col_doors[2], doorbuf[1]); P32_SET(g_level_col_doors[3], 0);
         ex[0].p = doorbuf; ex[0].n = sizeof doorbuf; ex[1].p = &g_doors_moving; ex[1].n = 1; before = wc0(ex, 2);
         door_anim_step(); sprintf(id, "door_anim_step k=%d", k);
         t_line("%s: moving=%d d0=%d/%d d1=%d/%d d2=%d/%d", id, g_doors_moving, doorbuf[0][6], doorbuf[0][7], doorbuf[0][16], doorbuf[0][17], doorbuf[1][6], doorbuf[1][7]); dumpc("   log"); same(id, before, ex, 2);
@@ -304,7 +304,7 @@ int main(void)
         for (i = 0; i < 3; i++) { memset(doorbuf[i], 0, sizeof doorbuf[i]); }
         doorbuf[0][0] = 1; doorbuf[0][6] = (unsigned char)((k & 1) ? 7 : 1); doorbuf[0][7] = (unsigned char)((k & 1) ? 1 : 0xff); doorbuf[0][10] = 2; doorbuf[0][16] = (unsigned char)(3 + k); doorbuf[0][17] = 0;
         doorbuf[1][0] = 3; doorbuf[1][6] = 8; doorbuf[1][7] = 0; doorbuf[1][10] = 1; doorbuf[1][16] = (unsigned char)k; doorbuf[1][17] = 0;
-        g_level_col_doors[0] = doorbuf[0]; g_level_col_doors[k >= 2 ? 1 : 2] = doorbuf[1];
+        P32_SET(g_level_col_doors[0], doorbuf[0]); P32_SET(g_level_col_doors[k >= 2 ? 1 : 2], doorbuf[1]);
         ex[0].p = doorbuf; ex[0].n = sizeof doorbuf; ex[1].p = &g_doors_moving; ex[1].n = 1; before = wc0(ex, 2);
         door_anim_step(); sprintf(id, "door_anim_step.settle k=%d", k);
         t_line("%s: moving=%d d0=%d/%d d1=%d/%d d2=%d/%d d3=%d/%d", id, g_doors_moving, doorbuf[0][6], doorbuf[0][7], doorbuf[0][16], doorbuf[0][17], doorbuf[1][6], doorbuf[1][7], doorbuf[1][16], doorbuf[1][17]); dumpc("   log"); same(id, before, ex, 2);

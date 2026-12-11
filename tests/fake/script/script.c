@@ -8,6 +8,7 @@
 #include <dos.h>
 #include <i86.h>
 #include "script.h"
+#include "p32.h"
 
 #define FK_MAX 2048
 static int ev_kind[FK_MAX], ev_a[FK_MAX], ev_b[FK_MAX], nev, pos = -1;
@@ -192,7 +193,7 @@ void fk_command(const char *line)
         p = fk_addr(a[1]); v = fk_value(a[2]);
         fk_out("%s crc %08lx (%ld bytes)", a[0], fk_crc(0, p, (unsigned long)v), v);
     } else if (!strcmp(w, "crcp")) {            /* crcp LABEL @2:hex N: through the pointer at the address */
-        p = *(unsigned char **)fk_addr(a[1]); v = fk_value(a[2]);
+        p = P32_GET(*(P32T(uchar) *)fk_addr(a[1])); v = fk_value(a[2]);
         if (!p) fk_out("%s null pointer", a[0]); else fk_out("%s crc %08lx (%ld bytes)", a[0], fk_crc(0, p, (unsigned long)v), v);
     } else if (!strcmp(w, "srand")) {
         srand((unsigned)fk_value(a[0]));

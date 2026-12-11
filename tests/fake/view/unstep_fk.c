@@ -16,13 +16,14 @@
 #include <stdlib.h>
 #include "script.h"
 #include "fixes.h"
+#include "p32.h"
 struct fk_rec22 { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short bits; };
 struct fk_lev { unsigned char unk_0; short width, height, scenery_right, scenery_left; unsigned char wall_height;
                 short wall_tex0[64], wall_tex1[64], wall_tex2[64], wall_tex3[64]; unsigned char unk_20a[0x80];
                 short n_monsters, n_floor_items, n_fixtures; };
 extern struct fk_lev g_level_header;
 extern struct fk_rec22 g_monsters[100], g_fixtures[450];
-extern unsigned char *g_fixture_types;
+extern P32T(uchar) g_fixture_types;
 
 #define FK_CELL 0x3fff
 #define FK_POS 0x7f8000
@@ -41,7 +42,7 @@ int fk_us_mark(void)
     }
     for (i = 0; i < g_level_header.n_fixtures; i++) {
         t = g_fixtures[i].type;
-        if (t != 0x54 && g_fixture_types[t * 7 + 5] > p) { p = g_fixture_types[t * 7 + 5]; best = t; }
+        if (t != 0x54 && P32_GET(g_fixture_types)[t * 7 + 5] > p) { p = P32_GET(g_fixture_types)[t * 7 + 5]; best = t; }
     }
     if (best >= 0 && p >= 2 && g_level_header.n_fixtures < 450) {
         fix_at = g_level_header.n_fixtures++; r = &g_fixtures[fix_at];

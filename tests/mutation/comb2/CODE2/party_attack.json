@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "63ebe7892f13ac2d0b03d051b37135904780a57c",
  "config": "modular",
- "files": "383a6285ff7f07bbdb2a49e5fb062d7063a66761",
+ "files": "65704d62b2922c8db20466d6e504f0e296437267",
  "function": "party_attack",
  "killed": 3,
  "object": "COMBAT.OBJ",

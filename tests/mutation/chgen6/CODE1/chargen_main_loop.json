@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "0231310b2372cda589810f4be218cc92a4885a80",
  "config": "modular",
- "files": "244b56f9c20bffe1347bdf5454a81a67c6ecb224",
+ "files": "4ce010f0d1205bf76b07b989f0496aa35ed9a236",
  "function": "chargen_main_loop",
  "killed": 5,
  "object": "CHARGEN.OBJ",

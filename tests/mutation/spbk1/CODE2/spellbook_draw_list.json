@@ -2,7 +2,7 @@
  "base": "6ec221d95b348f455a07272e96bc94587c7dc833",
  "code": "9f4ae2c85a724a0afe60e965195d29d00b6cb676",
  "config": "modular",
- "files": "a416101b669e43b8691100589afd167d3d6fb1cd",
+ "files": "dae65a05cb6573e5780535d0a1dab4c92f55d256",
  "function": "spellbook_draw_list",
  "killed": 9,
  "object": "BOOK.OBJ",

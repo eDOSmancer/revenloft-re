@@ -30,17 +30,18 @@
 #include <i86.h>
 #include "t.h"
 #include "vram.h"
+#include "p32.h"
 
 extern void view_fill_floor(int), view_fill_ceiling(int), view_draw_decal_quad(int *), view_build_plane_table(void), view_draw_textured_plane(void);
-extern unsigned char *g_view_page_base, *g_quad_texture;
+extern int g_view_page_base; extern P32T(uchar) g_quad_texture;
 extern int g_quad_clip_row_min, g_quad_clip_row_max;
 extern int g_plane_row_step, g_plane_start_offset, g_plane_direction, g_plane_row_count;
 extern signed char g_view_row_shade[];
 
 /* fixtures of other modules */
-unsigned char *g_view_side_image;
+P32T(uchar) g_view_side_image;
 int g_view_subcell_row, g_view_subcell_col;
-int *g_sintab_block_a;
+P32T(int) g_sintab_block_a;
 #ifdef TEST_IMPL_C
 /* the C reference (src/engine/view/floor.c) selects the planes through the platform's pf_video_set_plane_mask (in the
    game raycast.asm, or raycast.c with IMPL=c; the assembler of floor.asm writes the port itself): the same port write */
@@ -89,7 +90,7 @@ static int px(int row, int colpix)           /* one pixel of the current page */
     outp(0x3ce, 4); outp(0x3cf, colpix & 3);
     return VRD8((unsigned char *)0xa0000 + (page * 0x8000 + row * 80 + colpix / 4));
 }
-static void setpage(int p) { page = p; g_view_page_base = (unsigned char *)0xa0000 + p * 0x8000; }
+static void setpage(int p) { page = p; g_view_page_base = (int)((unsigned char *)0xa0000 + p * 0x8000); }
 
 static void quad(const char *id, int r0, int c0, int r1, int c1, int r2, int c2, int r3, int c3)
 {
@@ -105,11 +106,11 @@ int main(void)
     int k, a, f; char w[100];
     static const int colours[] = { 0, 3, 0x80, 0xff };
     for (a = 0; a < 460; a++) sintab[a] = sgame(a - 4);
-    g_sintab_block_a = sintab + 4;
+    P32_SET(g_sintab_block_a, sintab + 4);
     for (k = 0; k < 64 * 64; k++) { quadtex[k] = (unsigned char)(0x20 + ((k & 63) * 3 ^ (k >> 6) * 5) % 0xd0); planetex[2 + k] = (unsigned char)(0x30 + ((k & 63) * 7 ^ (k >> 6) * 2) % 0xc0); }
     planetex[0] = 0x40; planetex[1] = 0x40;
     for (k = 0; k < 128; k++) { g_sintab_table_hm[k] = (short)(0x6000 / (k + 2) + k * 3); g_sintab_table_dl[k] = (short)(0x1800 / (k + 1) + 7); }
-    g_quad_texture = quadtex; g_view_side_image = planetex;
+    P32_SET(g_quad_texture, quadtex); P32_SET(g_view_side_image, planetex);
     vga_mode(0x13);
     setpage(0); clear(); result("blank", "");
 

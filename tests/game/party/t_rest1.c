@@ -149,7 +149,7 @@
 /* covers: rest_cast_cure rest_wandering_monster rest_party */
 extern struct party_member g_party[4];
 extern void rest_party(void); extern int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g), rest_wandering_monster(void);
-extern int g_draw_page, g_palette_set, g_time_of_day, g_game_clock, g_level, g_party_x, g_party_y, g_rest_enclosed, g_spellpanel_member, g_spellpanel_member_1; extern char *g_res_base_hud;
+extern int g_draw_page, g_palette_set, g_time_of_day, g_game_clock, g_level, g_party_x, g_party_y, g_rest_enclosed, g_spellpanel_member, g_spellpanel_member_1; extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty, g_spellpanel_open, g_spellpanel_open_1, g_monsters[], g_level_map[];
 extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2]; extern char g_text_buf[177];
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
@@ -212,7 +212,7 @@ int main(void)
     int bad = 0, i, k, r, e1, e2; unsigned long before, after; t_span ex[12]; char s[160], t2[100];
     t_check("region m13a78.data known", t_region("m13a78.data", &dlo, &dhi), 1);
     t_check("region m13a78.bss known", t_region("m13a78.bss", &blo, &bhi), 1);
-    t_stub_counting = 1; g_res_base_hud = (char *)1000; g_palette_set = 3;
+    t_stub_counting = 1; g_res_base_hud = 1000; g_palette_set = 3;
     fk_fn_mouse_poll_buttons = h_poll; fk_fn_pf_key_peek = h_key; fk_fn_spell_apply_cure = h_cure; fk_fn_combat_damage_member = h_dmg; fk_fn_move_can_stand_at = h_stand; fk_fn_member_has_class = h_class;
     ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = g_party; ex[1].n = sizeof g_party; ex[2].p = &g_time_of_day; ex[2].n = 4; ex[3].p = &g_game_clock; ex[3].n = 4; ex[4].p = &g_portrait_dirty; ex[4].n = 4;
     ex[5].p = g_text_buf; ex[5].n = 177; ex[6].p = &g_rest_enclosed; ex[6].n = 4; ex[7].p = &g_spellpanel_open; ex[7].n = 1; ex[8].p = &g_spellpanel_open_1; ex[8].n = 1;

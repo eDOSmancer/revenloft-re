@@ -417,7 +417,7 @@ extern unsigned char g_opt_step_movement, g_ui_screen, g_spellpanel_open[1], g_s
 extern short g_cursor_busy;
 extern unsigned char g_doors_moving;
 #pragma pack(1)
-struct ctype { unsigned char slot_count, b1, b2, b3, kind; short *slots; char pad; };
+struct ctype { unsigned char slot_count, b1, b2, b3, kind; P32T(short) slots; char pad; };
 #pragma pack()
 extern struct ctype g_container_types[62];
 extern signed char g_open_container[16];
@@ -426,7 +426,7 @@ extern unsigned g_time_of_day;
 extern unsigned char g_cursor_save_rects[2], g_cursor_save_rects_1[2], g_cursor_save_rects_2[2], g_cursor_save_rects_3[2];
 extern struct sent g_view_draw_list[800]; extern unsigned short g_view_draw_count[2];
 extern struct view_column g_view_columns[256];
-extern char *g_res_base_hud;
+extern int g_res_base_hud;
 struct cev { short x, y, flags; };
 struct cring { unsigned char tail, head; struct cev q[20]; };
 extern struct cring g_click_queue;
@@ -609,12 +609,12 @@ static void setup_tables(void)
     set_item(0x36, "GLOVES", 7, 0, 0); set_item(0x37, "CLOAK", 8, 0, 0); set_item(0x32, "TOOLS", 12, 0, 0);
     set_item(0x87, "FINGER", 0, 0, 0); set_item(0x88, "HEART", 0, 0, 0); set_item(0x74, "SYMBOL", 0, 0, 0); set_item(0xe9, "PARCHMENT", 0, 0, 0);
     set_item(0x61, "PIECE A", 0, 0, 1); set_item(0x62, "PIECE B", 0, 0, 0); set_item(0x89, "MARKER", 0, 0, 0);
-    g_item_types = (struct IT *)ITEM(0);
+    P32_SET(g_item_types, (struct item_type *)ITEM(0));
     memset(g_container_types, 0, sizeof g_container_types);
-    g_container_types[2].slot_count = 3; g_container_types[2].kind = 0; g_container_types[2].slots = D.slots[2];
-    g_container_types[3].slot_count = 2; g_container_types[3].kind = 3; g_container_types[3].slots = D.slots[3];
-    g_container_types[4].slot_count = 2; g_container_types[4].kind = 0; g_container_types[4].slots = D.slots[4];
-    g_container_types[5].slot_count = 1; g_container_types[5].kind = 4; g_container_types[5].slots = D.slots[5];
+    g_container_types[2].slot_count = 3; g_container_types[2].kind = 0; P32_SET(g_container_types[2].slots, D.slots[2]);
+    g_container_types[3].slot_count = 2; g_container_types[3].kind = 3; P32_SET(g_container_types[3].slots, D.slots[3]);
+    g_container_types[4].slot_count = 2; g_container_types[4].kind = 0; P32_SET(g_container_types[4].slots, D.slots[4]);
+    g_container_types[5].slot_count = 1; g_container_types[5].kind = 4; P32_SET(g_container_types[5].slots, D.slots[5]);
     /* sprite headers: dummy, width, left, right, top, bottom */
     { static const short h[5][6] = { { 0, 64, 0, 64, 0, 64 }, { 0, 40, -8, 30, -20, 90 }, { 0, 100, 10, 90, 30, 400 }, { 0, 1, 0, 1, 0, 1 }, { 0, 0x7fff, 0x100, 0x200, 0x300, 0x7000 } };
       memcpy(D.hdr, h, sizeof h); }
@@ -914,7 +914,7 @@ static void t_picture(void)
 static void scene_setup(int col, int row, int facing, int hour)
 {
     PCOL = (short)col; PROW = (short)row; PCOLF = 0x1111; PROWF = 0x2222; g_party_facing = facing; g_time_of_day = (unsigned)hour << 16 | 0x0123;
-    g_res_base_hud = (char *)0x1000;
+    g_res_base_hud = 0x1000;
 }
 static void t_scene(void)
 {
@@ -948,7 +948,7 @@ static void sprites_case(const char *id, int x, int y, int fl)
 }
 static void sprites_reset(void)
 {
-    reset(); g_res_base_hud = (char *)0x1000; g_draw_page = 1; host_mask = 0x0f; talk_l[0] = 0x44; n_talk = 1; bys_l[0] = 0x45; bys_l[1] = 0x48; n_bys = 2; clickable_mask = 3; ks_n = 0;
+    reset(); g_res_base_hud = 0x1000; g_draw_page = 1; host_mask = 0x0f; talk_l[0] = 0x44; n_talk = 1; bys_l[0] = 0x45; bys_l[1] = 0x48; n_bys = 2; clickable_mask = 3; ks_n = 0;
     g_level_header.n_floor_items = 4;
     { int i; for (i = 0; i < 4; i++) g_floor_items[i].type = (unsigned short)(0x12 + i); }
 }

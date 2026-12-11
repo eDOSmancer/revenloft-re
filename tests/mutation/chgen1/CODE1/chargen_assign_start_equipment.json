@@ -2,7 +2,7 @@
  "base": "151256aac0519625add547ce09fe34c1eb7842a9",
  "code": "8fa18f217e3b29b27a6e4f11fdd2b2f86ae304df",
  "config": "modular",
- "files": "b4c29ca216d94fcad9737635a9e463266e1b9a2b",
+ "files": "28c660c6ab79e2b21cb351c422fbca39250faaf3",
  "function": "chargen_assign_start_equipment",
  "killed": 6,
  "object": "EQUIPMEN.OBJ",

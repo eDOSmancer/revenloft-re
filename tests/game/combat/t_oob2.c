@@ -31,7 +31,7 @@ extern void party_break_invisibility(int member);
 extern int party_attack(int member, int hand, unsigned weapon, int target);
 extern int thrown_item_step(struct placed_object *item, int from_world_step);
 extern unsigned char g_monsters[2200];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 
 /* ---- fakes: the calls out of the module on the paths driven, logged */
 static char flog[400], ftmp[100];
@@ -55,7 +55,7 @@ int main(void)
     {   /* B1104 */
         static struct monster_type mtypes[2]; static struct item_type items[0x60]; struct monster *mon = (struct monster *)g_monsters;
         static const int strengths[5] = { 1, 25, 253, 254, 255 }; int i;
-        g_monster_types = (char *)mtypes; g_item_types = items;
+        P32_SET(g_monster_types, (char *)mtypes); P32_SET(g_item_types, items);
         memset(mtypes, 0, sizeof mtypes); memset(items, 0, sizeof items);
         items[0x20].dmg_dice = 1; items[0x20].dmg_sides = 8; items[0x20].speed = 4;   /* a weapon: 1d8 */
         mtypes[1].ac = 5;
@@ -84,7 +84,7 @@ int main(void)
     {   /* B1102 */
         static struct placed_object it; static struct item_type items[0x60]; int top, r;
         struct party_member *p7 = g_party + 7;      /* behind the four records, as the code reaches it (manifest span: g_party .. g_fixtures) */
-        g_item_types = items; memset(items, 0, sizeof items); items[ITEM_RETURNING_DAGGER].weight = 10;
+        P32_SET(g_item_types, items); memset(items, 0, sizeof items); items[ITEM_RETURNING_DAGGER].weight = 10;
         for (top = 1; top >= 0; top--) {
             memset(g_party, 0, sizeof g_party); memset(p7, 0, sizeof *p7); memset(p7->inv, 0xff, sizeof p7->inv);
             p7->ability[ABIL_STR][AB_CUR] = 17;

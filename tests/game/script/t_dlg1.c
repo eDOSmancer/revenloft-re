@@ -175,7 +175,7 @@ extern unsigned char g_npc_member_templates[5840];
 extern unsigned char g_dialogue_script[4096], g_dialogue_answer_text[1024], g_monsters[100 * 0x16], g_fixtures[450 * 0x16];
 extern unsigned char g_status_tint_0_2[768], g_dialogue_in_call, g_dialogue_menu_active, g_dialogue_text_remap[];
 extern char g_text_buf[177];
-extern struct { char *name; int pic, voice; } g_named_npc_table[10];
+extern struct { P32T(char) name; int pic, voice; } g_named_npc_table[10];
 extern struct { unsigned short id, pad; } g_dialogue_answers[4];
 extern short g_handover_items[22], g_held_item;
 extern int g_handover_ident_bits, g_piece_count, g_dialogue_pc, g_dialogue_script_base, g_res_base_dialogue, g_res_base_portraits, g_dialogue_text_base,
@@ -206,7 +206,7 @@ int main(void)
 {
     int i, j, k, c, a, b; unsigned long crc, h; char buf[300]; unsigned char out[80];
     t_check("region m23f70.bss known", t_region("m23f70.bss", &blo, &bhi), 1);
-    fk_tint = g_status_tint_0_2; fk_remap = g_dialogue_text_remap; g_item_types = (struct IT *)itemtab;
+    fk_tint = g_status_tint_0_2; fk_remap = g_dialogue_text_remap; P32_SET(g_item_types, (struct item_type *)itemtab);
 
     /* ---- dialogue_load_script: seek (base + index + script base), count word, count * 2 bytes, counter reset */
     for (i = 0; i < 512; i++) fk_file[i] = (unsigned char)(i * 7 + 3);
@@ -339,10 +339,10 @@ int main(void)
 
     /* ---- npc_leave_farewell: the ten named NPCs alive / dead, and a stranger */
     for (i = 0; i < 11; i++) for (a = 0; a < 2; a++) {
-        memset(&g_party[1], 0, 0x248); if (i < 10) strcpy(g_party[1].name, g_named_npc_table[i].name); else strcpy(g_party[1].name, "NOBODY");
+        memset(&g_party[1], 0, 0x248); if (i < 10) strcpy(g_party[1].name, P32_GET(g_named_npc_table[i].name)); else strcpy(g_party[1].name, "NOBODY");
         g_party[1].status = (unsigned short)(a ? 0x4080 : 0x0080); g_speech_voice = -5; memset(fk_flags, 0, 256);
         nex = 0; EX(&g_speech_voice, 4); logreset();
-        t_line("farewell.%d.%s %s", i, i < 10 ? g_named_npc_table[i].name : "NOBODY", a ? "dead" : "alive");
+        t_line("farewell.%d.%s %s", i, i < 10 ? P32_GET(g_named_npc_table[i].name) : "NOBODY", a ? "dead" : "alive");
         RUN("npc_leave_farewell", npc_leave_farewell(1));
         { char w[200]; w[0] = 0; for (k = 0; k < 256; k++) if (fk_flags[k]) sprintf(w + strlen(w), " %d", k); t_line("  voice=%d flags set:%s", g_speech_voice, w); }
     }
@@ -470,7 +470,7 @@ int main(void)
     itemtab[12 * 0x41 + 0x2f] = 1; itemtab[12 * 0x41 + 0x31] = 4;       /* item 12: container type 4 (slots B) */
     itemtab[13 * 0x41 + 0x2f] = 2; itemtab[13 * 0x41 + 0x31] = 3;       /* item 13: not a container, sub 3 */
     memset(g_container_types, 0, sizeof g_container_types);
-    g_container_types[3].capacity = 3; g_container_types[3].slots = slotsA; g_container_types[4].capacity = 4; g_container_types[4].slots = slotsB;
+    g_container_types[3].capacity = 3; P32_SET(g_container_types[3].slots, slotsA); g_container_types[4].capacity = 4; P32_SET(g_container_types[4].slots, slotsB);
     slotsA[0] = 11; slotsA[1] = 12; slotsA[2] = -1; slotsB[0] = 0x75; slotsB[1] = 13; slotsB[2] = 0x75; slotsB[3] = 12 + 0 * 1;   /* B holds a pointer back to item 12: no, 12 contains itself -> avoid */
     slotsB[3] = -1;
     for (c = 0; c < 7; c++) {

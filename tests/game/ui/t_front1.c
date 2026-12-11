@@ -16,6 +16,7 @@
 #include <string.h>
 #include <setjmp.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: front_intro_and_title CODE2 (4.V2)
  *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/front1.txt (every result line of this function has the id intro; the line's tag follows in quotes)
  *   if#1    !g_cfg[0x72]: taken intro ("intro played", "intro cine0 skipped"); not taken intro ("intro asked": nothing played, straight to the title menu)
@@ -56,7 +57,7 @@
  */
 /* covers: front_intro_and_title front_play_title_animation front_animate_title_logo */
 extern void front_intro_and_title(void); extern int front_play_title_animation(void);
-extern unsigned char *g_cfg, g_palette[768], g_opt_music, g_opt_sound;
+extern unsigned char g_palette[768], g_opt_music, g_opt_sound; extern P32T(uchar) g_cfg;
 extern int g_draw_page, g_res_base_hud, g_saved_opt_music, g_saved_opt_sound;
 
 static char L[3000]; static unsigned long lcrc; static int ln;
@@ -102,7 +103,7 @@ void mouse_init_cursor(void) { R("title_menu"); if (armed) { armed = 0; longjmp(
 static void intro(const char *tag, int asked, int cine0, int cine1, unsigned long esc)
 {
     static unsigned char cfg[256];
-    memset(cfg, 0, sizeof cfg); cfg[0x72] = (unsigned char)asked; g_cfg = cfg;
+    memset(cfg, 0, sizeof cfg); cfg[0x72] = (unsigned char)asked; P32_SET(g_cfg, cfg);
     clk = 1000; esc_at = esc ? 1000 + esc : 0xffffffffUL; peeks = 0; cine_result[0] = cine0; cine_result[1] = cine1; cine_calls = 0;
     g_draw_page = 0; g_opt_music = 0; g_opt_sound = 2; g_saved_opt_music = g_saved_opt_sound = -1;
     L[0] = 0; ln = 0; lcrc = 0; armed = 1;

@@ -16,7 +16,7 @@
 extern unsigned char *level_find_cell_object(int x, int y);
 extern unsigned short level_door_open_state(int pos), level_cell_object_facing(int pos);
 extern void level_animate_wall_textures(void);
-extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
+extern P32T(uchar) g_level_col_wall_objects[]; extern P32T(uchar) g_level_col_doors[];
 struct REPL { unsigned short from, to; };
 extern struct REPL g_wall_tex_swap[10];
 
@@ -27,7 +27,7 @@ static void build(unsigned seed, int w, int h)
     int x, k, n; unsigned char *e;
     t_seed(seed); g_level_header.width = (short)w; g_level_header.height = (short)h;
     memset(pool, 0xa5, sizeof pool);
-    for (x = 0; x < 40; x++) { g_level_col_wall_objects[x] = 0; g_level_col_doors[x] = 0; }
+    for (x = 0; x < 40; x++) { P32_SET(g_level_col_wall_objects[x], 0); P32_SET(g_level_col_doors[x], 0); }
     for (x = 0; x < w; x++) {
         if (t_rand_n(5) != 0) {                      /* object list: usually present */
             e = pool[x]; n = t_rand_n(6);
@@ -39,12 +39,12 @@ static void build(unsigned seed, int w, int h)
                 e[7] = e[8] = e[9] = (unsigned char)t_rand();
             }
             memset(e, 0, 10); *(int *)(e + 1) = (int)(t_rand() & 0xffffffefUL); e[0] = 0;   /* terminator: type 0, no 0x10 */
-            g_level_col_wall_objects[x] = pool[x];
+            P32_SET(g_level_col_wall_objects[x], pool[x]);
         }
         if (t_rand_n(4) != 0) {                      /* decoration list */
             e = pool[x] + 320; n = t_rand_n(5);
             for (k = 0; k < n; k++, e += 10) { e[0] = (unsigned char)(1 + t_rand_n(5)); e[4] = (unsigned char)t_rand_n(h + 1); e[6] = (unsigned char)t_rand_n(16); e[1] = (unsigned char)t_rand(); }
-            e[0] = 0; g_level_col_doors[x] = pool[x] + 320;
+            e[0] = 0; P32_SET(g_level_col_doors[x], pool[x] + 320);
         }
     }
 }

@@ -28,10 +28,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* covers: mon_cannot_see_party */
 extern int mon_cannot_see_party(int);
 extern unsigned char g_party[4 * 0x248];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 #define MEMBER_STATUS(k) (*(unsigned short *)(g_party + (k) * 0x248 + 0x10))
 #define MEMBER_EFFECTS(k) (*(int *)(g_party + (k) * 0x248 + 0x132))
 
@@ -60,7 +61,7 @@ int main(void)
 {
     int t, i, n, k; char w[200];
     t_region("m2af90.data", &dlo, &dhi); t_check("region m2af90.bss", t_region("m2af90.bss", &blo, &bhi), 1);
-    memset(types, 0, sizeof types); g_monster_types = types;
+    memset(types, 0, sizeof types); P32_SET(g_monster_types, types);
     /* types: 0 undead hd 4, 1 undead hd 5, 2 not undead hd 0, 3 undead hd 0, 4 undead hd 0x80, 5 undead hd 0xff, 6 flags 0x10,
        7 flags 0x40, 8 flags 0x2000 (0x20 in the second byte), 9 flags 0xffffffff hd 1, 10 flags 0x20000020 hd 3, 11 undead hd 0xfc */
     settype(0, 0x20, 4); settype(1, 0x20, 5); settype(2, 0, 0); settype(3, 0x20, 0); settype(4, 0x20, 0x80); settype(5, 0x20, 0xff);

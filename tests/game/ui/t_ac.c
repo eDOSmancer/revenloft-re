@@ -44,7 +44,7 @@
 /* covers: party_armour_class */
 extern int party_armour_class(int);
 extern struct party_member g_party[4];
-extern unsigned char *g_item_types;
+extern P32T(uchar) g_item_types;
 extern unsigned char g_level_header[0x2a4];
 extern struct container_type g_container_types[];
 
@@ -75,7 +75,7 @@ static void mk_slots(unsigned dens)
 {
     int t, k, n, tries;
     for (t = 0; t < 62; t++) {
-        short *p = g_container_types[t].slots;
+        short *p = P32_GET(g_container_types[t].slots);
         for (k = 0; k < g_container_types[t].capacity; k++) {
             p[k] = -1;
             if (t_rand_n(100) >= dens) continue;
@@ -108,7 +108,7 @@ int main(void)
             p[0x2f] = (unsigned char)(t_rand_n(3) == 0 ? t_rand_n(16) : (t_rand_n(2) ? 4 : 10)); p[0x30] = (unsigned char)t_rand_n(12); p[0x31] = (unsigned char)(p[0x2f] == 1 ? t_rand_n(62) : p[0x31]);
             p[0x34] = (unsigned char)(t_rand_n(4) ? t_rand_n(9) : 0xfe); p[0x37] = (unsigned char)t_rand_n(5); p[0x35] = (unsigned char)((p[0x35] & 0xfc) | t_rand_n(3));
         }
-        g_item_types = itemtab;
+        P32_SET(g_item_types, itemtab);
         mk_slots(cases % 3 == 0 ? 0 : 45);
         for (j = 0; j < sizeof g_party; j++) ((unsigned char *)g_party)[j] = (unsigned char)t_rand_n(256);
         g_level_header[0x290] = (unsigned char)(t_rand_n(3) ? 0xff : t_rand_n(256));

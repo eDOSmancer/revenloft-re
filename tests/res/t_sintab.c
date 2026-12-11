@@ -25,16 +25,17 @@
 #include <stdarg.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* covers: sintab_load sintab_pool_alloc sintab_free */
 extern void sintab_load(void), sintab_free(void);
 extern int sintab_pool_alloc(int n);
-extern void *g_sintab_pool;
+extern P32T(void) g_sintab_pool;
 extern int g_sintab_pool_size;
-extern char *g_sintab_block_a, *g_sintab_block_a_part, *g_sintab_block_b, *g_shade_table;
+extern P32T(char) g_sintab_block_a_part; extern P32T(char) g_sintab_block_a; extern P32T(char) g_sintab_block_b; extern P32T(char) g_shade_table;
 extern char g_sintab_table_dl[640], g_sintab_table_hm[640]; extern unsigned char g_sintab_table_400[1024];
 extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_view_scale, g_sintab_param7, g_view_param_a;
 extern int g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_view_scale_table[256];
-extern char *g_tile_data_ptr[256];
+extern P32T(char) g_tile_data_ptr[256];
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 
 static char lg[4000]; static int ll;
@@ -68,11 +69,11 @@ static void build(unsigned seed, int tiles, int shade_max, int pool_size, int ma
 static unsigned long crcs(void)
 {
     unsigned long c = 0; int k, cnt = g_sintab_tile_count;
-    c = t_crc(c, g_sintab_block_a, 0x708); c = t_crc(c, g_sintab_block_b, 0xe10); c = t_crc(c, g_sintab_table_dl, 0x100); c = t_crc(c, g_sintab_table_hm, 0x100);
+    c = t_crc(c, P32_GET(g_sintab_block_a), 0x708); c = t_crc(c, P32_GET(g_sintab_block_b), 0xe10); c = t_crc(c, g_sintab_table_dl, 0x100); c = t_crc(c, g_sintab_table_hm, 0x100);
     c = t_crc_long(c, g_sintab_param1); c = t_crc_long(c, g_sintab_param2); c = t_crc_long(c, g_sintab_param3); c = t_crc_long(c, g_sintab_param4);
     c = t_crc_long(c, g_sintab_param5); c = t_crc_long(c, g_view_scale); c = t_crc_long(c, g_sintab_param7); c = t_crc_long(c, g_view_param_a);
     c = t_crc(c, g_sintab_table_400, 0x400); c = t_crc_long(c, g_sintab_tile_count); c = t_crc_long(c, g_sintab_shade_max); c = t_crc_long(c, g_sintab_param12);
-    c = t_crc(c, g_shade_table, (g_sintab_shade_max + 1) * 2); c = t_crc_long(c, g_sintab_pool_size);
+    c = t_crc(c, P32_GET(g_shade_table), (g_sintab_shade_max + 1) * 2); c = t_crc_long(c, g_sintab_pool_size);
     if (cnt > 100) cnt = 100;
     for (k = 0; k < cnt + 2; k++) c = t_crc_long(c, g_view_scale_table[k]);
     return c;
@@ -103,24 +104,24 @@ int main(void)
             before = t_crc_except(t_stubdata_lo, t_stubdata_hi, ex, 20);
             sintab_load();
             after = t_crc_except(t_stubdata_lo, t_stubdata_hi, ex, 20); if (before != after) { bad++; t_line("STATE CHANGED"); }
-            c1 = crcs(); poolbase = (unsigned char *)g_sintab_pool;
-            offs0 = (int)((unsigned char *)g_sintab_block_a - arena); offs1 = (int)((unsigned char *)g_sintab_block_b - arena); offs2 = (int)((unsigned char *)g_shade_table - arena);
+            c1 = crcs(); poolbase = (unsigned char *)P32_GET(g_sintab_pool);
+            offs0 = (int)((unsigned char *)P32_GET(g_sintab_block_a) - arena); offs1 = (int)((unsigned char *)P32_GET(g_sintab_block_b) - arena); offs2 = (int)((unsigned char *)P32_GET(g_shade_table) - arena);
             t_line("load.s%u tiles=%d consumed=%u/%u overrun=%d block_a=%d part=%d block_b=%d shade=%d pool=%ld", seed, n, spos, slen, overrun, offs0,
-                   (int)((unsigned char *)g_sintab_block_a_part - arena - offs0), offs1, offs2, (long)(poolbase - arena));
+                   (int)((unsigned char *)P32_GET(g_sintab_block_a_part) - arena - offs0), offs1, offs2, (long)(poolbase - arena));
             t_line("load.s%u crc=%08lx pool_size=%d log:%s", seed, c1, g_sintab_pool_size, lg);
             if (n > 0) {
                 char w[200]; w[0] = 0;
-                for (k = 0; k <= (n < 12 ? n : 11); k++) sprintf(w + strlen(w), " %ld", (long)(g_tile_data_ptr[k] - (char *)poolbase));
-                t_line("load.s%u tileptr[0..]%s ... last=%ld scale[1..3]=%d,%d,%d", seed, w, (long)(g_tile_data_ptr[n] - (char *)poolbase), g_view_scale_table[1], g_view_scale_table[2], g_view_scale_table[3]);
+                for (k = 0; k <= (n < 12 ? n : 11); k++) sprintf(w + strlen(w), " %ld", (long)(P32_GET(g_tile_data_ptr[k]) - (char *)poolbase));
+                t_line("load.s%u tileptr[0..]%s ... last=%ld scale[1..3]=%d,%d,%d", seed, w, (long)(P32_GET(g_tile_data_ptr[n]) - (char *)poolbase), g_view_scale_table[1], g_view_scale_table[2], g_view_scale_table[3]);
                 c2 = t_crc(0, poolbase, 64 * 100); t_line("load.s%u pool bytes crc=%08lx (first 6400)", seed, c2);
-                offlast = (int)(g_tile_data_ptr[n] - (char *)poolbase);
-            } else t_line("load.s%u tileptr[0]=%ld scale[0]=%d scale[1]=%d", seed, (long)(g_tile_data_ptr[0] - (char *)0 == 0 ? 0 : 1), g_view_scale_table[0], g_view_scale_table[1]);
+                offlast = (int)(P32_GET(g_tile_data_ptr[n]) - (char *)poolbase);
+            } else t_line("load.s%u tileptr[0]=%ld scale[0]=%d scale[1]=%d", seed, (long)(P32_GET(g_tile_data_ptr[0]) - (char *)0 == 0 ? 0 : 1), g_view_scale_table[0], g_view_scale_table[1]);
             (void)offlast;
         }
     }
     /* a second load continues behind the tiles of the first (the static counter is not reset) */
     memset(arena, 0, sizeof arena); arena_used = 0; overrun = 0; ll = 0; build(50, 3, 4, 2000, 100); sintab_load();
-    { unsigned char *pb = (unsigned char *)g_sintab_pool; int f1 = (int)(g_tile_data_ptr[1] - (char *)pb) - 0x204, f2 = (int)(g_tile_data_ptr[2] - (char *)pb) - 0x204, f3 = (int)(g_tile_data_ptr[3] - (char *)pb) - 0x204;
+    { unsigned char *pb = (unsigned char *)P32_GET(g_sintab_pool); int f1 = (int)(P32_GET(g_tile_data_ptr[1]) - (char *)pb) - 0x204, f2 = (int)(P32_GET(g_tile_data_ptr[2]) - (char *)pb) - 0x204, f3 = (int)(P32_GET(g_tile_data_ptr[3]) - (char *)pb) - 0x204;
       t_line("load.again tile offsets in the pool %d %d %d (counter carried over from the loads above)", f1, f2, f3); }
 
     /* sintab_pool_alloc: base values and sizes, including 0 and negative (a pool pointer is an int here) */
@@ -133,8 +134,8 @@ int main(void)
         }
     }
     /* sintab_free: null, and an arena pointer */
-    ll = 0; lg[0] = 0; g_sintab_pool = 0; sintab_free(); g_sintab_pool = arena + 123; sintab_free(); t_line("free log:%s", lg);
-    g_sintab_pool = 0;
+    ll = 0; lg[0] = 0; P32_SET(g_sintab_pool, 0); sintab_free(); P32_SET(g_sintab_pool, arena + 123); sintab_free(); t_line("free log:%s", lg);
+    P32_SET(g_sintab_pool, 0);
     t_stub_report();
     t_check("property failures", bad, 0);
     return t_done();

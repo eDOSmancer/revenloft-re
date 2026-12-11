@@ -62,13 +62,14 @@
 #include <string.h>
 #include <setjmp.h>
 #include "t.h"
+#include "p32.h"
 /* covers: res_read_info res_open_files res_close_files res_release_all res_release res_evict_lru res_read_entry res_load res_get res_reload_ui_font ui_set_msgbox_style gfx_draw_resource_picture */
 extern void res_read_info(void), res_open_files(char *name, int n), res_close_files(void), res_release_all(void), res_release(int a, int b), res_read_entry(void *r, int pos, int fh, int n);
 extern int res_evict_lru(int key), *res_get(int a, int b);
 extern void res_load(int idx, int grp), res_reload_ui_font(void), ui_set_msgbox_style(char *a, int b, char c), gfx_draw_resource_picture(int a, int b, int c, int d);
 extern void res_set_load_hook(void (*)(int, int));
 extern unsigned char g_res_path_flags[13], g_res_install_path[80], g_msgbox_colour;
-extern int g_res_group_count, g_ui_font_index; extern char *g_res_groups, *g_game_title;
+extern int g_res_group_count, g_ui_font_index; extern P32T(char) g_res_groups; extern P32T(char) g_game_title;
 
 /* ---- fakes */
 static unsigned char arena[6000]; static unsigned abump; static char alog[300]; static int al;
@@ -148,7 +149,7 @@ static void setup(int ng, const int *counts, const int *loaded)
     int g;
     memset(grp, 0, sizeof grp); memset(tab, 0, sizeof tab);
     for (g = 0; g < ng; g++) { grp[g][0] = 101 + g; grp[g][1] = loaded ? loaded[g] : 0; grp[g][2] = counts[g]; grp[g][3] = (int)tab[g]; }
-    g_res_groups = (char *)grp; g_res_group_count = ng;
+    P32_SET(g_res_groups, (char *)grp); g_res_group_count = ng;
 }
 static void ent(int g, int j, int type, int lock, int state, int stamp, int data)
 {
@@ -195,14 +196,14 @@ int main(void)
             memset(vfile[0], 0, 200); memcpy(vfile[0], flg, 13); { short n = 8; memcpy(vfile[0] + 13, &n, 2); } memcpy(vfile[0] + 15, "C:\\RAVEN", 8); vlen[0] = 23;
             for (i = 0; i < 3; i++) { memset(vfile[1 + i], 0, 200); memcpy(vfile[1 + i], &cnts[i], 4); vlen[1 + i] = 4; }
             if (k == 2) { /* a flagged name on a failing open: the open of the second file fails */ }
-            clear_logs(); nopens = 0; nopen_fail_at = (k == 2) ? 3 : -1; g_res_groups = 0; g_res_group_count = 0; memset(d, 0, sizeof d);
+            clear_logs(); nopens = 0; nopen_fail_at = (k == 2) ? 3 : -1; P32_SET(g_res_groups, 0); g_res_group_count = 0; memset(d, 0, sizeof d);
             r = try_open("RES", k == 1 ? 1 : 3);
             if (!nfatal) {
                 char t[300]; t[0] = 0;
-                for (g = 0; g < g_res_group_count; g++) { int *rec = (int *)(g_res_groups + g * 16); unsigned char *tb = (unsigned char *)rec[3];
+                for (g = 0; g < g_res_group_count; g++) { int *rec = (int *)(P32_GET(g_res_groups) + g * 16); unsigned char *tb = (unsigned char *)rec[3];
                     sprintf(t + strlen(t), " g%d[fh=%d f4=%d cnt=%d tab=%08lx]", g, rec[0], rec[1], rec[2], t_crc(0, tb, rec[2] * 9)); }
                 t_line("open.%d groups=%d%s", k, g_res_group_count, t);
-                if (g_res_group_count) { unsigned char *tb = (unsigned char *)((int *)g_res_groups)[3]; t_hex("  entry0", tb, 9); }
+                if (g_res_group_count) { unsigned char *tb = (unsigned char *)((int *)P32_GET(g_res_groups))[3]; t_hex("  entry0", tb, 9); }
             }
             say(k == 0 ? "open.log0" : k == 1 ? "open.log1" : "open.log2");
         }
@@ -250,9 +251,9 @@ int main(void)
     {
         static const int cs[] = { 2, 0, 3 }, ld[] = { 1, 0, 2 }; int *rec;
         setup(3, cs, ld); ent(0, 0, 1, 0, 1, 1, 61); ent(2, 2, 2, 0, 1, 1, 62); grp[1][0] = 0; grp[1][3] = 0; grp[2][0] = 0;
-        g_res_groups = (char *)pf_mem_alloc(48); memcpy(g_res_groups, grp, 48); g_res_group_count = 3; clear_logs();
+        P32_SET(g_res_groups, (char *)pf_mem_alloc(48)); memcpy(P32_GET(g_res_groups), grp, 48); g_res_group_count = 3; clear_logs();
         res_close_files(); rec = 0;
-        t_line("close log=%s groups=%s", lg, g_res_groups ? "kept" : "null");
+        t_line("close log=%s groups=%s", lg, P32_GET(g_res_groups) ? "kept" : "null");
     }
 
     /* res_read_entry */
@@ -304,7 +305,7 @@ int main(void)
             g_ui_font_index = k == 0 ? -1 : (k == 1 ? 2 : (k == 2 ? 4 : 2)); tickv = 0; clear_logs(); nextid = 0;
             memset(vfile[1], 0, 200); memcpy(vfile[1], "EH\2\0\0", 5); vlen[1] = 200; vpos[1] = 0;
             try_style("Test Title", k == 3 ? 3 : (k == 2 ? 4 : 2), (char)(0x40 + k));
-            dump(1, cs, d); t_line("style.%d font=%d title=%s colour=%02x log=%s%s", k, g_ui_font_index, g_game_title, g_msgbox_colour, lg, d);
+            dump(1, cs, d); t_line("style.%d font=%d title=%s colour=%02x log=%s%s", k, g_ui_font_index, P32_GET(g_game_title), g_msgbox_colour, lg, d);
         }
         setup(1, cs, ld); ent(0, 2, 2, 1, 1, 1, 401); ent(0, 3, 1, 0, 1, 4, 402); ent(0, 5, 3, 0, 2, 5, 403); g_ui_font_index = 3; tickv = 0; clear_logs();
         memset(vfile[1], 0, 200); memcpy(vfile[1], "EH\2\0\0", 5); vlen[1] = 200; vpos[1] = 0;

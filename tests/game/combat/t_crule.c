@@ -20,7 +20,7 @@
 
 extern struct party_member g_party[4];
 extern unsigned char g_monsters[2200];
-extern struct monster_type *g_monster_types;
+extern P32S(monster_type) g_monster_types;
 extern int g_party_x, g_party_y, g_party_facing, g_level, g_pending_story_event;
 extern unsigned char g_item_charges[14];
 T_STATEDEF4 unsigned char g_monster_target_by_dir[10];   /* lane 5.L: inside g_combat_tables in the product (B1104); the fixture's values set in main */
@@ -110,7 +110,7 @@ int main(void)
     for (k = 0; k < (int)sizeof mtypes; k++) mtypes[k] = (unsigned char)t_rand();
     for (k = 0; k < (int)sizeof ittab; k++) ittab[k] = (unsigned char)t_rand();
     for (k = 0; k < 0x150; k++) ittab[k * 0x41 + 0x31] = (unsigned char)t_rand_n(14);
-    g_monster_types = (struct monster_type *)mtypes; g_item_types = (struct IT *)ittab;
+    P32_SET(g_monster_types, (struct monster_type *)mtypes); P32_SET(g_item_types, (struct item_type *)ittab);
     for (k = 0; k < 51; k++) g_str_dmg_adj[k] = (signed char)(k % 5 - 1);
     memset(&g_level_header, 0, sizeof g_level_header); g_level_header.width = 30; g_level_header.height = 30;
     g_party_x = 0x100000; g_party_y = 0x100000;

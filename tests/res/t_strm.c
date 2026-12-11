@@ -58,6 +58,7 @@
 #include <string.h>
 #include <setjmp.h>
 #include "t.h"
+#include "p32.h"
 /* covers: stream_begin stream_refill stream_get_byte stream_read stream_get_rle_byte stream_read_rle stream_read_raw lzss_put_byte lzss_unpack_start res_sprite_load res_sprite_free gfx_grab_sprite gfx_grab_sprite_into res_font_load res_font_free */
 extern void stream_begin(void), stream_refill(void), stream_read(int n, char *dst), stream_read_rle(unsigned char *, int, int), stream_read_raw(unsigned char *, int, int);
 extern unsigned short stream_get_byte(void);
@@ -68,7 +69,7 @@ extern void res_sprite_free(void *), res_font_free(void **);
 extern void *gfx_grab_sprite(int x, int y, int w, int h, int key);
 extern void *gfx_grab_sprite_into(void *h, int n, int pg, int x, int y, int w, int key);
 extern int *res_font_load(void *r, int mode);
-extern int g_stream_left; extern unsigned char *g_stream_ptr, g_stream_buf[1024], g_rle_left;
+extern int g_stream_left; extern unsigned char g_stream_buf[1024], g_rle_left; extern P32T(uchar) g_stream_ptr;
 /* the other LZSS state variables are not read: CODE.1 keeps different roles in the same slots (twins.csv pairs them by position) */
 extern unsigned char g_lzss_sprite_mode, g_lzss_done;
 #ifdef TEST_CODE1
@@ -137,20 +138,20 @@ int main(void)
 
     /* stream_begin at several file positions */
     for (i = 0; i < 8; i++) {
-        newfile(i, 5000, poss[i]); HANDLE = 4; g_stream_left = -7; g_stream_ptr = 0;
+        newfile(i, 5000, poss[i]); HANDLE = 4; g_stream_left = -7; P32_SET(g_stream_ptr, 0);
         stream_begin();
         /* lane 5.E: the byte taken first, then the stream's state printed - the order in which the original compiler evaluates
            the arguments (right to left): left and ptr are those after stream_get_byte */
         { int next = (unsigned)stream_get_byte() == g_stream_buf[0] ? 1 : 0;
-        t_line("begin.%d pos=%ld left=%d ptr=%s first=%02x next=%02x read=%s fpos=%ld", i, poss[i], g_stream_left, g_stream_ptr == g_stream_buf ? "buf" : "other",
+        t_line("begin.%d pos=%ld left=%d ptr=%s first=%02x next=%02x read=%s fpos=%ld", i, poss[i], g_stream_left, P32_GET(g_stream_ptr) == g_stream_buf ? "buf" : "other",
                g_stream_buf[0], next, rlog, fpos); }
     }
     newfile(50, 300, 100); stream_begin(); t_line("begin short file left=%d", g_stream_left);
     newfile(51, 0, 0); stream_begin(); t_line("begin empty file left=%d", g_stream_left);
 
     /* stream_refill: only when empty */
-    newfile(60, 5000, 0); g_stream_left = 3; g_stream_ptr = g_stream_buf + 9; stream_refill(); t_line("refill nonempty left=%d ptr=%d reads=%s", g_stream_left, (int)(g_stream_ptr - g_stream_buf), rlog);
-    g_stream_left = 0; stream_refill(); t_line("refill empty left=%d ptr=%d reads=%s", g_stream_left, (int)(g_stream_ptr - g_stream_buf), rlog);
+    newfile(60, 5000, 0); g_stream_left = 3; P32_SET(g_stream_ptr, g_stream_buf + 9); stream_refill(); t_line("refill nonempty left=%d ptr=%d reads=%s", g_stream_left, (int)(P32_GET(g_stream_ptr) - g_stream_buf), rlog);
+    g_stream_left = 0; stream_refill(); t_line("refill empty left=%d ptr=%d reads=%s", g_stream_left, (int)(P32_GET(g_stream_ptr) - g_stream_buf), rlog);
     newfile(61, 10, 0); g_stream_left = 0; stream_refill(); t_line("refill short left=%d", g_stream_left);
 
     /* stream_get_byte across refills: 2600 bytes */
@@ -165,10 +166,10 @@ int main(void)
         static const int lefts[] = { 0, 1, 10, 100 }, ns[] = { 0, 1, 9, 10, 11, 99, 100, 101, 500, 1000, 1024 };
         for (j = 0; j < 4; j++) for (i = 0; i < 11; i++) {
             newfile(80 + j, 5000, 0); stream_begin(); left0 = (unsigned)lefts[j];
-            g_stream_left = lefts[j]; g_stream_ptr = g_stream_buf + 20; rl = 0; rlog[0] = 0; memset(dst, 0xee, 1100);
+            g_stream_left = lefts[j]; P32_SET(g_stream_ptr, g_stream_buf + 20); rl = 0; rlog[0] = 0; memset(dst, 0xee, 1100);
             if (ns[i] > lefts[j] + 1024) continue;
             stream_read(ns[i], (char *)dst);
-            t_line("read.l%d.n%d dst=%08lx tail=%02x left=%d ptr=%d reads=%s", lefts[j], ns[i], t_crc(0, dst, ns[i]), dst[ns[i]], g_stream_left, (int)(g_stream_ptr - g_stream_buf), rlog);
+            t_line("read.l%d.n%d dst=%08lx tail=%02x left=%d ptr=%d reads=%s", lefts[j], ns[i], t_crc(0, dst, ns[i]), dst[ns[i]], g_stream_left, (int)(P32_GET(g_stream_ptr) - g_stream_buf), rlog);
         }
         (void)left0;
     }

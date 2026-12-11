@@ -20,9 +20,10 @@
 #include <string.h>
 #include <i86.h>
 #include "t.h"
+#include "p32.h"
 
 extern void sys_init(char *res_name, int res_count);
-extern char *g_cfg;
+extern P32T(char) g_cfg;
 extern int _argc; extern char **_argv;
 #ifdef TEST_CODE1
 extern unsigned DAT_000323d0;
@@ -72,7 +73,7 @@ int main(void)
     sys_init(0, 0);
     _argc = sa; _argv = sv;
     vector24(&sel1, &off1);
-    t_line("init: cfg=%s log=%s", g_cfg == (char *)cfg ? "argument" : "own", lg);
+    t_line("init: cfg=%s log=%s", P32_GET(g_cfg) == (char *)cfg ? "argument" : "own", lg);
     t_line("vector24: %s by sys_init; error code object after sys_init=%x", sel0 != sel1 || off0 != off1 ? "changed" : "UNCHANGED", HARDERR);
     for (k = 0; k < 5; k++) {
         HARDERR = 0xbeef0000u + k;

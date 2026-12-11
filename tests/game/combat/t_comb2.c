@@ -208,7 +208,7 @@ extern int combat_monster_attack_roll(int, unsigned char *, char *), party_attac
 extern struct party_member g_party[4];
 extern unsigned char g_monsters[2200], g_view_draw_list[17600];
 extern unsigned short g_level_map[16384];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 extern int g_party_x, g_party_y, g_party_facing, g_level, g_pending_story_event, g_world_active;
 extern int g_snd_base_world, g_snd_base_monster, g_snd_base_combat, g_snd_base_ui, g_res_base_hud;
 extern char g_text_buf[177];
@@ -346,9 +346,9 @@ static void world_fixture(void)
         *(unsigned short *)(mtypes + k * 0x45 + 0x23) = (unsigned short)t_rand_n(900); *(unsigned short *)(mtypes + k * 0x45 + 0x3f) = (unsigned short)t_rand_n(5);
         *(unsigned short *)(mtypes + k * 0x45 + 0x41) = (unsigned short)t_rand_n(5); *(unsigned short *)(mtypes + k * 0x45 + 0x43) = (unsigned short)(t_rand_n(2) ? t_rand_n(5) : 0); }
     for (k = 0; k < NT; k++) { int c; for (c = 0; c < 0x1b; c++) mtypes[k * 0x45 + c] = (unsigned char)('A' + (mtypes[k * 0x45 + c] & 15)); mtypes[k * 0x45 + 0x1b] = 0; }
-    g_monster_types = (char *)mtypes;
+    P32_SET(g_monster_types, (char *)mtypes);
     for (k = 0; k < (int)sizeof ittab; k++) ittab[k] = (unsigned char)t_rand();
-    g_item_types = (struct IT *)ittab;
+    P32_SET(g_item_types, (struct item_type *)ittab);
     for (k = 0; k < 0x150; k++) { unsigned char *it = ittab + k * 0x41; it[0x31] = (unsigned char)t_rand_n(14); *(unsigned short *)(it + 0x35) = (unsigned short)((t_rand_n(3) ? t_rand_n(2) : 2) | t_rand_n(10) << 2 | t_rand_n(900) << 6);
         it[0x38] = (unsigned char)(1 + t_rand_n(3)); it[0x39] = (unsigned char)(2 + t_rand_n(10)); it[0x3a] = (unsigned char)t_rand_n(4); it[0x2f] = (unsigned char)(t_rand_n(2) ? 9 + t_rand_n(3) : t_rand_n(16)); it[0x37] = (unsigned char)(t_rand_n(3) ? 0 : t_rand()); }
     memset(&g_level_header, 0, sizeof g_level_header);

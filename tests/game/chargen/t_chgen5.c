@@ -216,7 +216,7 @@ extern int g_chargen_text_fd; extern volatile int g_chargen_step; extern int g_c
 extern struct party_member g_chargen_party[4]; extern unsigned char g_chargen_made[], g_chargen_made_1;
 extern int g_face_res_base; extern int g_card_state[];
 extern unsigned char g_draw_page; extern char g_chargen_text_buf[];
-extern void *g_member_card_0, *g_member_card_1, *g_card_sprite_name;
+extern P32T(void) g_member_card_0; extern P32T(void) g_member_card_1; extern P32T(void) g_card_sprite_name;
 extern int g_card_pos[]; extern int g_chargen_buttons; extern int g_stat_selected; extern unsigned char g_text_colour_map_hi[];
 extern char g_chargen_msg[];
 static int bad;
@@ -280,7 +280,7 @@ static void fixture(int step, int slot, int seed)
     g_chargen_made[0] = 0; g_chargen_made[1] = 0; g_chargen_made_1 = 0;
     g_face_res_base = 0x60; memset(g_card_state, 0, 12 * 8);
     { int k; for (k = 0; k < 9; k++) { g_card_state[2 * k] = 0x15; g_card_state[2 * k + 1] = -1; } }
-    g_stat_selected = -1; g_member_card_0 = 0; g_member_card_1 = 0; g_card_sprite_name = 0;
+    g_stat_selected = -1; P32_SET(g_member_card_0, 0); P32_SET(g_member_card_1, 0); P32_SET(g_card_sprite_name, 0);
     g_chargen_text_fd = 9; fscript_file("T", timg, sizeof timg); fset_res(0x30, 5); fpool_reset();
     nev = 0; nkeys = 0;
 }
@@ -290,8 +290,8 @@ static void report(const char *nm, unsigned long before)
     flog_print(nm);
     sprintf(b, "  state step=%d slot=%d page=%d made=%d,%d,%d rec(race=%d sex=%d cls=%d,%d,%d al=%d face=%d st=%04x name=\"%.15s\") all=%08lx cards=%08lx msg=\"%s\" mc=%d,%d nm=%d rest=%s",
             g_chargen_step, g_chargen_slot, *(int *)&g_draw_page, g_chargen_made[0], g_chargen_made[1], g_chargen_made_1, p->race, p->sex, p->cls[0], p->cls[1], p->cls[2],
-            p->alignment, p->face, p->status, p->name, t_crc(0, g_chargen_party, sizeof g_chargen_party), t_crc(0, g_card_state, 12 * 8), g_chargen_msg, g_member_card_0 != 0, g_member_card_1 != 0,
-            g_card_sprite_name != 0, after == before ? "same" : "CHANGED");
+            p->alignment, p->face, p->status, p->name, t_crc(0, g_chargen_party, sizeof g_chargen_party), t_crc(0, g_card_state, 12 * 8), g_chargen_msg, P32_GET(g_member_card_0) != 0, P32_GET(g_member_card_1) != 0,
+            P32_GET(g_card_sprite_name) != 0, after == before ? "same" : "CHANGED");
     t_line("%s", b); if (after != before) bad++;
 }
 #define RUN(call, fmt, a, b) do { sprintf(nm, fmt, a, b); play(); before = snap(); flog_reset(); call; report(nm, before); } while (0)
@@ -382,7 +382,7 @@ int main(void)
         RUN(chargen_edit_name(0x93, seed == 3 ? 5 : 0xf), "name.s%d.keys%d", seed, nk[seed]);
     }
     for (seed = 0; seed < 3; seed++) {
-        fixture(5, seed & 1, seed); g_card_sprite_name = seed == 1 ? (void *)g_chargen_text_buf : 0; keyb[0] = 'A'; keyb[1] = 'Z'; keyb[2] = 13; nkeys = 3;
+        fixture(5, seed & 1, seed); P32_SET(g_card_sprite_name, seed == 1 ? (void *)g_chargen_text_buf : 0); keyb[0] = 'A'; keyb[1] = 'Z'; keyb[2] = 13; nkeys = 3;
         RUN(chargen_enter_name(), "entername.s%d.%d", seed, 0);
     }
     /* keep or delete */

@@ -2,7 +2,7 @@
  "base": "96cd96963e339f1b12d70d174f31e66e3afdde04",
  "code": "3f0fe712dd4e1bcdac95b0413cd9f6cd98563057",
  "config": "modular",
- "files": "f1d139969c898ae75a8a468a09397c32c1e110e4",
+ "files": "ac7abc771595de9f8b0c36ee9ad754443157a808",
  "function": "front_manual_word_check",
  "killed": 18,
  "object": "FRONTEND.OBJ",

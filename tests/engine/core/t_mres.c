@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* covers: pf_mouse_present pf_mouse_is_swift pf_mouse_button_count gfx_mirror_picture gfx_flip_picture pagestack_push pagestack_pop clock_frame_mark str_int_to_dec str_long_to_dec math_sign res_set_load_hook sys_set_idle_hook sys_idle res_stamp_loaded res_loaded_count res_group_file res_group_count res_lock res_unlock res_unlock_all_but_font sys_quit_disable sys_quit_enable sys_quit_enabled pf_critical_error_handler */
 extern int __far pf_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr);
 extern int pf_mouse_present(void), pf_mouse_is_swift(void), pf_mouse_button_count(void), math_sign(int), res_loaded_count(void), res_group_file(int), res_group_count(int), sys_quit_enabled(void);
@@ -32,9 +33,9 @@ extern void gfx_mirror_picture(char *), gfx_flip_picture(unsigned short *), page
 extern char *str_int_to_dec(int), *str_long_to_dec(int);
 extern void res_set_load_hook(void (*)(int, int)), sys_set_idle_hook(void (*)(void)), sys_idle(void);
 extern void res_stamp_loaded(unsigned), res_lock(int, int), res_unlock(int, int), res_unlock_all_but_font(void), sys_quit_disable(void), sys_quit_enable(void);
-extern short *g_mouse_state; extern int g_res_group_count, g_ui_font_index; extern char *g_res_groups;
+extern P32T(short) g_mouse_state; extern int g_res_group_count, g_ui_font_index; extern P32T(char) g_res_groups;
 extern unsigned char g_sys_flags, g_pagestack_depth, g_pagestack[10]; extern unsigned g_frame_mark_tick;
-extern void (*g_res_load_hook)(int, int); extern void (*g_sys_idle_hook)(void);
+extern P32_FN(g_res_load_hook, void, (int, int), void_int_int); extern P32_FN(g_sys_idle_hook, void, (void), void);
 #ifdef TEST_CODE1
 /* the current page byte: CODE.1 reaches it as byte 0x11 of the video state object VID_000323d4, CODE.2 as its own symbol */
 extern unsigned char VID_000323d4[];
@@ -63,11 +64,11 @@ int main(void)
 {
     static const int sv[] = { -32768, -1000, -2, -1, 0, 1, 2, 77, 32767, 100000, -100000 };
     static short rec[3]; static unsigned short img[16]; static char hdr[8];
-    static struct { int a, b, c; char *t; } tab[4]; static unsigned char ent[4][6][9];
+    static struct { int a, b, c; P32T(char) t; } tab[4]; static unsigned char ent[4][6][9];
     int i, j, k, g; char *s; unsigned long c;
     t_stub_counting = 1;
     /* current record accessors */
-    g_mouse_state = rec;
+    P32_SET(g_mouse_state, rec);
     for (i = 0; i < 6; i++) {
         rec[0] = (short)(i == 0 ? 0 : i * 111); rec[1] = (short)(i * 7 - 3); rec[2] = (short)(i & 3);
         t_line("rec.%d e340=%d e34c=%d e360=%d", i, pf_mouse_present(), pf_mouse_is_swift(), pf_mouse_button_count());
@@ -93,14 +94,14 @@ int main(void)
         t_line("sign.%d v=%d s=%d", i, sv[i], math_sign(sv[i]));
     }
     /* hooks */
-    g_sys_idle_hook = 0; sys_idle(); t_check("no hook: no call", hook_calls, 0);
-    sys_set_idle_hook(hook0); t_check("hook0 installed", g_sys_idle_hook == hook0, 1); sys_idle(); sys_idle(); t_check("hook0 called twice", hook_calls, 2);
-    res_set_load_hook(hook2); t_check("hook2 installed", g_res_load_hook == hook2, 1);
-    sys_set_idle_hook(0); t_check("hook0 removed", g_sys_idle_hook == 0, 1);
+    P32_SET(g_sys_idle_hook, 0); sys_idle(); t_check("no hook: no call", hook_calls, 0);
+    sys_set_idle_hook(hook0); t_check("hook0 installed", P32_GET(g_sys_idle_hook) == hook0, 1); sys_idle(); sys_idle(); t_check("hook0 called twice", hook_calls, 2);
+    res_set_load_hook(hook2); t_check("hook2 installed", P32_GET(g_res_load_hook) == hook2, 1);
+    sys_set_idle_hook(0); t_check("hook0 removed", P32_GET(g_sys_idle_hook) == 0, 1);
     /* menu entry records: 4 groups of up to 6 entries of 9 bytes {flags, ?, active, colour word, ...} */
-    t_seed(99); g_res_groups = (char *)tab; g_res_group_count = 4;
+    t_seed(99); P32_SET(g_res_groups, (char *)tab); g_res_group_count = 4;
     for (g = 0; g < 4; g++) {
-        tab[g].a = 100 + g; tab[g].b = 3 + 2 * g; tab[g].c = g + 3; tab[g].t = (char *)ent[g];
+        tab[g].a = 100 + g; tab[g].b = 3 + 2 * g; tab[g].c = g + 3; P32_SET(tab[g].t, (char *)ent[g]);
         for (j = 0; j < 6; j++) for (k = 0; k < 9; k++) ent[g][j][k] = (unsigned char)t_rand_n(256);
         for (j = 0; j < 6; j++) ent[g][j][2] = (unsigned char)(t_rand_n(3) ? 1 : 0);
     }

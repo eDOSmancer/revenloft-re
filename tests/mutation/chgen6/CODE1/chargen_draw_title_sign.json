@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "e403d168874290ee1231f8af6a6c5a716e7ee8fb",
  "config": "modular",
- "files": "244b56f9c20bffe1347bdf5454a81a67c6ecb224",
+ "files": "4ce010f0d1205bf76b07b989f0496aa35ed9a236",
  "function": "chargen_draw_title_sign",
  "killed": 4,
  "object": "CHARGEN.OBJ",

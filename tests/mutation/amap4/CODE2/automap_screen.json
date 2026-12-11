@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "f3622f82edcf7206bc99bb7d4a2b43de682a6ae5",
  "config": "modular",
- "files": "b3aa7e0f6d04d37e9c9475e8b0490f0e4169430b",
+ "files": "e5b8ddbf638e105784700b7fb5712702cc0edf38",
  "function": "automap_screen",
  "killed": 8,
  "object": "AUTOMAP.OBJ",

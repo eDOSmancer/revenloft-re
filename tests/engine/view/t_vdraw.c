@@ -54,8 +54,8 @@ struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char
 extern void view_draw_sprites(void);
 extern unsigned char g_monsters[], g_fixtures[], g_floor_items[], g_missiles[], g_view_draw_list[];
 extern unsigned short g_level_map[], g_view_draw_count[2];
-extern unsigned char *g_monster_types, *g_missile_types, *g_fixture_types, g_view_fog_limit;
-extern struct item_type *g_item_types;
+extern unsigned char g_view_fog_limit; extern P32T(uchar) g_monster_types; extern P32T(uchar) g_missile_types; extern P32T(uchar) g_fixture_types;
+extern P32S(item_type) g_item_types;
 extern int g_draw_page, g_missile_count, g_party_facing, g_sintab_param3, g_res_base_hud;
 extern short g_view_sprite_base[4], g_detect_undead_count, g_detect_enemies_count;
 extern struct view_column g_view_columns[256];
@@ -103,7 +103,7 @@ int main(void)
 #ifdef TEST_MODULAR
     scene_ops_register();
 #endif
-    g_monster_types = (unsigned char *)types; g_missile_types = mtypes; g_fixture_types = ftypes; g_item_types = (struct item_type *)itypes;
+    P32_SET(g_monster_types, (unsigned char *)types); P32_SET(g_missile_types, mtypes); P32_SET(g_fixture_types, ftypes); P32_SET(g_item_types, (struct item_type *)itypes);
     for (s = 0; s < 160; s++) {
         t_seed(7300 + s); memset(g_view_draw_list, 0x5a, 2 * DRAW_LIST_PAGE_BYTES); g_view_draw_count[0] = g_view_draw_count[1] = 0x77;
         for (i = 0; i < 0x60; i++) {

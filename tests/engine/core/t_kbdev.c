@@ -15,12 +15,13 @@
 #include <setjmp.h>
 #include "hw.h"
 #include "t.h"
+#include "p32.h"
 /* covers: sys_poll_quit pf_key_peek pf_key_pending pf_key_wait pf_key_take_space pf_key_restore_last pf_key_clear_held pf_irq_keyboard_handler */
 extern void sys_poll_quit(void), sys_set_idle_hook();
 extern int pf_key_peek(void), pf_key_pending(void), pf_key_wait(void), pf_key_take_space(void);
 extern void pf_key_restore_last(void), pf_key_clear_held(void);
 extern void __interrupt __far pf_irq_keyboard_handler(void);
-extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
+extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern P32T(char) g_game_title;
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_shift, g_kbd_last_move_key;
 #ifdef TEST_CODE2
 #include "state.h"
@@ -136,7 +137,7 @@ int main(void)
 #ifdef TEST_MODULAR
     register_host();          /* step 3.13: the engine registers its services with the platform at start-up (the reference calls them by name) */
 #endif
-    t_stub_counting = 1; g_game_title = "RAVENLOFT";
+    t_stub_counting = 1; P32_SET(g_game_title, "RAVENLOFT");
     sys_set_idle_hook(idle_hook);
     mask = hw_pic_get(); hw_pic_mask(mask | 3);
 
