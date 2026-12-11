@@ -5709,6 +5709,10 @@ source changed; default builds unchanged (gate b4 CODE1 397 / CODE2 722 equivale
   build/audio-hardened.  Gate rows `build SDL standalone 64 hardened`, `ci-test hardened`; ci.yml has the same two steps
   (not run on GitHub).  Today's tree passes (the program and the unit tests link the _chk functions); with 0f058cd1
   reverted the row fails as Ubuntu's first CI run did (t_locate: "buffer overflow detected", 32 and 64 bits).
+- *Found by the gates: irqint with FIX_B1123* (one DIFF of CODE.2 in `test FIX`, "set ticks" 1001): a real IRQ0
+  recorded in the ring between the install and the masking was applied after the test's pf_ticks_set.  The test now
+  sets the count as the program does (clock_ticks_set drains first); a forced pending tick reproduces the DIFF without
+  the change and passes with it.  A test artefact: the game's clock_ticks_set already drains.
 
 ### 6.8 Summary of gates per step
 
