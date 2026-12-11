@@ -13,11 +13,22 @@ itself - but FIX_B1124 (the world's rate on a machine slower than the original's
 monsters stand still during the rules' redraws: a balance decision); which of them a release turns on is the owner's
 decision.
 
+**The release set** (the owner's decision of 2026-12-11): the released binaries (the GitHub release archive) are built
+with `FIX=B1122,B1124,B1125,B1130` - FIX_B1122 the dice independent of drawing, FIX_B1124 the world on a fixed clock at
+the original rate, FIX_B1125 the rules' redraws without a world step, FIX_B1130 the 3D view drawn at the display's rate
+with the camera interpolated between two world steps.  Its one definition is the Makefile's `RELEASE_FIX`; `FIX=release`
+names it (`make SDL=1 BITS=64 STANDALONE=1 FIX=release`, the gate rows `... FIX release`, .github/workflows).  The
+default `make` (no FIX) stays the faithful program, every switch off: build that one with `make SDL=1 BITS=64
+STANDALONE=1` (release v0.1.1 is that build).  The interpolation of FIX_B1130 is turned off at run time with
+`RAVENLOFT_PRESENT=0` in the environment (the frames are then drawn once per world step, as the original).
+
 Gate rows (tools/refactor/gates.py): FIX=all - DOS build and suite, Open Watcom 2 build, host build and suite, SDL direct
-program and its tests; and (lane 6.F) the likely release set FIX=B1122,B1124,B1125 alone - DOS build and the whole DOS
-suite (`build FIX release`, `test FIX release`), the SDL direct program and `sdl-test` (unit, contract, the 12 e2e
-scenarios against the DOS runs of the same set: `build SDL direct FIX release`, `sdl-test direct FIX release`; about 10
-minutes more).  Lane 6.F also ran `make sdl-test BACKEND=direct` with FIX=B1122, B1123, B1122,B1124, B1125 and
+program and its tests; and (lane 6.F; since 2026-12-11 the release set above, FIX=release) the release set alone - DOS
+build and the whole DOS suite (`build FIX release`, `test FIX release`; FIX_B1130 is native-only: the DOS programs compile
+its sites' original text, its tests are skipped there), the SDL direct program and `sdl-test` (unit, contract, the e2e
+scenarios against the DOS runs of the same set, with FIX_B1130's walk1p / save1p: `build SDL direct FIX release`,
+`sdl-test direct FIX release`; about 10 minutes more), and what the release ships - the hardened 64-bit standalone
+program with the set and its ci-test (`build SDL standalone 64 hardened release`, `ci-test hardened release`).  Lane 6.F also ran `make sdl-test BACKEND=direct` with FIX=B1122, B1123, B1122,B1124, B1125 and
 B1122,B1124,B1125 (each after `make FIX=...` and the DOS runs of the e2e steps, `make test FIX=... T="chars1 sdtitle
 sdchars sdgame sdwalk sdinv sdsave ldmenu ldtitle xqsave xqload slsave slload"`): unit, contract and e2e 12 of 12 in
 every set, nothing to fix (the steps tests/fix-expect.txt lists for the set - ldmenu with B1122 - compared with the DOS
