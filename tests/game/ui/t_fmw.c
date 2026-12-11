@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "fixes.h"
 #include "keys.h"
 #include "t.h"
 /* branch-review: front_manual_word_check CODE2 (4.S12)
@@ -63,6 +64,12 @@ void game_exit(int c) { exits++; exitcode = c; }
 static unsigned tk = 777; static int boot_calls;
 int pf_boot_ticks(void) { boot_calls++; return tk; }
 unsigned short rng_seed_from_ticks(unsigned short s) { if (!s) s = 1; srand(s); L("rs %d,%d,%d,%d", s, 0, 0, 0); return s; }
+#if FIX_B1122
+/* FIX_B1122 (docs/fixes.md): the drawing twin the function calls instead - the same fake on the drawing generator (logged
+   as the original's seeding: the same call with the same seed) */
+extern void rng_draw_seed(unsigned);
+unsigned short rng_draw_seed_from_ticks(unsigned short s) { if (!s) s = 1; rng_draw_seed(s); L("rs %d,%d,%d,%d", s, 0, 0, 0); return s; }
+#endif
 
 static const char *plan; static int attempt, phase, pos, cur = -1, nkeys;
 static const char *junk = "?!x 7";
