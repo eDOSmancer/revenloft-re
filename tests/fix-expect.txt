@@ -81,13 +81,6 @@ main1    2  DIFF  B1125  game_main_loop's iterations: its fakes stand for world_
 wclock1  2  DIFF  B1124  the drawing costs 3 .. 12 ticks, the scene and the pause at 4 ticks: the default build's frame-bound
          steps (one per iteration); with FIX_B1124 one per 2 ticks with steps without a frame (fx1124c); the lines of the
          costs 0 .. 2 and of the pause at 2 stay the same
-kbdev2   2  dos:DIFF,host:FAIL  B1125  it *: the driver's fake of world_step_and_render plays the keys of an iteration;
-         with FIX_B1125 the main loop's frame is world_step_frame (a generated stub on DOS), so the keys arrive in other
-         iterations.  Natively the switched main loop's references (world_clock_begin / world_step_frame /
-         world_step_unrendered) bring src/game/world/frame.c into the link, and with it view_cast's cell set
-         g_view_cast_cells of the assembler file castcell.asm, which the host runner does not build ("assembler objects
-         not built"; with FIX_B1124 alone the same natively, while the DOS run passes: a set without B1125 is not
-         run natively by the gates)
 ring1    2  DIFF  B1125  the shown page at the end: the redraws after the screens make no world step (another picture)
 wstep1   2  DIFF  B1122  the CRCs of the monsters after the step (both paths): without the clock reseeds of the monster code
          the sleepers' and the level's monsters draw other dice; the property of every case holds as without the switch

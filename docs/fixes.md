@@ -334,8 +334,7 @@ Choices for the owner (sites that draw and decide; the reading chosen keeps the 
   from the rule above.  The tests of the manifest with the switch alone (tests/fix-expect.txt; DOS, `make test
   FIX=B1124`): wclock1 DIFF (D = 3 .. 12 and the scene: the default build's frame-bound counts), everything else ok -
   every integration test (the slow platform: every step has its frame), wstep1, main1 (the clock's entry points are
-  generated stubs there).  Natively with the switch alone kbdev2 cannot link (its link then needs src/game/world/frame.c
-  and the assembler cell set; see the line of tests/fix-expect.txt).
+  generated stubs there).
 
 ## B1125 a redraw of the rules advances the world - FIX_B1125
 
@@ -366,7 +365,9 @@ Choices for the owner (sites that draw and decide; the reading chosen keeps the 
   but where a spell damages a monster); the fake checks every count and ends the run with exit code 4d only when all
   held (manifest option verdict).  The default build's counts are rstep1's (characterisation).  The tests of the manifest
   with the switch alone (tests/fix-expect.txt; DOS, `make test FIX=B1125`): rstep1 (the step counts and CRCs of the rule
-  sites), hud2 (view_redraw_screen's frame: one call fewer), main1 and kbdev2 (the main loop calls world_step_frame, which
-  their fakes do not define: a generated stub), and the integration runs whose redraws stepped the world - levels1,
+  sites), hud2 (view_redraw_screen's frame: one call fewer), main1 (the main loop calls world_step_frame, which its
+  fakes do not define: a generated stub), and the integration runs whose redraws stepped the world - levels1,
   levels2, cine1, view1 (fk_v_frame is world_step_and_render), curs2, ring1 (other drawn pages and monster records): DIFF;
-  wstep1 and wclock1 ok (their fakes call world_step_frame with the switch).
+  wstep1, wclock1 and kbdev2 ok (their fakes stand for world_step_frame with the switch; kbdev2's since lane 6.F - before,
+  the real world_step_frame ran the renderer on the driver's empty view state: on DOS the keys of its fake's site were
+  not delivered (DIFF), natively view_render_scene read through g_view_scene's null pointers and faulted).
