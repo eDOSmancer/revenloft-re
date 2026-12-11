@@ -5819,6 +5819,31 @@ FIX_B1124 (include/fixes.h `#error`, tools/fixes.py NEEDS refuses the set).
 | 5 compilers, backends | | | | x | x | x |
 | 6 improvements | | | | x (default off) | x (default off) | |
 
+**The routine gate since lane 6.I** (the owner's decisions of 2026-12-11: enhancements for the SDL program only; one
+compiler, 64 bits, one video backend, no DOS test runs; the all-switches run stays; the sanitizer build stays, beside the
+plain rows; only the direct backend).  `make gates` runs the lean set of tools/refactor/gates.py (LEAN), stages one after
+the other, the lanes of a stage side by side in directories of their own:
+1. the static checks - `build` (the default DOS build with gate b and b4: the faithful DOS programs unchanged, about 5 s),
+   names-check, fix-check, layers, `build IMPL=c` (the objects the native builds follow);
+2. the 64-bit SDL direct program (build, layout audit, `sdl-test` - unit, contract, e2e -, `sdl-rt`, facts, standalone build,
+   sdl-compare, ci-test, hardened standalone build and ci-test) | the 64-bit sanitizer build and its `sdl-test` | the native
+   game suite (`build HOST`, `test HOST`; 64-bit, `BITS=64`, since the end of lane 6.I);
+3. the DOS FIX build of the release set (a compile); 4. the release set's 64-bit SDL direct program (build, `sdl-test`, `sdl-rt`)
+   | its hardened standalone build and ci-test;
+5. the DOS FIX build of FIX=all; 6. FIX=all's 64-bit SDL direct program (build, `sdl-test`, `sdl-rt`) | the native suite with
+   FIX=all.
+`make gates FULL=1` is the complete matrix as before (every row of GATES, unchanged); `ONLY=` names rows of either list.
+What the lean set compares: the SDL program's e2e scenarios against the fake runs of the same input (exit codes, files,
+screens) and every program run against the DOS integration run's expected file (the reference build's, made by `make
+goldens` under DOSBox-X - the original's behaviour); a FIX set's steps that tests/fix-expect.txt lists against the saved DOS
+run of that FIX build (`make fix-goldens`).  What only FULL=1 runs: every DOS test run (the suite on the modular, reference,
+PERTURB and IMPL=c builds, test-slow - the hardware-timed interrupt tests -, Open Watcom 2's build and suite, the FIX sets'
+DOS suites), coverage-gate, phase4-check, cref, warn, host-test, the layout audits of the DOS, OW2 and 32-bit host builds,
+the 32-bit host builds and suites (gcc, clang, the linear video), the audio-test row (ci-test runs the audio tests), the SDL
+machine backend's rows, the 32-bit SDL direct rows (gcc, clang, FIX), the 64-bit clang rows, and the comparison of a FIX
+set's e2e steps with a fresh DOS run.  `make gates-quick` follows the lean set: the static checks, the 64-bit SDL build with
+its layout audit and unit tests, the facts, and the tests the changes reach run natively (`make test HOST=1`), no DOS run.
+
 ## 7. Decisions for the owner
 
 Taken: **certification by unit and integration tests, not by emulated differential execution and session replay**
