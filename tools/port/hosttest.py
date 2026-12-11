@@ -148,6 +148,7 @@ class Host:
         d = os.path.join(self.root, 'drive-c'); os.makedirs(d, exist_ok=True); return d
     def dosshim(self, log):
         """tools/port/host/dosshim.c compiled once (None on an error)"""
+        os.makedirs(self.root, exist_ok=True)       # lane 6.F: a configuration whose directory nothing made yet (-hardened)
         sh = os.path.join(self.root, 'dosshim%s.o' % ('-pie' if self.pie else ''))
         if not os.path.exists(sh) or os.path.getmtime(sh) < os.path.getmtime(os.path.join(PORT, 'host', 'dosshim.c')):
             if not self.cc([self.m, '-std=gnu99', '-O1', '-w', '-I', os.path.join(PORT, 'include')] + ([] if self.pie else ['-fno-pie']),
