@@ -5564,6 +5564,9 @@ is the same in both).
   every DOS-run comparison; this needed the glue's tick read to apply the tick it delivers (before, menu1 / xqsave1 /
   slsave1 drew another sky: the drawing seeds of sky.c / sprites.c read pf_ticks directly, one tick behind) and the
   glue compiled with the build's include directory (tools/port/sdlprog.py: -I for include/fixes.h).
+- *FIX=all on the tree merged with 6.C (refactor-int c7fca41c; the gate rows):* DOS `test FIX` 38 FIX-DIFF, 239 ok; host
+  `test HOST FIX` 36 FIX-DIFF, 2 FIX-FAIL, 24 SKIP-HOST, 215 ok; `sdl-test direct FIX` unit ok, e2e 12 of 12; `build OW2 FIX` ok;
+  `make test-slow FIX=all` (alone) 6 ok.
 - *Not done / open for the owner:* (1) whether a release turns FIX_B1123 on (it changes timing only where the original
   raced; on DOS hardware what remains is the review above); (2) the ring's size and overflow policy (drop the newest
   key / mouse event; 64 entries) - an alternative is to keep releases at the cost of presses; (3) the game clock and
