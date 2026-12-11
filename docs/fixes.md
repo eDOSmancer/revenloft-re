@@ -523,7 +523,9 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
   virtual pad attached through SDL: walk, turn, attack).  No test of the manifest changes (without a pad the game is the
   original's): tests/fix-expect.txt has no line for B1131.
 - Found while testing (not changed): the game's ARROW (item 0x39) has no damage dice, so missile_hit_monsters hurts
-  nobody with a plain arrow - shot from the bow or thrown; the test checks that the arrow flies ahead instead.
+  nobody with a plain arrow - shot from the bow or thrown; the test checks that the arrow flies ahead instead.  Oil of fiery burning: its fire (missile 8) stays 20 .. 29 world steps where the flask stopped and burns whoever is
+  within 0x8fa0 (about 0.56 cell) on both axes; at the throw the flask is at least 0.75 cell ahead, so Attack cannot burn
+  the party (no wounds in the cases at one and two cells), walking into the flames afterwards can.
 - Open for the owner: the sidestep that replaces the forward speed (a diagonal of the left stick is one axis, not both);
   the step movement's edge (no repeat while held); the "ahead" line ignoring a thrown weapon's range (a target beyond it
   is thrown at and missed); a door cell ends the line even when the door is open.
