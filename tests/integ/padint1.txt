@@ -1,0 +1,163 @@
+# CODE.2 the game pad's second slice: interact and pick up, the focus, the cursor hidden for the pad, step movement's
+# repeat (FIX_B1131; lane 6.J: docs/REFACTOR.md 6.7 "Status: 6.J", docs/fixes.md B1131, docs/gamepad.md 6; a test of
+# tests/fixes.txt, native builds only).  The game is started as in wstep1 (CHARS of chars1, two start-up clicks); on
+# level 0 (the game's own level_enter) the state is saved (fk_pd_save) and every case starts from it: the real main
+# loop runs (`frames N`) with the pad of tests/fake/pad/pad2_fk.c pressing the case's buttons; the fake checks each
+# case against the expectations written there by hand (focus none / one / several with LB and RB and the wrap, a
+# hostile monster no focus, a far item none, picking up into the pack / the quiver / a pouch / the next member / not
+# the dead / nobody, the chooser with a member and cancelled by A and by B, the member chosen last, a carried item put
+# away, a door, a switch, locks with a key, a key ring, the thief's tools, a wrong key and nothing, the cursor hidden
+# and shown again with no menu request and no click, hold on a door), step movement's repeat against the keyboard's
+# move requests, and the monsters in step movement (the original's rule: from cell centre to cell centre).  It ends the
+# run with exit code 4d only when all held (manifest option verdict; tests/expected-fix/code2/fx1131i.txt).
+# covers: pad_focus_mark pad_ui_act pad_room pad_cursor_update cursor_set_suppressed pad_overlay_describe
+# reaches: interact_click interact_click_sprites floor_item_take hud_click_member door_try_toggle interact_click_switch interact_click_lock
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+void level_enter
+call level_enter 0
+frames 1
+call fk_pd_save
+call fk_px_items
+srand 4321
+call fk_px_case 0
+frames 4
+call fk_px_check 0
+srand 4321
+call fk_px_case 1
+frames 4
+call fk_px_check 1
+srand 4321
+call fk_px_case 2
+frames 12
+call fk_px_check 2
+srand 4321
+call fk_px_case 3
+frames 5
+call fk_px_check 3
+srand 4321
+call fk_px_case 4
+frames 4
+call fk_px_check 4
+srand 4321
+call fk_px_case 5
+frames 5
+call fk_px_check 5
+srand 4321
+call fk_px_case 6
+frames 5
+call fk_px_check 6
+srand 4321
+call fk_px_case 7
+frames 5
+call fk_px_check 7
+srand 4321
+call fk_px_case 8
+frames 5
+call fk_px_check 8
+srand 4321
+call fk_px_case 9
+frames 5
+call fk_px_check 9
+srand 4321
+call fk_px_case 10
+frames 5
+call fk_px_check 10
+srand 4321
+call fk_px_case 11
+frames 12
+call fk_px_check 11
+srand 4321
+call fk_px_case 12
+frames 11
+call fk_px_check 12
+srand 4321
+call fk_px_case 13
+frames 11
+call fk_px_check 13
+srand 4321
+call fk_px_case 14
+frames 5
+call fk_px_check 14
+srand 4321
+call fk_px_case 15
+frames 5
+call fk_px_check 15
+srand 4321
+call fk_px_case 17
+frames 5
+call fk_px_check 17
+srand 4321
+call fk_px_case 18
+frames 5
+call fk_px_check 18
+srand 4321
+call fk_px_case 19
+frames 5
+call fk_px_check 19
+srand 4321
+call fk_px_case 20
+frames 5
+call fk_px_check 20
+srand 4321
+call fk_px_case 21
+frames 5
+call fk_px_check 21
+srand 4321
+call fk_px_case 22
+frames 5
+call fk_px_check 22
+srand 4321
+call fk_px_case 23
+frames 8
+call fk_px_check 23
+srand 4321
+call fk_px_case 24
+frames 11
+call fk_px_check 24
+srand 4321
+call fk_px_case 25
+frames 5
+call fk_px_check 25
+srand 4321
+call fk_px_case 26
+frames 4
+call fk_px_check 26
+srand 4321
+call fk_px_case 27
+frames 5
+call fk_px_check 27
+srand 4321
+call fk_px_case 28
+frames 4
+call fk_px_check 28
+srand 4321
+call fk_px_step 2
+frames 12
+call fk_px_step 1
+frames 12
+call fk_px_step_done 1 2 10
+srand 4321
+call fk_px_step 4
+frames 12
+call fk_px_step 3
+frames 12
+call fk_px_step_done 3 4 8
+srand 4321
+call fk_px_monsters
+frames 60
+call fk_px_monsters_done
+call level_enter 1
+frames 1
+call fk_pd_save
+srand 4321
+call fk_px_case 16
+frames 5
+call fk_px_check 16
+srand 4321
+call fk_px_case 29
+frames 6
+call fk_px_check 29
+call fk_px_end

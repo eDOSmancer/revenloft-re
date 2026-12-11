@@ -14,8 +14,8 @@
 #include "fixes.h"
 #include "t.h"
 #include "pf_pad.h"
-extern int pad_move_map(int *st, int lx, int ly, int rx, int step, int fwd, int turn, int strafe, int *out);
-extern int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe);
+extern int pad_move_map(int *st, int lx, int ly, int rx, int step, int fwd, int turn, int strafe, int delay, int repeat, int *out);
+extern int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe, int delay, int repeat);
 extern int g_move_forward, g_move_turn, g_move_strafe, g_pad_move_state[3];
 extern unsigned char g_opt_step_movement;
 
@@ -23,13 +23,13 @@ static void shape(int raw, int dz) { t_line("shape raw %6d dz %5d -> %5d", raw, 
 static int st[3];
 static void map(const char *what, int lx, int ly, int rx, int step)
 {
-    int out[3], on = pad_move_map(st, lx, ly, rx, step, 120, 160, 160, out);
+    int out[3], on = pad_move_map(st, lx, ly, rx, step, 120, 160, 160, 0, 0, out);
     t_line("map %-14s %5d %5d %5d step %d: on %d fwd %4d turn %4d strafe %4d axis %d", what, lx, ly, rx, step, on, out[0], out[1], out[2], st[0]);
 }
 static void input(const char *what, int mf, int mt, int ms, int lx, int ly, int rx)
 {
     g_move_forward = mf; g_move_turn = mt; g_move_strafe = ms;
-    pad_move_input(lx, ly, rx, 120, 160, 160);
+    pad_move_input(lx, ly, rx, 120, 160, 160, 0, 0);
     t_line("input %-12s mouse %4d %4d %4d stick %5d %5d %5d: fwd %4d turn %4d strafe %4d", what, mf, mt, ms, lx, ly, rx, g_move_forward, g_move_turn, g_move_strafe);
 }
 
@@ -73,7 +73,7 @@ int main(void)
     map("saturate", 0, -5000, 9000, 0);
     map("saturate.neg", -9000, 0, -9000, 0);
     map("centre", 0, 0, 0, 0);
-    { int on = pad_move_map(st, 0, -1024, 1024, 0, 60, -160, 0, out);
+    { int on = pad_move_map(st, 0, -1024, 1024, 0, 60, -160, 0, 0, 0, out);
       t_line("map scales 60 -160 0: on %d fwd %d turn %d strafe %d", on, out[0], out[1], out[2]); }
     map("centre", 0, 0, 0, 0);
     map("step.edge", 0, -300, 0, 1);

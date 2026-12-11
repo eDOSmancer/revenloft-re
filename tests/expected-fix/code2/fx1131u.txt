@@ -1,0 +1,99 @@
+# fx1131u: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.J): step movement's repeat,
+# the cursor rule, the focus rule, the buttons' state machine and the overlay's cut (tests/fixes/t_fxpad2.c)
+fix.B1131 switch on                          1
+due keyboard   delay 5 repeat 1: x....xxxxxxx (counter 5)
+due slow       delay 3 repeat 2: x..x.x.x.x.x (counter 4)
+due none       delay 0 repeat 1: x..... (counter 1)
+due repeat0    delay 2 repeat 0: x.xxxx (counter 2)
+due delay1     delay 1 repeat 1: xxxx (counter 1)
+map.step held 0: fwd -120 turn    0 strafe    0
+map.step held 1: fwd    0 turn    0 strafe    0
+map.step held 2: fwd    0 turn    0 strafe    0
+map.step held 3: fwd -120 turn    0 strafe    0
+map.step held 4: fwd    0 turn    0 strafe    0
+map.step held 5: fwd -120 turn    0 strafe    0
+map.step held 6: fwd    0 turn    0 strafe    0
+map.step held 7: fwd -120 turn    0 strafe    0
+map.step centre: fwd    0 turn    0 strafe    0
+map.step turn 0: fwd    0 turn -160 strafe    0
+map.step turn 1: fwd    0 turn    0 strafe    0
+map.step turn 2: fwd    0 turn    0 strafe    0
+map.step turn 3: fwd    0 turn -160 strafe    0
+map.free 0: fwd  -60 turn    0 strafe    0
+map.free 1: fwd  -60 turn    0 strafe    0
+map.free 2: fwd  -60 turn    0 strafe    0
+cursor hidden 0 pad 0 mouse 0 -> 0
+cursor hidden 0 pad 0 mouse 1 -> 0
+cursor hidden 0 pad 1 mouse 0 -> 1
+cursor hidden 0 pad 1 mouse 1 -> 0
+cursor hidden 1 pad 0 mouse 0 -> 1
+cursor hidden 1 pad 0 mouse 1 -> 0
+cursor hidden 1 pad 1 mouse 0 -> 1
+cursor hidden 1 pad 1 mouse 1 -> 0
+focus none: -1
+focus one: 0, one left: 0, one right: 0
+focus nearest of three: 2; of the first two: 1
+focus keep 0: 0; out of range 7: 2
+focus right 0: 2
+focus right 1: 0
+focus right 2: 1
+focus right 3: 4
+focus right 4: 3
+focus right 5: 2
+focus left 0: 4
+focus left 1: 1
+focus left 2: 0
+focus left 3: 2
+focus left 4: 3
+focus left 5: 4
+focus right from none: 4; left from none: 0
+ui idle             bits 00 item 1: -      member -1 (held  0 chooser 0)
+ui a.down           bits 01 item 1: -      member -1 (held  1 chooser 0)
+ui a.held           bits 01 item 1: -      member -1 (held  2 chooser 0)
+ui a.up.tap         bits 00 item 1: TAP    member -1 (held  0 chooser 0)
+ui a.down           bits 01 item 1: -      member -1 (held  1 chooser 0)
+ui a.held           bits 01 item 1: -      member -1 (held  2 chooser 0)
+ui a.held           bits 01 item 1: -      member -1 (held  3 chooser 0)
+ui a.hold.chooser   bits 01 item 1: CHOOSE member -1 (held -1 chooser 1)
+ui chooser.wait     bits 01 item 1: -      member -1 (held -1 chooser 1)
+ui chooser.lb       bits 05 item 1: -      member -1 (held -1 chooser 1)
+ui chooser.member2  bits 41 item 1: MEMBER member  2 (held -1 chooser 0)
+ui used.up          bits 01 item 1: -      member -1 (held -1 chooser 0)
+ui a.up.nothing     bits 00 item 1: -      member -1 (held  0 chooser 0)
+ui a.hold           bits 01 item 1: -      member -1 (held  1 chooser 0)
+ui a.hold           bits 01 item 1: -      member -1 (held  2 chooser 0)
+ui a.hold           bits 01 item 1: -      member -1 (held  3 chooser 0)
+ui a.hold           bits 01 item 1: CHOOSE member -1 (held -1 chooser 1)
+ui chooser.a.up     bits 00 item 1: CANCEL member -1 (held  0 chooser 0)
+ui a.hold           bits 01 item 1: -      member -1 (held  1 chooser 0)
+ui a.hold           bits 01 item 1: -      member -1 (held  2 chooser 0)
+ui a.hold           bits 01 item 1: -      member -1 (held  3 chooser 0)
+ui a.hold           bits 01 item 1: CHOOSE member -1 (held -1 chooser 1)
+ui chooser.b        bits 03 item 1: CANCEL member -1 (held -1 chooser 0)
+ui a.after.b        bits 01 item 1: -      member -1 (held -1 chooser 0)
+ui a.up             bits 00 item 1: -      member -1 (held  0 chooser 0)
+ui a.hold.noitem    bits 01 item 0: -      member -1 (held  1 chooser 0)
+ui a.hold.noitem    bits 01 item 0: -      member -1 (held  2 chooser 0)
+ui a.hold.noitem    bits 01 item 0: -      member -1 (held  3 chooser 0)
+ui a.hold.noitem    bits 01 item 0: -      member -1 (held  4 chooser 0)
+ui a.hold.long      bits 01 item 0: -      member -1 (held  5 chooser 0)
+ui a.up.tap         bits 00 item 0: TAP    member -1 (held  0 chooser 0)
+ui lb               bits 04 item 1: PREV   member -1 (held  0 chooser 0)
+ui lb.held          bits 04 item 1: -      member -1 (held  0 chooser 0)
+ui rb.too           bits 0c item 1: NEXT   member -1 (held  0 chooser 0)
+ui none             bits 00 item 1: -      member -1 (held  0 chooser 0)
+ui member.alone     bits 10 item 1: -      member -1 (held  0 chooser 0)
+ui hold0: CHOOSE (chooser 1)
+clip band           -> 1 at 4 274 size 52 120
+clip over.view      -> 1 at 10 260 size 20 28
+clip in.view        -> 0 at 10 32 size 20 48
+clip edges          -> 1 at 0 384 size 320 16
+clip glyph          -> 1 at 17 337 size 14 28
+clip glyph.half     -> 0 at 17 252 size 14 28
+clip glyph.bad      -> 0 at 17 337 size 14 28
+clip kind.bad       -> 0 at 4 274 size 52 120
+clip colour.bad     -> 0 at 4 274 size 52 120
+clip empty          -> 0 at 4 274 size 0 120
+window 160 200 in 1280 x 800: 640 400
+window 0x10c 0x112 in 1440 x 1080 at 80: 1286 739
+PASSED
