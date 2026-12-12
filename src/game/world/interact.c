@@ -2171,6 +2171,11 @@ static int padt_describe(int *out, int max)
 }
 /* The main loop, after the click dispatch (the frame of the candidates is on screen): this step's action.  Returns
    PAD_ACT_* (for the tests). */
+#include "engpad.h"                     /* lane 6.O: the engine's pad on the game's screens (mouse_pad_place, epad_key) */
+extern void mouse_pad_place(int row, int col), pad_cursor_seen(void); extern short g_menu_request;
+#define MENU_ENTRY_COL  0x14            /* the menu bar's first entry (src/game/ui/menu.c: entries 0x28 columns wide) */
+#define SCAN_T_KEY      0x14            /* the T key (code 0x54 'T': the main loop's time of day) */
+static int pad_time_key;
 int pad_ui_act(void)
 {
     int member = -1, act, item, k; unsigned raw = (unsigned)pad_ui_bits, bits = raw & PADUI_VIEW_BUTTONS, raw_pressed = raw & ~padw_prev,
@@ -2219,6 +2224,16 @@ int pad_ui_act(void)
         for (k = 0; k < PARTY_SIZE && (g->party[k].status & MEMBER_GONE); k++) ;
         if (k < PARTY_SIZE) inventory_loop();
     }
+    /* lane 6.O (docs/gamepad.md 2, 9): with no wheel, pick or chooser open and A not held - Start opens the menu bar (what the
+       mouse at the top edge does: the pointer put into the strip, the menu requested; the main loop's next step runs it),
+       LT the automap (the menu's entry: automap_screen), RT shows the time of day while held (the T key of the 3D view,
+       pressed as the keyboard presses it) */
+    if (g_ui_screen == UI_SCREEN_VIEW && !padw_open && !padt_open && !pad_ui_state[1] && pad_ui_state[0] == 0) {
+        if (raw_pressed & PADUI_MENU) { mouse_pad_place(0x20, MENU_ENTRY_COL); pad_cursor_seen(); g_menu_request = 1; }
+        else if (raw_pressed & PADUI_LEFT_HAND) automap_screen(0);
+        if ((raw & PADUI_RIGHT_HAND) && !pad_time_key) pad_time_key = epad_key(SCAN_T_KEY, 1);
+    }
+    if (pad_time_key && !(raw & PADUI_RIGHT_HAND)) pad_time_key = !epad_key(SCAN_T_KEY, 0);
     return act;
 }
 /* lane 6.N: a screen of the game's own loop left (inventory_loop's end, whoever opened it): the buttons held now are used

@@ -51,6 +51,9 @@
    read through include/pf_pad.h - the main loop's once per iteration, the inventory screen's once per step of its own),
    so that a script can work inside the inventory, whose loop makes no main-loop iteration;
      padto P            no input before the run's P-th read of the pad (as frameto F for the iterations)
+   Lane 6.O (FIX_B1131 only; pad6 ...): the game's own screens read the pad at every poll of their waits (the menu bar, the
+   dialogue, a message, the save screen ...: include/engpad.h), so that their counts are the program's business:
+     padby N            no input before the N-th read of the pad after this line is reached
    Debugging (lane 5.G): RAVENLOFT_POINTS=1 counts the service points between events; RAVENLOFT_PEEK=ADDR:N logs N bytes at
    the address (hex; `nm build/sdl/ravenloft`) and their CRC at every main-loop iteration. */
 #include <SDL3/SDL.h>
@@ -67,7 +70,7 @@
 extern void pfsdl_push_and_wait(SDL_Event *ev, int n);
 extern void pfsdl_view_cached(struct pfm_view *v);
 
-enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE, S_OVERLAY, S_PADTO };
+enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE, S_OVERLAY, S_PADTO, S_PADBY };
 struct sev { int kind, a, b, t; char text[64]; unsigned long addr; };
 static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, held_shift, last_x = 320, last_y = 100, held_btn, held_btn2, held_r, held_c;
 static FILE *logf;
@@ -111,6 +114,7 @@ int pfsdl_script_load(const char *path)
         else if (!strcmp(w, "poke")) { e.kind = S_POKE; sscanf(line, "%*s %lx %63s", &e.addr, e.text); }
         else if (!strcmp(w, "overlay")) { e.kind = S_OVERLAY; sscanf(line, "%*s %63s", e.text); }    /* lane 6.J */
         else if (!strcmp(w, "padto")) { e.kind = S_PADTO; sscanf(line, "%*s %d", &e.a); }    /* lane 6.N */
+        else if (!strcmp(w, "padby")) { e.kind = S_PADBY; sscanf(line, "%*s %d", &e.a); e.b = 0; }    /* lane 6.O */
 #endif
         else if (!strcmp(w, "note")) { e.kind = S_NOTE; line[strcspn(line, "\r\n")] = 0; snprintf(e.text, sizeof e.text, "%.63s", line + 5); }
         else { fprintf(stderr, "script: unknown line %s", line); fclose(f); return 0; }
@@ -273,6 +277,11 @@ static void point(int kind)
                                                loops' - the inventory's - reads alike) */
             if (pads < (unsigned long)s->a) return;
             slog("%d pads to %lu (frame %lu)", pos, pads, frames); pos++; continue;
+        case S_PADBY:                       /* lane 6.O: no input before the a-th pad read after this line is reached (the game's
+                                               screens read the pad at every poll of their waits: a count from here) */
+            if (!s->b) { s->b = 1; s->t = (int)pads + s->a; }
+            if (pads < (unsigned long)s->t) return;
+            slog("%d pads by %d to %lu (frame %lu)", pos, s->a, pads, frames); pos++; continue;
         case S_OVERLAY: {                   /* lane 6.J */
             struct pf_overlay_item it[PF_OVERLAY_MAX]; int i, n;
             if (prog != 2 || (kind != PT_FRAME && kind != PT_PAD)) return;

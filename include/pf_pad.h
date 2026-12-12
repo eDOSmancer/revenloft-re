@@ -40,7 +40,7 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 /* the defaults of the settings (RAVENLOFT.INI: pad-deadzone, pad-forward, pad-turn, pad-strafe, pad-attack; lane 6.J:
    pad-interact, pad-prev, pad-next, pad-member1 .. pad-member4, pad-step-delay, pad-step-repeat, pad-hold; lane 6.K:
    pad-use, pad-left-hand, pad-right-hand, pad-pause; lane 6.L: pad-cast; lane 6.N: pad-inventory, pad-sheet,
-   pad-sheet-all, pad-doll-order) */
+   pad-sheet-all, pad-doll-order; lane 6.O: pad-menu) */
 #define PF_PAD_DEADZONE 8000            /* raw units of an axis */
 #define PF_PAD_FORWARD  120             /* the game's forward speed at full deflection (the mouse look's units) */
 #define PF_PAD_TURN     160             /* the turn speed (160: 10 degrees a step) */
@@ -66,6 +66,8 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 #define PF_PAD_SHEET    PF_PAD_RS       /* the character sheet or the pack, the highlighted member */
 #define PF_PAD_SHEET_ALL PF_PAD_LS      /* ... all members */
 #define PF_PAD_DOLL_ORDER 0             /* the paper doll's highlight: 0 the nearest slot in the pushed direction, 1 a fixed order */
+#define PF_PAD_MENU     PF_PAD_START    /* lane 6.O (docs/gamepad.md 2, 9): the menu bar in the 3D view; on the game's screens
+                                           the key Enter of a text entry, the skip of a film (include/engpad.h) */
 
 struct pf_pad {
     int present;                        /* 0: no pad connected (everything below 0) */
@@ -86,6 +88,8 @@ struct pf_pad {
     /* lane 6.N: the inventory screen (0 in a reader that sets none: no button bound, the nearest slot) */
     unsigned inventory, sheet, sheet_all;   /* the buttons of the inventory, the sheet (this member), the sheet (all) */
     int doll_order;                     /* 1: up / down step through the paper doll's slots in a fixed order */
+    /* lane 6.O: the menu bar (0 in a reader that sets none: Start) */
+    unsigned menu;                      /* the buttons of the menu bar (a mask) */
 };
 
 /* the platform's reader: fills *pad, returns pad->present; 0 (no function) on a platform without pads */

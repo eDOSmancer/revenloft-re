@@ -260,7 +260,7 @@ static int ini_options(const char *gamedir, char **av, int max)
 }
 
 /* the options of the command line (pass 0) and, behind them, of RAVENLOFT.INI (pass 1: what the command line set stays) */
-struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[40];
+struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[48];
 #if FIX_B1130 && FIX_B1124
               const char *present;      /* lane 6.H: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT */
 #endif
@@ -277,14 +277,14 @@ struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, ful
    when it is no such value */
 static const char *const pad_words[PFM_PAD_SETTINGS] = { "deadzone", "forward", "turn", "strafe", "attack", "interact", "prev", "next",
     "member1", "member2", "member3", "member4", "step-delay", "step-repeat", "hold", "use", "left-hand", "right-hand", "pause", "cast",
-    "inventory", "sheet", "sheet-all", "doll-order" };
+    "inventory", "sheet", "sheet-all", "doll-order", "menu" };
 static int pad_value(int which, const char *v)
 {
     static const char *const names[] = { "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right", "", "lt", "rt", 0 };
-    static const int lo[PFM_PAD_SETTINGS] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-                     hi[PFM_PAD_SETTINGS] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+    static const int lo[PFM_PAD_SETTINGS] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+                     hi[PFM_PAD_SETTINGS] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0 };
     char *e; long n; int k;
-    if ((which >= 4 && which <= 11) || (which >= 15 && which <= 17) || (which >= 19 && which <= 22)) {   /* lane 6.K: use, left-hand,
+    if ((which >= 4 && which <= 11) || (which >= 15 && which <= 17) || (which >= 19 && which <= 22) || which == 24) {   /* lane 6.K: use, left-hand,
                                                    right-hand; 6.L: cast; 6.N: inventory, sheet, sheet-all */
         for (k = 0; names[k]; k++) if (names[k][0] && !strcmp(v, names[k])) return 1 << k;
         return -99999;
@@ -351,7 +351,7 @@ int main(int argc, char **argv)
     {   /* include/pf_pad.h's defaults */
         static const int d[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE, PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV,
             PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4, PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD,
-            PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE, PF_PAD_CAST, PF_PAD_INVENTORY, PF_PAD_SHEET, PF_PAD_SHEET_ALL, PF_PAD_DOLL_ORDER };
+            PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE, PF_PAD_CAST, PF_PAD_INVENTORY, PF_PAD_SHEET, PF_PAD_SHEET_ALL, PF_PAD_DOLL_ORDER, PF_PAD_MENU };
         memcpy(o.pad, d, sizeof o.pad);
     }
 #endif

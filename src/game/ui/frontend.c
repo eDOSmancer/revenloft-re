@@ -35,6 +35,25 @@ extern void rng_draw_seed(unsigned); extern int rng_draw_next(void); extern unsi
 #define RES_TITLE_MENU_PANEL 0x55       /* the menu panel (piece 2 of the logo) */
 #define RES_TITLE_MENU_HILITE0 0x57     /* highlighted menu entry n: +n */
 #define RES_TITLE_ANIMATION 0x7e        /* first of the 82 frames of the title animation */
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 9; include/engpad.h): the front end on the game pad - the intro's cards and films
+   skipped by B or Start (their Esc), the title menu's four entries as targets (the entry under the pointer is lit by the
+   menu itself; A runs it), the manual's word typed on the letter grid. */
+#include "engpad.h"
+static int padf_title_targets(int *out, int max)
+{
+    int n, *e, top;
+    for (n = 0; n < 4 && n < max; n++) {
+        e = out + EPAD_TINTS * n; top = g_title_menu_items[n].x;
+        e[0] = n; e[1] = top; e[2] = g_title_menu_items[n].y; e[3] = g_title_menu_items[n].right_edge - top + 1;
+        e[4] = 0x140 - 2 * g_title_menu_items[n].y; e[5] = (top + g_title_menu_items[n].right_edge) / 2; e[6] = 0xa0; e[7] = 0;
+    }
+    return n;
+}
+static const struct epad_screen padf_title = { .kind = EPAD_CLICKS, .back = EPAD_BACK_NONE, .grid_row = -1, .targets = padf_title_targets };
+static const struct epad_screen padf_skip = { .kind = EPAD_KEYS, .b_scan = SCAN_ESC, .start_back = 1, .grid_row = -1 };
+static const struct epad_screen padf_word = { .kind = EPAD_TEXT, .grid_row = 0x100 };
+#endif
 /* Copy protection: the manual word check, done once per game (the config flag "asked" is set on the way in).
    Clears the screen, draws a stone panel of random tiles down the middle of the screen, then asks up to three
    times for a word from the manual: a random question of g_manual_quiz is shown as "On page N, under the
@@ -106,6 +125,9 @@ void front_manual_word_check(void)
         sprintf(g_text_buf, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[quiz_index].page, P32_GET(g_manual_quiz[quiz_index].heading), P32_GET(g_manual_quiz[quiz_index].ordinal));
         redraw = 1;
         typed[0] = *P32_GET(g_manual_quiz[quiz_index].answer);
+#if FIX_B1131 && !defined(__WATCOMC__)
+        epad_push(&padf_word);          /* lane 6.O: the word on the letter grid */
+#endif
         do {
             if (redraw) {
                 if (!palette_loaded) {
@@ -137,6 +159,9 @@ void front_manual_word_check(void)
                 }
             }
         } while (key != KEY_ENTER);
+#if FIX_B1131 && !defined(__WATCOMC__)
+        epad_pop();
+#endif
         if (!strcmp(typed, P32_GET(g_manual_quiz[quiz_index].answer))) break;
         attempts++;
     } while (attempts < 3);
@@ -239,6 +264,9 @@ void front_title_menu(void)
     last_x = -1;
     cursor_show();
     front_draw_title_screen();
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padf_title);             /* lane 6.O: the title menu on the pad */
+#endif
     do {
         if (mouse_poll_buttons()) {
             switch (selected) {
@@ -302,6 +330,9 @@ void front_title_menu(void)
         gfx_present_page();
         selected = hover;
     } while (done != 1);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     if (selected != 1) {
         pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
         shapes = res_get(gd->res_base_hud + RES_CURSOR_SHAPES, 0);
@@ -357,6 +388,9 @@ void front_intro_and_title(void)
     g_opt_music = 1;
     g_opt_sound = 1;
     if (!P32_GET(g_cfg)->intro_done) {
+#if FIX_B1131 && !defined(__WATCOMC__)
+        epad_push(&padf_skip);          /* lane 6.O: B / Start skip (the intro's Esc) */
+#endif
         memset(g_palette, 0, PALETTE_BYTES);
         gfx_set_palette(g_palette);
         pal_load(g_palette, 0, 0, "COLORS", 0x100);
@@ -434,6 +468,9 @@ void front_intro_and_title(void)
         }
         if (!skipped) front_animate_title_logo();
         else snd_music_stop();
+#if FIX_B1131 && !defined(__WATCOMC__)
+        epad_pop();
+#endif
     }
     pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
     gfx_set_palette(g_palette);

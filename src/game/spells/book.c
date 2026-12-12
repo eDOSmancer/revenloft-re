@@ -374,6 +374,64 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
 /* @modular CODE2 */
 /* @fragment CODE2:m13a78:7 */
 
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 8, 9; include/engpad.h): the spell memorisation screen on the game pad - its targets
+   are its own: the member buttons and "done" (the left column), the [-] and [+] of every spell shown; A clicks there, B
+   clicks "done", Y marks or unmarks the highlighted spell a favourite (the spell number for the whole party, the file of
+   lane 6.L: src/game/items/use.c pad_fav_spell_set) - a star after the spell's name. */
+#include "engpad.h"
+#include "padui.h"
+extern int pad_fav_spell_is(int spell); extern void pad_fav_spell_set(int spell, int on);
+static int padb_kind;
+static int padb_spell(int id)
+{
+    int level = (id - 100) / 20, column = (id - 100) % 20 / 2, spell;
+    if (id < 100 || level >= 6 || !P32_GET(g_spellbook_rows[level])) return -1;
+    spell = P32_GET(g_spellbook_rows[level])[column].id;
+    if (spell < 0) return -1;
+    return level * 10 + spell + (padb_kind == 0 ? 0x50 : 0);
+}
+static int padb_targets(int *out, int max)
+{
+    int n = 0, k, level, column, row, col, *e;
+#define PADB_PUT(id, r, c, h, w, cr, cc) do { if (n < max) { e = out + EPAD_TINTS * n++; e[0] = id; e[1] = r; e[2] = c; e[3] = h; e[4] = w; e[5] = cr; e[6] = cc; e[7] = 0; } } while (0)
+    for (k = 0; k < 5; k++)
+        if (k == 4 || spell_caster_slot(padb_kind, k) >= 0) PADB_PUT(k, 0, k * 0x42 + 5, 0xf, 0x30, 7, k * 0x42 + 5 + 0x18);
+    for (level = 0; level < 6; level++) {
+        if (!P32_GET(g_spellbook_rows[level])) continue;
+        for (column = 0; column < SPELLS_PER_LEVEL && P32_GET(g_spellbook_rows[level])[column].id != -1; column++) {
+            row = g_spellbook_list_pos[level].x + 0x2d + column * 12; col = g_spellbook_list_pos[level].y;
+            PADB_PUT(100 + level * 20 + column * 2, row, col + 2, 12, 8, row + 6, col + 5);
+            PADB_PUT(100 + level * 20 + column * 2 + 1, row, col + 0xd, 12, 9, row + 6, col + 0x11);
+        }
+    }
+#undef PADB_PUT
+    return n;
+}
+static int padb_extra(unsigned pressed, int id)
+{
+    int spell;
+    if (!(pressed & EPAD_Y) || (spell = padb_spell(id & ~1)) < 0) return 0;
+    pad_fav_spell_set(spell, !pad_fav_spell_is(spell));
+    return 1;
+}
+static int padb_overlay(int *out, int max)
+{
+    int n = 0, level, column, spell;
+    for (level = 0; level < 6; level++) {
+        if (!P32_GET(g_spellbook_rows[level])) continue;
+        for (column = 0; column < SPELLS_PER_LEVEL && P32_GET(g_spellbook_rows[level])[column].id != -1 && n < max; column++) {
+            if ((spell = padb_spell(100 + level * 20 + column * 2)) < 0 || !pad_fav_spell_is(spell)) continue;
+            out[0] = PADOVL_STAR; out[1] = 0; out[2] = PADOVL_HIGHLIGHT; out[3] = g_spellbook_list_pos[level].y + 0x64;
+            out[4] = g_spellbook_list_pos[level].x + 0x2d + column * 12 + 1; out[5] = 6; out[6] = 10; out += PADOVL_INTS; n++;
+        }
+    }
+    return n;
+}
+static const struct epad_screen padb_screen = { .kind = EPAD_CLICKS, .back = EPAD_BACK_TARGET, .back_id = 4, .start_id = 100, .grid_row = -1,
+                                                .targets = padb_targets, .extra = padb_extra, .overlay = padb_overlay };
+#endif
 /* Runs the spell memorisation list for spell users of kind `kind` (0 priest, 1 mage), starting with member
    `selected`, until another member's button (or button 4, "done") is clicked; returns that button number.
    Clicks on [-] [+] adjust the memorised counts (spellbook_adjust_count).  While no button is pressed, the mouse at
@@ -385,6 +443,10 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, str
     int k, clicked, button_y, button_row;
     for (k = 0; k < 6; k++) P32_SET(g_spellbook_rows[k], eng_mem_alloc(SPELLS_PER_LEVEL * sizeof(struct LSP)));
     spellbook_draw_list(kind, selected, picture_res, palette_res, cells, level_points, name_base);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    padb_kind = kind;
+    epad_push(&padb_screen);            /* lane 6.O: the spell list on the pad */
+#endif
     for (;;) {
         if (!mouse_poll_buttons()) {
             if (pnt->mouse.y == 0x13f || pnt->mouse.x == 0x18f) spellbook_palette_peek(picture_res, palette_res);
@@ -404,6 +466,9 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, str
         spellbook_adjust_count(kind, pnt->mouse.x, pnt->mouse.y, picture_res, cells, level_points, name_base);
         while (mouse_poll_buttons()) ;
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     spellbook_leave_palette();
     for (k = 0; k < 6; k++) eng_mem_free(P32_GET(g_spellbook_rows[k]));
     return clicked;

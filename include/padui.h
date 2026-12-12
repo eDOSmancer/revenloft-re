@@ -27,6 +27,9 @@
 #define PADUI_SHEET     0x4000          /* the character sheet or the pack, for the highlighted member (R3) */
 #define PADUI_SHEET_ALL 0x8000          /* ... for all members (L3) */
 #define PADUI_VIEW_BUTTONS 0x0fff       /* the bits the 3D view's machinery reads (slices 1 - 4) */
+/* lane 6.O (docs/gamepad.md 2, 9): the menu bar */
+#define PADUI_MENU      0x10000         /* the menu bar (default Start); in the 3D view LT (the left-hand button) opens the
+                                           automap and RT (the right-hand button) shows the time of day while no wheel is open */
 
 /* an overlay item as the game describes it: PADOVL_INTS ints per item - kind, mark, colour, col, row, w, h (the game's
    picture: column 0 .. 319, row 0 .. 399) */

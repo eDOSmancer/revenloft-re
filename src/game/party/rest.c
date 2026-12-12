@@ -206,6 +206,12 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 9; include/engpad.h): the rest on the game pad - B or Start is its Esc */
+#include "engpad.h"
+#include "keys.h"
+static const struct epad_screen padr_rest = { .kind = EPAD_KEYS, .b_scan = SCAN_ESC, .start_back = 1, .grid_row = -1 };
+#endif
 void rest_party(void)
 {
     struct rest_state rs;
@@ -224,12 +230,18 @@ void rest_party(void)
     rs.heal_wanted = 0;                 /* FIX_B035 (docs/fixes.md): no answer unless the prompt is asked */
 #endif
     if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ui_confirm_dialogue(P32_GET(g_rest_heal_prompt));
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padr_rest);              /* lane 6.O: B / Start end the rest (its Esc) */
+#endif
     do {
         if (rest_finished(&rs)) break;
         rest_step_time(&rs);
         party_expire_effects();
         if (rest_step_wander(&rs) == REST_MONSTER) {
             clock_set(g_game_clock);
+            #if FIX_B1131 && !defined(__WATCOMC__)
+            epad_pop();
+#endif
             return;
         }
         while ((ask = rest_step_affliction(&rs)) != REST_NO_PROMPT) {
@@ -239,7 +251,10 @@ void rest_party(void)
             }
             if (!ui_confirm_dialogue(ask == REST_ASK_POISON ? P32_GET(g_rest_poisoned_prompt) : P32_GET(g_rest_diseased_prompt))) {
                 clock_set(g_game_clock);
-                return;
+                #if FIX_B1131 && !defined(__WATCOMC__)
+            epad_pop();
+#endif
+            return;
             }
         }
         if (rs.heal_wanted) {
@@ -258,6 +273,9 @@ void rest_party(void)
         }
     } while (!eng_next_event(&ev, ENG_EVENT_PEEK) || ev.code != KEY_ESCAPE);
     if (eng_next_event(&ev, ENG_EVENT_PEEK)) eng_next_event(&ev, ENG_EVENT_WAIT);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     if (rs.any_pending) {
         if (pnl->spellpanel_open[0]) {
             pnl->spellpanel_open[0] = 2;

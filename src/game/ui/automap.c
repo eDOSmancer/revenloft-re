@@ -46,6 +46,60 @@ extern int g_automap_origin_row;
 #define AUTOMAP_CLASS_WALL_LIMIT   0x20   /* class bytes below this are wall-like classes */
 #define AUTOMAP_CLASS_WALL         1      /* plain wall */
 #define AUTOMAP_CLASS_DOOR         2      /* wall cell with a door cell object in some state */
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 2, 9; include/engpad.h): the automap on the game pad.  Its loop takes clicks from
+   the click ring: the targets are its own button rectangles (amt->buttons), A queues the left click there (held on a
+   scroll edge: again as a held stick repeats), the right stick clicks the scroll edge it points to, LB / RB the previous /
+   next level, B a right click on the map (no button there: the screen is left).  The note modes wait for the mouse: in
+   the add mode the D-pad moves a free point over the map window (two cells a step) and A clicks there (the note's text
+   on the letter grid), B clicks the add button again (the mode ends); in the delete mode the notes in sight are the
+   targets, B the delete button. */
+#include "engpad.h"
+static int pada_targets(int *out, int max)
+{
+    static const unsigned edge[4] = { EPAD_RS_LEFT, EPAD_RS_RIGHT, EPAD_RS_UP, EPAD_RS_DOWN };
+    int n = 0, k, *e;
+    for (k = 0; amt->buttons[k].x0 != -1 && k < AUTOMAP_BTN_PAGE_FIRST && n < max; k++) {
+        e = out + EPAD_TINTS * n++;
+        e[0] = k; e[1] = amt->buttons[k].x0; e[2] = amt->buttons[k].y0; e[3] = amt->buttons[k].x1 - amt->buttons[k].x0 + 1; e[4] = amt->buttons[k].y1 - amt->buttons[k].y0 + 1;
+        e[5] = (amt->buttons[k].x0 + amt->buttons[k].x1) / 2; e[6] = (amt->buttons[k].y0 + amt->buttons[k].y1) / 2;
+        e[7] = k < 4 ? EPAD_T_REPEAT | EPAD_T_BUTTON(edge[k]) : k == AUTOMAP_BTN_NEXT_LEVEL ? EPAD_T_BUTTON(EPAD_RB) : k == AUTOMAP_BTN_PREV_LEVEL ? EPAD_T_BUTTON(EPAD_LB) : 0;
+    }
+    return n;
+}
+static const struct epad_screen pada_screen = { .kind = EPAD_QUEUE, .back = EPAD_BACK_RIGHT, .back_row = 0x60, .back_col = 0x60, .start_id = AUTOMAP_BTN_EXIT,
+                                               .grid_row = -1, .targets = pada_targets };
+static int pada_button(int *out, int max, int k, int id)
+{
+    int *e = out;
+    if (max < 1) return 0;
+    e[0] = id; e[1] = amt->buttons[k].x0; e[2] = amt->buttons[k].y0; e[3] = amt->buttons[k].x1 - amt->buttons[k].x0; e[4] = amt->buttons[k].y1 - amt->buttons[k].y0;
+    e[5] = (amt->buttons[k].x0 + amt->buttons[k].x1) / 2; e[6] = (amt->buttons[k].y0 + amt->buttons[k].y1) / 2; e[7] = 0;
+    return 1;
+}
+static int pada_add_targets(int *out, int max) { return pada_button(out, max, AUTOMAP_BTN_ADD_NOTE, 1000); }
+static const struct epad_screen pada_add = { .kind = EPAD_CLICKS, .back = EPAD_BACK_TARGET, .back_id = 1000, .grid_row = -1, .targets = pada_add_targets,
+                                             .free_dr = 16, .free_dc = 10, .free_row0 = 0x10, .free_row1 = 0x180, .free_col0 = 0xa, .free_col1 = 0xc4 };
+static int pada_del_targets(int *out, int max)
+{
+    short *note, *next = (short *)g_automap_notes;
+    int n = 0, row, col, k = 0, *e;
+    for (;;) {
+        note = next;
+        if (note[2] == 0) break;
+        next += 3;
+        row = note[0] - g_automap_origin_col * 8; col = note[1] - g_automap_origin_row * 5;
+        if (row + 5 >= 0x20 && row + 5 <= 0x16f && col + 2 >= 0x10 && col + 2 <= 0xe3 && n < max - 1) {
+            e = out + EPAD_TINTS * n++;
+            e[0] = k; e[1] = row; e[2] = col; e[3] = 11; e[4] = 8; e[5] = row + 5; e[6] = col + 2; e[7] = 0;
+        }
+        next = (short *)((char *)next + note[2]);
+        k++;
+    }
+    return n + pada_button(out + EPAD_TINTS * n, max - n, AUTOMAP_BTN_DELETE_NOTE, 1000);
+}
+static const struct epad_screen pada_del = { .kind = EPAD_CLICKS, .back = EPAD_BACK_TARGET, .back_id = 1000, .grid_row = -1, .targets = pada_del_targets };
+#endif
 #define AUTOMAP_CLASS_DOOR_NO_OBJECT 3    /* wall cell marked as door but without a cell object */
 #define AUTOMAP_CLASS_DOOR_8000    4      /* door whose open state is 0x8000 */
 #define AUTOMAP_CLASS_MARKED_WALL  5      /* wall cell with the mark bit set */
@@ -635,6 +689,9 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
     text = note->text;
     redraw = 1;
     lines = 0;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    { struct epad_screen t = { .kind = EPAD_TEXT, .grid_row = screen_x < 0xc8 ? 0x120 : 0x18 }; epad_push(&t); }   /* lane 6.O: the letter grid */
+#endif
     do {
         if (redraw) {
             gfx_image_blit(0, screen_x, screen_y & ~7, saved_image);
@@ -667,6 +724,9 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
             redraw = 1;
         }
     } while (key != KEY_ESCAPE);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     automap_note_end(note);                     /* an empty note is removed: the record ends the chain again */
     gfx_image_blit(0, screen_x, screen_y & ~7, saved_image);
     text_set_pos(screen_x, screen_y);
@@ -726,6 +786,9 @@ void automap_note_mode(void)
     while (mouse_poll_buttons()) ;
     automap_redraw_page(0);
     gfx_set_draw_page(g_draw_page);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&pada_add);               /* lane 6.O: a free point on the map */
+#endif
     for (;;) {
         while (!mouse_poll_buttons()) ;
         if (pnt->mouse.x >= amt->buttons[AUTOMAP_BTN_ADD_NOTE].x0 && pnt->mouse.x < amt->buttons[AUTOMAP_BTN_ADD_NOTE].x1
@@ -751,6 +814,9 @@ void automap_note_mode(void)
             }
         }
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     automap_redraw_page(1);
     ui_click_flush();
 }
@@ -766,6 +832,9 @@ void automap_delete_note_mode(void)
     short *note, *next, *found;
     int click_x, click_y, map_x, map_y, note_x, note_y, text_height;
     while (mouse_poll_buttons()) ;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&pada_del);               /* lane 6.O: the notes in sight */
+#endif
     for (;;) {
         while (!mouse_poll_buttons()) ;
         click_x = pnt->mouse.x;
@@ -795,6 +864,9 @@ void automap_delete_note_mode(void)
             }
         }
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     ui_click_flush();
 }
 /* @modular CODE2 */
@@ -1228,12 +1300,18 @@ void automap_screen(int unused)
     g_draw_page ^= 1;
     ui_click_flush();
     g_ui_screen = 4;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&pada_screen);            /* lane 6.O: the automap on the pad */
+#endif
     while (1) {
         if (g_ui_screen != 4) break;
         if ((*(volatile unsigned char *)&g_automap_scroll_cmd)) automap_scroll();
         if (pnt->mouse.buttons == 0) g_automap_scroll_cmd = 0;
         ui_click_dispatch();
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     if (P32_GET(g_automap_saved_notes.data)) automap_notes_restore();   /* the live notes back (src/game/level/amnotes.c, lane 4.U4) */
     if (P32_GET(g_automap_saved_fixtures)) {
         eng_mem_free(P32_GET(g_automap_saved_fixtures));

@@ -232,4 +232,11 @@ int pad_cursor_update(int pad_input)
     cursor_set_suppressed(g_pad_cursor_hidden);
     return g_pad_cursor_hidden;
 }
+/* lane 6.O: the pad put the pointer itself (a screen's highlight, the menu bar opened by Start: the engine's
+   mouse_pad_place) - where it is now is no mouse input */
+void pad_cursor_seen(void)
+{
+    pad_seen_row = g_mouse_cb_row; pad_seen_col = g_mouse_cb_col; pad_seen_buttons = g_mouse_cb_buttons;
+    g_pad_cursor_hidden = 1;
+}
 #endif

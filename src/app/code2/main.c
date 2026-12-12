@@ -252,6 +252,8 @@ extern int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, i
 extern void pad_wheel_input(int rx, int ry), pad_pause_setting(int on), pad_ui_reset(void);
 extern int pad_overlay_text(int mark, char *out, int max);   /* lane 6.L: a spell's short name */
 extern int pad_overlay_screen(void);                        /* lane 6.N: the overlay is the inventory screen's */
+#include "engpad.h"                     /* lane 6.O: the pad on the game's own screens (src/engine/input/events.c) */
+extern void pad_cursor_seen(void), pad_inv_after_wait(void);
 /* lane 6.J: the buttons the user bound as the game's abstract ones (include/padui.h) */
 static unsigned pad_abstract(const struct pf_pad *p)
 {
@@ -269,6 +271,7 @@ static unsigned pad_abstract(const struct pf_pad *p)
     if (p->buttons & p->attack) b |= PADUI_ATTACK;
     if (p->buttons & p->sheet) b |= PADUI_SHEET;
     if (p->buttons & p->sheet_all) b |= PADUI_SHEET_ALL;
+    if (p->buttons & p->menu) b |= PADUI_MENU;          /* lane 6.O */
     return b;
 }
 /* lane 6.K: the image slot of an overlay picture (an item's icon, the empty hand): the slot that holds it, else one this
@@ -296,6 +299,7 @@ static void pad_overlay_hand_over(const struct pf_pad *p)
     static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS], last_screen; static char last_label[PF_OVL_TEXT_MAX];
     int d[PF_OVERLAY_MAX * PADOVL_INTS], n, k, screen; struct pf_overlay_item it[PF_OVERLAY_MAX]; unsigned mk, in_use = 0; char label[PF_OVL_TEXT_MAX];
     if (!pf_overlay_set) return;
+    if (g_epad_overlay_reset) { last_n = -1; g_epad_overlay_reset = 0; }   /* lane 6.O: a screen's overlay was set meanwhile */
     n = p ? pad_overlay_describe(d, PF_OVERLAY_MAX) : 0;     /* no pad: no overlay */
     label[0] = 0;
     if (n) pad_overlay_label(label, sizeof label);          /* lane 6.K: the line of text, if the overlay has one */
@@ -328,12 +332,15 @@ extern int pad_inv_act(void), (*g_pad_screen_step)(void);
 extern void pad_inv_input(int dx, int dy, int order, int delay, int repeat);
 static int pad_screen_step(void)
 {
-    struct pf_pad pad; int dx = 0, dy = 0, lx, ly;
+    struct pf_pad pad; int dx = 0, dy = 0, lx, ly, after;
     if (!pf_pad_read || !pf_pad_read(&pad)) {
         g_pad_present = 0; g_move_forward = g_move_turn = 0; pad_cursor_update(0);
         pad_ui_input(0, 1); pad_overlay_hand_over(0);
         return 0;
     }
+    after = g_epad_waited;                  /* lane 6.O: a wait of the screen (a status screen) read the pad: its pointer is the
+                                               pad's, its buttons are used up here */
+    if (after) { pad_cursor_seen(); g_epad_waited = 0; }
     clock_frame_mark();
     g_move_forward = g_move_turn = 0;   /* the mouse look's motion is no mouse input here (it is read by the 3D view only) */
     pad_cursor_update(pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX] || pad.axis[PF_PAD_RY]
@@ -349,6 +356,7 @@ static int pad_screen_step(void)
         else if ((ly < 0 ? -ly : ly) >= PF_PAD_ONE / 2) dy = ly < 0 ? -1 : 1;
     }
     pad_ui_input(pad_abstract(&pad), pad.hold);
+    if (after) pad_inv_after_wait();
     pad_inv_input(dx, dy, pad.doll_order, pad.step_delay, pad.step_repeat);
     pad_inv_act();
     pad_overlay_hand_over(&pad);
@@ -394,6 +402,10 @@ void game_main_loop(void)
         pad_attack = 0;
         pad_on = pf_pad_read && pf_pad_read(&pad);
         if (pad_on) {
+            int after = g_epad_waited;          /* lane 6.O: one of the game's screens read the pad since the last step (a
+                                                   message, the dialogue, the menu bar ...): the pointer it put is no mouse
+                                                   input, the buttons held now are used up for the 3D view */
+            if (after) { pad_cursor_seen(); g_epad_waited = 0; }
             /* lane 6.J: the cursor hidden at pad input (a stick out of its dead zone, any button), shown at mouse input -
                read here, where the movement globals still hold the mouse's alone */
             pad_cursor_update(pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX] || pad.axis[PF_PAD_RY]
@@ -402,6 +414,7 @@ void game_main_loop(void)
             pad_pause_setting(pad.pause);               /* lane 6.K: the option (the options screen's choice holds) */
             pad_wheel_input(pad.axis[PF_PAD_RX], pad.axis[PF_PAD_RY]);
             pad_ui_input(pad_abstract(&pad), pad.hold);
+            if (after) pad_ui_after_screen();
             if (pad_world_held()) {
                 /* lane 6.K: a wheel or the chooser open and the option on - the world stops (as game_pause holds it: the
                    world inactive, the clock stopped) while the pad's buttons act; the picture stays, the platform draws

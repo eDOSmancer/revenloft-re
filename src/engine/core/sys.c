@@ -466,9 +466,16 @@ int sys_quit_enabled(void) { return (g_sys_flags & SYS_QUIT_DISABLED) == 0; }
 
 extern void sys_idle(void), sys_shutdown(int);
 extern void (*g_sys_esc_hook)(int code);   /* step 3.12: the application's Esc action (src/game/chargen/esc_hook.c) */
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+#include "engpad.h"                     /* FIX_B1131 (lane 6.O): the game pad on the screens (src/engine/input/events.c) */
+#endif
 void sys_poll_quit(void)
 {
     char buf[80];
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (g_epad_service_hook) g_epad_service_hook();     /* lane 6.O: a step of the pad while one of the game's screens is open */
+#endif
     sys_idle();
     input_drain();
     if ((g_sys_flags & SYS_FLAG_ESC) && !(g_sys_flags & SYS_QUIT_DISABLED) && !g_sys_quit_prompt_busy) {
@@ -510,9 +517,16 @@ extern P32_FN(g_sys_idle_hook, void, (void), void); extern unsigned char g_sys_f
    "Quit <game title> (Y/N) ?" in a message box; on Y shuts down and exits.  Called from every wait loop.  The quit
    request of the keyboard handler is applied (input_drain, step 3.2b) right before g_sys_flags is read and before it
    is cleared after the prompt. */
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+#include "engpad.h"                     /* FIX_B1131 (lane 6.O): the game pad on the screens (src/engine/input/events.c) */
+#endif
 void sys_poll_quit(void)
 {
     char buf[80];
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (g_epad_service_hook) g_epad_service_hook();     /* lane 6.O: a step of the pad while one of the game's screens is open */
+#endif
     if (P32_GET(g_sys_idle_hook)) P32_GET(g_sys_idle_hook)();
     input_drain();
     if (g_sys_flags && !(g_sys_flags & SYS_QUIT_DISABLED) && !g_sys_quit_prompt_busy) {

@@ -1541,7 +1541,8 @@ void inventory_loop(void)
 #define PADI_DOLL       2                   /* a hot spot of the paper doll (id: its index in the table, 0 .. 9) */
 #define PADI_BOX        3                   /* a slot of the open container window (id: the container's slot) */
 #define PADI_NAME       4                   /* the member's name bar (id 0) */
-#define PADI_MAX        112
+#define PADI_ICON       5                   /* lane 6.O: a status icon of the portrait box (id 0 load, 1 ailments, 2 effects) */
+#define PADI_MAX        160
 #define PADI_INTS       9                   /* pad_inv_layout's ints per target: kind, member, id, row, col, h, w, click row, click column */
 #define PADI_MSG_STEPS  18                  /* the steps a message of the line stays */
 #define PADI_WIN_ROW0   0xdb                /* the container window (inventory_panel_click: rows 0xdb .. 0x11f, columns 5 .. 0x4d) */
@@ -1619,6 +1620,12 @@ int pad_inv_layout(int m, int medium, int sheet, int box_cap, int box_per_col, i
     int n = 0, k, c0 = m * 0x50, x, y, r1;
 #define PADI_PUT(a, b, c, d1, e, f, g1, h1, i1) do { if (n < max) { int *o_ = out + PADI_INTS * n; o_[0] = a; o_[1] = b; o_[2] = c; o_[3] = d1; o_[4] = e; o_[5] = f; o_[6] = g1; o_[7] = h1; o_[8] = i1; n++; } } while (0)
     PADI_PUT(PADI_NAME, m, 0, 0, c0, 0x10, 0x50, 8, c0 + 0x28);
+    /* lane 6.O: the status icons (inventory_panel_click: load rows 0x10 .. 0x27, columns 0x44 .. 0x4d; ailments rows 0x2b ..
+       0x40, columns 0x39 .. 0x42; effects rows 0x2b .. 0x40, columns 0x44 .. 0x4d) - their screens wait for a click, which
+       the pad's A or B gives (src/engine/input/events.c) */
+    PADI_PUT(PADI_ICON, m, 0, 0x10, c0 + 0x44, 0x18, 0xa, 0x1b, c0 + 0x48);
+    PADI_PUT(PADI_ICON, m, 1, 0x2b, c0 + 0x39, 0x16, 0xa, 0x35, c0 + 0x3d);
+    PADI_PUT(PADI_ICON, m, 2, 0x2b, c0 + 0x44, 0x16, 0xa, 0x35, c0 + 0x48);
     if (sheet) return n;
     for (k = 0; k < 10; k++) {
         if (!padi_doll_point(t, k, box_cap > 0, &x, &y)) continue;
@@ -1836,6 +1843,16 @@ void pad_inv_begin(void)
     padi_build();
 }
 
+/* lane 6.O: a wait of the screen (a status screen: its "click to continue") read the pad - the buttons held now are used
+   up (the press that ended the wait is no click here) */
+void pad_inv_after_wait(void)
+{
+    unsigned bits; int hold;
+    pad_ui_get(&bits, &hold);
+    padi_prev = bits;
+    padi_st[2] = (int)bits; if (bits & PADUI_INTERACT) padi_st[0] = -1;
+}
+
 /* The main loop's module, once per step of the screen (after pad_ui_input and pad_inv_input): this step's action.
    Returns the PAD_ACT_* of the A machine (for the tests). */
 int pad_inv_act(void)
@@ -1866,6 +1883,7 @@ int pad_inv_act(void)
     switch (act) {
     case PADI_ACT_TAP:                      /* the click at the highlight */
         if (!t) break;
+        if (t->kind == PADI_ICON) { padi_click_t(t); break; }   /* lane 6.O: a status screen (it waits for its own click) */
         if (t->kind == PADI_NAME) {
             if (padi_held() == -1) padi_order_lift(t->member);
             break;
@@ -1980,6 +1998,7 @@ int pad_inv_label(char *out, int max)
         if (padi_held() != -1) { padi_item_name(c, padi_held(), pnt->cursor.held_identified); sprintf(b, "%.20s > ", c); }
         item = padi_item(t, &ident);
         if (t->kind == PADI_NAME) sprintf(b + strlen(b), "%.15s: ORDER", g->party[t->member].name);
+        else if (t->kind == PADI_ICON) strcat(b, t->id == 0 ? "LOAD" : t->id == 1 ? "AILMENTS" : "EFFECTS");   /* lane 6.O */
         else if (item != -1) { padi_item_name(c, item, ident); strcat(b, c); }
         else if (t->kind == PADI_DOLL) {
             slot = ((const struct doll_hotspot *)(party_race_is_medium(t->member) ? g_doll_hotspots_medium : g_doll_hotspots_small))[t->id].slot;
@@ -2016,7 +2035,7 @@ int pad_inv_describe(int *out, int max)
         }
     } else if (t) {
         item = padi_item(t, &ident);
-        PADI_OUT(PADOVL_FRAME, 0, t->kind == PADI_NAME || item != -1 ? PADOVL_HIGHLIGHT : PADOVL_DIM, t->col - 1, t->row - 1, t->w + 2, t->h + 2);
+        PADI_OUT(PADOVL_FRAME, 0, t->kind == PADI_NAME || t->kind == PADI_ICON || item != -1 ? PADOVL_HIGHLIGHT : PADOVL_DIM, t->col - 1, t->row - 1, t->w + 2, t->h + 2);
         if (padi_held() != -1 && g_pad_cursor_hidden) {
             col = t->ccol; row = t->crow;
             if (col + 16 > 320) col = 320 - 16;
@@ -2026,7 +2045,7 @@ int pad_inv_describe(int *out, int max)
         }
     }
     for (k = 0; k < padi_n; k++) {          /* the favourites' stars (one per slot: the gloves' second hot spot has none) */
-        if (padi_t[k].kind == PADI_NAME || (padi_t[k].kind == PADI_DOLL && padi_t[k].id == 5)) continue;
+        if (padi_t[k].kind == PADI_NAME || padi_t[k].kind == PADI_ICON || (padi_t[k].kind == PADI_DOLL && padi_t[k].id == 5)) continue;
         if ((item = padi_item(&padi_t[k], &ident)) == -1 || !pad_fav_is(item)) continue;
         PADI_OUT(PADOVL_STAR, 0, PADOVL_HIGHLIGHT, padi_t[k].col + padi_t[k].w - 7, padi_t[k].row + 1, 6, 10);
     }

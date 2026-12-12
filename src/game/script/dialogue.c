@@ -60,6 +60,36 @@ unsigned char g_dialogue_answer_text[1024];
 /* not declared by a header (lane 4.H): */
 /* the script as 16-bit words (g_dialogue_script is declared as its 4096 bytes) */
 #define script_words ((unsigned short *)g_dialogue_script)
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 9; include/engpad.h): the dialogue on the game pad.  A page of speech waits for a
+   click (the pad's A, or B: any button of the mouse); the answers are the menu's targets - the pointer on an answer lights
+   it as the mouse does, A says it, B is the menu's right click (it leaves the menu); the party panel's portraits are the
+   targets of the choice of the member who leaves (no way out: the screen has none). */
+#include "engpad.h"
+static int padd_answer_targets(int *out, int max)
+{
+    int n = 0, k, *e;
+    for (k = 0; k < DIALOGUE_ANSWER_SLOTS && n < max; k++) {
+        if (g_dialogue_answers[k].text_id == ANSWER_EMPTY || k >= g_dialogue_answer_count) continue;
+        e = out + EPAD_TINTS * n++;
+        e[0] = k; e[1] = 0xdd + k * 0x16; e[2] = 0x17; e[3] = 0x16; e[4] = 0x112; e[5] = 0xdd + k * 0x16 + 8; e[6] = 0x80; e[7] = 0;
+    }
+    return n;
+}
+static const struct epad_screen padd_answers = { .kind = EPAD_CLICKS, .back = EPAD_BACK_RIGHT, .grid_row = -1, .targets = padd_answer_targets };
+static int padd_drop_targets(int *out, int max)
+{
+    int n = 0, k, *e;
+    for (k = 0; k < PARTY_SIZE && n < max; k++) {
+        if (g_dialogue_member_greyed[k] || (g->party[k].status & MEMBER_GONE)) continue;
+        e = out + EPAD_TINTS * n++;
+        e[0] = k; e[1] = 0x136; e[2] = k * 0x50 + 0xd; e[3] = 0x30; e[4] = 0x20; e[5] = 0x14e; e[6] = k * 0x50 + 0xd + 0x10; e[7] = 0;
+    }
+    return n;
+}
+static const struct epad_screen padd_drop = { .kind = EPAD_CLICKS, .back = EPAD_BACK_NONE, .grid_row = -1, .targets = padd_drop_targets };
+static const struct epad_screen padd_page = { .kind = EPAD_PLAIN, .grid_row = -1 };
+#endif
 /* dialogue_load_script: load dialogue script `script` of the dialogue resource file: a word count followed by that many
    words, into g_dialogue_script; the program counter is set to 0. */
 void dialogue_load_script(int script)
@@ -216,6 +246,9 @@ void dialogue_say_line(void)
     gfx_draw_resource_picture(0x1e, 0xac, gd->res_base_dialogue + 3, 9);
     res_string_get(g_text_buf, text + g_dialogue_text_base);
     gfx_draw_text_wrapped(0, 0x20, 0xaf, 0xc, 0x7b, g_text_buf, 1);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padd_page);              /* lane 6.O: a page of speech - any button goes on (the answers' highlight waits) */
+#endif
     if (voice != VOICE_NONE && g_opt_sound != 0 && g_snd_sfx_ready != 0) {
         sample = gd->snd_base_dialogue + g_dialogue_voice_base + voice;
         snd_sfx_set_res_type(10);
@@ -248,6 +281,9 @@ void dialogue_say_line(void)
         while (!mouse_poll_buttons()) dialogue_run_timers();
     }
     gfx_page_copy_region(g_draw_page, 8, 0xa0, 0xd2, 0xa0);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
 }
 
 /* party_load_npc_template: script op 5/helper: copy the NPC template (number = next script word) of g_npc_member_templates
@@ -367,6 +403,9 @@ int dialogue_choose_member_to_drop(void)
     dialogue_draw_party_panel();
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padd_drop);              /* lane 6.O: the portraits on the pad */
+#endif
     while (!picked) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -382,6 +421,9 @@ int dialogue_choose_member_to_drop(void)
             }
         }
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     memmove(g_handover_items, g->party[chosen].inv, sizeof g->party[chosen].inv);
     g_handover_ident_bits = g->party[chosen].identified;
     if (g->party[chosen].status & MEMBER_GUEST) {
@@ -796,6 +838,9 @@ void dialogue_answer_menu(void)
     g_draw_page ^= 1;
     gfx_set_draw_page(g_draw_page);
     g_dialogue_menu_active = 1;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padd_answers);           /* lane 6.O: the answers on the pad */
+#endif
     for (;;) {
         while (mouse_poll_buttons()) dialogue_run_timers();
         while ((buttons = mouse_poll_buttons()) == 0) {
@@ -827,6 +872,9 @@ void dialogue_answer_menu(void)
         hover = -1;
         gfx_set_draw_page(g_draw_page);
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     ui_click_flush();
 }
 

@@ -246,6 +246,27 @@ void save_list_slots(int button_res)
     } while (slot < 10);
 }
 
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 9; include/engpad.h): the save and load screens on the game pad - the ten slot
+   buttons (the click in the button, the frame round button and name), B the right button (the screens' way out); the
+   slot's name typed on the letter grid (save_edit_slot_name's keys), below or above the slot. */
+#include "engpad.h"
+static int pads_slot_targets(int *out, int max)
+{
+    int n, *e;
+    for (n = 0; n < 10 && n < max; n++) {
+        e = out + EPAD_TINTS * n;
+        e[0] = n; e[1] = n * 0x25 + 0x15; e[2] = 0x14; e[3] = 0x1a; e[4] = 0x128; e[5] = n * 0x25 + 0x15 + 0xc; e[6] = 0x38; e[7] = 0;
+    }
+    return n;
+}
+static const struct epad_screen pads_slots = { .kind = EPAD_CLICKS, .back = EPAD_BACK_RIGHT, .grid_row = -1, .targets = pads_slot_targets };
+static void pads_text_push(int slot)
+{
+    struct epad_screen t = { .kind = EPAD_TEXT, .grid_row = slot * 0x25 + 0x15 < 0xc8 ? 0x120 : 0x18 };
+    epad_push(&t);
+}
+#endif
 /* Frees the ten saved screen strips of the slot list. */
 void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(P32_GET(g_ui_saved_strips[k])); }
 
@@ -321,6 +342,9 @@ int save_edit_slot_name(char *text, int slot)
     first_key = 1;
     redraw = first_key;
     key = 0;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    pads_text_push(slot);               /* lane 6.O: the name on the letter grid */
+#endif
     while (key != KEY_ENTER) {
         if (redraw) {
             gfx_image_blit(0, strip_x, 0x64, P32_GET(g_ui_saved_strips[slot]));
@@ -331,7 +355,11 @@ int save_edit_slot_name(char *text, int slot)
         }
         eng_next_event(&ev, ENG_EVENT_WAIT);
         key = ev.code;
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (key == KEY_ESCAPE) { epad_pop(); return 0; }
+#else
         if (key == KEY_ESCAPE) return 0;
+#endif
         if (key != KEY_ENTER) {
             if (key == KEY_BACKSPACE) {
                 if (strlen(g_save_name_edit) > 0) {
@@ -348,6 +376,9 @@ int save_edit_slot_name(char *text, int slot)
             first_key = 0;
         }
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     strcpy(text, g_save_name_edit);
     return 1;
 }
@@ -415,12 +446,19 @@ int save_screen_save(void)
     int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
     result = 0;
     save_draw_slot_screen(gd->res_base_hud + 0x41);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&pads_slots);             /* lane 6.O: the slots on the pad */
+#endif
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         slot_x = pnt->mouse.x;
         mouse_y = pnt->mouse.y;
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (pnt->mouse.buttons & 2) { epad_pop(); return 2; }
+#else
         if (pnt->mouse.buttons & 2) return 2;
+#endif
         if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
         slot_x -= 0x15;
         if (slot_x % 0x25 > 0x19) continue;
@@ -449,6 +487,9 @@ int save_screen_save(void)
         }
         break;
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
     return result;
 }
@@ -463,12 +504,19 @@ int save_screen_load(void)
 {
     int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
     save_draw_slot_screen(gd->res_base_hud + 0x64);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&pads_slots);             /* lane 6.O: the slots on the pad */
+#endif
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         slot_x = pnt->mouse.x;
         mouse_y = pnt->mouse.y;
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (pnt->mouse.buttons & 2) { epad_pop(); return 2; }
+#else
         if (pnt->mouse.buttons & 2) return 2;
+#endif
         if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
         slot_x -= 0x15;
         if (slot_x % 0x25 > 0x19) continue;
@@ -487,6 +535,9 @@ int save_screen_load(void)
         result = save_copy_dir(g_save_dir_template, g_dir_work);
         g_save_dir_template[6] = '\\';
         if (result != 1) {
+#if FIX_B1131 && !defined(__WATCOMC__)
+            epad_pop();
+#endif
             result = save_read();
             for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
             return result;
@@ -494,6 +545,9 @@ int save_screen_load(void)
         sys_fatal(P32_GET(g_restore_no_space));
     }
     result = 1;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
     return result;
 }

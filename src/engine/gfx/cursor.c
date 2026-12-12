@@ -37,7 +37,14 @@ void cursor_shutdown(void) { if (g_cursor.on) { if (g_cursor_draw_depth) cursor_
 /* Runs the quit check (sys_poll_quit), then reads the mouse status; returns the button bits (0 without a
    mouse) and also stores them in g_cursor_drawn_buttons. */
 extern void sys_poll_quit(void); extern short *pf_mouse_read_status(void); extern short g_cursor_drawn_buttons;
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (lane 6.O; include/engpad.h): the game pad's buttons as the mouse's (src/engine/input/events.c) */
+#include "engpad.h"
+int cursor_poll_buttons(void) { short *status; int pad = g_epad_buttons_hook ? g_epad_buttons_hook(1) : 0; sys_poll_quit(); if (g_cursor.on) { status = pf_mouse_read_status(); g_cursor_drawn_buttons = (short)(*status | pad); return *status | pad; } if (pad) g_cursor_drawn_buttons = (short)pad; return pad; }
+#else
 int cursor_poll_buttons(void) { short *status; sys_poll_quit(); if (g_cursor.on) { status = pf_mouse_read_status(); g_cursor_drawn_buttons = *status; return *status; } return 0; }
+#endif
 
 /* Makes video page `page` the shown page with the cursor on it: draws the cursor on `page`, selects it as
    the shown page, then erases the cursor from the other page (restoring its saved background); the cursor

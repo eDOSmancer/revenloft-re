@@ -218,6 +218,7 @@ static int native_pad_read(struct pf_pad *pad)
     pad->use = (unsigned)s[15]; pad->lhand = (unsigned)s[16]; pad->rhand = (unsigned)s[17]; pad->pause = s[18];   /* lane 6.K */
     pad->cast = (unsigned)s[19];            /* lane 6.L */
     pad->inventory = (unsigned)s[20]; pad->sheet = (unsigned)s[21]; pad->sheet_all = (unsigned)s[22]; pad->doll_order = s[23];   /* lane 6.N */
+    pad->menu = (unsigned)s[24];            /* lane 6.O */
     return 1;
 }
 int (*pf_pad_read)(struct pf_pad *pad) = native_pad_read;

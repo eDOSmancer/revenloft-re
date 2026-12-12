@@ -58,6 +58,49 @@ extern char g_save_name_edit[80];
 #include <string.h>
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 9; include/engpad.h): this module's screens on the game pad - their targets are the
+   places their own click acts on, A clicks there, B is their way out (the engine's input layer moves the highlight and
+   puts the pointer on it: src/engine/input/events.c). */
+#include "engpad.h"
+extern int g_pad_present, g_pad_pause;  /* FIX_B1131 (lane 6.K): src/game/world/interact.c */
+#define PADM_PUT(o, n, max, id, r, c, h, w, cr, cc, fl) do { if ((n) < (max)) { int *e_ = (o) + EPAD_TINTS * (n); e_[0] = id; e_[1] = r; e_[2] = c; e_[3] = h; e_[4] = w; e_[5] = cr; e_[6] = cc; e_[7] = fl; (n)++; } } while (0)
+/* the menu bar (game_menu): its eight entries, side by side along the top rows (the entry under the pointer is lit by the
+   menu itself); B leaves the strip (the pointer below it: the menu closes as when the mouse leaves) */
+static int padm_bar_targets(int *out, int max)
+{
+    int n = 0, k;
+    for (k = 0; k < 8; k++) PADM_PUT(out, n, max, k, 0, k * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT, 0x20, k * MENU_ROW_HEIGHT + MENU_ROW_HEIGHT / 2, 0);
+    return n;
+}
+static const struct epad_screen padm_bar = { .kind = EPAD_CLICKS, .back = EPAD_BACK_AWAY, .back_row = 0x80, .back_col = 0xa0, .start_back = 1, .grid_row = -1, .targets = padm_bar_targets };
+/* the options screen (options_screen): one row per option (the pad's eleventh while a pad is connected), the click in its
+   check box, or on a slider at the handle - dragged along the slider while A is held (the screen's own drag) */
+static int padm_opt_targets(int *out, int max)
+{
+    int n = 0, k, row, rows = 10 + (g_pad_present != 0);
+    for (k = 0; k < rows; k++) {
+        row = 0xf + k * 30;
+        switch (k) {
+        case OPT_CLICK_SPEED: PADM_PUT(out, n, max, k, row, 0x8b, 25, 9 * 10 + 11, row + 12, 0x90 + g_opt_double_click_speed * 10 + 5, EPAD_T_DRAG | EPAD_T_STEP(10)); break;
+        case OPT_DISTANCING: PADM_PUT(out, n, max, k, row, 0x90, 25, 0x81, row + 12, 0x90 + g_opt_distancing, EPAD_T_DRAG | EPAD_T_STEP(8)); break;
+        case OPT_PALETTE: PADM_PUT(out, n, max, k, row, 0x8b, 25, 14 * 10 + 11, row + 12, 0x90 + g_opt_palette_intensity * 10 + 5, EPAD_T_DRAG | EPAD_T_STEP(10)); break;
+        default: PADM_PUT(out, n, max, k, row, 0x78, 25, 0x30, row + 12, 0x88, 0); break;
+        }
+    }
+    return n;
+}
+static const struct epad_screen padm_opt = { .kind = EPAD_CLICKS, .back = EPAD_BACK_RIGHT, .start_back = 1, .drag_step = 10, .grid_row = -1, .targets = padm_opt_targets };
+/* the two buttons of a confirmation (ui_confirm_dialogue): the lower one (1: yes) first, B the upper one (0: no) */
+static int padm_yes_no_targets(int *out, int max)
+{
+    int n = 0;
+    PADM_PUT(out, n, max, 0, 0xc8, 0x60, 0x18, 0x30, 0xd4, 0x78, 0);
+    PADM_PUT(out, n, max, 1, 0xc8, 0xb0, 0x18, 0x30, 0xd4, 0xc8, 0);
+    return n;
+}
+static const struct epad_screen padm_yes_no = { .kind = EPAD_CLICKS, .back = EPAD_BACK_TARGET, .back_id = 0, .start_id = 1, .grid_row = -1, .targets = padm_yes_no_targets };
+#endif
 /* @fragment CODE2:m13a78:3 */
 
 /* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
@@ -310,6 +353,9 @@ void options_screen(void)
 {
     int mouse_y, mouse_x, strip;
     options_draw_background();
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padm_opt);               /* lane 6.O: the options on the pad */
+#endif
     for (;;) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -346,6 +392,9 @@ void options_screen(void)
         gfx_page_show_back();
         g_draw_page ^= 1;
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     for (strip = 0; strip < 9; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
 }
 /* @modular CODE2 */
@@ -395,6 +444,9 @@ int ui_confirm_dialogue(char *msg)
     g_draw_page ^= 1;
     gfx_page_show_back();
     gfx_set_draw_page(g_draw_page);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padm_yes_no);            /* lane 6.O: A the highlighted button (yes first), B no */
+#endif
     for (;;) {
         while (mouse_poll_buttons());
         while (!mouse_poll_buttons());
@@ -404,6 +456,9 @@ int ui_confirm_dialogue(char *msg)
             gfx_page_show(g_draw_page);
             g_draw_page ^= 1;
             gfx_set_draw_page(g_draw_page);
+#if FIX_B1131 && !defined(__WATCOMC__)
+            epad_pop();
+#endif
             return 0;
         }
         if (pnt->mouse.y >= 0xb0 && pnt->mouse.y < 0xe0) {
@@ -411,6 +466,9 @@ int ui_confirm_dialogue(char *msg)
             gfx_page_show(g_draw_page);
             g_draw_page ^= 1;
             gfx_set_draw_page(g_draw_page);
+#if FIX_B1131 && !defined(__WATCOMC__)
+            epad_pop();
+#endif
             return 1;
         }
     }
@@ -454,6 +512,9 @@ void game_menu(void)
     gfx_page_show_back();
     saved_screen = g_ui_screen;
     g_ui_screen = 3;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padm_bar);               /* lane 6.O: the menu bar on the pad (Start opened it: src/game/world/interact.c) */
+#endif
     gfx_set_draw_page(g_draw_page);
     redraw = 1;
     menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
@@ -579,6 +640,9 @@ void game_menu(void)
     gfx_draw_image(0, 0, 0, menu_strip);
     res_sprite_free(menu_strip);
     gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     ui_click_flush();
     g_level_save_inhibit = 0;
     g_menu_request = 0;

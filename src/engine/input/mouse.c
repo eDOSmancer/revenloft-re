@@ -60,6 +60,42 @@ void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
         g_cursor.buttons = buttons;
     }
 }
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (lane 6.O; include/engpad.h): the pointer of CODE.1's screens put at (row, col) for the game pad, as the mouse
+   event moves it (mouse_on_event: the cursor taken off and put on again with the full screen as clip rectangle); the
+   driver's pointer goes there too.  CODE.1 has no click ring: mouse_pad_queue does nothing. */
+void mouse_pad_place(int row, int col)
+{
+    if (row < 0) row = 0;
+    if (row > CURSOR_MAX_X) row = CURSOR_MAX_X;
+    if (col < 0) col = 0;
+    if (col > CURSOR_MAX_Y) col = CURSOR_MAX_Y;
+    if (g_cursor.x == row && g_cursor.y == col && g_cursor_drawn_x == row && g_cursor_drawn_y == col) return;
+    if (pf_mouse_present()) pf_mouse_set_pos(row, col);
+    if (g_cursor_draw_depth >= 1 && !g_cursor_busy) {
+        g_cursor.x = (short)row;
+        g_cursor.y = (short)col;
+        g_cursor_clip_save.save.x = g_vmode.last_x;
+        g_cursor_clip_save.save.y = g_vmode.last_y;
+        g_cursor_clip_save.save.w = g_vmode.last_w;
+        g_cursor_clip_save.save.h = g_vmode.last_h;
+        gfx_get_clip(&g_cursor_clip_save.x1);
+        gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y);
+        cursor_hide();
+        cursor_show();
+        gfx_set_clip(g_cursor_clip_save.x1, g_cursor_clip_save.y1, g_cursor_clip_save.x2, g_cursor_clip_save.y2);
+        g_vmode.last_x = g_cursor_clip_save.save.x;
+        g_vmode.last_y = g_cursor_clip_save.save.y;
+        g_vmode.last_w = g_cursor_clip_save.save.w;
+        g_vmode.last_h = g_cursor_clip_save.save.h;
+    } else {
+        g_cursor.x = (short)row; g_cursor.y = (short)col;
+        g_cursor_drawn_x = (short)row; g_cursor_drawn_y = (short)col;
+    }
+}
+void mouse_pad_queue(int row, int col, int buttons) { (void)row; (void)col; (void)buttons; }
+#endif
 /* @modular CODE2 */
 #include "c2state.h"
 extern void pf_host_mouse(int event, int buttons, int row, int col, short *extra);   /* step 3.13: the platform's host table */
@@ -368,6 +404,60 @@ void mouse_refresh_cursor(void)
 
 /* Poll the mouse: the button state goes to g_mouse.buttons; returns its left and right button bits (0 without a mouse).
    Also lets the quit key be handled (sys_poll_quit). */
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (lane 6.O; include/engpad.h): the game pad's buttons as the mouse's - A the left one, B the right one, or what
+   the screen open makes of them (src/engine/input/events.c epad_mouse_buttons, a step of the pad in the wait) */
+#include "engpad.h"
+int mouse_poll_buttons(void)
+{
+    int pad = g_epad_buttons_hook ? g_epad_buttons_hook(1) : 0;
+    sys_poll_quit();
+    if (pnt->cursor.enabled) {
+        short *status = pf_mouse_read_status();
+        pnt->mouse.buttons = (short)(*status | pad);
+        return (*status | pad) & 3;
+    }
+    if (pad) pnt->mouse.buttons = (short)pad;
+    return pad & 3;
+}
+/* lane 6.O: the pointer the screens read put at (row, col) for the pad, as the mouse callback moves it (mouse_follow: the
+   cursor taken off and put on again at the new place, the clip rectangle saved around it); the cursor is not drawn for
+   the pad (cursor_set_suppressed) and the driver's pointer goes there too.  Never row 0 (the menu bar's request). */
+extern void cursor_set_suppressed(int on);
+void mouse_pad_place(int row, int col)
+{
+    if (row < 1) row = 1;
+    if (row > 0x18f) row = 0x18f;
+    if (col < 0) col = 0;
+    if (col > 0x13f) col = 0x13f;
+    if (pnt->mouse.x == row && pnt->mouse.y == col && g_mouse_cb_row == row && g_mouse_cb_col == col) return;
+    cursor_set_suppressed(1);
+    if (pf_mouse_present()) pf_mouse_set_pos(row, col);
+    g_mouse_cb_row = (short)row;
+    g_mouse_cb_col = (short)col;
+    if (pnt->mouse.on >= 1 && !g_cursor_busy) {
+        g_cb_saved_clip_x = vid->last_clip.x;
+        g_cb_saved_clip_y = vid->last_clip.y;
+        g_cb_saved_clip_w = vid->last_clip.w;
+        g_cb_saved_clip_h = vid->last_clip.h;
+        gfx_get_clip(&g_cb_clip_row0);
+        gfx_set_clip(0, 0, 0x18f, 0x13f);
+        cursor_hide();
+        cursor_show();
+        gfx_set_clip(g_cb_clip_row0, g_cb_clip_row1, g_cb_clip_col0, g_cb_clip_col1);
+        vid->last_clip.x = g_cb_saved_clip_x;
+        vid->last_clip.y = g_cb_saved_clip_y;
+        vid->last_clip.w = g_cb_saved_clip_w;
+        vid->last_clip.h = g_cb_saved_clip_h;
+    } else {                                    /* a cursor not shown (or busy): the place itself */
+        pnt->mouse.x = (short)row;
+        pnt->mouse.y = (short)col;
+    }
+}
+/* lane 6.O: a click at (row, col) with the buttons queued as the mouse callback queues one (the 3D view, the inventory,
+   the automap: ui_click_push) */
+void mouse_pad_queue(int row, int col, int buttons) { ui_click_push(row, col, buttons); }
+#else
 int mouse_poll_buttons(void)
 {
     sys_poll_quit();
@@ -378,6 +468,7 @@ int mouse_poll_buttons(void)
     }
     return 0;
 }
+#endif
 
 extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_col;
 

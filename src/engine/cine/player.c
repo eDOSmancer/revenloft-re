@@ -253,6 +253,11 @@ void cine_run_command(void)
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
 extern unsigned clock_ticks(void);
 extern void pf_video_copy_page(int);
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+#include "engpad.h"                     /* FIX_B1131 (lane 6.O; include/engpad.h): the game pad skips a film as Esc does */
+static const struct epad_screen cine_pad_skip = { .kind = EPAD_KEYS, .b_scan = SCAN_ESC, .start_back = 1, .grid_row = -1 };
+#endif
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty;
 int cine_play_frames(void)
 {
@@ -264,6 +269,9 @@ int cine_play_frames(void)
     pf_file_read(&g_cine_frame_delay, 2, g_cine_handle);
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&cine_pad_skip);          /* FIX_B1131 (lane 6.O): B / Start skip the film (its Esc) */
+#endif
     for (frame = 0; frame < frame_count; frame++) {
         clock_frame_mark();
         clock_ticks();
@@ -291,6 +299,9 @@ int cine_play_frames(void)
         }
         g_cine_flag_f94 = 1;
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     return aborted;
 }
 
