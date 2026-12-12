@@ -1001,6 +1001,8 @@ def pad6_e2e(verbose, cfg):
              (the line "LOAD"), A opens its screen (a wait that reads the pad), B ends it (the inventory again), B leaves;
       pad6b  tests/sdl/pad6b.txt: a cleric's spell memorisation screen - [+] of the first spell by A (count 0 -> 1, the same as
              its twin pad6bm by the mouse's clicks), Y marks the spell a favourite (its bit, a star), B "done", B the menu bar;
+      pad6p  tests/sdl/pad6p.txt: level 1 by the developer start-up before a picture on a wall: A looks at it (the picture
+             screen, g_ui_screen 2), A ends its wait (the 3D view);
       pad6c  tests/sdl/pad6c.txt: CODE.1 without CHARS - two members made with the pad alone (cards, the names on the letter
              grid); B on the foot card leaves character creation: exit 0a and CHARS written (two records named "AB")."""
     import csv
@@ -1066,6 +1068,10 @@ def pad6_e2e(verbose, cfg):
           'the memorised count by the pad %s, by the mouse %s' % (pk.get('cell', b'').hex(), pk2.get('cell', b'').hex()))
     check('favourite', pk.get('fav', b'')[10:11] == b'\x01' and any('kind 3 glyph 20 ' in x for x in ov.get('fav', [0])[1:]) and pk.get('end') == b'\x00'
           and exited(log, 2, '61'), 'Y: the spell favourites %s, the star %s' % (pk.get('fav', b'').hex(), any(' glyph 20 ' in x for x in ov.get('fav', [0])[1:])))
+    # pad6p: A on a picture (level 1 by the developer start-up)
+    r = lockstep_run('pad6p', cfg, lines('pad6p.txt'), extra_env={'ALSIU': '1', 'KHSSDKJ': '14', 'CANLW': '28', 'SEPVON': '270'})
+    pk = parse(r[0] if r else [])[0]
+    check('picture', pk.get('pic') == b'\x02' and pk.get('after') == b'\x00', 'A: screen %s, A again: %s' % (pk.get('pic', b'').hex(), pk.get('after', b'').hex()))
     # pad6c: character creation (CODE.1 alone, no CHARS)
     import hostprog as HP
     d = os.path.join(OUT, 'pad6c'); os.makedirs(d, exist_ok=True)

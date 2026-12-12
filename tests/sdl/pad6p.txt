@@ -1,0 +1,21 @@
+# lane 6.O (FIX_B1131), tools/port/sdltest.py pad6_e2e, pad6p: A on a picture with the game pad alone.  CODE.2 started on level 1
+# at cell 14, 28 facing 270 (the developer start-up: ALSIU, KHSSDKJ, CANLW, SEPVON): the picture on the wall of cell 15, 28
+# (its wall object, kind 10, picture 3) is the focus (lane 6.J); A tapped looks at it - the picture screen (g_ui_screen 2)
+# waits for a click or a key, the pad's A ends it (a click to continue, include/engpad.h): the 3D view again.
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 14
+pad button 0 1
+padby 2
+pad button 0 0
+padby 6
+peek pic @g_ui_screen 1
+pad button 0 1
+padby 3
+pad button 0 0
+padby 6
+frameto 24
+peek after @g_ui_screen 1
