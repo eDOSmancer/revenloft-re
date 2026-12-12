@@ -1540,6 +1540,8 @@ static int pad_ui_state[3 + 1], pad_ui_bits, pad_ui_hold;
 static int pad_choosing_index = -1;         /* the floor item the chooser is open for (its candidate id) */
 /* The main loop, once per world step where the pad is read: this step's buttons (PADUI_* bits) and the user's hold */
 void pad_ui_input(unsigned bits, int hold) { pad_ui_bits = (int)bits; pad_ui_hold = hold; }
+/* lane 6.N: this step's buttons and the user's hold, for the inventory screen's machine (src/game/ui/inventory.c) */
+void pad_ui_get(unsigned *bits, int *hold) { *bits = (unsigned)pad_ui_bits; *hold = pad_ui_hold; }
 
 /* ------------------------------------------------------------------------------------------------------------------
    FIX_B1131, lane 6.K (docs/gamepad.md 5; docs/fixes.md "B1131", third slice): the wheels.
@@ -1607,6 +1609,7 @@ extern int pad_spell_target(int spell), pad_item_target(int item), pad_item_spel
 extern void pad_spell_name(int spell, char *out);
 extern int g_pad_pick_monster, g_pad_pick_member, g_pad_aim_ahead, g_pad_last_caster, g_pad_last_spell;
 extern int pad_wheel_build(int m, int kind, int *items, int *slots, int max), pad_item_use(int item), pad_use_hand(int m, int item, int slot);
+extern int pad_inv_describe(int *out, int max), pad_inv_label(char *out, int max);   /* lane 6.N: src/game/ui/inventory.c */
 extern int pad_wheel_equip(int m, int h, int item, int slot), pad_wheel_use(int m, int item, int slot), pad_item_count(int m, int item);
 static int padw_open, padw_member, padw_kind, padw_page, padw_point = -1, padw_confirm, padw_rx, padw_ry;
 static int padw_items[PADW_MAX], padw_slots[PADW_MAX], padw_n;
@@ -2003,6 +2006,7 @@ int pad_overlay_label(char *out, int max)
 {
     char b[96]; int i, it, slot, n, ident, kind, np, k, quiver;
     if (max <= 0) return 0;
+    if (g_ui_screen == UI_SCREEN_INVENTORY) return pad_inv_label(out, max);     /* lane 6.N: the inventory screen's line */
     b[0] = 0;
     if (padt_open) {                        /* lane 6.L: the pick - what waits for its target, how to pick */
         char name[0x20];
@@ -2161,8 +2165,9 @@ static int padt_describe(int *out, int max)
    PAD_ACT_* (for the tests). */
 int pad_ui_act(void)
 {
-    int member = -1, act, item, k; unsigned bits = (unsigned)pad_ui_bits, pressed = bits & ~padw_prev, took = 0;
-    padw_prev = bits;
+    int member = -1, act, item, k; unsigned raw = (unsigned)pad_ui_bits, bits = raw & PADUI_VIEW_BUTTONS, raw_pressed = raw & ~padw_prev,
+        pressed = raw_pressed & PADUI_VIEW_BUTTONS, took = 0;   /* lane 6.N: the inventory's buttons are none of the view's machinery */
+    padw_prev = raw;
     if (pad_ncand < 0) pad_ncand = 0;
     /* lane 6.K: the wheels first (not while the chooser is open); the buttons they take stay away from the interact
        machine until they are let go */
@@ -2199,8 +2204,29 @@ int pad_ui_act(void)
         pad_ncand = 0; g_pad_focus = -1;    /* the world changed: the next frame's list */
         break;
     }
+    /* lane 6.N (docs/gamepad.md 7): Back opens the inventory screen - what a plain click on a portrait does (hud_click_member:
+       inventory_loop for a member who is there) - when no wheel, pick or chooser is open and A is not held; the screen's
+       own loop runs the pad (src/game/ui/inventory.c) until it is left */
+    if ((raw_pressed & PADUI_INVENTORY) && g_ui_screen == UI_SCREEN_VIEW && !padw_open && !padt_open && !pad_ui_state[1] && pad_ui_state[0] == 0) {
+        for (k = 0; k < PARTY_SIZE && (g->party[k].status & MEMBER_GONE); k++) ;
+        if (k < PARTY_SIZE) inventory_loop();
+    }
     return act;
 }
+/* lane 6.N: a screen of the game's own loop left (inventory_loop's end, whoever opened it): the buttons held now are used
+   up for the 3D view - B that left is no Cast, A no tap, Y no Use, Back does not open it again; the focus list is old */
+void pad_ui_after_screen(void)
+{
+    unsigned b = (unsigned)pad_ui_bits;
+    padw_prev = b; padw_mask |= b & PADUI_VIEW_BUTTONS;
+    pad_ui_state[2] = (int)(b & PADUI_VIEW_BUTTONS);
+    if (b & PADUI_INTERACT) pad_ui_state[0] = -1;
+    if (b & PADUI_USE) pad_use_st[0] = -1;
+    if (b & PADUI_CAST) pad_cast_st[0] = -1;
+    pad_ncand = 0; g_pad_focus = -1;
+}
+/* lane 6.N: the overlay is that of a screen without a 3D view (the inventory): the platform draws it anywhere */
+int pad_overlay_screen(void) { return g_ui_screen == UI_SCREEN_INVENTORY; }
 
 /* The overlay the game wants shown (docs/gamepad.md 1.5): while the chooser is open, each member who is there gets a
    frame around his portrait and hand buttons and the mark of the button that chooses him above it.  PADOVL_INTS ints
@@ -2209,6 +2235,7 @@ int pad_overlay_describe(int *out, int max)
 {
     static const short col0[4] = { 4, 0x39, 0xd7, 0x10c };
     int m, n = 0;
+    if (g_ui_screen == UI_SCREEN_INVENTORY) return pad_inv_describe(out, max);   /* lane 6.N: the inventory screen's */
     if (padt_open) return padt_describe(out, max);     /* lane 6.L: the pick */
     if (padw_open) return padw_describe(out, max);     /* lane 6.K: the wheel */
     if (!pad_ui_state[1]) return 0;

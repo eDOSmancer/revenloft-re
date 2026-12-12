@@ -251,6 +251,7 @@ extern int pad_wheel_open(void), pad_world_held(void), pad_overlay_label(char *o
 extern int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, int *key);
 extern void pad_wheel_input(int rx, int ry), pad_pause_setting(int on), pad_ui_reset(void);
 extern int pad_overlay_text(int mark, char *out, int max);   /* lane 6.L: a spell's short name */
+extern int pad_overlay_screen(void);                        /* lane 6.N: the overlay is the inventory screen's */
 /* lane 6.J: the buttons the user bound as the game's abstract ones (include/padui.h) */
 static unsigned pad_abstract(const struct pf_pad *p)
 {
@@ -264,6 +265,10 @@ static unsigned pad_abstract(const struct pf_pad *p)
     if (p->buttons & p->lhand) b |= PADUI_LEFT_HAND;
     if (p->buttons & p->rhand) b |= PADUI_RIGHT_HAND;
     if (p->buttons & p->cast) b |= PADUI_CAST;          /* lane 6.L */
+    if (p->buttons & p->inventory) b |= PADUI_INVENTORY;    /* lane 6.N */
+    if (p->buttons & p->attack) b |= PADUI_ATTACK;
+    if (p->buttons & p->sheet) b |= PADUI_SHEET;
+    if (p->buttons & p->sheet_all) b |= PADUI_SHEET_ALL;
     return b;
 }
 /* lane 6.K: the image slot of an overlay picture (an item's icon, the empty hand): the slot that holds it, else one this
@@ -288,18 +293,19 @@ static int pad_image_slot(int mark, unsigned *in_use)
 /* lane 6.J: the game's overlay description to the platform; a member's mark is the glyph of the button bound to him */
 static void pad_overlay_hand_over(const struct pf_pad *p)
 {
-    static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS]; static char last_label[PF_OVL_TEXT_MAX];
-    int d[PF_OVERLAY_MAX * PADOVL_INTS], n, k; struct pf_overlay_item it[PF_OVERLAY_MAX]; unsigned mk, in_use = 0; char label[PF_OVL_TEXT_MAX];
+    static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS], last_screen; static char last_label[PF_OVL_TEXT_MAX];
+    int d[PF_OVERLAY_MAX * PADOVL_INTS], n, k, screen; struct pf_overlay_item it[PF_OVERLAY_MAX]; unsigned mk, in_use = 0; char label[PF_OVL_TEXT_MAX];
     if (!pf_overlay_set) return;
     n = p ? pad_overlay_describe(d, PF_OVERLAY_MAX) : 0;     /* no pad: no overlay */
     label[0] = 0;
     if (n) pad_overlay_label(label, sizeof label);          /* lane 6.K: the line of text, if the overlay has one */
-    if (n == last_n && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n) && !strcmp(label, last_label)) return;
+    screen = pad_overlay_screen();                          /* lane 6.N: the inventory's overlay lies anywhere on the picture */
+    if (n == last_n && screen == last_screen && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n) && !strcmp(label, last_label)) return;
     for (k = 0; k < n; k++) {
         const int *e = d + PADOVL_INTS * k;
-        it[k].kind = e[0] == PADOVL_MEMBER ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE : e[0] == PADOVL_TEXT ? PF_OVL_TEXT
+        it[k].kind = e[0] == PADOVL_MEMBER || e[0] == PADOVL_STAR ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE : e[0] == PADOVL_TEXT ? PF_OVL_TEXT
                    : e[0] == PADOVL_MARK ? PF_OVL_MARK : e[0];
-        it[k].glyph = 0; it[k].text[0] = 0;
+        it[k].glyph = e[0] == PADOVL_STAR ? PF_OVL_STAR : 0; it[k].text[0] = 0; it[k].screen = screen;   /* lane 6.N: the star, the screen */
         if (e[0] == PADOVL_ICON) it[k].glyph = pad_image_slot(e[1], &in_use);
         if (e[0] == PADOVL_TEXT) { if (e[1]) pad_overlay_text(e[1], it[k].text, PF_OVL_TEXT_MAX); else strcpy(it[k].text, label); }   /* lane 6.L: a
                                            spell's short name (a function of the mark alone: the comparison above holds) */
@@ -311,7 +317,43 @@ static void pad_overlay_hand_over(const struct pf_pad *p)
         it[k].colour = e[2]; it[k].col = e[3]; it[k].row = e[4]; it[k].w = e[5]; it[k].h = e[6];
     }
     pf_overlay_set(it, n);
-    last_n = n; memcpy(last, d, sizeof d[0] * PADOVL_INTS * n); strcpy(last_label, label);
+    last_n = n; memcpy(last, d, sizeof d[0] * PADOVL_INTS * n); strcpy(last_label, label); last_screen = screen;
+}
+/* lane 6.N (docs/gamepad.md 7): one step of the pad on the inventory screen - src/game/ui/inventory.c inventory_loop calls it
+   once per pass of its loop (g_pad_screen_step).  As a step of the main loop: the pad read, the cursor hidden or shown,
+   the buttons and the highlight's direction handed over (the D-pad, else the left stick out half way: its larger axis),
+   the game's action, the overlay; the step paced as a world step (2 ticks), so that hold and repeat mean the same time
+   here.  Without a pad nothing (the screen's loop as the original's).  Returns 1 when a pad was read. */
+extern int pad_inv_act(void), (*g_pad_screen_step)(void);
+extern void pad_inv_input(int dx, int dy, int order, int delay, int repeat);
+static int pad_screen_step(void)
+{
+    struct pf_pad pad; int dx = 0, dy = 0, lx, ly;
+    if (!pf_pad_read || !pf_pad_read(&pad)) {
+        g_pad_present = 0; g_move_forward = g_move_turn = 0; pad_cursor_update(0);
+        pad_ui_input(0, 1); pad_overlay_hand_over(0);
+        return 0;
+    }
+    clock_frame_mark();
+    g_move_forward = g_move_turn = 0;   /* the mouse look's motion is no mouse input here (it is read by the 3D view only) */
+    pad_cursor_update(pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX] || pad.axis[PF_PAD_RY]
+                      || pad.axis[PF_PAD_LTRIG] || pad.axis[PF_PAD_RTRIG]);
+    g_pad_present = 1;
+    if (pad.buttons & PF_PAD_LEFT) dx = -1;
+    else if (pad.buttons & PF_PAD_RIGHT) dx = 1;
+    else if (pad.buttons & PF_PAD_UP) dy = -1;
+    else if (pad.buttons & PF_PAD_DOWN) dy = 1;
+    else {
+        lx = pad.axis[PF_PAD_LX]; ly = pad.axis[PF_PAD_LY];
+        if ((lx < 0 ? -lx : lx) >= PF_PAD_ONE / 2 && (lx < 0 ? -lx : lx) >= (ly < 0 ? -ly : ly)) dx = lx < 0 ? -1 : 1;
+        else if ((ly < 0 ? -ly : ly) >= PF_PAD_ONE / 2) dy = ly < 0 ? -1 : 1;
+    }
+    pad_ui_input(pad_abstract(&pad), pad.hold);
+    pad_inv_input(dx, dy, pad.doll_order, pad.step_delay, pad.step_repeat);
+    pad_inv_act();
+    pad_overlay_hand_over(&pad);
+    clock_wait_ticks(2, 0);
+    return 1;
 }
 #endif
 void game_main_loop(void)
@@ -326,6 +368,9 @@ void game_main_loop(void)
     int pad_attack = 0, pad_on = 0, pad_holding = 0;
 #endif
 
+#if FIX_B1131 && !defined(__WATCOMC__)
+    g_pad_screen_step = pad_screen_step;        /* lane 6.N: the pad on the inventory screen */
+#endif
     input_drain();
     gd->move_intent_a = -1;
     mouse_poll_move_input();

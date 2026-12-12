@@ -1457,6 +1457,10 @@ void debug_pick_item(void)
    clock state is saved on entry and restored on exit. */
 extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void);
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active;
+#if FIX_B1131 && !defined(__WATCOMC__)
+int (*g_pad_screen_step)(void);         /* FIX_B1131 (lane 6.N): set by the main loop's module - one step of the pad on this screen */
+extern void pad_inv_begin(void), pad_ui_after_screen(void);
+#endif
 void inventory_loop(void)
 {
     struct eng_event ev;
@@ -1464,6 +1468,9 @@ void inventory_loop(void)
     g_desc_msg_active = 0;
     clock_state_push(0);
     inventory_enter();
+#if FIX_B1131 && !defined(__WATCOMC__)
+    pad_inv_begin();            /* lane 6.N: the pad's highlight on this screen, the buttons held now used up */
+#endif
     while (g_ui_screen == 1) {
         if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x44 && pnt->cursor.held_item != -1)
             floor_item_drop(0x80, pnt->cursor.held_item, pnt->cursor.held_identified, gw->party_x, gw->party_y, 1, 1);
@@ -1474,7 +1481,573 @@ void inventory_loop(void)
                 inventory_describe_item(pnt->cursor.held_item, pnt->cursor.held_identified);
             }
         }
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (g_pad_screen_step) g_pad_screen_step();     /* FIX_B1131 (lane 6.N): the pad's step on this screen (the app reads it) */
+#endif
         ui_click_dispatch();
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    pad_ui_after_screen();      /* lane 6.N: the buttons held now are used up for the 3D view (B, Back, A ...) */
+#endif
     clock_state_pop();
 }
+
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* ------------------------------------------------------------------------------------------------------------------
+   FIX_B1131, lane 6.N (docs/gamepad.md 7, 8; docs/fixes.md "B1131", fifth slice): the inventory screen on the game pad.
+
+   The screen is the original's (inventory_loop: the world stopped, the clock state pushed); the pad adds a highlight
+   instead of the cursor.  Once per pass of the screen's loop the main loop's module reads the pad (g_pad_screen_step,
+   src/app/code2/main.c: the step paced as a world step) and calls pad_inv_act.  The highlight's targets are the places
+   the mouse clicks on this screen, in the screen's own coordinates (row 0 .. 399, column 0 .. 319; the member panels are
+   the four columns of 0x50): per member who is there his name bar (rows 0 .. 0xf: the party order), and while his panel
+   shows the pack (not the character sheet) the ten hot spots of the paper doll (g_doll_hotspots_medium / _small: the
+   click's own table, each at a point that the click gives to that hot spot and not to one before it in the table or to
+   the open container window), the slots of the container window open in his off hand, and the twelve pack slots.
+   Every action is the click the mouse makes there (inventory_panel_click, as ui_click_dispatch hands it over) - so the
+   game's rules (classes, two-handed weapons, quivers and pouches, containers and their kinds and weights, the spell
+   items fixed in a hand, scribing, the quest pieces, the glove effects, identified flags) apply unchanged:
+     the stick / D-pad   the highlight to the nearest target in that direction (columns count twice: the picture's
+                         columns are twice as wide as its rows are high); pad-doll-order 1: up / down step through the
+                         paper doll in a fixed order (head, amulet, body, key / quiver, gloves, left hand, right hand,
+                         left ring, right ring), past its ends to the nearest target above / below;
+     LB / RB             the previous / next member's column (the same place, else his name bar);
+     A                   a tap: the click at the highlight - lift an item, place or swap the carried one (on the paper
+                         doll the game chooses the slot by the item's class; the highlight's side chooses the ring and the
+                         hand); on a name bar the member is lifted (the game's frame), the highlight moves along the name
+                         bars, A places him there (the records swapped as party_swap_members swaps them), B cancels;
+                         held `hold` steps on an item: the members' columns are lit with their D-pad marks, a member's
+                         direction gives the item to him (lifted and placed into his first free pack slot by the clicks),
+                         A released or B without one cancels;
+     X (attack)          quick equip: a pack or container item lifted and placed on the paper doll (the empty one of the
+                         hands / rings first, else the left one), what it replaced placed into the slot it came from;
+                         an item of the paper doll lifted and placed into the member's first free pack slot;
+     Y (use)             the favourite mark of the highlighted (else the carried) item's number (pad_fav_set);
+     LT (left hand)      drop: the item lifted if none is carried, then what the screen's D key does (floor_item_drop at
+                         column 0x80, thrown: 1.5 cells ahead, at the party's feet when blocked);
+     RT (right hand)     throw: the item lifted if none is carried, the screen left (the right click), then what the 3D
+                         view's click does with a carried item where nothing takes it (thrown_item_throw at the view's
+                         middle column, the cursor emptied);
+     R3 / L3 (sheet)     the sheet / pack button of the highlighted member clicked with the left / right button (this
+                         member / all members);
+     B, Back             a carried item lifted by the pad put back where it came from (else into the first free pack
+                         slot of the highlighted member, then of the others); otherwise the screen is left by the
+                         right click (inventory_panel_click's end).  With no room anywhere the item stays carried and
+                         a second B leaves with it on the cursor - the mouse's rule: the screen keeps nothing.
+   The status icons (load, ailments, effects) are not targets: their screens wait for a mouse click (slice 6). */
+#include "padui.h"
+#define PADI_PACK       1                   /* a target's kind: a pack slot (id 0 .. 11) */
+#define PADI_DOLL       2                   /* a hot spot of the paper doll (id: its index in the table, 0 .. 9) */
+#define PADI_BOX        3                   /* a slot of the open container window (id: the container's slot) */
+#define PADI_NAME       4                   /* the member's name bar (id 0) */
+#define PADI_MAX        112
+#define PADI_INTS       9                   /* pad_inv_layout's ints per target: kind, member, id, row, col, h, w, click row, click column */
+#define PADI_MSG_STEPS  18                  /* the steps a message of the line stays */
+#define PADI_WIN_ROW0   0xdb                /* the container window (inventory_panel_click: rows 0xdb .. 0x11f, columns 5 .. 0x4d) */
+#define PADI_WIN_ROW1   0x11f
+#define PADI_WIN_COL0   5
+#define PADI_WIN_COL1   0x4d
+#define PADI_ACT_TAP    1                   /* src/game/world/interact.c pad_ui_map: PAD_ACT_TAP, _CHOOSE, _MEMBER, _CANCEL */
+#define PADI_ACT_CHOOSE 4
+#define PADI_ACT_MEMBER 5
+#define PADI_ACT_CANCEL 6
+extern int pad_fav_is(int item), pad_ui_map(int *st, unsigned bits, int hold, int item, int *member);
+extern void pad_fav_set(int item, int on), pad_ui_get(unsigned *bits, int *hold), thrown_item_throw(int item, int identified, int screen_col, int thrower);
+extern int pad_step_due(int *held, int delay, int repeat), g_pad_cursor_hidden, g_pad_last_member;
+
+/* the order of pad-doll-order 1, by hot spot (table index 0 .. 9: head, amulet, body, key, gloves, gloves, rings, hands) */
+static const signed char padi_rank[10] = { 0, 1, 2, 3, 4, 4, 7, 8, 5, 6 };
+
+/* The highlight's move (pure): from target cur of n (centres rows[], cols[]; member[] and rank[] - a paper doll slot's
+   place in the fixed order, -1 for the others) one step in the direction (dx, dy) - the nearest target whose centre lies
+   that way, within a cone of twice the distance along (the distance along the direction plus twice the distance across
+   it; a column counts as two rows); none: cur.  order: up / down from a paper doll slot go to the slot of that member one rank before / after (past the ends: the
+   nearest target that way that is not his paper doll).  Returns the new target. */
+int pad_inv_nav(const int *rows, const int *cols, const int *member, const int *rank, int n, int cur, int dx, int dy, int order)
+{
+    int k, best = -1, bd = 0, along, across, d, skip;
+    if (n <= 0) return -1;
+    if (cur < 0 || cur >= n) return 0;
+    if (!dx && !dy) return cur;
+    if (dx && dy) dy = 0;                   /* one axis: the horizontal one */
+    if (order && dy && rank[cur] >= 0) {
+        for (k = 0; k < n; k++)
+            if (member[k] == member[cur] && rank[k] == rank[cur] + dy) return k;
+    }
+    for (k = 0; k < n; k++) {
+        if (k == cur) continue;
+        skip = order && dy && rank[cur] >= 0 && member[k] == member[cur] && rank[k] >= 0;
+        if (skip) continue;
+        if (dx) { along = 2 * (cols[k] - cols[cur]) * dx; across = rows[k] - rows[cur]; }
+        else { along = (rows[k] - rows[cur]) * dy; across = 2 * (cols[k] - cols[cur]); }
+        if (along <= 0) continue;
+        if (across < 0) across = -across;
+        if (across > 2 * along) continue;   /* outside the direction's cone (no jump across the screen's edge) */
+        d = along + 2 * across;
+        if (best < 0 || d < bd) { best = k; bd = d; }
+    }
+    return best >= 0 ? best : cur;
+}
+
+/* a point of hot spot k of the table t at which the click is that hot spot's: inside its box, in no box before it in the
+   table (the click takes the first box that holds the point), not in the container window when one is open (the click
+   goes there first); the one nearest the box's centre.  Returns 0 when there is none. */
+static int padi_doll_point(const struct doll_hotspot *t, int k, int open, int *x, int *y)
+{
+    int cx = (t[k].x0 + t[k].x1) / 2, cy = (t[k].y0 + t[k].y1) / 2, r, i, j, px, py, ok, best = -1, bx = 0, by = 0, d;
+    for (r = t[k].x0; r <= t[k].x1; r++)
+        for (i = t[k].y0; i <= t[k].y1; i++) {
+            px = r; py = i; ok = 1;
+            for (j = 0; j < k && ok; j++) if (px >= t[j].x0 && px <= t[j].x1 && py >= t[j].y0 && py <= t[j].y1) ok = 0;
+            if (ok && open && px >= PADI_WIN_ROW0 && px <= PADI_WIN_ROW1 && py >= PADI_WIN_COL0 && py <= PADI_WIN_COL1) ok = 0;
+            if (!ok) continue;
+            d = (px - cx) * (px - cx) + 4 * (py - cy) * (py - cy);
+            if (best < 0 || d < best) { best = d; bx = px; by = py; }
+        }
+    if (best < 0) return 0;
+    *x = bx; *y = by;
+    return 1;
+}
+
+/* The targets of member m's column (pure but for the hot spot table): medium - his race's table (party_race_is_medium),
+   sheet - his panel shows the character sheet, box_cap / box_per_col / box_y0 - the open container window's slots
+   (box_cap 0: none open).  PADI_INTS ints per target into out (at most max); returns their number. */
+int pad_inv_layout(int m, int medium, int sheet, int box_cap, int box_per_col, int box_y0, int *out, int max)
+{
+    const struct doll_hotspot *t = (const struct doll_hotspot *)(medium ? g_doll_hotspots_medium : g_doll_hotspots_small);
+    int n = 0, k, c0 = m * 0x50, x, y, r1;
+#define PADI_PUT(a, b, c, d1, e, f, g1, h1, i1) do { if (n < max) { int *o_ = out + PADI_INTS * n; o_[0] = a; o_[1] = b; o_[2] = c; o_[3] = d1; o_[4] = e; o_[5] = f; o_[6] = g1; o_[7] = h1; o_[8] = i1; n++; } } while (0)
+    PADI_PUT(PADI_NAME, m, 0, 0, c0, 0x10, 0x50, 8, c0 + 0x28);
+    if (sheet) return n;
+    for (k = 0; k < 10; k++) {
+        if (!padi_doll_point(t, k, box_cap > 0, &x, &y)) continue;
+        r1 = t[k].x1;
+        if (box_cap > 0 && x < PADI_WIN_ROW0 && r1 >= PADI_WIN_ROW0 && t[k].y1 >= PADI_WIN_COL0) r1 = PADI_WIN_ROW0 - 1;   /* the window covers the rest */
+        PADI_PUT(PADI_DOLL, m, k, t[k].x0, c0 + t[k].y0, r1 - t[k].x0 + 1, t[k].y1 - t[k].y0 + 1, x, c0 + y);
+    }
+    for (k = 0; k < box_cap && box_per_col > 0; k++) {
+        x = PADI_WIN_ROW0 + k / box_per_col * 0x22; y = c0 + box_y0 + k % box_per_col * 0x12;
+        PADI_PUT(PADI_BOX, m, k, x, y, 0x20, 0x10, x + 0x10, y + 8);
+    }
+    for (k = 0; k < PACK_SLOTS; k++) {
+        x = 0x129 + k / 4 * 0x22; y = c0 + 5 + k % 4 * 0x12;
+        PADI_PUT(PADI_PACK, m, k, x, y, 0x20, 0x10, x + 0x10, y + 8);
+    }
+#undef PADI_PUT
+    return n;
+}
+
+struct padi_target { int kind, member, id, row, col, h, w, crow, ccol; };
+static struct padi_target padi_t[PADI_MAX];
+static int padi_n, padi_cur;
+static int padi_kind = PADI_PACK, padi_member = -1, padi_id;     /* the highlight (kept across the rebuilds of the list) */
+static int padi_from_kind, padi_from_member, padi_from_id = -1;  /* where the item the pad lifted came from (-1: none) */
+static int padi_lifted = -1, padi_order_at;                      /* the party order: the member lifted, the name bar at */
+static int padi_st[4], padi_nav_held, padi_nav_dx, padi_nav_dy, padi_b_again;
+static unsigned padi_prev;
+static int padi_dx, padi_dy, padi_order, padi_delay = 5, padi_repeat = 1;
+static int padi_msg_steps; static char padi_msg[40];
+
+/* the targets of every member who is there, the highlight found again in them (gone: his name bar, else the first) */
+static void padi_build(void)
+{
+    int m, k, n, d[PADI_INTS * 40], cap, per, y0;
+    struct container_type *ct;
+    padi_n = 0;
+    for (m = 0; m < PARTY_SIZE; m++) {
+        if (g->party[m].status & MEMBER_GONE) continue;
+        cap = per = y0 = 0;
+        if (g_open_container[m].kind != -1 && g_open_container[m].type >= 0) {
+            ct = &g_container_types[g_open_container[m].type];
+            cap = ct->capacity; per = ct->slots_per_col; y0 = ct->slot_y0;
+        }
+        n = pad_inv_layout(m, party_race_is_medium(m), pnl->member_sheet_mode[m] != 0, cap, per, y0, d, 40);
+        for (k = 0; k < n && padi_n < PADI_MAX; k++) memcpy(&padi_t[padi_n++], d + PADI_INTS * k, sizeof padi_t[0]);
+    }
+    padi_cur = -1;
+    for (k = 0; k < padi_n; k++) if (padi_t[k].kind == padi_kind && padi_t[k].member == padi_member && padi_t[k].id == padi_id) padi_cur = k;
+    if (padi_cur < 0) for (k = 0; k < padi_n; k++) if (padi_t[k].kind == PADI_NAME && padi_t[k].member == padi_member) padi_cur = k;
+    if (padi_cur < 0 && padi_n) padi_cur = 0;
+    if (padi_cur >= 0) { padi_kind = padi_t[padi_cur].kind; padi_member = padi_t[padi_cur].member; padi_id = padi_t[padi_cur].id; }
+}
+static int padi_find(int kind, int m, int id) { int k; for (k = 0; k < padi_n; k++) if (padi_t[k].kind == kind && padi_t[k].member == m && padi_t[k].id == id) return k; return -1; }
+static void padi_go(int k) { if (k >= 0 && k < padi_n) { padi_cur = k; padi_kind = padi_t[k].kind; padi_member = padi_t[k].member; padi_id = padi_t[k].id; } }
+
+/* the item at target t (-1: none, a name bar), its identified flag */
+static int padi_item(const struct padi_target *t, int *ident)
+{
+    const struct doll_hotspot *h; int slot, type, item = -1;
+    *ident = 0;
+    if (!t) return -1;
+    switch (t->kind) {
+    case PADI_PACK: item = g->party[t->member].inv[t->id]; *ident = party_slot_identified(t->member, t->id); break;
+    case PADI_DOLL:
+        h = (const struct doll_hotspot *)(party_race_is_medium(t->member) ? g_doll_hotspots_medium : g_doll_hotspots_small);
+        slot = h[t->id].slot; item = g->party[t->member].inv[slot]; *ident = party_slot_identified(t->member, slot); break;
+    case PADI_BOX:
+        type = g_open_container[t->member].type;
+        if (type < 0 || t->id >= g_container_types[type].capacity) return -1;
+        item = P32_GET(g_container_types[type].slots)[t->id]; *ident = container_slot_identified(type, t->id); break;
+    }
+    return item;
+}
+static struct padi_target *padi_at(void) { return padi_cur >= 0 && padi_cur < padi_n ? &padi_t[padi_cur] : 0; }
+static void padi_say(const char *s) { strncpy(padi_msg, s, sizeof padi_msg - 1); padi_msg[sizeof padi_msg - 1] = 0; padi_msg_steps = PADI_MSG_STEPS; }
+
+/* the mouse's click at (row, col) with the buttons `mode`, as ui_click_dispatch hands a click to this screen */
+static void padi_click(int row, int col, int mode)
+{
+    pnt->save_rects[0].x = -1; pnt->save_rects[0].y = -1; pnt->save_rects[0].w = -1; pnt->save_rects[0].h = -1;
+    inventory_panel_click(row, col, mode);
+}
+static void padi_click_t(const struct padi_target *t) { padi_click(t->crow, t->ccol, CLICK_LEFT); padi_build(); }
+static int padi_held(void) { return pnt->cursor.held_item; }
+/* the first free pack slot of member m (-1: none) */
+static int padi_free_pack(int m) { int k; if (g->party[m].status & MEMBER_GONE) return -1; for (k = 0; k < PACK_SLOTS; k++) if (g->party[m].inv[k] == -1) return k; return -1; }
+/* the carried item placed by a click on the first free pack slot of member `first`, then of the others; 1 when placed */
+static int padi_stow(int first)
+{
+    int i, m, s;
+    for (i = 0; i < PARTY_SIZE && padi_held() != -1; i++) {
+        m = (first + i) % PARTY_SIZE;
+        if ((s = padi_free_pack(m)) < 0) continue;
+        padi_click(0x129 + s / 4 * 0x22 + 0x10, m * 0x50 + 5 + s % 4 * 0x12 + 8, CLICK_LEFT);
+    }
+    padi_build();
+    return padi_held() == -1;
+}
+/* the screen left: the right click at member m's portrait (it falls through to inventory_panel_click's end) */
+static void padi_leave(int m)
+{
+    if (m < 0 || m >= PARTY_SIZE) m = 0;
+    padi_lifted = -1;
+    padi_click(0x30, m * 0x50 + 0x30, CLICK_RIGHT);
+}
+/* the item at target t lifted onto the cursor (nothing carried); 1 when it is carried afterwards */
+static int padi_lift(const struct padi_target *t)
+{
+    int ident, item = padi_item(t, &ident), kind = t->kind, m = t->member, id = t->id;
+    if (item == -1 || padi_held() != -1) return 0;
+    padi_click_t(t);
+    if (padi_held() == -1) return 0;
+    padi_from_kind = kind; padi_from_member = m; padi_from_id = id;
+    return 1;
+}
+/* B with a carried item: back where the pad lifted it (if that place is empty), else stowed; 1 when the cursor is empty */
+static int padi_put_back(void)
+{
+    int k, ident;
+    if (padi_from_id >= 0 && (k = padi_find(padi_from_kind, padi_from_member, padi_from_id)) >= 0 && padi_item(&padi_t[k], &ident) == -1) padi_click_t(&padi_t[k]);
+    padi_from_id = -1;
+    if (padi_held() != -1) padi_stow(padi_member >= 0 ? padi_member : 0);
+    return padi_held() == -1;
+}
+
+/* the party order (party_swap_members without its waits for the mouse): member m lifted - framed as the game frames him */
+static void padi_order_lift(int m)
+{
+    gfx_set_draw_page(g_draw_page);
+    g_panel_selected = m;
+    g_panel_y = m * 0x50;
+    inventory_redraw_member(m);
+    gfx_page_copy_region(g_draw_page, 0, m * 0x50, 0x190, 0x50);
+    padi_lifted = m; padi_order_at = m;
+}
+/* ... placed at `other` (the same: put down where he was) - what party_swap_members does after its second click */
+static void padi_order_place(int member, int other)
+{
+    struct open_container open;
+    int mode;
+    padi_lifted = -1;
+    gfx_set_draw_page(g_draw_page);
+    g_panel_selected = -1;
+    if (other == member) {
+        g_panel_y = member * 0x50;
+        inventory_redraw_member(member);
+        gfx_page_copy_region(g_draw_page, 0, member * 0x50, 0x190, 0x50);
+    } else {
+        pnl->spellpanel_open[0] = 0;
+        pnl->spellpanel_open[1] = 0;
+        party_members_swap(member, other);
+        mode = pnl->member_sheet_mode[member];
+        pnl->member_sheet_mode[member] = pnl->member_sheet_mode[other];
+        pnl->member_sheet_mode[other] = mode;
+        open = g_open_container[member];
+        g_open_container[member] = g_open_container[other];
+        g_open_container[other] = open;
+        g_panel_y = member * 0x50;
+        inventory_redraw_member(member);
+        gfx_page_copy_region(g_draw_page, 0, member * 0x50, 0x190, 0x50);
+        g_panel_y = other * 0x50;
+        inventory_redraw_member(other);
+        gfx_page_copy_region(g_draw_page, 0, other * 0x50, 0x190, 0x50);
+    }
+    ui_click_flush();
+    padi_member = other; padi_kind = PADI_NAME; padi_id = 0;
+    padi_build();
+}
+
+/* X: quick equip / unequip at target t (nothing carried) */
+static void padi_equip(const struct padi_target *t)
+{
+    int ident, item = padi_item(t, &ident), m = t->member, cls, left = 1, s, kind = t->kind, id = t->id, k;
+    struct padi_target src;
+    if (item == -1 || padi_held() != -1) return;
+    if (kind == PADI_DOLL) {                /* unequip: into the first free pack slot */
+        if ((s = padi_free_pack(m)) < 0) { padi_say("NO ROOM IN THE PACK"); return; }
+        if (!padi_lift(t)) return;
+        padi_click(0x129 + s / 4 * 0x22 + 0x10, m * 0x50 + 5 + s % 4 * 0x12 + 8, CLICK_LEFT);
+        padi_from_id = -1;
+        padi_build();
+        return;
+    }
+    cls = P32_GET(gw->item_types)[item].cls;
+    if (cls == ITEM_CLASS_RING) left = !(g->party[m].inv[SLOT_RING0] != -1 && g->party[m].inv[SLOT_RING1] == -1);
+    else if (!item_is_key(item)) left = !(g->party[m].inv[SLOT_HAND0] != -1 && g->party[m].inv[SLOT_HAND1] == -1);
+    src = *t;
+    if (!padi_lift(t)) return;
+    padi_click(0x80, m * 0x50 + (left ? 0x10 : 0x40), CLICK_LEFT);   /* the paper doll: the game picks the slot by the class */
+    padi_build();
+    if (padi_held() == item) padi_say("CANNOT EQUIP");
+    if (padi_held() != -1 && (k = padi_find(kind, m, id)) >= 0) padi_click_t(&padi_t[k]);   /* refused, or what it replaced */
+    else if (padi_held() != -1 && kind == PADI_PACK) padi_click_t(&src);
+    if (padi_held() != -1) padi_stow(m);
+    if (padi_held() == -1) padi_from_id = -1;
+}
+
+/* The main loop's module, once per step of the screen: the highlight's direction this step (dx, dy: -1, 0, 1 - the D-pad
+   or the left stick), the doll order setting, the repeat of a held direction (pad-step-delay, pad-step-repeat) */
+void pad_inv_input(int dx, int dy, int order, int delay, int repeat) { padi_dx = dx; padi_dy = dy; padi_order = order; padi_delay = delay; padi_repeat = repeat; }
+
+/* inventory_loop, entering the screen: the highlight on the pack of the member of the last wheel action (else the first
+   who is there), the buttons held now used up (the Back that opened the screen) */
+void pad_inv_begin(void)
+{
+    unsigned bits; int hold, m;
+    pad_ui_get(&bits, &hold);
+    padi_prev = bits;
+    memset(padi_st, 0, sizeof padi_st);
+    padi_st[2] = (int)bits; padi_st[0] = (bits & PADUI_INTERACT) ? -1 : 0;
+    padi_lifted = -1; padi_from_id = -1; padi_msg_steps = 0; padi_nav_held = 0; padi_nav_dx = padi_nav_dy = 0; padi_b_again = 0;
+    m = g_pad_last_member >= 0 && g_pad_last_member < PARTY_SIZE ? g_pad_last_member : 0;
+    if (g->party[m].status & MEMBER_GONE) for (m = 0; m < PARTY_SIZE - 1 && (g->party[m].status & MEMBER_GONE); m++) ;
+    padi_kind = PADI_PACK; padi_member = m; padi_id = 0;
+    padi_build();
+}
+
+/* The main loop's module, once per step of the screen (after pad_ui_input and pad_inv_input): this step's action.
+   Returns the PAD_ACT_* of the A machine (for the tests). */
+int pad_inv_act(void)
+{
+    unsigned bits, pressed; int hold, act, member = -1, ident, item, k, m, n, rows[PADI_MAX], cols[PADI_MAX], mem[PADI_MAX], rank[PADI_MAX];
+    struct padi_target *t;
+    pad_ui_get(&bits, &hold);
+    pressed = bits & ~padi_prev;
+    padi_prev = bits;
+    if (g_ui_screen != UI_SCREEN_INVENTORY) return 0;
+    if (padi_msg_steps > 0 && --padi_msg_steps == 0) padi_b_again = 0;
+    padi_build();
+    t = padi_at();
+    if (padi_lifted >= 0) {                 /* the party order: the name bars, A places, B / Back put him back */
+        if (pressed & (PADUI_CANCEL | PADUI_INVENTORY)) { padi_order_place(padi_lifted, padi_lifted); return 0; }
+        if (pressed & PADUI_INTERACT) { padi_order_place(padi_lifted, padi_order_at); padi_st[0] = -1; return 0; }
+        k = (pressed & PADUI_PREV) ? -1 : (pressed & PADUI_NEXT) ? 1 : 0;
+        if (!k && (padi_dx != padi_nav_dx || !padi_dx)) padi_nav_held = 0;
+        padi_nav_dx = padi_dx;
+        if (!k && padi_dx && pad_step_due(&padi_nav_held, padi_delay, padi_repeat)) k = padi_dx;
+        if (k && padi_order_at + k >= 0 && padi_order_at + k < PARTY_SIZE) padi_order_at += k;
+        padi_st[2] = (int)bits;
+        return 0;
+    }
+    item = padi_item(t, &ident);
+    act = pad_ui_map(padi_st, bits & (PADUI_INTERACT | PADUI_CANCEL | PADUI_MEMBERS), hold,
+                     t && t->kind != PADI_NAME && item != -1 && padi_held() == -1, &member);
+    switch (act) {
+    case PADI_ACT_TAP:                      /* the click at the highlight */
+        if (!t) break;
+        if (t->kind == PADI_NAME) {
+            if (padi_held() == -1) padi_order_lift(t->member);
+            break;
+        }
+        if (padi_held() == -1) { padi_lift(t); break; }
+        k = padi_held();
+        padi_click_t(t);
+        if (padi_held() == -1) padi_from_id = -1;
+        else if (padi_held() == k) padi_say("NOT HERE");
+        else { padi_from_kind = padi_kind; padi_from_member = padi_member; padi_from_id = padi_id; }   /* swapped: the new one came from here */
+        break;
+    case PADI_ACT_MEMBER:                   /* the item given to `member` */
+        if (!t || item == -1 || padi_held() != -1) break;
+        if ((k = padi_free_pack(member)) < 0) { padi_say("NO ROOM"); break; }
+        if (!padi_lift(t)) break;
+        padi_click(0x129 + k / 4 * 0x22 + 0x10, member * 0x50 + 5 + k % 4 * 0x12 + 8, CLICK_LEFT);
+        padi_build();
+        if (padi_held() != -1) padi_put_back();
+        padi_from_id = -1;
+        break;
+    }
+    if (act == PADI_ACT_CHOOSE || act == PADI_ACT_MEMBER || act == PADI_ACT_CANCEL || padi_st[1]) return act;     /* the give chooser's */
+    if (g_ui_screen != UI_SCREEN_INVENTORY) return act;
+    if (pressed & (PADUI_CANCEL | PADUI_INVENTORY)) {
+        if (padi_held() == -1) { padi_leave(padi_member); return act; }
+        if (padi_b_again && padi_msg_steps) { padi_leave(padi_member); return act; }   /* the second B: left with it carried */
+        if (!padi_put_back()) { padi_say("NO ROOM: LT DROPS, B LEAVES"); padi_b_again = 1; }
+        return act;
+    }
+    if ((pressed & PADUI_ATTACK) && t) padi_equip(t);
+    if (pressed & PADUI_USE) {
+        k = padi_held() != -1 ? padi_held() : item;
+        if (k != -1) pad_fav_set(k, !pad_fav_is(k));
+    }
+    if (pressed & (PADUI_LEFT_HAND | PADUI_RIGHT_HAND)) {
+        if (padi_held() == -1 && t && item != -1) padi_lift(t);
+        if ((k = padi_held()) != -1) {
+            ident = pnt->cursor.held_identified;
+            padi_from_id = -1;
+            if (pressed & PADUI_LEFT_HAND) floor_item_drop(0x80, k, ident, gw->party_x, gw->party_y, 1, 1);   /* the screen's D key */
+            else {
+                padi_leave(padi_member);
+                if (g_ui_screen != UI_SCREEN_INVENTORY) { thrown_item_throw(k, ident, 0x80, -1); cursor_set_held_item(-1, 0); }   /* the view's click */
+                return act;
+            }
+            padi_build();
+        }
+    }
+    if ((pressed & (PADUI_SHEET | PADUI_SHEET_ALL)) && padi_member >= 0) {
+        padi_click(0x52, padi_member * 0x50 + 0x43, (pressed & PADUI_SHEET) ? CLICK_LEFT : CLICK_RIGHT);
+        padi_build();
+    }
+    if ((pressed & (PADUI_PREV | PADUI_NEXT)) && padi_member >= 0) {
+        for (k = 1; k < PARTY_SIZE; k++) {
+            m = ((padi_member + ((pressed & PADUI_NEXT) ? k : -k)) % PARTY_SIZE + PARTY_SIZE) % PARTY_SIZE;
+            if (g->party[m].status & MEMBER_GONE) continue;
+            n = padi_find(padi_kind, m, padi_id);
+            padi_go(n >= 0 ? n : padi_find(PADI_NAME, m, 0));
+            break;
+        }
+    }
+    /* the highlight's move: at the direction's edge, then repeated as a held stick repeats (not while A is held) */
+    if ((!padi_dx && !padi_dy) || padi_dx != padi_nav_dx || padi_dy != padi_nav_dy) padi_nav_held = 0;
+    padi_nav_dx = padi_dx; padi_nav_dy = padi_dy;
+    if ((padi_dx || padi_dy) && padi_st[0] == 0 && pad_step_due(&padi_nav_held, padi_delay, padi_repeat) && padi_cur >= 0) {
+        for (k = 0; k < padi_n; k++) {
+            rows[k] = padi_t[k].crow; cols[k] = padi_t[k].ccol; mem[k] = padi_t[k].member;
+            rank[k] = padi_t[k].kind == PADI_DOLL ? padi_rank[padi_t[k].id] : -1;
+        }
+        padi_go(pad_inv_nav(rows, cols, mem, rank, padi_n, padi_cur, padi_dx, padi_dy, padi_order));
+    }
+    return act;
+}
+
+/* the name of a paper doll slot (an empty one on the line); the left ones are those the 3D view's Weapons wheel calls
+   left (hand 0, LT), as the doll shows them (hand 0 and ring 0 on the panel's left side) */
+static const char *padi_slot_name(int slot)
+{
+    switch (slot) {
+    case SLOT_RING0: return "LEFT RING";
+    case SLOT_RING1: return "RIGHT RING";
+    case SLOT_HAND0: return "LEFT HAND";
+    case SLOT_HAND1: return "RIGHT HAND";
+    case SLOT_BODY: return "BODY";
+    case SLOT_HEAD: return "HEAD";
+    case SLOT_AMULET: return "AMULET";
+    case SLOT_KEY: return "KEY / QUIVER";
+    case SLOT_GLOVES: return "GLOVES";
+    }
+    return "SLOT";
+}
+static void padi_item_name(char *b, int item, int ident)
+{
+    sprintf(b, "%.28s", P32_GET(gw->item_types)[item].name);
+    if (ident && P32_GET(gw->item_types)[item].enchantment) sprintf(b + strlen(b), " +%d", P32_GET(gw->item_types)[item].enchantment);
+}
+/* The line of the screen's overlay (pad_overlay_label on this screen): a message of the pad, the give chooser's
+   question, the party order's, else the highlighted item (name, "+N" identified and enchanted) or empty place - after
+   the carried item's name and ">" while one is carried.  Returns the length (at most max - 1). */
+int pad_inv_label(char *out, int max)
+{
+    char b[96], c[48]; int ident, item, n, slot;
+    struct padi_target *t;
+    if (max <= 0) return 0;
+    b[0] = 0;
+    padi_build();
+    t = padi_at();
+    if (padi_msg_steps > 0) strcpy(b, padi_msg);
+    else if (padi_lifted >= 0) sprintf(b, "MOVE %.15s HERE? A: YES B: NO", g->party[padi_lifted].name);
+    else if (padi_st[1] && (item = padi_item(t, &ident)) != -1) { padi_item_name(c, item, ident); sprintf(b, "GIVE %.24s TO?", c); }
+    else if (t) {
+        if (padi_held() != -1) { padi_item_name(c, padi_held(), pnt->cursor.held_identified); sprintf(b, "%.20s > ", c); }
+        item = padi_item(t, &ident);
+        if (t->kind == PADI_NAME) sprintf(b + strlen(b), "%.15s: ORDER", g->party[t->member].name);
+        else if (item != -1) { padi_item_name(c, item, ident); strcat(b, c); }
+        else if (t->kind == PADI_DOLL) {
+            slot = ((const struct doll_hotspot *)(party_race_is_medium(t->member) ? g_doll_hotspots_medium : g_doll_hotspots_small))[t->id].slot;
+            sprintf(b + strlen(b), "EMPTY %s", padi_slot_name(slot));
+        } else strcat(b, t->kind == PADI_BOX ? "EMPTY CONTAINER SLOT" : "EMPTY PACK SLOT");
+    }
+    n = (int)strlen(b);
+    if (n > max - 1) n = max - 1;
+    memcpy(out, b, (size_t)n); out[n] = 0;
+    return n;
+}
+
+/* The screen's overlay (pad_overlay_describe on this screen; drawn anywhere on the picture - pad_overlay_screen): the
+   line over the description bar (a dim field behind it), the highlight's frame (dim on an empty place), the carried item's
+   picture at the highlight while the cursor is hidden for the pad, the give chooser's frames round the members' columns
+   with their D-pad marks, the party order's frame round the name bar he would go to, and a star on every item of a
+   favourite number in sight (the pack, the paper doll, the container window, the carried item).  PADOVL_INTS ints per
+   item; returns their number. */
+int pad_inv_describe(int *out, int max)
+{
+    int n = 0, k, m, ident, item, col, row;
+    struct padi_target *t;
+#define PADI_OUT(a, b, c, d1, e, f, g1) do { if (n < max) { out[0] = a; out[1] = b; out[2] = c; out[3] = d1; out[4] = e; out[5] = f; out[6] = g1; out += PADOVL_INTS; n++; } } while (0)
+    padi_build();
+    t = padi_at();
+    PADI_OUT(PADOVL_FILL, 0, PADOVL_DIM, 0, 0x62, 320, 0x10);
+    PADI_OUT(PADOVL_TEXT, 0, padi_msg_steps > 0 ? PADOVL_HIGHLIGHT : PADOVL_WHITE, 4, 0x63, 312, 14);
+    if (padi_lifted >= 0) PADI_OUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, padi_order_at * 0x50, 0, 0x50, 0x10);
+    else if (padi_st[1]) {
+        for (m = 0; m < PARTY_SIZE; m++) {
+            if (g->party[m].status & MEMBER_GONE) continue;
+            PADI_OUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, m * 0x50, 0, 0x50, 400);
+            PADI_OUT(PADOVL_MEMBER, m, PADOVL_HIGHLIGHT, m * 0x50 + 0x21, 0x40, 0x0e, 0x1c);
+        }
+    } else if (t) {
+        item = padi_item(t, &ident);
+        PADI_OUT(PADOVL_FRAME, 0, t->kind == PADI_NAME || item != -1 ? PADOVL_HIGHLIGHT : PADOVL_DIM, t->col - 1, t->row - 1, t->w + 2, t->h + 2);
+        if (padi_held() != -1 && g_pad_cursor_hidden) {
+            col = t->ccol; row = t->crow;
+            if (col + 16 > 320) col = 320 - 16;
+            if (row + 32 > 400) row = 400 - 32;
+            PADI_OUT(PADOVL_ICON, padi_held(), PADOVL_WHITE, col, row, 16, 32);
+            if (pad_fav_is(padi_held())) PADI_OUT(PADOVL_STAR, 0, PADOVL_HIGHLIGHT, col + 10, row, 6, 10);
+        }
+    }
+    for (k = 0; k < padi_n; k++) {          /* the favourites' stars (one per slot: the gloves' second hot spot has none) */
+        if (padi_t[k].kind == PADI_NAME || (padi_t[k].kind == PADI_DOLL && padi_t[k].id == 5)) continue;
+        if ((item = padi_item(&padi_t[k], &ident)) == -1 || !pad_fav_is(item)) continue;
+        PADI_OUT(PADOVL_STAR, 0, PADOVL_HIGHLIGHT, padi_t[k].col + padi_t[k].w - 7, padi_t[k].row + 1, 6, 10);
+    }
+#undef PADI_OUT
+    return n;
+}
+
+/* for the tests: out[0..6] = the highlight's kind, member, id, the party order's member lifted and name bar, the give
+   chooser open, the targets; returns the kind */
+int pad_inv_get(int *out)
+{
+    padi_build();
+    out[0] = padi_kind; out[1] = padi_member; out[2] = padi_id; out[3] = padi_lifted; out[4] = padi_order_at; out[5] = padi_st[1]; out[6] = padi_n;
+    return padi_kind;
+}
+/* for the tests: the highlight put on target (kind, m, id); 1 when there is one */
+int pad_inv_set(int kind, int m, int id)
+{
+    int k;
+    padi_build();
+    if ((k = padi_find(kind, m, id)) < 0) return 0;
+    padi_go(k);
+    return 1;
+}
+#endif
