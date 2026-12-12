@@ -1,4 +1,4 @@
-/* padui.h - the game pad's buttons as the game sees them (phase 6, lane 6.J; FIX_B1131, native builds only;
+/* padui.h - the game pad's buttons as the game sees them (phase 6, lane 6.J; the switch of register entry B1131, native builds only;
    docs/gamepad.md 6): abstract buttons, one bit each.  The main loop (src/app/code2/main.c) reads the platform's pad
    (include/pf_pad.h) and turns the buttons the user bound (RAVENLOFT.INI) into these bits; the game knows no physical
    button and includes no platform header.  Also the game's description of an overlay (pad_overlay_describe), which
