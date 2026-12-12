@@ -6276,6 +6276,60 @@ like with mouse.  Just the attack makes no sense.").  Default builds unchanged (
   where the mouse can only cancel and spend the copy; (3) cancels of either pick spend nothing (the design) where the
   mouse's cancel spends Flame Strike's / Ice Storm's / a member spell's copy.
 
+**Status: 6.N (branch `refactor-6n` from enhancements 70096e06; 2026-12-12): the game pad, fifth slice (docs/gamepad.md 7,
+8, slice 5 of section 11) - switch `FIX_B1131`** (register B1131; docs/fixes.md "B1131", fifth-slice paragraph;
+docs/RUNNING.md "Controls").  The inventory screen on the pad.  Default builds unchanged: every game and app site
+`#if FIX_B1131 && !defined(__WATCOMC__)`, the platform's under `#if FIX_B1131`.
+- *How the game holds it (checked in the code).*  inventory_loop is a loop of its own (clock_state_push(0): the world
+  stands; the main loop is suspended inside the click that opened it) until g_ui_screen is not 1; every mouse action is
+  a click that ui_click_dispatch hands to inventory_panel_click (row, column of the 320 x 400 picture; the members' panels
+  are columns of 0x50): the name bar (party_swap_members, which then waits for the mouse's second click), the portrait
+  box and its status icons (their screens wait for a click: mouse_poll_buttons loops), the sheet button (left: this
+  member, right: all), the paper doll (inventory_click_doll: a carried item's slot by its class -
+  member_doll_slot_for_item, the panel's left half ring 0 / hand 0 -, nothing carried: the first of the ten hot spots of
+  g_doll_hotspots_medium / _small that holds the point and an item), the off hand's open container window
+  (inventory_click_container: kind and weight rules), the pack (inventory_click_pack_grid, inventory_swap_hand_slot: a
+  carried item on a container in the pack goes inside, scribing, quest pieces, the fixed spell items).  A right click no
+  handler takes leaves (the carried item stays on the cursor); the D key drops the carried item 1.5 cells ahead
+  (floor_item_drop column 0x80, thrown: the facing + 10 degrees, at the feet when blocked); the 3D view's click with a
+  carried item where nothing takes it throws it (thrown_item_throw; the flight is made at once, the item lies where it
+  fell).  No cursed-item rule exists in the code.
+- *Built.*  src/game/ui/inventory.c (the block at its end; inventory_loop calls g_pad_screen_step once per pass, starts
+  the highlight - pad_inv_begin - and uses up the buttons held when it ends - pad_ui_after_screen, whoever opened it):
+  the targets (pad_inv_layout, pure: name bars, the hot spots at points the click gives them - none in an earlier box
+  of the table, none in the open window -, the window's slots, the pack; the sheet: the name bar), the move (pad_inv_nav,
+  pure: the nearest target in the direction within a cone; pad-doll-order: the paper doll's fixed order), the actions by
+  the screen's own clicks (A lift / place / swap, the party order without the mouse's waits - party_swap_members' second
+  half copied -, hold A give, X quick equip / unequip, Y favourite, LT the D key's drop, RT leave and the view's throw,
+  R3 / L3 the sheet button, LB / RB members, B / Back put back or leave), the overlay (pad_inv_describe, pad_inv_label).
+  src/game/world/interact.c: Back opens the screen (inventory_loop, as a portrait click) when no wheel, pick or chooser
+  is open; the view's machinery reads PADUI_VIEW_BUTTONS only (the new bits change nothing of slices 1 - 4);
+  pad_ui_after_screen; pad_overlay_screen; pad_overlay_describe / pad_overlay_label hand over to the screen's.
+  src/app/code2/main.c: pad_screen_step (the read, the cursor, the buttons, the direction - the D-pad else the left
+  stick out half way -, the action, the overlay, the step paced as a world step).
+- *Differences from docs/gamepad.md and the brief.*  The status icons are not reached (their screens wait for a mouse
+  click: slice 6), as the design's "status icons: A does what the click does"; the info line lies over the game's
+  description bar (no free row on the screen); hold A does not lift the item until a member is chosen (nothing to undo
+  on a cancel); X puts the item on the free hand / ring first, else the left one; LT is the screen's own drop (1.5 cells
+  ahead); with no room anywhere B says so and B again leaves with the item carried (the original's rule); Back leaves
+  as B does; the left stick moves the highlight only beyond half way.  docs/gamepad.md got slice-5 state and an "as built"
+  note in sections 7 and 8.
+- *The overlay interface* (include/pf_overlay.h): struct pf_overlay_item gained `screen` (1: a screen without a 3D view
+  - pf_overlay_clip cuts to the picture alone, a mark is none there), PF_OVL_STAR (a glyph), PF_OVERLAY_MAX 96; the game
+  says which screen (pad_overlay_screen), the main loop sets the flag; sdl.c draws the star; the lock step script logs
+  " screen".  Where items may lie: on the inventory screen anywhere; in the 3D view's screen as before.
+- *Settings*: pad-inventory (back), pad-sheet (rs), pad-sheet-all (ls), pad-doll-order (0); X / Y / LT / RT are the attack,
+  use, left-hand, right-hand buttons there; PFM_PAD_SETTINGS 24 (opts.set[] 48).  The lock step: a service point at each
+  pad read (native.c pfn_pad_point), the script's padto, and its pad / peek / poke / overlay lines run there too (the
+  screen's loop makes no main-loop iteration).
+- *Tests.*  fx1131q (unit, hand-written, held at the first run: the targets of a column for both races, with a window,
+  on the sheet; the moves, the cone, the fixed order; screen items and the star), fx1131r (integration, game data, level 0,
+  the real main loop and the screen's own loop, tests/fake/pad/pad5_fk.c, 64 bits: 35 cases, ten of them against a twin
+  doing the mouse's clicks on the screen - the party records, carried item, floor items, missiles, container windows,
+  sheet modes and container contents equal when the screen is left; the rest listed in docs/fixes.md), SDL pad5 (Back,
+  the overlay on the screen, lift with the picture at the highlight, move, place, the star, B; the game clock standing).
+MUTANTS_GATE_PLACEHOLDER
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
