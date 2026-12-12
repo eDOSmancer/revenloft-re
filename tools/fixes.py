@@ -232,6 +232,10 @@ def check():
                 if not names_: continue
                 for n in names_ - set(have): errs.append('%s: FIX_%s is no switch of include/fixes.h' % (r, n))
                 if f.endswith(('.c', '.h')) and not re.search(r'^\s*#\s*include\s+"fixes\.h"', t, re.M): errs.append('%s: tests FIX_ switches without #include "fixes.h"' % r)
+                elif f.endswith(('.c', '.h')):         # lane 6.P: a test of a switch before the include reads it as 0 (use.c's lens)
+                    inc_at = re.search(r'^\s*#\s*include\s+"fixes\.h"', t, re.M).start()
+                    first = re.search(r'^\s*#\s*(?:if|elif|ifdef|ifndef)\b[^\n]*\bFIX_B\d+', t, re.M)
+                    if first and first.start() < inc_at: errs.append('%s:%d: tests a FIX_ switch before #include "fixes.h"' % (r, t.count('\n', 0, first.start()) + 1))
                 if r.startswith('src/'):
                     for n in names_: used.setdefault(n, []).append(r)
     for x in have:
