@@ -50,7 +50,8 @@ struct epad_screen {
     int kind;                           /* EPAD_CLICKS .. EPAD_TEXT */
     int back, back_id, back_row, back_col;   /* B: EPAD_BACK_* and its target id / point */
     int start_id;                       /* the target the highlight starts on (-1: the first) */
-    int a_scan, b_scan;                 /* EPAD_KEYS: the scan codes of A and B (0: none); EPAD_BACK_KEY: b_scan */
+    int a_scan, b_scan;                 /* EPAD_KEYS: the scan codes of A and B (0: none); EPAD_BACK_KEY: b_scan; EPAD_TEXT: not
+                                           0 - the key of B and of the grid's ESC cell (where Esc would do harm) */
     int start_back;                     /* Start does what B does */
     int drag_step;                      /* EPAD_T_DRAG: columns per step of the D-pad */
     int grid_row;                       /* EPAD_TEXT: the first row of the letter grid (-1: the lower half) */

@@ -58,6 +58,39 @@
 #define CARD_CAPTION_SECOND 10
 #define CARD_ACCEPT 13 /* g_card_pos: the position of the accept card (its x) ... */
 #define CARD_ACCEPT_ROW 4 /* ... and the entry whose y is its y */
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (docs/gamepad.md 9; include/engpad.h): character creation on the game pad.  Its screens wait for a
+   click on a card (chargen_wait_choice, the portrait screen's own loop): the targets are the cards shown - the offered ones
+   of cards 0 .. 5 (the review's 6 .. 8; while the abilities are edited the stat card's lines), the card at the foot of the
+   sheet (back / leave) when it has its caption, the accept card of the class and portrait screens; A clicks the card (the
+   screen's own hit test takes it), B clicks the foot card.  The name is typed on the letter grid (B and the grid's ESC are
+   Backspace here: Esc leaves character creation). */
+#include "engpad.h"
+static int padc_targets(int *out, int max)
+{
+    int n = 0, card, lo, hi, line, *e;
+#define PADC_PUT(id, r, c, h, w) do { if (n < max) { e = out + EPAD_TINTS * n++; e[0] = id; e[1] = r; e[2] = c; e[3] = h; e[4] = w; e[5] = (r) + (h) / 2; e[6] = (c) + (w) / 2; e[7] = 0; } } while (0)
+    lo = 6; hi = 9;                     /* the review's cards 6 .. 8, unless one of cards 0 .. 5 is offered */
+    for (card = 0; card < 6; card++) if (cg->card_state[card].next_sprite != -1 && cg->card_state[card].next_sprite != CARD_BLANK) { lo = 0; hi = 6; }
+    if (cg->step == CHARGEN_STEP_REVIEW) { lo = 6; hi = 9; }
+    for (card = lo; card < hi; card++) {
+        if (cg->card_state[card].next_sprite == -1 || cg->card_state[card].next_sprite == CARD_BLANK) continue;
+        if (card == 7 && cg->card_state[6].next_sprite == 0x2c) {    /* the abilities edited: the stat card's lines */
+            for (line = 0; line < 11; line++)
+                if (line < 6 || line == 10) PADC_PUT(800 + line, 0x60 + line * 10, g_card_pos[7].y, 10, CARD_HEIGHT);
+            continue;
+        }
+        PADC_PUT(card + 1, g_card_pos[card].x, g_card_pos[card].y, CARD_WIDTH, CARD_HEIGHT);
+    }
+    if (cg->step == CHARGEN_STEP_CLASS || cg->step == CHARGEN_STEP_PORTRAIT) PADC_PUT(HIT_ACCEPT, g_card_pos[CARD_ACCEPT].x, g_card_pos[CARD_ACCEPT_ROW].y, CARD_WIDTH, CARD_HEIGHT);
+    if (cg->card_state[CARD_CAPTION_BOTTOM].next_sprite != -1) PADC_PUT(HIT_BACK, SHEET_X, SHEET_ROW_STATS, 0x18e - SHEET_X, CARD_HEIGHT);
+#undef PADC_PUT
+    return n;
+}
+static const struct epad_screen padc_cards = { .kind = EPAD_CLICKS, .back = EPAD_BACK_TARGET, .back_id = HIT_BACK, .start_id = 1, .grid_row = -1, .targets = padc_targets };
+static const struct epad_screen padc_name = { .kind = EPAD_TEXT, .b_scan = 0x0e, .grid_row = 0x120 };
+#endif
 #define IS_FACE_SPRITE(v) ((v) >= cg->face_res_base && cg->face_res_base + FACE_COUNT > (v))
 /* @fragment CODE1:m10010:3 */
 
@@ -1015,6 +1048,9 @@ void chargen_edit_name(int x, int max_chars)
     length = 0;
     memset(cg->party[cg->slot].name, 0, sizeof cg->party[0].name);
     text_set_pos(x, 0xa0);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padc_name);              /* lane 6.O: the name on the letter grid */
+#endif
     while (key != 0xd) {
         gfx_set_draw_page(g_draw_page);
         col = text_get_col();
@@ -1051,6 +1087,9 @@ void chargen_edit_name(int x, int max_chars)
         gfx_rect_fill(x, 0x88, 10, 0x30, 0x5f);
         text_draw_centred(x, 0x88, NAME_FIELD_WIDTH, cg->party[cg->slot].name, 0);
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
 }
 
 /* Name screen (card 7 is the name field): edits the name of the current member, then keeps the result as the sprite of
@@ -1581,11 +1620,17 @@ int chargen_main_loop(void)
     chargen_title_animation();
     g_cursor_save.pg = g_draw_page ^ 1;
     cursor_show();
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&padc_cards);             /* lane 6.O: the cards on the pad */
+#endif
     do {
         if (cg->step == CHARGEN_STEP_DONE) cg->step = 0;
         (*P32_GET(g_step_table[cg->step]))();
         while (cursor_poll_buttons());
     } while (cg->slot != -1);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     if (cg->made[0] && cg->made[1]) return CHARGEN_EXIT_PLAY;
     return 0;
 }

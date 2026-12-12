@@ -1,0 +1,28 @@
+# fx1131s: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.O): the highlight's move among a
+# screen's targets and the letter grid of a text entry (tests/fixes/t_fxpad6.c)
+fix.B1131 switch on                          1
+nav 0 right        0 -> 1
+nav 0 down         0 -> 3
+nav 1 left         1 -> 0
+nav 2 right        2 -> 2
+nav 4 up           4 -> 1
+nav 3 right+up     3 -> 4
+nav 4 none         4 -> 4
+nav bad cur        7 -> 0
+nav no targets -> -1
+nav cone right -> 0
+nav cone down -> 1
+grid cells 44
+cell  0 A     scan 30 at 112  40 size 16 24
+cell 13 N     scan 49 at 128 112 size 16 24
+cell 25 Z     scan 44 at 144 160 size 16 24
+cell 26 0     scan 11 at 144 184 size 16 24
+cell 36 -     scan 12 at 160 184 size 16 24
+cell 39 '     scan 40 at 160 256 size 16 24
+cell 40 SPACE scan 57 at 176  40 size 16 60
+cell 41 DEL   scan 14 at 176 100 size 16 60
+cell 42 OK    scan 28 at 176 160 size 16 60
+cell 43 ESC   scan  1 at 176 220 size 16 60
+cell 44 label '' scan 0; cell -1 label ''
+cell 0 scan in a short table 0
+PASSED

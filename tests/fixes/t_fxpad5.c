@@ -22,7 +22,7 @@ extern int pad_inv_nav(const int *rows, const int *cols, const int *member, cons
 #define NI 9
 static int lay[64 * NI], nlay, rows[64], cols[64], mem[64], rank[64];
 static const int doll_rank[10] = { 0, 1, 2, 3, 4, 4, 7, 8, 5, 6 };
-static const char *const kname[] = { "?", "pack", "doll", "box", "name" };
+static const char *const kname[] = { "?", "pack", "doll", "box", "name", "icon" };
 static void layout(const char *what, int m, int medium, int sheet, int cap, int per, int y0, int all)
 {
     int k, n = pad_inv_layout(m, medium, sheet, cap, per, y0, lay, 64);
@@ -38,8 +38,12 @@ static void layout(const char *what, int m, int medium, int sheet, int cap, int 
 static void two_members(void)
 {
     int k, n;
+    int j;
     nlay = pad_inv_layout(0, 1, 0, 0, 0, 0, lay, 64);
     nlay += pad_inv_layout(1, 1, 0, 0, 0, 0, lay + NI * nlay, 64 - nlay);
+    for (k = j = 0; k < nlay; k++) if (lay[NI * k] != 5) memmove(lay + NI * j++, lay + NI * k, sizeof lay[0] * NI);   /* lane 6.O: the
+                                               status icons left out of the moves of lane 6.N's cases (fx1131s, fx1131r: theirs) */
+    nlay = j;
     for (k = 0, n = nlay; k < n; k++) {
         rows[k] = lay[NI * k + 7]; cols[k] = lay[NI * k + 8]; mem[k] = lay[NI * k + 1];
         rank[k] = lay[NI * k] == 2 ? doll_rank[lay[NI * k + 2]] : -1;

@@ -182,8 +182,8 @@ static void ep_targets(void)
     if (ep_n > EPAD_TMAX) ep_n = EPAD_TMAX;
     for (ep_k = -1, k = 0; k < ep_n; k++) if (ep_t[k * EPAD_TINTS] == ep_id[ep_depth - 1]) ep_k = k;
     if (ep_k < 0) for (k = 0; k < ep_n; k++) if (ep_t[k * EPAD_TINTS] == s->start_id) ep_k = k;
-    if (ep_k < 0 && ep_n) ep_k = 0;
-    if (ep_k >= 0) ep_id[ep_depth - 1] = ep_t[ep_k * EPAD_TINTS];
+    if (ep_k < 0 && ep_n) ep_k = 0;             /* (the highlight's own id stays wanted: a screen changing its cards for a
+                                                   moment does not move it for good) */
 }
 static const int *ep_target(int k) { return k >= 0 && k < ep_n ? ep_t + k * EPAD_TINTS : 0; }
 static int ep_find(int id) { int k; for (k = 0; k < ep_n; k++) if (ep_t[k * EPAD_TINTS] == id) return k; return -1; }
@@ -285,11 +285,11 @@ static int ep_step(int polled)
             else c = c < EPAD_GRID_COLS ? 40 + (c % EPAD_GRID_COLS) * 2 / 5 : c - EPAD_GRID_COLS;
             ep_cell = c;
         }
-        if (pressed & EPAD_A) ep_key_down(EPAD_A, epad_grid_scan(ep_cell, g_kbd_code_table, 89));
+        if (pressed & EPAD_A) ep_key_down(EPAD_A, ep_cell == 43 && s->b_scan ? s->b_scan : epad_grid_scan(ep_cell, g_kbd_code_table, 89));
         if (pressed & EPAD_X) ep_key_down(EPAD_X, epad_grid_scan(41, g_kbd_code_table, 89));
         if (pressed & EPAD_Y) ep_key_down(EPAD_Y, epad_grid_scan(40, g_kbd_code_table, 89));
         if (pressed & EPAD_START) ep_key_down(EPAD_START, epad_grid_scan(42, g_kbd_code_table, 89));
-        if (pressed & (EPAD_B | EPAD_BACK)) ep_key_down(pressed & EPAD_B ? EPAD_B : EPAD_BACK, epad_grid_scan(43, g_kbd_code_table, 89));
+        if (pressed & (EPAD_B | EPAD_BACK)) ep_key_down(pressed & EPAD_B ? EPAD_B : EPAD_BACK, s->b_scan ? s->b_scan : epad_grid_scan(43, g_kbd_code_table, 89));
         n = ep_put(it, n, PF_OVL_FILL, 0, PF_OVL_DIM, 36, gr - 2, 248, 12 + 5 * 16 + 6, 0);
         n = ep_put(it, n, PF_OVL_TEXT, 0, PF_OVL_WHITE, 40, gr, 240, 10, "A TYPE X DEL Y SPACE START OK B ESC");
         for (k = 0; k < epad_grid_cells(); k++) {
@@ -351,7 +351,7 @@ static int ep_step(int polled)
             t = ep_target(k);
             if (EPAD_T_BUTTONS(t[7]) & b) { ep_click(EPAD_T_BUTTONS(t[7]) & b, t, 1); b = 0; }
         }
-        if (b && s->extra) s->extra(b, ep_k >= 0 ? ep_id[ep_depth - 1] : -1);
+        if (b && s->extra) s->extra(b, ep_k >= 0 ? ep_t[ep_k * EPAD_TINTS] : -1);
         vb = ep_src ? ep_vbits : 0;
         ep_targets();                           /* what the screen's buttons changed */
     }
@@ -401,5 +401,5 @@ void epad_pop(void)
     ep_keys_up(0); ep_src = 0; ep_vbits = 0; ep_drag = 0; ep_fresh = 1; ep_away = 0;
     if (!ep_depth && ep_novl > 0) ep_overlay(&none, 0);
 }
-int epad_current(int *id) { if (id) *id = ep_depth ? ep_id[ep_depth - 1] : -1; return ep_depth ? ep_st[ep_depth - 1].kind : 0; }
+int epad_current(int *id) { if (id) *id = ep_depth && ep_k >= 0 && ep_k < ep_n ? ep_t[ep_k * EPAD_TINTS] : -1; return ep_depth ? ep_st[ep_depth - 1].kind : 0; }
 #endif
