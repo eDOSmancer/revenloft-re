@@ -6155,6 +6155,77 @@ pictures and text, the pause option.  Default builds unchanged: every game and a
   (not dimmed but absent); (11) the line's words ("NOT READY", "CANNOT USE", "END THE GAME? A: YES", "Pad Wheels Pause")
   are new strings.
 
+**Status: 6.L (branch `refactor-6l` from enhancements 4e3b2888; 2026-12-12): the game pad, fourth slice (docs/gamepad.md
+5.3, 5.4, 8, slice 4 of section 11) - switch `FIX_B1131`** (register B1131; docs/fixes.md "B1131", fourth-slice paragraph;
+docs/RUNNING.md "Controls").  The Spells wheel, Cast (B), the targets of spells and items, the spell favourites.  Default
+builds unchanged: every game and app site `#if FIX_B1131 && !defined(__WATCOMC__)`, the platform's under `#if FIX_B1131`.
+- *How the game holds it (checked in the code).*  Spells: struct party_member mage_spell / priest_spell [level][index],
+  a cell = memorised (SPELL_NOT_KNOWN 0xf: not in the book) and copies left; spell number = (level - 1) * 10 + index
+  (+ 0x50 priest).  Mage spells only without body armour (or an elf in elven chain), spellpanel_build_list's rule.  Cast
+  readiness: the panel's tests - caster bits (struct party_member caster), status below MEMBER_DEAD (a paralysed member
+  casts, as with the mouse), and pnl->spellpanel_busy_until[member / 2] - one panel per pair, 0x40 game-clock ticks
+  after each cast (measured: over within the next world step while the world runs; it lasts while the world is held).
+  Targets: spell_cast's pickers - spell_pick_direction, spell_pick_monster, spell_cast_on_member (with
+  spell_member_targetable) - all waiting for the mouse.
+- *Built.*  src/game/ui/spellpanel.c (the spell panel's pad side): pad_spell_left / pad_caster_ready / pad_spell_ready,
+  pad_spell_build (the wheel: spells with copies left, level by level, the panel's order; favourites or all),
+  pad_spell_cast (the mouse's clicks on the panel - the caster's icon, the level tab, the strip, the line - through
+  spellpanel_toggle / spellpanel_click, then the panel as it was), pad_spell_member_ok, pad_spell_name; spellpanel_click
+  records the last cast (mouse or pad).  src/game/spells/cast.c: spell_pick_monster and spell_cast_on_member answer the
+  pad's pick (g_pad_pick_monster / g_pad_pick_member, index + 1; 0: the mouse as before).  src/game/items/use.c:
+  PADW_SPELLS, pad_item_target / pad_item_spell, the target items on the Items wheel (scrolls whose spell needs a member
+  or a monster - the class rule of member_can_use_item applies -, the staff), the spell favourites (g_pad_fav_spell,
+  "spell N NAME" lines, header unchanged), Wizard Eye asks for nothing.  src/game/world/interact.c: the third wheel, Cast
+  (pad_button_map: tap = the last cast again when it can be cast; hold = the Spells wheel of the last caster, its
+  release casts the pointed spell, centred cancels), the member pick (reachable members lit with their D-pad marks; a
+  direction picks, A or B cancels) and the monster pick (the hostile monsters the mouse's click could pick, framed in
+  the view; the one Attack's "ahead" finds first, else the nearest the centre; D-pad left / right or LB / RB step, B
+  confirms, A cancels; none: the game's message, nothing cast), pad-pause holding the world during a pick, B pressed in
+  a wheel / the chooser / a pick used up there; the overlay (spells as short names, the picks' frames and marks, the
+  lines).  Every named spell has a class (docs/fixes.md: 10 direction, 7 monster, 20 member, the rest nothing); no named
+  spell lacks a case in spell_cast.  Conjured weapons: Attack swings the spell item under section 4's rules (tested, nothing new).
+- *Differences from docs/gamepad.md and the lane's brief.*  The member pick also cancels with B (the brief) besides A
+  (the design); the monster pick is the design's (marked, stepped, B confirms) - the brief's "auto-target" is its first
+  mark, not a cast without confirmation; with no monster in view the pad casts nothing where the mouse's Flame Strike /
+  Ice Storm spend the copy; busy is per pair panel; spell segments are short names (no spell pictures); a monster spell
+  with none in view and a spell that cannot be cast leave the D-pad wheel open.  docs/gamepad.md got slice-4 state and
+  "as built" notes.
+- *The overlay interface* (include/pf_overlay.h): PF_OVL_MARK - a frame cut to the 3D view (rows 4 .. 0x103, columns
+  0x20 .. 0x11f), the one kind allowed over the view; PADOVL_TEXT with a mark (spell + 1) is a spell's short name the main
+  loop asks pad_overlay_text for; PADOVL_MARK.  sdl.c draws the mark as a frame.
+- *Settings*: pad-cast (b); pad-hold and pad-pause also govern B's hold and the picks; PFM_PAD_SETTINGS 20.
+- *Tests.*  fx1131x (unit, hand-written, held at the first run: Cast's button, the short names, every spell's target,
+  the scrolls' and the staff's, the favourites' spell lines read and written, the mark's cut), fx1131y (integration,
+  game data, level 0, the real main loop, tests/fake/pad/pad4_fk.c, at 64 bits: 32 cases - the four target classes each
+  against a twin doing the mouse's clicks on the panel through interact_click with the fake's auto click answering the
+  picker: equal copies, hit points, effects, monster flags, missile, busy, panel, message; the rest listed in docs/fixes.md
+  - and the spell favourites through save_write / save_read and a lane-6.K file), SDL pad4 (B held, the Spells wheel's
+  short names through the platform, Cure Light Wounds by B's release, its member pick holding the world, the D-pad
+  picks).  fx1131v's Wizard Eye expectation (4 -> 0) and fx1131u's bad overlay kind (one past the mark) follow the code.
+- *Mutants* (build/6l/mutants.py, mutants.log; against fx1131x / y / v / w): 33, 29 killed (two of them - B of the chooser
+  casting, spell numbers out of range - only after the tests were sharpened).  Survived: the monster ahead not marked
+  first (in the cases the monster ahead is also the one nearest the view's centre), the monster step reversed (two
+  monsters: both directions reach the other with the wrap), the strip not scrolled (equivalent: spellpanel_click takes a
+  row below its six shown lines as that line).
+- *tools/ edits*: tools/fixes.py NATIVE_ONLY (the new native-only functions and data), tools/port/sdltest.py (pad4_e2e).
+  gates.py and the host runner untouched.
+- *Gates* (`make gates J=3`, the lean set; log build/6l/gates.log): every row PASS, rc 0, wall time 2336 s (39 minutes;
+  4103 s of rows) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; test HOST 64 221 ok, 30 SKIP-HOST; test HOST
+  64 FIX 222 ok, 41 FIX-DIFF, 2 FIX-FAIL (listed), 27 SKIP-HOST; sdl-test direct 64 FIX with pad1 .. pad4.  `mutrec.py
+  stale` 0 of 403.
+- *Not done / limits.*  Nobody has seen the Spells wheel or the picks on a screen or held a real pad: the tests see what
+  the platform is handed.  Marking spell favourites waits for the spellbook (slice 6).  The monster pick's list is made
+  per step with the mouse's click test over a 6 x 6 grid per monster (cost not measured on a slow machine).  Paralysed
+  casters cast (the panel's rule).  Items opening a screen stay off the wheel (slice 6).
+- *Open for the owner:* (1) monster target: marked-and-confirm (as designed) or cast at once at the monster ahead (the
+  brief); (2) the member pick cancelling with B as well as A; (3) no cast and no copy spent when no monster is in view
+  (the mouse spends Flame Strike's / Ice Storm's); (4) busy per pair panel (the game's), hardly visible while the world
+  runs; (5) spell segments as initials; (6) the last cast includes the mouse's casts; (7) a paralysed caster may cast (the
+  panel's rule); (8) Wizard Eye counted as "nothing" (its scroll now on the Items wheel); (9) the wheel stays open when
+  a spell cannot be cast or has no monster; (10) Use's tap counting target items (a scroll beside a potion: no tap use);
+  (11) the target mark is the only overlay over the 3D view; (12) new strings: "BUSY", "CANNOT CAST", "NO SPELLS",
+  "SPELLS", "WHO? A: NO", "B: CAST A: NO", "B: USE A: NO".
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
