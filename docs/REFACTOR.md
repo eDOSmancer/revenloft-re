@@ -6226,6 +6226,56 @@ builds unchanged: every game and app site `#if FIX_B1131 && !defined(__WATCOMC__
   (11) the target mark is the only overlay over the 3D view; (12) new strings: "BUSY", "CANNOT CAST", "NO SPELLS",
   "SPELLS", "WHO? A: NO", "B: CAST A: NO", "B: USE A: NO".
 
+**Status: 6.M (branch `refactor-6m` from enhancements 70096e06; 2026-12-12): the game pad's cast with no monster in view -
+switch `FIX_B1131`** (the owner's decision on 6.L's open point 3: "Cast should be possible also with no monsters in view,
+like with mouse.  Just the attack makes no sense.").  Default builds unchanged (every site native-only, as 6.L's).
+- *What the original does with no monster in view (checked in the code).*  spell_pick_monster: the draw list on screen has
+  no monster entry (spell_view_has_monster) - "no visible creatures upon which to cast this spell.", -1 at once, no wait.
+  Then spell_cast per spell: Slow (0x18), Hold Person (0x19, and the priest's 0x5c), Hold Undead (0x1a), Hold Monster
+  (0x29) return -1 - spellpanel_click: "THE SPELL IS ABORTED", no copy spent, the panel busy, not recorded as the last
+  cast; Ice Storm (0x1f) and Flame Strike (0x7a) return 0 - "THE INCANTATION FAILS", the copy spent, the panel busy,
+  recorded.  A scroll (spell_cast_from_scroll): -1 aborted and the scroll back in the hand, 0 failed and the scroll used
+  up.  The staff (0x4f): no charge spent, the hand's cooldown set, only the "no visible creatures" message.
+- *Built.*  src/game/world/interact.c pad_action_begin: a spell or an item that asks for a monster with no monster in view
+  is done at once as the mouse does it - pad_action_do with no target, so spell_pick_monster takes its own branch and the
+  game's path decides (message, copy, scroll, charge, cooldown, busy).  That is the one place of the four routes (A on the
+  Spells wheel, B held and released, B tapped, the Items wheel and Use's tap).  It counts as done: a D-pad wheel closes as
+  after a successful cast (a held wheel closes on its release anyway).  Monsters drawn but none the pick can offer (none
+  hostile - spell_view_has_monster counts every monster entry): unchanged, the game's message, nothing cast, the wheel
+  open - the mouse's picker would post its prompt and wait for a click there, which the pad cannot answer.  Attack (X)
+  unchanged.
+- *Other places the pad is stricter than the mouse (checked, not changed).*  Direction spells: never refused (straight
+  ahead, as the mouse in step mode; with step mode off the mouse may aim anywhere in the view).  A member spell nobody can
+  receive: the member pick opens with every portrait dim; only a cancel - which spends nothing - where the mouse's right
+  button cancel returns 0 and spends the copy ("a cancelled pick spends nothing", the design).  The monster pick cancelled
+  (A): nothing spent, where the mouse's Escape / right button makes Flame Strike and Ice Storm spend theirs (the same
+  rule).  A monster leaving the view while a pick is open with the world running: the message and the pick closed, no cast
+  (the mouse cannot meet this: spell_cast holds the world during its picker).  Busy, dead and armour tests are the panel's.
+- *Tests.*  fx1131y: 14 new cases (46): no monster in view - Slow and Flame Strike from the D-pad wheel against their
+  twins doing the mouse's clicks on the panel (equal copies, hit points, effects, monster flags, missile, busy, panel,
+  message, and now also Flame Strike's copies, the caster's hands, their cooldown at a step, the staff's charges), Cast
+  held and released (Slow) and tapped (Flame Strike) against those twins' outcomes, a scroll of Ice Storm and the staff by
+  Use's tap against twins clicking the caster's hand button, a scroll of Hold Undead from the Items wheel (aborted, back
+  in its pack slot); case 13 (no.monster) now expects the game's path and the wheel closed; a non-hostile monster drawn
+  (nothing done, the wheel open); three monsters placed by the new placef (not moving: ai 0) - monster.three: the one
+  ahead marked first while another is nearer the view's centre (the case asserts the distances), D-pad left twice reaches
+  the next to its left and then the one left of that; monster.three.right: the middle one ahead, right reaches the one on
+  its right.  Without the change the no-monster cases fail (the run of the old code before the commit).
+- *Mutants* (by hand, build/6m/mutants.log; fx1131y): 4, all killed - the monster ahead not marked first (6.L's survivor:
+  monster.three), the monster step reversed (6.L's survivor: monster.three and monster.three.right), the no-monster cast
+  refused as in 6.L (the no-monster cases), the game's path taken also with a non-hostile monster drawn (the run stalls
+  in the mouse's wait: timeout).
+- *tools/ edits*: none.
+- *Gates* (`make gates J=3`, the lean set; log build/6m/gates.log): every row PASS, rc 0, wall time 2404 s (40
+  minutes; 4215 s of rows) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; test HOST 64 221 ok, 30 SKIP-HOST;
+  test HOST 64 FIX 222 ok, 41 FIX-DIFF, 2 FIX-FAIL, 27 SKIP-HOST (as 6.L); sdl-test direct 64 FIX with pad1 .. pad4.
+  `mutrec.py stale` 0 of 403.
+- *Open for the owner:* (1) monsters drawn but none hostile (or none the click test can reach): refused with the game's
+  message - the mouse would show its prompt and wait (a right click then aborts, Flame Strike / Ice Storm spending the
+  copy); (2) a member spell that nobody can receive opens the pick with every portrait dim (only a cancel, nothing spent)
+  where the mouse can only cancel and spend the copy; (3) cancels of either pick spend nothing (the design) where the
+  mouse's cancel spends Flame Strike's / Ice Storm's / a member spell's copy.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
