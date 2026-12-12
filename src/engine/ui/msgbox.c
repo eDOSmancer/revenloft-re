@@ -155,7 +155,7 @@ int ui_msgbox(char *msg, int mode)
             if (g_vmode_split_row > SCREEN_ROWS - g_vmode_msgbox_rows) pf_video_set_split_row(SCREEN_ROWS - g_vmode_msgbox_rows);
         }
 #if FIX_B1131 && !defined(__WATCOMC__)
-        if (mode <= 1) epad_msgbox_push(mode);  /* FIX_B1131 (lane 6.O): A / B answer (Y / N; a note: space) */
+        if (mode <= 1) EPAD_MSGBOX(mode);  /* FIX_B1131 (lane 6.O): A / B answer (Y / N; a note: space) */
 #endif
         if (mode > 1) clock_wait_ticks(mode, 0);
         else if (mode == 1) {
@@ -165,7 +165,7 @@ int ui_msgbox(char *msg, int mode)
             do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != ' ' && key != 'T');
         }
 #if FIX_B1131 && !defined(__WATCOMC__)
-        if (mode <= 1) epad_pop();
+        if (mode <= 1) EPAD_POP();
 #endif
         gfx_put_block(saved_pixels, 0, 0, g_vmode_msgbox_rows, SCREEN_COLS);
         pf_mem_free(saved_pixels);
@@ -225,7 +225,7 @@ int ui_msgbox(char *msg, int mode)
         if (vid->split_row > max_split_row) pf_video_set_split_row(max_split_row);
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    if (mode <= 1) epad_msgbox_push(mode);  /* FIX_B1131 (lane 6.O): A / B answer (Y / N; a note: space) */
+    if (mode <= 1) EPAD_MSGBOX(mode);  /* FIX_B1131 (lane 6.O): A / B answer (Y / N; a note: space) */
 #endif
     if (mode > 1) clock_wait_ticks(mode, 0);
     else if (mode == 1) {
@@ -235,7 +235,7 @@ int ui_msgbox(char *msg, int mode)
         do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x20 && key != 0x54);
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    if (mode <= 1) epad_pop();
+    if (mode <= 1) EPAD_POP();
 #endif
     gfx_put_block(saved_pixels, 0, 0, vid->msgbox_rows, 0x140);
     pf_mem_free(saved_pixels);

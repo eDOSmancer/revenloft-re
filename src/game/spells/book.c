@@ -445,7 +445,7 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, str
     spellbook_draw_list(kind, selected, picture_res, palette_res, cells, level_points, name_base);
 #if FIX_B1131 && !defined(__WATCOMC__)
     padb_kind = kind;
-    epad_push(&padb_screen);            /* lane 6.O: the spell list on the pad */
+    EPAD_PUSH(&padb_screen);            /* lane 6.O: the spell list on the pad */
 #endif
     for (;;) {
         if (!mouse_poll_buttons()) {
@@ -467,7 +467,7 @@ int spellbook_menu(int kind, int selected, int picture_res, int palette_res, str
         while (mouse_poll_buttons()) ;
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     spellbook_leave_palette();
     for (k = 0; k < 6; k++) eng_mem_free(P32_GET(g_spellbook_rows[k]));

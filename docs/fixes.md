@@ -899,3 +899,77 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     sheet buttons, put back, the mouse's carried item stowed, no room, the container window, B after the screen no Cast,
     the fixed order, the stick's repeat, Back leaving, LB / RB, the D-pad while A is held), the SDL scenario pad5 (tests/sdl/pad5.txt: Back, the
     overlay on the screen, lift, move, place, the star, B).
+- Sixth slice (lane 6.O; docs/gamepad.md 2, 8, 9, docs/REFACTOR.md 6.7 "Status: 6.O"): every other screen.  The game's
+  screens are loops of their own that wait for the mouse or a key; the engine's input layer gives them the pad as the
+  mouse and the keyboard they wait for (include/engpad.h, src/engine/input/events.c's native-only block), so that every
+  action is the screen's own click or key.  Every site native-only (`#if FIX_B1131 && !defined(__WATCOMC__)`); the engine's
+  sites: mouse_poll_buttons (CODE.2) and cursor_poll_buttons (CODE.1) take the pad's buttons from g_epad_buttons_hook,
+  sys_poll_quit (both) steps the pad through g_epad_service_hook (both pointers 0 in a test that does not link events.c:
+  tools/fixes.py NATIVE_ONLY's zeroed data), the film player and the message box push their screens; the per-program
+  helpers mouse_pad_place (the pointer the screens read put at a place as the mouse callback moves it, the cursor not
+  drawn: cursor_set_suppressed - CODE.1 has no suppression: its cursor is seen), mouse_pad_queue (CODE.2: ui_click_push)
+  and mouse_pad_buttons (the pointer record's buttons) in src/engine/input/mouse.c.
+  - The waits: with no screen pushed a wait for a mouse button (a "click to continue": a message, a page of speech, a
+    remark, a picture, a document, a status icon's screen, the game over) gets A as the left button and B / Back as the
+    right one.  The buttons held when a wait begins after the main loop's step, or when a screen is pushed or popped, are
+    used up until let go (the press that opened it is no click in it).  The main loop, at its next pad read after a wait
+    read the pad (g_epad_waited), takes the pointer the pad placed for its own (pad_cursor_seen: no "mouse input") and uses
+    up the buttons held (pad_ui_after_screen; the inventory's step pad_inv_after_wait).
+  - A screen pushes its description (struct epad_screen): EPAD_CLICKS - its targets (id, frame, click point, flags) come
+    from its function at every step; the D-pad or the left stick past half way moves the highlight to the nearest target
+    that way (epad_nav: as pad_inv_nav without the doll order; `list` screens step through their targets in order: the
+    options, the answers up / down, the menu bar left / right), held it repeats after pad-step-delay and every
+    pad-step-repeat steps (in ticks, two a step, and never before eight reads of the pad: a wait polls far more often than
+    the clock ticks); the pointer is put on the highlight's click point, so that the screen's own hover feedback follows
+    (the menu bar's entry, the answer's colour, the title menu's entry, the face cards); A is the left button there while
+    held (EPAD_T_DRAG: left / right then move the pointer along the frame - the options' sliders, dragged by their own
+    loops), B is the screen's way out (EPAD_BACK_RIGHT the right button, _TARGET a target clicked, _AWAY the pointer put off
+    a strip, _KEY a key), a target's own button clicks it (the automap's right stick and LB / RB), the buttons left go to the
+    screen (`extra`: the spellbook's Y).  A screen that polls the mouse is stepped by its polls only, not by sys_poll_quit
+    (a press read while it does other work - a level written, a picture drawn - would be lost).  EPAD_QUEUE (the automap,
+    whose loop takes the click ring): A queues the left click at the target (held on a scroll edge: again as a held
+    direction repeats), B a right click on the map.  EPAD_KEYS (films, the intro, the rest, the message box): the buttons
+    are keys pressed as the keyboard presses them - pf_host_key, make at the press, break at the release (Esc for B and
+    Start; the message box's Y / N, a note's space).  EPAD_TEXT: the letter grid (below).  EPAD_PLAIN: a click to continue
+    over a screen whose highlight waits (a page of speech over the answers).  EPAD_POINT: a free point and the pointer
+    record's buttons (the magnifying glass).  The highlight is a frame of the overlay (`screen` items); the screen's own
+    items (the spellbook's stars) are added; a text entry's grid is drawn there; nothing is drawn into the game's picture.
+  - The screens (each the screen's own click targets, from the code): the menu bar (game_menu: its eight entries; Start
+    opens it - the pointer put into its strip and g_menu_request, as the mouse at the top edge; B / Start leave the strip),
+    the options (options_screen: the eleven rows, the toggles' check boxes, the three sliders at their handles; B its right
+    click - step movement is the screen's own tenth row, "Pad Wheels Pause" the pad's eleventh), the confirmation
+    (ui_confirm_dialogue: the lower button - 1, yes - first, B the upper one), the save and load screens (the ten slot
+    buttons; B the right click; a save's name on the letter grid), the dialogue (dialogue_answer_menu: the answers, B its
+    right click - the menu left, the script runs to its end; dialogue_choose_member_to_drop: the portraits not greyed, no
+    way out), the spell memorisation (spellbook_menu: the member buttons, "done", every shown spell's [-] and [+]; B "done";
+    Y marks the highlighted spell a favourite - pad_fav_spell_set, the spell number of lane 6.L - and a star follows the
+    spell's name), the automap (its button rectangles; the right stick the scroll edges, LB / RB the levels; LT opens it from
+    the 3D view; the add-note mode a free point over the map two cells a step, the note's text on the letter grid, B the
+    add button; the delete mode the notes in sight, B the delete button), the rest (B / Start its Esc), the films (B / Start
+    their Esc), the intro's cards (Esc), the title menu (its four entries; no way out but "quit"), the manual's word check
+    (the letter grid), character creation (CODE.1: chargen_wait_choice's and the face screen's cards - the offered ones,
+    the review's three, the stat card's lines while the abilities are edited, the accept card of the class and face
+    screens, the foot card; B the foot card; the name on the letter grid with B as Backspace: Esc leaves character
+    creation), the magnifying glass (the lens moved by the D-pad, A / B end it), the engine's message box (the quit
+    prompt: A Y, B N), the inventory's status icons (load, ailments, effects: targets of lane 6.N's highlight now, A clicks
+    them, their screens' waits end by A or B).  RT in the 3D view presses the T key while held (the main loop's time of
+    day), LT opens the automap (both only with no wheel, pick or chooser open: there they are the hands).
+  - The letter grid (EPAD_TEXT; pure parts epad_grid_cells / _label / _scan / _place): ten columns of the keys the game
+    takes - A .. Z, 0 .. 9, - . , ' (the punctuation of the key table g_kbd_code_table that needs no shift) - and a row of
+    SPACE, DEL, OK, ESC; the D-pad moves (round each row), A presses the cell's key (the scan code whose code is its
+    character), X Backspace, Y space, Start Enter, B Esc (or the screen's b_scan: CODE.1's name).  Below or above the
+    edited place.  The platform's on-screen keyboard is not used (a decision): SDL has one only on some systems (a
+    phone, a Steam Deck in its game mode through Steam), it types into a text field the game does not have, and no headless
+    test can drive it; the grid works everywhere and types the game's own keys.
+  - The items that open a screen are on the Items wheel now (pad_wheel_kind: PADU_SCREEN - the documents, the magnifying
+    glass, the automap's item): their screens take the pad.
+  - Settings: pad-menu (start; RAVENLOFT.INI / --pad-menu), machine.h PFM_PAD_SETTINGS 25.  The SDL lock step's script:
+    `padby N` (the N-th pad read from here: the screens read the pad at every poll), `shot NAME` (a picture, debugging),
+    pad / overlay lines also in CODE.1 at its pad reads.  The integration fakes of lanes 6.H - 6.N set g_epad_off (their
+    readers model the main loop's and the inventory's pad only).
+  - Tests: fx1131s (unit, hand-written: epad_nav's moves, cone and axes; the letter grid's cells, labels, scan codes and
+    places), fx1131q (6.N's, with the status icons), the SDL scenarios of pad6 (tests/sdl/pad6*.txt, all with the pad
+    alone): a whole dialogue (talk, the answers, a page of speech, the menu left), a save named on the letter grid and its
+    load through the menus, the options' step movement / the automap / the time of day / a status icon's screen, the
+    spell memorisation against its twin by the mouse's clicks (the same count) and a spell favourite, a document from the
+    Items wheel, A on a picture (level 1), and a party of two made in character creation (CHARS written, exit 0a).

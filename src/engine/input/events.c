@@ -50,6 +50,9 @@ extern void mouse_pad_buttons(int buttons);
 #define EPAD_DEPTH 8
 void (*g_epad_service_hook)(void) = epad_service;
 int (*g_epad_buttons_hook)(int) = epad_mouse_buttons;
+void (*g_epad_push_hook)(const struct epad_screen *s) = epad_push;
+void (*g_epad_pop_hook)(void) = epad_pop;
+void (*g_epad_msgbox_hook)(int mode) = epad_msgbox_push;
 int g_epad_waited, g_epad_overlay_reset;
 int g_epad_off;                                 /* 1: the waits do not read the pad (the integration tests' fakes of lanes 6.H - 6.N,
                                                    whose readers model the main loop's and the inventory's pad only) */

@@ -999,7 +999,7 @@ def pad6_e2e(verbose, cfg):
       pad6m  tests/sdl/pad6m.txt: the options screen's step movement toggled by A (0 -> 1), LT opens the automap (screen 4)
              and B leaves it, RT shows the time of day (the message line), Back and the D-pad reach the inventory's load icon
              (the line "LOAD"), A opens its screen (a wait that reads the pad), B ends it (the inventory again), B leaves;
-      pad6b  tests/sdl/pad6b.txt: a cleric's spell memorisation screen - [+] of the first spell by A (count 0 -> 1, the same as
+      pad6b  tests/sdl/pad6b.txt: a cleric's spell memorisation screen - [+] of the first spell by A (count 1 -> 2, the same as
              its twin pad6bm by the mouse's clicks), Y marks the spell a favourite (its bit, a star), B "done", B the menu bar;
       pad6d  tests/sdl/pad6d.txt: a letter used from the Items wheel (Y held, the right stick, Y let go): the document's wait
              reads the pad, A ends it, the letter back in its slot;
@@ -1066,7 +1066,7 @@ def pad6_e2e(verbose, cfg):
     pk, ov = parse(log)
     r2 = lockstep_run('pad6bm', cfg, lines('pad6bm.txt'), limit=30)
     pk2 = parse(r2[0] if r2 else [])[0]
-    check('spellbook', pk.get('cell') == b'\x01' and pk.get('cell') == pk2.get('cell') and ov.get('book', [0])[0] == 1,
+    check('spellbook', pk.get('cell') == b'\x02' and pk.get('cell') == pk2.get('cell') and ov.get('book', [0])[0] == 1,
           'the memorised count by the pad %s, by the mouse %s' % (pk.get('cell', b'').hex(), pk2.get('cell', b'').hex()))
     check('favourite', pk.get('fav', b'')[10:11] == b'\x01' and any('kind 3 glyph 20 ' in x for x in ov.get('fav', [0])[1:]) and pk.get('end') == b'\x00'
           and exited(log, 2, '61'), 'Y: the spell favourites %s, the star %s' % (pk.get('fav', b'').hex(), any(' glyph 20 ' in x for x in ov.get('fav', [0])[1:])))

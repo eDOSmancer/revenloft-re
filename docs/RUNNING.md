@@ -121,13 +121,12 @@ original; the environment wins over the option).
 Keyboard and mouse work as in the DOS game (the keypad walks and turns, the mouse clicks the movement panel, the hand
 buttons and the view, Space switches mouse look).
 
-**Game pad (slices 1 to 5; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
-docs/fixes.md "B1131", docs/gamepad.md).**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the
-first one connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes
-over.  Keyboard and mouse keep working alongside.  Start has no meaning yet, nor the triggers outside the Weapons wheel
-and the inventory (a later slice: the menus).  The pad controls the party in the 3D view and on the inventory screen
-(slice 5); menus, the spellbook (memorising), dialogues and the picture screens still need the mouse or the keyboard
-(a later slice).
+**Game pad (only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` - docs/fixes.md
+"B1131", docs/gamepad.md).**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the first one
+connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes over.
+Keyboard and mouse keep working alongside.  The whole game can be played with the pad alone: the 3D view, the inventory,
+and (slice 6) every other screen - the menu bar and its menus, saving and loading, the dialogues, the spellbook, the
+automap, the rest, the pictures and documents, the films, the title menu and character creation.
 
 **The cursor.**  At the first pad input (a stick out of its dead zone or any button) the mouse cursor disappears, with
 a carried item drawn as the cursor (the item stays carried); moving the mouse or pressing a mouse button shows it
@@ -150,6 +149,9 @@ game's own "something to click" cursor shape.
 | B (Cast), tapped | the last spell cast is cast again - the same member, the same spell (also a cast made with the mouse on the spell panel) - when he has a copy left and can cast now; otherwise nothing.  In a wheel or in the pick-up chooser B closes / cancels instead |
 | B held (0.44 s) | the Spells wheel of the member who cast last (at first the first member who can cast) opens; a D-pad direction switches member; pointing the right stick at a spell and letting B go casts it, letting B go with the right stick centred cancels |
 | Back | the inventory screen (below), when no wheel, chooser or pick is open |
+| Start | the menu bar (below), when no wheel, chooser or pick is open |
+| LT (the left-hand button) | the automap, when no wheel is open (with the Weapons wheel open: the left hand) |
+| RT (the right-hand button), held | the time of day on the message line, when no wheel is open (with the Weapons wheel open: the right hand) |
 
 **The inventory screen** (slice 5).  The game's own screen, as a portrait click opens it (the world stands still); a
 frame marks the highlighted place instead of the cursor, a line over the description bar names the item there (or the
@@ -170,7 +172,30 @@ item fits, classes, two-handed weapons, quivers and pouches, containers and thei
 | R3 / L3 | the character sheet or the pack of the highlighted member / of all members (the sheet button's left and right click) |
 | B, Back | a lifted item back where it was (else into a free pack slot); otherwise the screen closes.  With no room anywhere it stays carried ("NO ROOM: LT DROPS, B LEAVES"): B again closes the screen with it on the cursor, as the mouse leaves it |
 
-The status icons (load, ailments, effects) wait for a mouse click and are not reached from the pad yet (a later slice).
+The status icons (load, ailments, effects) are places of the frame too (slice 6): A shows the icon's screen, A or B ends it.
+
+**Every other screen** (slice 6).  The game's own screens, as the mouse and the keyboard use them: a frame marks the
+highlighted button, entry, card or answer (the screen's own highlight follows it where it has one), and every action is
+the screen's own click or key.
+
+| pad | on the game's screens |
+|---|---|
+| left stick, D-pad | the frame to the next place in that direction (in a list - the menu bar, the options, the answers - the next one in its order); held, it repeats |
+| A | the left click at the framed place; on a slider of the options held while left / right move the handle |
+| B, Back | the screen's way out: the menu bar closes, the options, the save and load screens and the answers are left (their right click), "done" in the spellbook, "no" in a question, the foot card ("back") in character creation |
+| Start | the menu bar closes; a film, the intro and the rest are skipped / ended (their Esc); Enter on the letter grid |
+| A or B on a message, a page of speech, a picture, a document, a status screen, the game over | goes on (any mouse button does) |
+| Y in the spellbook | mark / unmark the framed spell a favourite (a star after its name; the Spells wheel then shows only the member's favourites) |
+| right stick, LB / RB in the automap | scroll the map, the previous / next level; in its add-note mode the D-pad moves the place of the note, A starts it there |
+| A / B on the quit prompt | yes / no |
+
+**Typing** (a save's name, a map note, a character's name, the manual's word): a grid of letters, digits and - . , '
+with SPACE, DEL, OK and ESC appears on the screen.  The D-pad moves in it, A types the framed key, X deletes, Y is a space,
+Start ends the entry (Enter), B is Esc (in character creation B deletes: Esc would leave it).
+
+**The menu bar** (Start): Rest (B or Start ends the rest), Pray and Memorize (the spellbooks), Automap, Load, Save, Quit
+(it asks), Options.  Step movement is the options screen's tenth row (its step movement check box), the pad's own "Pad Wheels Pause"
+its eleventh.  Pause, quick save and quick load have no button (the keyboard's P, S, Shift-R).
 
 **The wheels** (slice 3).  A ring of up to eight item pictures over the member's portrait, one line above it naming
 the pointed item (with its charges, the bow's arrows, "x2" for two of a kind), dots under it for the pages.  The right
@@ -216,8 +241,8 @@ programs copy it along and ignore it): a text file, one line `item N NAME` per f
 favourite is an item kind: every item of that number is one, whoever carries it (the save has no other identity for an
 item).  Slice 4 adds spell favourites, one line `spell N NAME` each (N the spell's number: mage spells 0 .. 79 as
 level - 1 times 10 plus the index in the level, priest spells 80 and up the same way); a spell favourite holds for every
-member who has memorised it; a file without spell lines (slice 3's) loads as before.  Marking spells from the pad comes
-with the spellbook slice.
+member who has memorised it; a file without spell lines (slice 3's) loads as before.  Spells are marked with Y in
+the spellbook (slice 6).
 **The focus** is the thing nearest the middle of the view that a mouse click there would act on from where the party
 stands: an item on the floor (up to about two cells ahead: nearer, it lies below the view; farther, it is too small to
 click), a person to talk to, a picture fixture, a door that reacts to a click, a switch, a lock (its keyhole).  Hostile
@@ -251,11 +276,13 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-inventory B` | back | opens the inventory screen; there it closes it as B does |
 | `--pad-sheet B`, `--pad-sheet-all B` | rs, ls | on the inventory screen: the sheet or the pack of the highlighted member / of all |
 | `--pad-doll-order N` | 0 | on the inventory screen: 0 the frame goes to the nearest paper doll slot; 1 up / down step through the slots in a fixed order (head, amulet, body, key / quiver, gloves, left hand, right hand, left ring, right ring) |
+| `--pad-menu B` | start | the menu bar in the 3D view (on the game's screens Start also closes it, skips a film and ends a typed entry) |
 
 The speeds and times are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks
-slower, as with the keypad.  Nobody has played the second to fifth slices with a real pad yet, nor looked at the
-wheels, the picks and the inventory's frame on a screen: the controls are tested with SDL's virtual pad and in the
-game's own code (docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J", "Status: 6.K", "Status: 6.L", "Status: 6.N").
+slower, as with the keypad.  Nobody has played the second to sixth slices with a real pad yet, nor looked at the
+wheels, the picks, the frames and the letter grid on a screen: the controls are tested with SDL's virtual pad and in the
+game's own code (docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J", "Status: 6.K", "Status: 6.L", "Status: 6.N",
+"Status: 6.O").  In character creation (the second program) the mouse cursor stays visible and moves with the frame.
 
 ## Without a display
 

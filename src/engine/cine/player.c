@@ -270,7 +270,7 @@ int cine_play_frames(void)
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&cine_pad_skip);          /* FIX_B1131 (lane 6.O): B / Start skip the film (its Esc) */
+    EPAD_PUSH(&cine_pad_skip);          /* FIX_B1131 (lane 6.O): B / Start skip the film (its Esc) */
 #endif
     for (frame = 0; frame < frame_count; frame++) {
         clock_frame_mark();
@@ -300,7 +300,7 @@ int cine_play_frames(void)
         g_cine_flag_f94 = 1;
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     return aborted;
 }

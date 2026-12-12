@@ -231,7 +231,7 @@ void rest_party(void)
 #endif
     if (rest_heal_prompt_due(&rs)) rs.heal_wanted = ui_confirm_dialogue(P32_GET(g_rest_heal_prompt));
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padr_rest);              /* lane 6.O: B / Start end the rest (its Esc) */
+    EPAD_PUSH(&padr_rest);              /* lane 6.O: B / Start end the rest (its Esc) */
 #endif
     do {
         if (rest_finished(&rs)) break;
@@ -240,7 +240,7 @@ void rest_party(void)
         if (rest_step_wander(&rs) == REST_MONSTER) {
             clock_set(g_game_clock);
             #if FIX_B1131 && !defined(__WATCOMC__)
-            epad_pop();
+            EPAD_POP();
 #endif
             return;
         }
@@ -252,7 +252,7 @@ void rest_party(void)
             if (!ui_confirm_dialogue(ask == REST_ASK_POISON ? P32_GET(g_rest_poisoned_prompt) : P32_GET(g_rest_diseased_prompt))) {
                 clock_set(g_game_clock);
                 #if FIX_B1131 && !defined(__WATCOMC__)
-            epad_pop();
+            EPAD_POP();
 #endif
             return;
             }
@@ -274,7 +274,7 @@ void rest_party(void)
     } while (!eng_next_event(&ev, ENG_EVENT_PEEK) || ev.code != KEY_ESCAPE);
     if (eng_next_event(&ev, ENG_EVENT_PEEK)) eng_next_event(&ev, ENG_EVENT_WAIT);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     if (rs.any_pending) {
         if (pnl->spellpanel_open[0]) {

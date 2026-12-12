@@ -6358,6 +6358,76 @@ docs/RUNNING.md "Controls").  The inventory screen on the pad.  Default builds u
   for slice 6; (10) new strings: "NO ROOM", "NO ROOM IN THE PACK", "NO ROOM: LT DROPS, B LEAVES", "CANNOT EQUIP", "NOT
   HERE", "EMPTY ...", "GIVE ... TO?", "MOVE ... HERE? A: YES B: NO", ": ORDER", the slot names.
 
+**Status: 6.O (branch `refactor-6o` from enhancements 4970fba4; 2026-12-12): the game pad, sixth and last slice (docs/gamepad.md
+9, 2, 8, slice 6 of section 11) - switch `FIX_B1131`** (register B1131; docs/fixes.md "B1131", sixth-slice paragraph;
+docs/RUNNING.md "Controls").  Every other screen on the pad.  Default builds unchanged: every site `#if FIX_B1131 &&
+!defined(__WATCOMC__)` (gate b4 of the default DOS build: CODE1 397 / CODE2 722 equivalent, 0 different).
+- *Inventory of the screens and waits (from the code; how the pad handles each).*  CODE.2 in play - waits for a click
+  (mouse_poll_buttons) with no place: hud_party_say (remarks), dialogue_say_line (pages of speech), the trigger scripts'
+  text, ui_show_picture, item_read_document / item_read_with_glass's pictures, the status icons' screens
+  (inventory_show_load / _ailments / _effects), ui_msg_box_wait, game_over_sequence, credits_run: A or B goes on.  Places:
+  game_menu (the menu bar), options_screen (with its three slider drags), ui_confirm_dialogue, save_screen_save /
+  _load, dialogue_answer_menu, dialogue_choose_member_to_drop, spellbook_menu, automap_screen (the click ring) with
+  automap_note_mode / automap_delete_note_mode, ui_magnifier_run (a free point), party_swap_members (lane 6.N's own
+  order, unchanged), the spell pickers (spell_pick_direction / _monster / spell_cast_on_member: the pad never enters them -
+  lane 6.L's own picks; with the mouse they stay the mouse's).  Keys: rest_party (Esc), cine_play_frames (Esc), the
+  intro's cards (Esc), the engine's ui_msgbox (Y / N, space).  Text: save_edit_slot_name, automap_edit_note,
+  front_manual_word_check (first start only).  Before play: front_title_menu (places), front_intro_and_title (Esc);
+  CODE.1: chargen_wait_choice, chargen_step_portrait's own loop (the cards), chargen_edit_name (text),
+  chargen_edit_attributes (the stat card's lines).  The end: story_end_game's film (Esc), the credits (A / B).  Inside the
+  3D view: Start opens the menu bar, LT the automap, RT the time of day (the T key, held).  Not reached by the pad (no
+  pad-only player needs them): the developer's debug_pick_item, the keyboard's own keys (pause P, quick save S, quick
+  load Shift-R).
+- *Built* (include/engpad.h; src/engine/input/events.c - the machinery, both programs; src/engine/input/mouse.c - the
+  per-program pointer, click and button helpers; the hooks in mouse_poll_buttons, cursor_poll_buttons, sys_poll_quit; the
+  screens' descriptions in their own files: menu.c, save.c, dialogue.c, book.c, automap.c, rest.c, frontend.c, use.c,
+  chargen.c, player.c, msgbox.c; interact.c - Start, LT, RT; inventory.c - the status icons; main.c - after a wait).  How
+  it works: docs/fixes.md "B1131", sixth slice.
+- *Differences from docs/gamepad.md and the brief.*  Step mode is not a menu bar entry: the options screen's own tenth
+  row is a toggle already (the design asked for a toggle "here"; the brief allowed the options).  Text entry is always
+  the built-in letter grid (the platform keyboard is not used: decision 4).  B on the confirmation is its "no" button;
+  the highlight starts on "yes" (A = yes, the design).  The answer menu's B is its right click (the original's way out:
+  the script then runs to its end).  In the spellbook B is "done".  Start closes the menu bar and is Enter on the grid
+  besides skipping films and the rest.  CODE.1's cursor is not hidden (it moves with the frame).  Lane 6.N's inventory
+  fakes and the other integration fakes turn the waits' pad off (g_epad_off).  docs/gamepad.md got the as-built notes
+  of section 9 and the slice-6 states in sections 2, 5, 7, 8, 11.
+- *The overlay / platform interface.*  No change to include/pf_overlay.h; the engine sets `screen` overlay items itself
+  (the highlight's frame, the screen's stars, the letter grid's fill, help line and cells - 47 items) and tells the main
+  loop (g_epad_overlay_reset).  include/pf_pad.h: `menu` (pad-menu, default Start), PFM_PAD_SETTINGS 25.  The engine
+  presses keys through include/pf_host.h's pf_host_key (the keyboard's own entry).
+- *Settings*: pad-menu (start).  pad-step-delay / pad-step-repeat also govern a held direction on the screens.
+- *Tests* (logs build/6o/ of the worktree).  fx1131s (unit, hand-written, held at the first run: epad_nav, the letter
+  grid), fx1131q (lane 6.N's, with the three icons: its moves' cases unchanged), SDL pad6 (`make sdl-test ... FIX=all`;
+  tests/sdl/pad6.txt, pad6s, pad6m, pad6b, pad6bm, pad6d, pad6p, pad6c - all with the pad alone): a whole dialogue, a save
+  named on the letter grid and its load through the menus, the options' step movement, the automap, the time of day, a
+  status icon's screen, the spellbook against its twin by the mouse's clicks plus a spell favourite, a document from the
+  Items wheel, A on a picture (level 1), a party made in character creation (CHARS written, exit 0a).  The script got
+  `padby` (pad reads from here), `shot`, and pad / overlay lines in CODE.1.
+- *Mutants* (by hand, build/6o/mutants.py, mutants.log; against fx1131s, the SDL pad6 scenarios, fx1131y): 15, 10 killed -
+  the nav's cone dropped, the grid's scan search from 2, the grid's wide row misplaced (fx1131s); B's right button lost, the
+  pointer not put on the highlight, the highlight's id not kept while a screen changes its cards, polling screens stepped
+  by sys_poll_quit, the screen items off the Items wheel, Start opening no menu (pad6); the waits ignoring g_epad_off
+  (fx1131y times out).  Survived: both axes kept in epad_nav (equivalent: the horizontal axis is taken first anyway); the
+  buttons held at a push not used up (equivalent where it was tried: a screen's click starts at a press's edge, and the
+  game's waits wait for the release first; the spellbook's case was sharpened to start at a count of 1 - still equal); a
+  key never let go (no test runs a film skip or the rest's end twice: a stuck Esc would show there); the list moves
+  ignored on the other axis (no test moves sideways in a list); the main loop not using up a wait's buttons (no test
+  holds a button across a screen's end into the 3D view).  The first run of the e2e mutants was stopped (their hung
+  scenarios took the full time limit) and rerun with 45 s limits.
+- *tools/ edits*: tools/fixes.py NATIVE_ONLY (the new native-only functions and data), tools/port/sdltest.py (pad6_e2e).
+  gates.py and the host runner untouched.
+GATE_HERE
+- *Pad-only play, title to end.*  Yes, as far as the code shows: every screen and wait of both programs reachable in
+  play and before it answers the pad (the inventory above).  Not verified end to end: no run played the whole game; the
+  quit prompt (only on closing the window or Alt-Q), the manual's word check (only before the first intro), the
+  game-over and the end sequence (their waits are the plain click-to-continue, not run in a test), the add / delete note
+  modes and the magnifying glass were not run by a test.
+- *Not done / limits.*  Nobody has held a real pad against slice 6 or looked at the frames and the grid on a screen.  A
+  press made while a screen that takes the click ring (the automap) draws after its own click is read by it and lost
+  (the tests wait for the main loop there).  A held direction repeats by the clock and the count of the wait's polls.
+  CODE.1's cursor stays visible.  The letter grid offers only the unshifted punctuation of the game's key table.
+- *Open for the owner:* see the lane's report (decisions).
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |

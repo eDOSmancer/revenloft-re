@@ -690,7 +690,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
     redraw = 1;
     lines = 0;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    { struct epad_screen t = { .kind = EPAD_TEXT, .grid_row = screen_x < 0xc8 ? 0x120 : 0x18 }; epad_push(&t); }   /* lane 6.O: the letter grid */
+    { struct epad_screen t = { .kind = EPAD_TEXT, .grid_row = screen_x < 0xc8 ? 0x120 : 0x18 }; EPAD_PUSH(&t); }   /* lane 6.O: the letter grid */
 #endif
     do {
         if (redraw) {
@@ -725,7 +725,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
         }
     } while (key != KEY_ESCAPE);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     automap_note_end(note);                     /* an empty note is removed: the record ends the chain again */
     gfx_image_blit(0, screen_x, screen_y & ~7, saved_image);
@@ -787,7 +787,7 @@ void automap_note_mode(void)
     automap_redraw_page(0);
     gfx_set_draw_page(g_draw_page);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&pada_add);               /* lane 6.O: a free point on the map */
+    EPAD_PUSH(&pada_add);               /* lane 6.O: a free point on the map */
 #endif
     for (;;) {
         while (!mouse_poll_buttons()) ;
@@ -815,7 +815,7 @@ void automap_note_mode(void)
         }
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     automap_redraw_page(1);
     ui_click_flush();
@@ -833,7 +833,7 @@ void automap_delete_note_mode(void)
     int click_x, click_y, map_x, map_y, note_x, note_y, text_height;
     while (mouse_poll_buttons()) ;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&pada_del);               /* lane 6.O: the notes in sight */
+    EPAD_PUSH(&pada_del);               /* lane 6.O: the notes in sight */
 #endif
     for (;;) {
         while (!mouse_poll_buttons()) ;
@@ -865,7 +865,7 @@ void automap_delete_note_mode(void)
         }
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     ui_click_flush();
 }
@@ -1301,7 +1301,7 @@ void automap_screen(int unused)
     ui_click_flush();
     g_ui_screen = 4;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&pada_screen);            /* lane 6.O: the automap on the pad */
+    EPAD_PUSH(&pada_screen);            /* lane 6.O: the automap on the pad */
 #endif
     while (1) {
         if (g_ui_screen != 4) break;
@@ -1310,7 +1310,7 @@ void automap_screen(int unused)
         ui_click_dispatch();
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     if (P32_GET(g_automap_saved_notes.data)) automap_notes_restore();   /* the live notes back (src/game/level/amnotes.c, lane 4.U4) */
     if (P32_GET(g_automap_saved_fixtures)) {

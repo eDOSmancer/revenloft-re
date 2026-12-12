@@ -354,7 +354,7 @@ void options_screen(void)
     int mouse_y, mouse_x, strip;
     options_draw_background();
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padm_opt);               /* lane 6.O: the options on the pad */
+    EPAD_PUSH(&padm_opt);               /* lane 6.O: the options on the pad */
 #endif
     for (;;) {
         while (mouse_poll_buttons()) ;
@@ -393,7 +393,7 @@ void options_screen(void)
         g_draw_page ^= 1;
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     for (strip = 0; strip < 9; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
 }
@@ -445,7 +445,7 @@ int ui_confirm_dialogue(char *msg)
     gfx_page_show_back();
     gfx_set_draw_page(g_draw_page);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padm_yes_no);            /* lane 6.O: A the highlighted button (yes first), B no */
+    EPAD_PUSH(&padm_yes_no);            /* lane 6.O: A the highlighted button (yes first), B no */
 #endif
     for (;;) {
         while (mouse_poll_buttons());
@@ -457,7 +457,7 @@ int ui_confirm_dialogue(char *msg)
             g_draw_page ^= 1;
             gfx_set_draw_page(g_draw_page);
 #if FIX_B1131 && !defined(__WATCOMC__)
-            epad_pop();
+            EPAD_POP();
 #endif
             return 0;
         }
@@ -467,7 +467,7 @@ int ui_confirm_dialogue(char *msg)
             g_draw_page ^= 1;
             gfx_set_draw_page(g_draw_page);
 #if FIX_B1131 && !defined(__WATCOMC__)
-            epad_pop();
+            EPAD_POP();
 #endif
             return 1;
         }
@@ -513,7 +513,7 @@ void game_menu(void)
     saved_screen = g_ui_screen;
     g_ui_screen = 3;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padm_bar);               /* lane 6.O: the menu bar on the pad (Start opened it: src/game/world/interact.c) */
+    EPAD_PUSH(&padm_bar);               /* lane 6.O: the menu bar on the pad (Start opened it: src/game/world/interact.c) */
 #endif
     gfx_set_draw_page(g_draw_page);
     redraw = 1;
@@ -641,7 +641,7 @@ void game_menu(void)
     res_sprite_free(menu_strip);
     gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     ui_click_flush();
     g_level_save_inhibit = 0;

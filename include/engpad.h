@@ -89,7 +89,13 @@ void epad_push(const struct epad_screen *s);   /* a screen of the game opens (th
 void epad_pop(void);                    /* ... and closes (the overlay taken away when none is left) */
 int epad_key(int scan, int down);       /* a key pressed / let go as the keyboard does (pf_host_key); returns 1 */
 int epad_current(int *id);
-void epad_msgbox_push(int mode);        /* the engine's message box: mode 1 - A is Y, B is N; mode 0 - A / B are space */              /* the screen open (its kind, 0: none) and the highlighted target's id */
+void epad_msgbox_push(int mode);        /* the engine's message box: mode 1 - A is Y, B is N; mode 0 - A / B are space */
+/* the screens push and pop through these pointers (src/engine/input/events.c sets them; a test that links a screen without
+   events.c gets them 0 - tools/fixes.py NATIVE_ONLY's zeroed data -, and the screen runs as the original) */
+extern void (*g_epad_push_hook)(const struct epad_screen *s), (*g_epad_pop_hook)(void), (*g_epad_msgbox_hook)(int mode);
+#define EPAD_PUSH(s)    do { if (g_epad_push_hook) g_epad_push_hook(s); } while (0)
+#define EPAD_POP()      do { if (g_epad_pop_hook) g_epad_pop_hook(); } while (0)
+#define EPAD_MSGBOX(m)  do { if (g_epad_msgbox_hook) g_epad_msgbox_hook(m); } while (0)              /* the screen open (its kind, 0: none) and the highlighted target's id */
 /* the waits (the engine calls them): */
 void epad_service(void);                /* sys_poll_quit: a step of the pad while a screen is open */
 int epad_mouse_buttons(int polled);     /* mouse_poll_buttons: a step; the pad's buttons as the mouse's (1 left, 2 right) */

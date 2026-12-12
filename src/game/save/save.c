@@ -264,7 +264,7 @@ static const struct epad_screen pads_slots = { .kind = EPAD_CLICKS, .back = EPAD
 static void pads_text_push(int slot)
 {
     struct epad_screen t = { .kind = EPAD_TEXT, .grid_row = slot * 0x25 + 0x15 < 0xc8 ? 0x120 : 0x18 };
-    epad_push(&t);
+    EPAD_PUSH(&t);
 }
 #endif
 /* Frees the ten saved screen strips of the slot list. */
@@ -356,7 +356,7 @@ int save_edit_slot_name(char *text, int slot)
         eng_next_event(&ev, ENG_EVENT_WAIT);
         key = ev.code;
 #if FIX_B1131 && !defined(__WATCOMC__)
-        if (key == KEY_ESCAPE) { epad_pop(); return 0; }
+        if (key == KEY_ESCAPE) { EPAD_POP(); return 0; }
 #else
         if (key == KEY_ESCAPE) return 0;
 #endif
@@ -377,7 +377,7 @@ int save_edit_slot_name(char *text, int slot)
         }
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     strcpy(text, g_save_name_edit);
     return 1;
@@ -447,7 +447,7 @@ int save_screen_save(void)
     result = 0;
     save_draw_slot_screen(gd->res_base_hud + 0x41);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&pads_slots);             /* lane 6.O: the slots on the pad */
+    EPAD_PUSH(&pads_slots);             /* lane 6.O: the slots on the pad */
 #endif
     while (1) {
         while (mouse_poll_buttons()) ;
@@ -455,7 +455,7 @@ int save_screen_save(void)
         slot_x = pnt->mouse.x;
         mouse_y = pnt->mouse.y;
 #if FIX_B1131 && !defined(__WATCOMC__)
-        if (pnt->mouse.buttons & 2) { epad_pop(); return 2; }
+        if (pnt->mouse.buttons & 2) { EPAD_POP(); return 2; }
 #else
         if (pnt->mouse.buttons & 2) return 2;
 #endif
@@ -488,7 +488,7 @@ int save_screen_save(void)
         break;
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
     return result;
@@ -505,7 +505,7 @@ int save_screen_load(void)
     int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
     save_draw_slot_screen(gd->res_base_hud + 0x64);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&pads_slots);             /* lane 6.O: the slots on the pad */
+    EPAD_PUSH(&pads_slots);             /* lane 6.O: the slots on the pad */
 #endif
     while (1) {
         while (mouse_poll_buttons()) ;
@@ -513,7 +513,7 @@ int save_screen_load(void)
         slot_x = pnt->mouse.x;
         mouse_y = pnt->mouse.y;
 #if FIX_B1131 && !defined(__WATCOMC__)
-        if (pnt->mouse.buttons & 2) { epad_pop(); return 2; }
+        if (pnt->mouse.buttons & 2) { EPAD_POP(); return 2; }
 #else
         if (pnt->mouse.buttons & 2) return 2;
 #endif
@@ -536,7 +536,7 @@ int save_screen_load(void)
         g_save_dir_template[6] = '\\';
         if (result != 1) {
 #if FIX_B1131 && !defined(__WATCOMC__)
-            epad_pop();
+            EPAD_POP();
 #endif
             result = save_read();
             for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
@@ -546,7 +546,7 @@ int save_screen_load(void)
     }
     result = 1;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     for (strip = 0; strip < 10; strip++) res_sprite_free(P32_GET(g_ui_saved_strips[strip]));
     return result;

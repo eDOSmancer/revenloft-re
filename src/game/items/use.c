@@ -359,7 +359,7 @@ void ui_magnifier_run(void)
     mouse_x = pnt->mouse.x;
     mouse_y = pnt->mouse.y;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&pad_lens);               /* lane 6.O: the lens on the pad */
+    EPAD_PUSH(&pad_lens);               /* lane 6.O: the lens on the pad */
 #endif
     while (pnt->mouse.buttons == 0) {
         lens_y = mouse_y & ~3;
@@ -390,7 +390,7 @@ void ui_magnifier_run(void)
         sys_poll_quit();
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     *(int *)&g_cursor_shapes_enabled = 1;   /* B210 */
     if (page_used[0]) res_sprite_free(saved_sprite[0]);

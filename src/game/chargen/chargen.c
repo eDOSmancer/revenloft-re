@@ -1049,7 +1049,7 @@ void chargen_edit_name(int x, int max_chars)
     memset(cg->party[cg->slot].name, 0, sizeof cg->party[0].name);
     text_set_pos(x, 0xa0);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padc_name);              /* lane 6.O: the name on the letter grid */
+    EPAD_PUSH(&padc_name);              /* lane 6.O: the name on the letter grid */
 #endif
     while (key != 0xd) {
         gfx_set_draw_page(g_draw_page);
@@ -1088,7 +1088,7 @@ void chargen_edit_name(int x, int max_chars)
         text_draw_centred(x, 0x88, NAME_FIELD_WIDTH, cg->party[cg->slot].name, 0);
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
 }
 
@@ -1621,7 +1621,7 @@ int chargen_main_loop(void)
     g_cursor_save.pg = g_draw_page ^ 1;
     cursor_show();
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padc_cards);             /* lane 6.O: the cards on the pad */
+    EPAD_PUSH(&padc_cards);             /* lane 6.O: the cards on the pad */
 #endif
     do {
         if (cg->step == CHARGEN_STEP_DONE) cg->step = 0;
@@ -1629,7 +1629,7 @@ int chargen_main_loop(void)
         while (cursor_poll_buttons());
     } while (cg->slot != -1);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     if (cg->made[0] && cg->made[1]) return CHARGEN_EXIT_PLAY;
     return 0;

@@ -51,8 +51,11 @@
    0|1 (default 0: the paper doll's highlight goes to the nearest slot in the pushed direction; 1: up / down step through
    the slots in a fixed order).  On the inventory screen the attack button equips, use marks a favourite, left-hand drops,
    right-hand throws.
+   Lane 6.O: --pad-menu BUTTON (default start: the menu bar; on the game's own screens - include/engpad.h - the same button
+   closes the menu bar, skips a film and ends a typed entry).
    With FIX_B1130: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT for the frames between the world steps
-   (0 off; in real time on by default) - the environment wins. */
+   (0 off; in real time on by default) - the environment wins.
+*/
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>

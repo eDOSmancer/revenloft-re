@@ -247,7 +247,7 @@ void dialogue_say_line(void)
     res_string_get(g_text_buf, text + g_dialogue_text_base);
     gfx_draw_text_wrapped(0, 0x20, 0xaf, 0xc, 0x7b, g_text_buf, 1);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padd_page);              /* lane 6.O: a page of speech - any button goes on (the answers' highlight waits) */
+    EPAD_PUSH(&padd_page);              /* lane 6.O: a page of speech - any button goes on (the answers' highlight waits) */
 #endif
     if (voice != VOICE_NONE && g_opt_sound != 0 && g_snd_sfx_ready != 0) {
         sample = gd->snd_base_dialogue + g_dialogue_voice_base + voice;
@@ -282,7 +282,7 @@ void dialogue_say_line(void)
     }
     gfx_page_copy_region(g_draw_page, 8, 0xa0, 0xd2, 0xa0);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
 }
 
@@ -404,7 +404,7 @@ int dialogue_choose_member_to_drop(void)
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padd_drop);              /* lane 6.O: the portraits on the pad */
+    EPAD_PUSH(&padd_drop);              /* lane 6.O: the portraits on the pad */
 #endif
     while (!picked) {
         while (mouse_poll_buttons()) ;
@@ -422,7 +422,7 @@ int dialogue_choose_member_to_drop(void)
         }
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     memmove(g_handover_items, g->party[chosen].inv, sizeof g->party[chosen].inv);
     g_handover_ident_bits = g->party[chosen].identified;
@@ -839,7 +839,7 @@ void dialogue_answer_menu(void)
     gfx_set_draw_page(g_draw_page);
     g_dialogue_menu_active = 1;
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padd_answers);           /* lane 6.O: the answers on the pad */
+    EPAD_PUSH(&padd_answers);           /* lane 6.O: the answers on the pad */
 #endif
     for (;;) {
         while (mouse_poll_buttons()) dialogue_run_timers();
@@ -873,7 +873,7 @@ void dialogue_answer_menu(void)
         gfx_set_draw_page(g_draw_page);
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     ui_click_flush();
 }

@@ -1,6 +1,6 @@
 # lane 6.O (FIX_B1131), tools/port/sdltest.py pad6_e2e, pad6b: the spell memorisation screen with the game pad alone, against
 # its twin pad6bm doing the mouse's clicks.  CODE.2 with chars1's CHARS on the start level; the first member is made a
-# cleric of level 3 (`poke`: class +0x15, level +0x20) who knows the first priest spell of level 1 and has none of it
+# cleric of level 3 (`poke`: class +0x15, level +0x20) who knows the first priest spell of level 1 and has it memorised once
 # memorised (cell +0xba 0, the level's other cells 0x0f: not known).  Start, right (Pray), A: the screen (its targets: the
 # member buttons, "done", every spell's [-] and [+]; the first spell's [-] framed); right: its [+]; A clicks it (the
 # memorised count 0 -> 1, as the mouse's click there); Y marks the spell a favourite (the star in the overlay, the spell
@@ -11,7 +11,7 @@ click 200 160
 frameto 10
 poke @g_party+0x15 03
 poke @g_party+0x20 0300
-poke @g_party+0xba 000f0f0f0f0f0f0f0f0f
+poke @g_party+0xba 010f0f0f0f0f0f0f0f0f
 pad attach
 frameto 12
 pad button 6 1

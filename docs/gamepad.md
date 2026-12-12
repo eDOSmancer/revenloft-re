@@ -2,8 +2,8 @@
 
 Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second
 (interact and pick up) lane 6.J, the third (the Weapons and Items wheels, Use, the favourites file, the pause option)
-lane 6.K, the fourth (the Spells wheel, Cast, targets, spell favourites) lane 6.L, the fifth (the inventory screen) lane 6.N;
-the rest is not built. This file is the reference for the later slices.
+lane 6.K, the fourth (the Spells wheel, Cast, targets, spell favourites) lane 6.L, the fifth (the inventory screen) lane 6.N,
+the sixth (every other screen) lane 6.O: all built.  The "as built" notes record where the slices differ from the design.
 
 Scope: the SDL program only, behind a switch that is off by default. The DOS programs and the default builds do not
 change. Mouse and keyboard keep working next to the pad.
@@ -35,8 +35,8 @@ change. Mouse and keyboard keep working next to the pad.
 | D-pad | Open that member's wheels; choose a member as a target |
 | LB / RB | Step the interact focus; with a wheel open: previous / next page and wheel |
 | LT | Automap (with the Weapons wheel open: put the pointed weapon in the left hand) |
-| RT | Time of day (with the Weapons wheel open: put the pointed weapon in the right hand) |
-| Start | Menu bar |
+| RT | Time of day (with the Weapons wheel open: put the pointed weapon in the right hand; as built: shown while held, the T key) |
+| Start | Menu bar (as built: on the game's screens it closes the menu bar, skips a film, ends the rest and a typed entry) |
 | Back | Inventory |
 
 Free: both stick presses, right stick up / down, hold Start, hold Back. Pause, step mode, quick save and quick load
@@ -100,7 +100,8 @@ Each member has three radial wheels, drawn on the member's own portrait.
   The Items wheel holds what item_use_hand uses without a picker or with a direction only (potions, the ointment, the
   wands, the Holy Symbol of Ravenkind's fan of rays, scrolls whose spell needs nothing or a direction, the story items
   that need nothing, the ending item); items that need a monster or a member picked (the staff, most scrolls) join it
-  with slice 4, documents and the items that open a screen with slice 6.  The cleric's and the paladin's holy symbols
+  with slice 4, documents and the items that open a screen with slice 6 (as built in lane 6.O: on the Items wheel - the
+  documents, the magnifying glass, the automap's item; Use's tap still leaves them out).  The cleric's and the paladin's holy symbols
   do nothing from a hand in the original (item_use_hand has no case for them): they are no Items segment.
 - As built (lane 6.L): the items that need a monster or a member picked (the staff, the scrolls of such spells) are on
   the Items wheel now, with the pick of section 5.4.  A Spells segment shows the spell's short name (the initials of
@@ -215,7 +216,8 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
   screen and throws as the view's click does.  B puts a lifted item back where it came from, else into a free pack slot;
   with no room anywhere it says so, and B again leaves with the item carried (the mouse's rule: the screen keeps
   nothing; slice 2's A puts it away in the view).  Back leaves too.  The status icons are not reached: their screens
-  wait for a mouse click (slice 6).  The info line lies over the game's description bar (the screen has no free row);
+  wait for a mouse click (slice 6; as built in lane 6.O: the three icons are places of the frame, A clicks them, A or B
+  ends their screen).  The info line lies over the game's description bar (the screen has no free row);
   while an item is carried it reads "CARRIED > PLACE".  On this screen overlay items may lie anywhere on the picture (it
   is no 3D view): include/pf_overlay.h's `screen` items.
 
@@ -234,6 +236,8 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
   favourite under the header `RAVENLOFT PAD FAVOURITES 1`; slice 4 adds spell lines, which this version skips.
 - Lane 6.L: spell favourites by kind as well - a spell number for the whole party, one line `spell N NAME` each after
   the item lines (the header unchanged: lane 6.K's files load as before, and lane 6.K's reader skips the spell lines).
+- Lane 6.O: Y in the spellbook (the memorisation screen of Pray / Memorize) marks the framed spell's number (either of its
+  [-] / [+]); a star follows the spell's name.
 
 ## 9. Menus and other screens
 
@@ -246,6 +250,20 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 - **Text entry** (names, save names, map notes): the platform's on-screen keyboard where there is one, else a
   built-in letter grid.
 - **No button:** pause, step mode, quick save, quick load.
+- As built (lane 6.O; docs/fixes.md "B1131", sixth slice; include/engpad.h): the screens are the game's own loops; the
+  engine's waits read the pad and give them the mouse and the keys they wait for, so every action is the screen's own
+  click or key.  A message, a page of speech, a picture, a document, a status screen, the game over: A or B goes on (any
+  mouse button does).  A screen with places: its own click targets, a frame on the highlighted one, the pointer the
+  screen reads put there (its own hover highlight follows), A its left click, B its way out (the right click, its "no" /
+  "done" / foot card, the menu bar's strip left).  The highlight starts on the screen's first place, a question's on
+  "yes" (A = yes, as above); in the menu bar, the options and the answers the D-pad steps through them in order.  Step
+  mode is not a menu bar entry: it is the options screen's own tenth row (a toggle there already), the pad's pause
+  option its eleventh.  Start closes the menu bar too, skips films and the intro, ends the rest, and is Enter on the
+  letter grid.  Text entry is always the built-in letter grid (A .. Z, 0 .. 9, - . , ', SPACE, DEL, OK, ESC; X deletes,
+  Y space, Start Enter, B Esc - in character creation Backspace, Esc would leave it): the platform's keyboard is not
+  used.  The automap: its buttons are the places, the right stick scrolls, LB / RB step the levels, the note modes place
+  a note anywhere (a free point) and pick a note to delete.  Character creation: the cards; the second program's cursor
+  is not hidden (it moves with the frame).  Quitting from the window: the engine's prompt answers A yes, B no.
 
 ## 10. What has to be added to the code
 
@@ -266,7 +284,7 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 | 3 | Wheels: Weapons, Items (Use), favourites file, overlay, pause-or-run option | Lane 6.K |
 | 4 | Spells wheel, Cast, targets | Lane 6.L |
 | 5 | Inventory | Lane 6.N |
-| 6 | Menus, dialogue, spellbook, automap, text entry, title and character generation | Not started |
+| 6 | Menus, dialogue, spellbook, automap, text entry, title and character generation | Lane 6.O |
 
 Each slice is tested before it is changed: the pure mapping functions as unit tests, the game-side sequences as
 integration tests against the original operations they replace, and a headless end-to-end run with a virtual pad.

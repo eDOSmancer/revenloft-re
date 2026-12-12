@@ -126,7 +126,7 @@ void front_manual_word_check(void)
         redraw = 1;
         typed[0] = *P32_GET(g_manual_quiz[quiz_index].answer);
 #if FIX_B1131 && !defined(__WATCOMC__)
-        epad_push(&padf_word);          /* lane 6.O: the word on the letter grid */
+        EPAD_PUSH(&padf_word);          /* lane 6.O: the word on the letter grid */
 #endif
         do {
             if (redraw) {
@@ -160,7 +160,7 @@ void front_manual_word_check(void)
             }
         } while (key != KEY_ENTER);
 #if FIX_B1131 && !defined(__WATCOMC__)
-        epad_pop();
+        EPAD_POP();
 #endif
         if (!strcmp(typed, P32_GET(g_manual_quiz[quiz_index].answer))) break;
         attempts++;
@@ -265,7 +265,7 @@ void front_title_menu(void)
     cursor_show();
     front_draw_title_screen();
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_push(&padf_title);             /* lane 6.O: the title menu on the pad */
+    EPAD_PUSH(&padf_title);             /* lane 6.O: the title menu on the pad */
 #endif
     do {
         if (mouse_poll_buttons()) {
@@ -331,7 +331,7 @@ void front_title_menu(void)
         selected = hover;
     } while (done != 1);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    epad_pop();
+    EPAD_POP();
 #endif
     if (selected != 1) {
         pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
@@ -389,7 +389,7 @@ void front_intro_and_title(void)
     g_opt_sound = 1;
     if (!P32_GET(g_cfg)->intro_done) {
 #if FIX_B1131 && !defined(__WATCOMC__)
-        epad_push(&padf_skip);          /* lane 6.O: B / Start skip (the intro's Esc) */
+        EPAD_PUSH(&padf_skip);          /* lane 6.O: B / Start skip (the intro's Esc) */
 #endif
         memset(g_palette, 0, PALETTE_BYTES);
         gfx_set_palette(g_palette);
@@ -469,7 +469,7 @@ void front_intro_and_title(void)
         if (!skipped) front_animate_title_logo();
         else snd_music_stop();
 #if FIX_B1131 && !defined(__WATCOMC__)
-        epad_pop();
+        EPAD_POP();
 #endif
     }
     pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
