@@ -210,7 +210,7 @@ static const struct picase cases[] = {
     /* 22 */ { "armour.mage.ref", "k * x . B .",                   I_PACK, 0, 1 },
     /* 23 */ { "favourite",      "k . y . . y . . B .",            0 },
     /* 24 */ { "sheet",          "k . S . s . B .",                0 },
-    /* 25 */ { "carried.back",   "k . a . R . B . . B .",          0 },
+    /* 25 */ { "carried.back",   "k . R . R . a . L . B . . B .",  0 },
     /* 26 */ { "carried.mouse",  "k . B . . B .",                  0 },
     /* 27 */ { "no.room",        "k . B . . B . .",                0 },
     /* 28 */ { "box",            "k . a . h . a . B .",            0 },
@@ -218,6 +218,7 @@ static const struct picase cases[] = {
     /* 30 */ { "doll.order",     "k . U . U . U . U . U . B .",    I_DOLL, 0, 8 },
     /* 31 */ { "stick.repeat",   "k . j j j j j j j j . B .",      0 },
     /* 32 */ { "back.toggle",    "k . k . . . .",                  0 },
+    /* 33 */ { "lb.rb",          "k . r . r . l . B .",            0 },
 };
 #define NCASES ((int)(sizeof cases / sizeof cases[0]))
 static short box_saved[64]; static int box_saved_mask, nfloor_before, nmiss_before;
@@ -305,6 +306,7 @@ int fk_pi_case(int k)
     case 19: case 20: ref_op = ref_order; break;
     case 21: case 22: put(0, 0, -1, 0); put(0, 1, IT_ARMOUR, 1); PARTY[0].cls[0] = CLASS_MAGE; PARTY[0].cls[1] = CLASS_NONE; PARTY[0].cls[2] = CLASS_NONE; ref_op = ref_equip_left; break;
     case 23: put(1, 3, IT_DAGGER, 0); break;
+    case 25: put(0, 0, -1, 0); put(0, 2, IT_DAGGER, 1); break;   /* lifted from the third slot: the first free one is another */
     case 26: cursor_set_held_item(IT_POTION, 1); break;   /* the mouse left the potion on the cursor */
     case 27: for (m = 0; m < 3; m++) for (i = 0; i < PACK_SLOTS; i++) put(m, i, IT_POTION, 0); cursor_set_held_item(IT_DAGGER, 1); break;
     case 28:                                /* a quiver in the right hand, its window open; an arrow in the pack */
@@ -399,9 +401,10 @@ int fk_pi_check(int k)
         sprintf(why, "sheets %x %x %x, highlight after L3 %d/%d", rec_sheet[2], rec_sheet[3], rec_sheet[5], rec_inv[3][0], rec_inv[3][1]);
         ok = rec_sheet[2] == 0 && rec_sheet[3] == 0xf && rec_sheet[5] == 0xe && inv_is(3, I_NAME, 0, 0);
         break;
-    case 25:                                /* lifted, moved, B: back into its slot, the screen stays; B again leaves */
-        sprintf(why, "held %x at 4, %x at 7, screen %d %d, dagger %x", rec_held[4], rec_held[7], rec_screen[7], rec_screen[10], PARTY[0].inv[0]);
-        ok = rec_held[4] == IT_DAGGER && rec_held[7] == -1 && rec_screen[7] == 1 && rec_screen[10] == 0 && PARTY[0].inv[0] == IT_DAGGER && PARTY[0].inv[1] == -1;
+    case 25:                                /* lifted from the third slot, moved, B: back into that slot (not the first free one), the
+                                               screen stays; B again leaves */
+        sprintf(why, "held %x at 8, %x at 11, screen %d %d, pack %x %x %x", rec_held[8], rec_held[11], rec_screen[11], rec_screen[14], PARTY[0].inv[0], PARTY[0].inv[1], PARTY[0].inv[2]);
+        ok = rec_held[8] == IT_DAGGER && rec_held[11] == -1 && rec_screen[11] == 1 && rec_screen[14] == 0 && PARTY[0].inv[2] == IT_DAGGER && PARTY[0].inv[0] == -1;
         break;
     case 26:                                /* the mouse's carried potion: B puts it into the first free pack slot */
         sprintf(why, "held %x at 3, screen %d %d, slot 1 %x", rec_held[3], rec_screen[3], rec_screen[6], PARTY[0].inv[1]);
@@ -431,6 +434,10 @@ int fk_pi_check(int k)
     case 31:                                /* the stick held: a move at its edge, again after 5 steps, then every step */
         sprintf(why, "ids 3 7 8 9 10: %d %d %d %d %d/%d", rec_inv[3][2], rec_inv[7][2], rec_inv[8][2], rec_inv[9][2], rec_inv[10][1], rec_inv[10][2]);
         ok = inv_is(3, I_PACK, 0, 1) && inv_is(7, I_PACK, 0, 1) && inv_is(8, I_PACK, 0, 2) && inv_is(9, I_PACK, 0, 3) && inv_is(10, I_PACK, 1, 0);
+        break;
+    case 33:                                /* RB: the next member's column (the same slot), again; LB: back */
+        sprintf(why, "members %d %d %d (kinds %d %d %d)", rec_inv[3][1], rec_inv[5][1], rec_inv[7][1], rec_inv[3][0], rec_inv[5][0], rec_inv[7][0]);
+        ok = inv_is(3, I_PACK, 1, 0) && inv_is(5, I_PACK, 2, 0) && inv_is(7, I_PACK, 1, 0);
         break;
     case 32:                                /* Back leaves too; held on it does not open the screen again */
         sprintf(why, "screen %d %d %d %d", rec_screen[1], rec_screen[3], rec_screen[4], rec_screen[6]);

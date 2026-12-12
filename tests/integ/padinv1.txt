@@ -8,7 +8,7 @@
 # swap, unequip, give, drop, throw, the party order, the class rule refusing armour - each against its twin that does the
 # mouse's clicks on the screen - the give chooser cancelled, favourites and their stars, the sheet buttons, a lifted item
 # put back, the mouse's carried item stowed, no room, the container window, B after the screen no Cast, the fixed doll
-# order, the stick's repeat, Back leaving).  The fake's auto answer to a wait is off in every case (fk_pi_case): a pad
+# order, the stick's repeat, Back leaving, LB / RB).  The fake's auto answer to a wait is off in every case (fk_pi_case): a pad
 # action that waited for the mouse would stall the run; the party order's twin turns it on for its second click.
 # It ends the run with exit code 4d only when all held (manifest option verdict; tests/expected-fix/code2/fx1131r.txt).
 # covers: pad_inv_begin pad_inv_act pad_inv_describe pad_inv_label pad_inv_layout pad_inv_nav pad_ui_after_screen pad_overlay_screen
@@ -154,4 +154,8 @@ srand 4321
 call fk_pi_case 32
 frames 6
 call fk_pi_check 32
+srand 4321
+call fk_pi_case 33
+frames 4
+call fk_pi_check 33
 call fk_pi_end
