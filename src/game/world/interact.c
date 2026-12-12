@@ -2231,7 +2231,9 @@ int pad_ui_act(void)
     if (g_ui_screen == UI_SCREEN_VIEW && !padw_open && !padt_open && !pad_ui_state[1] && pad_ui_state[0] == 0) {
         if (raw_pressed & PADUI_MENU) { mouse_pad_place(0x20, MENU_ENTRY_COL); pad_cursor_seen(); g_menu_request = 1; }
         else if (raw_pressed & PADUI_LEFT_HAND) automap_screen(0);
-        if ((raw & PADUI_RIGHT_HAND) && !pad_time_key) pad_time_key = epad_key(SCAN_T_KEY, 1);
+        /* lane 6.P: not while the RT a screen's end used up is held (pad_ui_after_screen: padw_mask) - the time shows at a
+           press made in the view */
+        if ((raw & PADUI_RIGHT_HAND) && !(padw_mask & PADUI_RIGHT_HAND) && !pad_time_key) pad_time_key = epad_key(SCAN_T_KEY, 1);
     }
     if (pad_time_key && !(raw & PADUI_RIGHT_HAND)) pad_time_key = !epad_key(SCAN_T_KEY, 0);
     return act;
