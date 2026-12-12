@@ -762,8 +762,12 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     point of whose screen box the mouse's click (spell_monster_at_click) answers that monster, each framed in the 3D view
     (PADOVL_MARK); the one party_target_ahead finds (Attack's "ahead") is marked first, else the one nearest the view's
     centre (pad_focus_pick); D-pad left / right (members 1 / 4) or LB / RB step (column order, wrap), B confirms, A
-    cancels; no such monster: the game's "no visible creatures upon which to cast this spell." and nothing cast (with the
-    mouse Flame Strike and Ice Storm spend the copy then; the pad casts nothing - "a cancelled pick spends nothing").  The
+    cancels; no monster in view (spell_view_has_monster false; lane 6.M, as the mouse): cast or used at once through the
+    game's own path - spell_pick_monster's "no visible creatures upon which to cast this spell." and -1, so Slow, Hold
+    Person (mage and priest), Hold Undead and Hold Monster are aborted ("THE SPELL IS ABORTED", nothing spent, the panel
+    busy; a scroll goes back), Flame Strike and Ice Storm fail ("THE INCANTATION FAILS", the copy or the scroll spent),
+    the staff spends no charge and takes its cooldown; monsters drawn but none the pick can offer (none hostile - the
+    mouse's picker would wait for a click): the game's message, nothing cast.  The
     pick is open across steps; pad-pause holds the world during it; with the world running the list is made again each
     step (a monster that leaves the view: the next one, none: the message).  Every named spell of the game falls into
     one class (fx1131x: a direction 05 0a 0d 0e 0f 15 16 1c 28 35; a monster 18 19 1a 1f 29 5c 7a; a member 00 06 0b 17 20
@@ -779,7 +783,8 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     a target; else nothing.  Held `hold` steps: the Spells wheel of the last caster (none yet or gone: the first member
     with caster bits); a D-pad direction switches member; its release casts the pointed spell if the right stick still
     points (out of 640 of 1024), centred it cancels.  A D-pad wheel's Spells wheel casts with A and closes (a pick that
-    opens replaces it; a spell that cannot be cast now, or a monster spell with none in view: nothing, the wheel stays).
+    opens replaces it, a cast with no monster in view closes it as any cast; a spell that cannot be cast now, or a monster
+    spell with monsters drawn but none hostile: nothing, the wheel stays).
     B keeps its meanings elsewhere: it closes a wheel and cancels the pick-up chooser and the member pick (and confirms
     the monster pick); a B pressed there is used up - no tap, no hold until it is let go.
   - The overlay: the Spells wheel's segments are text items (PADOVL_TEXT with mark spell + 1: the main loop asks
@@ -801,7 +806,7 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
   - Tests: fx1131x (unit, hand-written: pad_button_map, pad_spell_short, every spell's pad_spell_target, pad_item_target /
     pad_item_spell of the scrolls and the staff, pad_fav_spell_encode / pad_fav_spell_parse with pad_fav_parse of a
     mixed file, pf_overlay_clip of the mark), fx1131y (integration, game data, level 0, the real main loop with
-    tests/fake/pad/pad4_fk.c's pad, at 64 bits: 32 cases - a cast asking for nothing, a direction, a member and a monster
+    tests/fake/pad/pad4_fk.c's pad, at 64 bits: 46 cases - a cast asking for nothing, a direction, a member and a monster
     each against its twin that clicks the spell panel with the mouse through interact_click's click boxes and answers the
     picker with the fake's auto click: the same copies, hit points, effects, monster flags, missile, busy, panel and
     message; the monster pick's step, the picks cancelled, no monster in view, Cast tapped three times, nothing left, Cast
@@ -809,7 +814,10 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     and the fallback, the armour rule, a member the spell cannot reach, the scroll and the staff with their picks, Use
     tapped with a scroll, the conjured item and Attack, a pick with the world running, the panel put back, the panel's
     strip scrolled, B of the chooser and of a wheel casting nothing; the spell favourites through save_write / save_read
-    and a file of lane 6.K), the SDL scenario pad4 (tests/sdl/pad4.txt: B held, the Spells wheel's short names through the
+    and a file of lane 6.K; lane 6.M: no monster in view - Slow and Flame Strike from the wheel, a scroll of Ice Storm and
+    the staff by Use's tap, each against its twin doing the mouse's clicks (the hand button for the items), Cast held and
+    tapped, a scroll from the Items wheel -, a monster drawn but none hostile, three monsters: the one ahead marked first
+    where another is nearer the centre, the step's side left and right), the SDL scenario pad4 (tests/sdl/pad4.txt: B held, the Spells wheel's short names through the
     platform, a Cure Light Wounds cast by B's release, its member pick holding the world, the member picked by the D-pad).
     fx1131v's expectation of Wizard Eye's target (0, was 4) and fx1131u's bad overlay kind (one past the mark) changed
     with the code.

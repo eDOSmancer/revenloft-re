@@ -153,9 +153,13 @@ A cancelled pick spends nothing.
 As built (lane 6.L): the member pick also cancels with B; members the spell cannot reach (Cure Disease on a healthy
 member, ...) are framed dim, without a direction mark, and their direction does nothing.  The monster pick offers the
 hostile monsters a mouse click could pick, the one Attack's "ahead" finds marked first (else the one nearest the view's
-centre); its marks are frames in the 3D view (the one overlay kind allowed there).  With no monster in view the
-game's own message and nothing is cast (the mouse's Flame Strike and Ice Storm would spend the copy).  Pause or run
-governs the picks as it governs the wheels.
+centre); its marks are frames in the 3D view (the one overlay kind allowed there).  With no monster in view
+(lane 6.M, the owner's decision: as with the mouse) the spell is cast, the item used, through the game's own path - its
+"no visible creatures" message, then what the game does without a target: Slow, Hold Person, Hold Undead and Hold
+Monster are aborted (nothing spent, the panel busy), Flame Strike and Ice Storm fail and spend the copy (their scrolls
+are used up), the staff spends no charge but takes its cooldown; a wheel then closes as after any cast.  A monster in view
+of which none is hostile (the mouse's picker would wait for a click there): the game's message, nothing cast.  Pause or
+run governs the picks as it governs the wheels.
 
 ## 6. Interact and pick up (A)
 

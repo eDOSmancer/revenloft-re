@@ -177,7 +177,9 @@ to the other wheel.
   cancels.  One that needs a monster (Slow, Hold Person, Flame Strike, the staff, ...) opens the monster pick: the
   hostile monsters in view that a mouse click could pick are framed in the view, the one straight ahead (Attack's rule)
   or else the one nearest the middle lit; D-pad left / right (or LB / RB) step to another, B casts, A cancels; with no
-  monster in view the game's "no visible creatures..." and nothing is cast.  A cancelled pick spends nothing.  The
+  monster in view it is cast (used) as with the mouse: the game's "no visible creatures...", then what the game does
+  without a target (most spells are aborted and spend nothing; Flame Strike and Ice Storm fail and spend the copy or the
+  scroll; the staff spends no charge).  A cancelled pick spends nothing.  The
   Items wheel now also holds the scrolls of such spells and the staff; Use tapped counts them too.
 - With favourites (below) a wheel shows only the member's favourites of that wheel; a member with none shows
   everything.
