@@ -53,9 +53,9 @@ void pfm_service(void);                     /* a service point on the game's thr
 void pfm_pad_post(int present, const int axis[6], unsigned buttons);
 /* the settings, PFM_PAD_SETTINGS ints in this order (lane 6.J): dead zone, forward, turn, strafe, the attack buttons, the
    interact, focus-left and focus-right buttons, the buttons of members 1 .. 4, step movement's repeat delay and rate, the
-   hold time; lane 6.K: the use, left-hand and right-hand buttons, the pause option; lane 6.L: the cast buttons (the
-   buttons as masks of include/pf_pad.h's bits) */
-#define PFM_PAD_SETTINGS 20
+   hold time; lane 6.K: the use, left-hand and right-hand buttons, the pause option; lane 6.L: the cast buttons; lane 6.N:
+   the inventory, sheet and sheet-all buttons, the doll order (the buttons as masks of include/pf_pad.h's bits) */
+#define PFM_PAD_SETTINGS 24
 void pfm_pad_settings(const int s[PFM_PAD_SETTINGS]);
 /* lane 6.J: the overlay the program last set (include/pf_overlay.h), for the front end to draw: copies at most max items
    into items, returns their number (the direct backend; the machine model has none: 0) */
@@ -110,7 +110,7 @@ unsigned long pfm_tick_reads(void);         /* the reads of the tick counter so 
 int  pfm_take_tick_set(int *ticks);         /* a tick count the script wants set (1: set it) */
 
 /* lock step (the scripted tests): src/platform/sdl/script.c */
-enum { PFM_POINT_TICK, PFM_POINT_MOUSE, PFM_POINT_STI };
+enum { PFM_POINT_TICK, PFM_POINT_MOUSE, PFM_POINT_STI, PFM_POINT_PAD };   /* lane 6.N: a read of the game pad */
 extern void (*pfm_point_hook)(int kind);    /* called at each service point in lock step */
 
 /* keyboard: an SDL scancode (USB HID usage, SDL_Scancode) as the bytes a PC keyboard (scan code set 1, as the

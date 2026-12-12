@@ -227,6 +227,15 @@ static void draw_overlay(const unsigned char *pal)
         } else if (it[k].kind == PF_OVL_FRAME || it[k].kind == PF_OVL_MARK) {   /* lane 6.L: the mark is a frame in the view */
             SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
             for (r = 0; r < t; r++) { f.x = (float)(x0 + r); f.y = (float)(y0 + r); f.w = (float)(x1 - x0 - 2 * r); f.h = (float)(y1 - y0 - 2 * r); if (f.w > 0 && f.h > 0) SDL_RenderRect(ren, &f); }
+        } else if (it[k].glyph == PF_OVL_STAR) {   /* lane 6.N: a favourite's star, 5 x 5 cells */
+            static const Uint8 star[5] = { 4, 31, 14, 14, 17 };
+            int cw = (x1 - x0) / 5, ch = (y1 - y0) / 5;
+            if (cw < 1) cw = 1;
+            if (ch < 1) ch = 1;
+            SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
+            for (r = 0; r < 5; r++) for (c = 0; c < 5; c++) if (star[r] & (16 >> c)) {
+                f.x = (float)(x0 + c * cw); f.y = (float)(y0 + r * ch); f.w = (float)cw; f.h = (float)ch; SDL_RenderFillRect(ren, &f);
+            }
         } else if (it[k].glyph >= PF_OVL_DIGIT_0) {
             int d = it[k].glyph - PF_OVL_DIGIT_0, cw = (x1 - x0) / 3, ch = (y1 - y0) / 5;
             SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);

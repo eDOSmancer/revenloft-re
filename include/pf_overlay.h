@@ -9,14 +9,15 @@
    setter that keeps nothing on screen).  Nothing here is SDL, and nothing here knows what the overlay means (the game's
    portrait highlight of the pick-up chooser is the first user; lane 6.K: the wheels - pictures the game hands over as
    palette indices, and one line of text; lane 6.L: the frame of a spell's target, the one item that may lie over the
-   3D view). */
+   3D view; lane 6.N: the inventory screen - a screen of its own, not the 3D view: there an overlay may lie anywhere on the
+   picture, `screen` 1). */
 #ifndef PF_OVERLAY_H
 #define PF_OVERLAY_H
 
 #define PF_OVERLAY_COLS     320         /* the game's picture */
 #define PF_OVERLAY_ROWS     400
 #define PF_OVERLAY_BAND_ROW 0x104       /* the first row below the 3D view (its click box ends at row 0x103) */
-#define PF_OVERLAY_MAX      32          /* items per overlay */
+#define PF_OVERLAY_MAX      96          /* items per overlay (lane 6.N: 96 - the inventory's favourite stars) */
 #define PF_OVERLAY_VIEW_ROW 4           /* lane 6.L: the 3D view (its click box: rows 4 .. 0x103, columns 0x20 .. 0x11f), */
 #define PF_OVERLAY_VIEW_COL 0x20        /* where only a PF_OVL_MARK is drawn */
 #define PF_OVERLAY_VIEW_COLS 0x100
@@ -32,6 +33,7 @@ enum { PF_OVL_FRAME = 1,                /* the outline of the rectangle (two win
                                            the outline of a target there - the one kind that may lie over the view */
 enum { PF_OVL_ARROW_LEFT, PF_OVL_ARROW_UP, PF_OVL_ARROW_DOWN, PF_OVL_ARROW_RIGHT,   /* the D-pad's four directions */
        PF_OVL_DIGIT_0 };                /* PF_OVL_DIGIT_0 + n: the digit n (0 .. 9) */
+#define PF_OVL_STAR (PF_OVL_DIGIT_0 + 16)   /* lane 6.N: a five-pointed star (a favourite's mark) */
 enum { PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM, PF_OVL_COLOURS };   /* the platform's colours */
 
 #define PF_OVL_TEXT_MAX     40          /* lane 6.K: a text item's characters, its terminating 0 included */
@@ -42,6 +44,8 @@ struct pf_overlay_item {
     int kind, glyph, colour;            /* PF_OVL_FRAME .., PF_OVL_ARROW_LEFT .. (a glyph; an image's slot), PF_OVL_HIGHLIGHT .. */
     int col, row, w, h;                 /* the rectangle in the game's picture */
     char text[PF_OVL_TEXT_MAX];         /* lane 6.K: PF_OVL_TEXT's line (0-terminated) */
+    int screen;                         /* lane 6.N: 0 - the 3D view's screen (the bottom band; a mark in the view), 1 - a
+                                           screen without a 3D view (the inventory): anywhere on the picture, no mark */
 };
 
 /* the platform's setter: the overlay from now on is items[0 .. n-1] (n 0: none; more than PF_OVERLAY_MAX: the first
@@ -55,14 +59,27 @@ extern void (*pf_overlay_image)(int slot, int w, int h, int key, const unsigned 
 
 /* an item cut to the picture and to the bottom band (pure): returns 0 when nothing of it is left (or its kind / glyph /
    colour is none of the above), else 1 with the rectangle cut (a glyph is kept whole or dropped); lane 6.L: a mark is cut
-   to the 3D view instead */
+   to the 3D view instead; lane 6.N: an item of a screen without a 3D view (`screen`) is cut to the picture alone, a mark
+   there is none */
 static inline int pf_overlay_clip(struct pf_overlay_item *it)
 {
     int r0 = it->row, c0 = it->col, r1 = it->row + it->h, c1 = it->col + it->w;
     if (it->kind < PF_OVL_FRAME || it->kind > PF_OVL_MARK || it->colour < 0 || it->colour >= PF_OVL_COLOURS) return 0;
-    if (it->kind == PF_OVL_GLYPH && (it->glyph < 0 || it->glyph > PF_OVL_DIGIT_0 + 9)) return 0;
+    if (it->kind == PF_OVL_GLYPH && (it->glyph < 0 || (it->glyph > PF_OVL_DIGIT_0 + 9 && it->glyph != PF_OVL_STAR))) return 0;
     if (it->kind == PF_OVL_IMAGE && (it->glyph < 0 || it->glyph >= PF_OVERLAY_IMAGES)) return 0;
     if (it->w <= 0 || it->h <= 0) return 0;
+    if (it->screen) {                   /* lane 6.N: a screen without a 3D view - the picture alone */
+        if (it->kind == PF_OVL_MARK) return 0;
+        if (it->kind == PF_OVL_GLYPH || it->kind == PF_OVL_IMAGE || it->kind == PF_OVL_TEXT)
+            return r0 >= 0 && r1 <= PF_OVERLAY_ROWS && c0 >= 0 && c1 <= PF_OVERLAY_COLS;
+        if (r0 < 0) r0 = 0;
+        if (c0 < 0) c0 = 0;
+        if (r1 > PF_OVERLAY_ROWS) r1 = PF_OVERLAY_ROWS;
+        if (c1 > PF_OVERLAY_COLS) c1 = PF_OVERLAY_COLS;
+        if (r1 <= r0 || c1 <= c0) return 0;
+        it->row = r0; it->col = c0; it->h = r1 - r0; it->w = c1 - c0;
+        return 1;
+    }
     if (it->kind == PF_OVL_MARK) {
         if (r0 < PF_OVERLAY_VIEW_ROW) r0 = PF_OVERLAY_VIEW_ROW;
         if (c0 < PF_OVERLAY_VIEW_COL) c0 = PF_OVERLAY_VIEW_COL;

@@ -85,7 +85,7 @@ static pthread_mutex_t padlock = PTHREAD_MUTEX_INITIALIZER;
 static int pad_present, pad_axis[6], pad_settings[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE,
     PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV, PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4,
     PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD, PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE,
-    PF_PAD_CAST };                          /* include/pf_pad.h's defaults */
+    PF_PAD_CAST, PF_PAD_INVENTORY, PF_PAD_SHEET, PF_PAD_SHEET_ALL, PF_PAD_DOLL_ORDER };   /* include/pf_pad.h's defaults */
 static unsigned pad_buttons;
 void pfm_pad_post(int present, const int axis[6], unsigned buttons)
 {
@@ -99,6 +99,9 @@ void pfm_pad_settings(const int s[PFM_PAD_SETTINGS])
     memcpy(pad_settings, s, sizeof pad_settings);
     pthread_mutex_unlock(&padlock);
 }
+/* lane 6.N: the program reads the pad (native.c) - in lock step a service point (src/platform/sdl/script.c: the script's
+   pad commands may run there, also inside the game's own loops, the inventory's) */
+void pfn_pad_point(void) { if (mode == PFM_LOCKSTEP && pfm_point_hook) pfm_point_hook(PFM_POINT_PAD); }
 int pfn_pad_get(int axis[6], unsigned *buttons, int settings[PFM_PAD_SETTINGS])
 {
     int p;

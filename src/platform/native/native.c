@@ -208,6 +208,7 @@ static int native_pad_read(struct pf_pad *pad)
 {
     int raw[PF_PAD_AXES], s[PFN_PAD_SETTINGS], k; unsigned buttons;
     memset(pad, 0, sizeof *pad);
+    pfn_pad_point();                        /* lane 6.N: the lock step's service point of a pad read */
     if (!pfn_pad_get(raw, &buttons, s)) return 0;
     pf_pad_from_raw(pad, raw, buttons, s[0]);
     pad->forward = s[1]; pad->turn = s[2]; pad->strafe = s[3]; pad->attack = (unsigned)s[4];
@@ -216,6 +217,7 @@ static int native_pad_read(struct pf_pad *pad)
     pad->step_delay = s[12]; pad->step_repeat = s[13]; pad->hold = s[14];
     pad->use = (unsigned)s[15]; pad->lhand = (unsigned)s[16]; pad->rhand = (unsigned)s[17]; pad->pause = s[18];   /* lane 6.K */
     pad->cast = (unsigned)s[19];            /* lane 6.L */
+    pad->inventory = (unsigned)s[20]; pad->sheet = (unsigned)s[21]; pad->sheet_all = (unsigned)s[22]; pad->doll_order = s[23];   /* lane 6.N */
     return 1;
 }
 int (*pf_pad_read)(struct pf_pad *pad) = native_pad_read;

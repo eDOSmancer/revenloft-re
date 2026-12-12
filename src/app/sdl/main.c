@@ -46,6 +46,11 @@
    (default 1: the world stops while a wheel or the pick-up chooser is open; 0: it runs).
    Lane 6.L: --pad-cast BUTTON (default b: tap casts the last spell cast again, hold opens the Spells wheel); pad-pause
    also holds the world while a spell's or an item's target is picked.
+   Lane 6.N: --pad-inventory BUTTON (default back: opens the inventory screen, and leaves it as B does), --pad-sheet /
+   --pad-sheet-all BUTTON (rs, ls: the character sheet or the pack of the highlighted member / of all), --pad-doll-order
+   0|1 (default 0: the paper doll's highlight goes to the nearest slot in the pushed direction; 1: up / down step through
+   the slots in a fixed order).  On the inventory screen the attack button equips, use marks a favourite, left-hand drops,
+   right-hand throws.
    With FIX_B1130: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT for the frames between the world steps
    (0 off; in real time on by default) - the environment wins. */
 #define _GNU_SOURCE
@@ -263,21 +268,24 @@ struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, ful
               int pad[PFM_PAD_SETTINGS];  /* lane 6.H: dead zone, forward, turn, strafe, the attack button's mask; lane 6.J: the
                                            interact, focus-left / -right, member 1 .. 4 buttons, step repeat delay / rate, hold;
                                            lane 6.K: the use, left-hand, right-hand buttons, the pause option;
-                                           lane 6.L: the cast button (src/platform/sdl/machine.h PFM_PAD_SETTINGS) */
+                                           lane 6.L: the cast button; lane 6.N: the inventory, sheet and sheet-all buttons,
+                                           the doll order (src/platform/sdl/machine.h PFM_PAD_SETTINGS) */
 #endif
             };
 #if FIX_B1131
 /* lane 6.H: a pad setting's value - a number in lo .. hi, or (attack; lane 6.J: settings 4 .. 11) a button's name; -99999
    when it is no such value */
 static const char *const pad_words[PFM_PAD_SETTINGS] = { "deadzone", "forward", "turn", "strafe", "attack", "interact", "prev", "next",
-    "member1", "member2", "member3", "member4", "step-delay", "step-repeat", "hold", "use", "left-hand", "right-hand", "pause", "cast" };
+    "member1", "member2", "member3", "member4", "step-delay", "step-repeat", "hold", "use", "left-hand", "right-hand", "pause", "cast",
+    "inventory", "sheet", "sheet-all", "doll-order" };
 static int pad_value(int which, const char *v)
 {
     static const char *const names[] = { "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right", "", "lt", "rt", 0 };
-    static const int lo[PFM_PAD_SETTINGS] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0 },
-                     hi[PFM_PAD_SETTINGS] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 0, 0, 0, 1, 0 };
+    static const int lo[PFM_PAD_SETTINGS] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+                     hi[PFM_PAD_SETTINGS] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
     char *e; long n; int k;
-    if ((which >= 4 && which <= 11) || (which >= 15 && which <= 17) || which == 19) {   /* lane 6.K: use, left-hand, right-hand; 6.L: cast */
+    if ((which >= 4 && which <= 11) || (which >= 15 && which <= 17) || (which >= 19 && which <= 22)) {   /* lane 6.K: use, left-hand,
+                                                   right-hand; 6.L: cast; 6.N: inventory, sheet, sheet-all */
         for (k = 0; names[k]; k++) if (names[k][0] && !strcmp(v, names[k])) return 1 << k;
         return -99999;
     }
@@ -343,7 +351,7 @@ int main(int argc, char **argv)
     {   /* include/pf_pad.h's defaults */
         static const int d[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE, PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV,
             PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4, PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD,
-            PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE, PF_PAD_CAST };
+            PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE, PF_PAD_CAST, PF_PAD_INVENTORY, PF_PAD_SHEET, PF_PAD_SHEET_ALL, PF_PAD_DOLL_ORDER };
         memcpy(o.pad, d, sizeof o.pad);
     }
 #endif

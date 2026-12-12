@@ -47,6 +47,10 @@
      overlay LABEL      the overlay the program has set (include/pf_overlay.h, machine.h pfm_overlay_get) to the log,
                         one item per line (kind, glyph, colour, column, row, width, height; lane 6.K: a text item's
                         text, an image item's picture size and key)
+   Lane 6.N (FIX_B1131 only; pad5): the pad, peek, poke and overlay lines run at a read of the pad too (the program's
+   read through include/pf_pad.h - the main loop's once per iteration, the inventory screen's once per step of its own),
+   so that a script can work inside the inventory, whose loop makes no main-loop iteration;
+     padto P            no input before the run's P-th read of the pad (as frameto F for the iterations)
    Debugging (lane 5.G): RAVENLOFT_POINTS=1 counts the service points between events; RAVENLOFT_PEEK=ADDR:N logs N bytes at
    the address (hex; `nm build/sdl/ravenloft`) and their CRC at every main-loop iteration. */
 #include <SDL3/SDL.h>
@@ -63,13 +67,14 @@
 extern void pfsdl_push_and_wait(SDL_Event *ev, int n);
 extern void pfsdl_view_cached(struct pfm_view *v);
 
-enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE, S_OVERLAY };
+enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE, S_OVERLAY, S_PADTO };
 struct sev { int kind, a, b, t; char text[64]; unsigned long addr; };
 static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, held_shift, last_x = 320, last_y = 100, held_btn, held_btn2, held_r, held_c;
 static FILE *logf;
+static unsigned long pads;                 /* lane 6.N: the program's pad reads in this run (PT_PAD) */
 static unsigned long frames, idle, idle_frame, runs, program_taken = (unsigned long)-1; static int auto_on, cmd_ok;               /* main-loop iterations of this run (the Space latch calls), as the fake's fk_frames */
 static unsigned long kinds[16];            /* service points by kind since the last event (RAVENLOFT_POINTS=1) */
-enum { PT_TICK = PFM_POINT_TICK, PT_MOUSE = PFM_POINT_MOUSE, PT_STI = PFM_POINT_STI, PT_KEY = 10, PT_FRAME = 11, PT_TAKEN = 12, PT_PEEK = 13, PT_POLL = 14, PT_WAIT = 15 };
+enum { PT_TICK = PFM_POINT_TICK, PT_MOUSE = PFM_POINT_MOUSE, PT_STI = PFM_POINT_STI, PT_KEY = 10, PT_FRAME = 11, PT_TAKEN = 12, PT_PEEK = 13, PT_POLL = 14, PT_WAIT = 15, PT_PAD = PFM_POINT_PAD };
 
 static void slog(const char *fmt, ...)
 {
@@ -105,6 +110,7 @@ int pfsdl_script_load(const char *path)
         else if (!strcmp(w, "peek")) { e.kind = S_PEEK; sscanf(line, "%*s %63s %lx %i", e.text, &e.addr, &e.a); }
         else if (!strcmp(w, "poke")) { e.kind = S_POKE; sscanf(line, "%*s %lx %63s", &e.addr, e.text); }
         else if (!strcmp(w, "overlay")) { e.kind = S_OVERLAY; sscanf(line, "%*s %63s", e.text); }    /* lane 6.J */
+        else if (!strcmp(w, "padto")) { e.kind = S_PADTO; sscanf(line, "%*s %d", &e.a); }    /* lane 6.N */
 #endif
         else if (!strcmp(w, "note")) { e.kind = S_NOTE; line[strcspn(line, "\r\n")] = 0; snprintf(e.text, sizeof e.text, "%.63s", line + 5); }
         else { fprintf(stderr, "script: unknown line %s", line); fclose(f); return 0; }
@@ -203,6 +209,7 @@ static void point(int kind)
     struct sev *s;
     kinds[kind & 15]++;
     if (kind == PT_FRAME) frames++;
+    if (kind == PT_PAD) pads++;             /* lane 6.N */
     if (kind == PT_FRAME && getenv("RAVENLOFT_PEEK")) { unsigned long a = 0, n = 0; sscanf(getenv("RAVENLOFT_PEEK"), "%lx:%lu", &a, &n); { char hx[128]; unsigned long i; for (i = 0; i < n && i < 40; i++) sprintf(hx + 3 * i, "%02x ", ((const unsigned char *)a)[i]); slog("peek frame %lu crc %08lx %s", frames, pfm_crc32(0, (const unsigned char *)a, n), hx); } }
     if (held_btn && kind == PT_POLL) { n = release_held(e); pfsdl_push_and_wait(e, n); n = 0; return; }
     cmd_ok = kind == PT_FRAME;
@@ -246,31 +253,36 @@ static void point(int kind)
             slog("%d frames to %lu", pos, frames); pos++; continue;
 #if FIX_B1131
         case S_PAD:                         /* lane 6.H: at the main loop's iteration, before its pad read */
-            if (prog != 2 || kind != PT_FRAME) return;
+            if (prog != 2 || (kind != PT_FRAME && kind != PT_PAD)) return;
             { extern void pfsdl_pad_command(int what, int a, int b); pfsdl_pad_command(s->a, s->b, s->t); }
             slog("%d pad %d %d %d (frame %lu)", pos, s->a, s->b, s->t, frames); pos++; continue;
         case S_PEEK: {
             char hx[3 * 64 + 1]; int i, n = s->a > 64 ? 64 : s->a;
-            if (prog != 2 || kind != PT_FRAME) return;
+            if (prog != 2 || (kind != PT_FRAME && kind != PT_PAD)) return;
             for (i = 0; i < n; i++) sprintf(hx + 3 * i, "%02x ", ((const unsigned char *)s->addr)[i]);
             hx[3 * n] = 0;
             slog("peek %s frame %lu: %s", s->text, frames, hx); pos++; continue;
         }
         case S_POKE: {
             int i; unsigned v;
-            if (prog != 2 || kind != PT_FRAME) return;
+            if (prog != 2 || (kind != PT_FRAME && kind != PT_PAD)) return;
             for (i = 0; s->text[2 * i] && s->text[2 * i + 1] && sscanf(s->text + 2 * i, "%2x", &v) == 1; i++) ((unsigned char *)s->addr)[i] = (unsigned char)v;
             slog("%d poke %lx %s (frame %lu)", pos, s->addr, s->text, frames); pos++; continue;
         }
+        case S_PADTO:                       /* lane 6.N: no input before this run's pad read a (the main loop's and the game's own
+                                               loops' - the inventory's - reads alike) */
+            if (pads < (unsigned long)s->a) return;
+            slog("%d pads to %lu (frame %lu)", pos, pads, frames); pos++; continue;
         case S_OVERLAY: {                   /* lane 6.J */
             struct pf_overlay_item it[PF_OVERLAY_MAX]; int i, n;
-            if (prog != 2 || kind != PT_FRAME) return;
+            if (prog != 2 || (kind != PT_FRAME && kind != PT_PAD)) return;
             n = pfm_overlay_get(it, PF_OVERLAY_MAX);
             slog("overlay %s frame %lu: %d items", s->text, frames, n);
             for (i = 0; i < n; i++) {
                 char extra[80] = "";
                 if (it[i].kind == PF_OVL_TEXT) { it[i].text[PF_OVL_TEXT_MAX - 1] = 0; snprintf(extra, sizeof extra, " text '%s'", it[i].text); }   /* lane 6.K */
                 if (it[i].kind == PF_OVL_IMAGE) { int w, h, key; pfm_overlay_image_get(it[i].glyph, &w, &h, &key, 0); snprintf(extra, sizeof extra, " image %dx%d key %d", w, h, key); }
+                if (it[i].screen) snprintf(extra + strlen(extra), sizeof extra - strlen(extra), " screen");   /* lane 6.N: the inventory's */
                 slog("overlay %s item %d: kind %d glyph %d colour %d at %d %d size %d %d%s", s->text, i, it[i].kind, it[i].glyph, it[i].colour, it[i].col, it[i].row, it[i].w, it[i].h, extra);
             }
             pos++; continue;
@@ -362,7 +374,7 @@ void pfsdl_script_new_run(void)
     if (held_btn2) { n += mouse_events(e + n, held_r, held_c, held_btn2, 0, 0); held_btn2 = 0; }
     if (n) pfsdl_push_and_wait(e, n);
     last_x = 320; last_y = 100;                 /* the mouse driver's reset position (machine.c) */
-    frames = 0; idle = 0; idle_frame = 0; auto_on = 0; runs++;
+    frames = 0; idle = 0; idle_frame = 0; auto_on = 0; runs++; pads = 0;
     if (pos == 0) return;
     while (pos < nev && ev[pos].kind != S_PROGRAM) { slog("%d not delivered (the run ended)", pos); pos++; }
     phase = 0; polls = 0;

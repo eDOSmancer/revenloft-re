@@ -39,7 +39,8 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 
 /* the defaults of the settings (RAVENLOFT.INI: pad-deadzone, pad-forward, pad-turn, pad-strafe, pad-attack; lane 6.J:
    pad-interact, pad-prev, pad-next, pad-member1 .. pad-member4, pad-step-delay, pad-step-repeat, pad-hold; lane 6.K:
-   pad-use, pad-left-hand, pad-right-hand, pad-pause; lane 6.L: pad-cast) */
+   pad-use, pad-left-hand, pad-right-hand, pad-pause; lane 6.L: pad-cast; lane 6.N: pad-inventory, pad-sheet,
+   pad-sheet-all, pad-doll-order) */
 #define PF_PAD_DEADZONE 8000            /* raw units of an axis */
 #define PF_PAD_FORWARD  120             /* the game's forward speed at full deflection (the mouse look's units) */
 #define PF_PAD_TURN     160             /* the turn speed (160: 10 degrees a step) */
@@ -61,6 +62,10 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 #define PF_PAD_RHAND    PF_PAD_RT       /* ... into the right hand */
 #define PF_PAD_PAUSE    1               /* the world stops while a wheel or a chooser is open (0: it runs) */
 #define PF_PAD_CAST     PF_PAD_B        /* lane 6.L (docs/gamepad.md 5.3): cast - tap: the last cast again, hold: Spells wheel */
+#define PF_PAD_INVENTORY PF_PAD_BACK    /* lane 6.N (docs/gamepad.md 7): the inventory screen - open, leave */
+#define PF_PAD_SHEET    PF_PAD_RS       /* the character sheet or the pack, the highlighted member */
+#define PF_PAD_SHEET_ALL PF_PAD_LS      /* ... all members */
+#define PF_PAD_DOLL_ORDER 0             /* the paper doll's highlight: 0 the nearest slot in the pushed direction, 1 a fixed order */
 
 struct pf_pad {
     int present;                        /* 0: no pad connected (everything below 0) */
@@ -78,6 +83,9 @@ struct pf_pad {
     int pause;                          /* 1: the world stops while a wheel or a chooser is open */
     /* lane 6.L: Cast (0 in a reader that sets none: no button bound) */
     unsigned cast;                      /* the buttons of cast (a mask) */
+    /* lane 6.N: the inventory screen (0 in a reader that sets none: no button bound, the nearest slot) */
+    unsigned inventory, sheet, sheet_all;   /* the buttons of the inventory, the sheet (this member), the sheet (all) */
+    int doll_order;                     /* 1: up / down step through the paper doll's slots in a fixed order */
 };
 
 /* the platform's reader: fills *pad, returns pad->present; 0 (no function) on a platform without pads */

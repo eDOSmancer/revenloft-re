@@ -3,7 +3,8 @@
    (include/pf_pad.h) and turns the buttons the user bound (RAVENLOFT.INI) into these bits; the game knows no physical
    button and includes no platform header.  Also the game's description of an overlay (pad_overlay_describe), which
    the main loop hands to the platform (include/pf_overlay.h); lane 6.K: the wheels' buttons, pictures and text;
-   lane 6.L: Cast, the spells' short names, the target's mark. */
+   lane 6.L: Cast, the spells' short names, the target's mark; lane 6.N: the inventory screen's buttons, the favourite's
+   star, overlays on a whole screen. */
 #ifndef PADUI_H
 #define PADUI_H
 
@@ -20,6 +21,12 @@
 /* lane 6.L (docs/gamepad.md 5.3, 5.4): Cast */
 #define PADUI_CAST      0x800           /* cast: tap = the last cast again, hold = the Spells wheel (default B; B is also
                                            PADUI_CANCEL, fixed) */
+/* lane 6.N (docs/gamepad.md 7): the inventory screen */
+#define PADUI_INVENTORY 0x1000          /* the inventory screen: open (the 3D view), leave (the screen) (default Back) */
+#define PADUI_ATTACK    0x2000          /* the attack button: on the inventory screen quick equip / unequip (X) */
+#define PADUI_SHEET     0x4000          /* the character sheet or the pack, for the highlighted member (R3) */
+#define PADUI_SHEET_ALL 0x8000          /* ... for all members (L3) */
+#define PADUI_VIEW_BUTTONS 0x0fff       /* the bits the 3D view's machinery reads (slices 1 - 4) */
 
 /* an overlay item as the game describes it: PADOVL_INTS ints per item - kind, mark, colour, col, row, w, h (the game's
    picture: column 0 .. 319, row 0 .. 399) */
@@ -33,6 +40,7 @@
 #define PADOVL_TEXT     5               /* lane 6.K: the game's line of text (pad_overlay_label); lane 6.L: mark 0 the line,
                                            mark n > 0 the short name of spell n - 1 (pad_overlay_text) */
 #define PADOVL_MARK     6               /* lane 6.L: PF_OVL_MARK - a target's frame in the 3D view (the monster a spell aims at) */
+#define PADOVL_STAR     7               /* lane 6.N: the favourite's star (include/pf_overlay.h PF_OVL_STAR) */
 #define PADW_EMPTY_HAND (-2)            /* lane 6.K: the Weapons wheel's segment "empty hand" */
 #define PADOVL_HIGHLIGHT 0              /* the colours: PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM */
 #define PADOVL_WHITE    1
