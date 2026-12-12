@@ -174,10 +174,17 @@ extern unsigned char g_opt_step_movement; extern P32T(char) g_cast_where_prompt;
    spell_direction_of_click, step 3.11). With step movement off: posts the prompt and waits for a mouse click inside the
    view; mode 1 returns a bearing in degrees 0..359, mode 0 the view column 0..255. With step movement on nothing is asked:
    spell_direction_default (the party facing in mode 1, the middle column 0x80 in mode 0). */
+#if FIX_B1131 && !defined(__WATCOMC__)
+extern int g_pad_aim_ahead;             /* FIX_B1131 (lane 6.K): the pad uses an item - straight ahead (src/game/items/use.c) */
+#endif
 int spell_pick_direction(int mode)
 {
     int bearing;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (g_opt_step_movement == 0 && !g_pad_aim_ahead) {     /* docs/gamepad.md 5.4: a direction is straight ahead */
+#else
     if (g_opt_step_movement == 0) {
+#endif
         hud_msg_post(P32_GET(g_cast_where_prompt));
         hud_msg_draw();
         gfx_page_show_back();

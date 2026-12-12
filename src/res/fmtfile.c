@@ -104,3 +104,26 @@ void level_fmt_get_work_automap(int fd, short *width, short *height, unsigned ch
     pf_file_read(&length, 4, fd);
     if (length < LEVEL_NOTES_LIMIT) pf_file_read(notes, length, fd);
 }
+
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131 (lane 6.K; docs/fixes.md "B1131", docs/gamepad.md 8; native builds only): the game pad's favourites file
+   (src/game/items/use.c pad_fav_save / pad_fav_load: its text) - replaced and written whole (0, or 1 when it cannot be
+   created or a write comes up short), read whole (the bytes read, at most max; -1 when there is none). */
+int padfav_fmt_write(const char *path, const char *text, int length)
+{
+    int fd = level_fmt_create(path), ok;
+    if (fd == -1) return 1;
+    ok = length <= 0 || pf_file_write((void *)text, (unsigned)length, fd) == length;
+    pf_file_close(fd);
+    return !ok;
+}
+int padfav_fmt_read(const char *path, char *text, int max)
+{
+    int fd = pf_file_open_read(path), n;
+    if (fd == -1) return -1;
+    n = max > 0 ? pf_file_read(text, (unsigned)max, fd) : 0;
+    pf_file_close(fd);
+    return n < 0 ? -1 : n;
+}
+#endif

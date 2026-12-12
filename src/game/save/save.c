@@ -56,6 +56,9 @@ extern void gfx_page_show(int), gfx_page_show_back(void);
    copied into the image (save_write; save_read first, so that what a short read leaves is the game's present value,
    as when the original read into the objects themselves) and back (save_read, block by block). */
 #include "save_fmt.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+extern void pad_fav_save(void), pad_fav_load(void);
+#endif
 static void save_image_collect(struct save_image *img)
 {
     int t, i, n;
@@ -110,6 +113,9 @@ int save_write(int slot)
                                                    original wrote after the tick */
         if (save_fmt_write(file, &save_fmt_image, SAVE_TICKS, SAVE_END) == 0) {
             save_fmt_close(file);
+#if FIX_B1131 && !defined(__WATCOMC__)
+            pad_fav_save();             /* FIX_B1131 (lane 6.K): the pad's favourites beside SAVE.DAT (src/game/items/use.c) */
+#endif
             return 0;
         }
     }
@@ -197,6 +203,9 @@ int save_read(void)
     if (img->got_open == SAVE_OPEN_BYTES) memmove(g_open_container, img->open_container, SAVE_OPEN_BYTES);
     eng_mem_free(buffer);
     save_fmt_close(file);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    pad_fav_load();                     /* FIX_B1131 (lane 6.K): the loaded game's favourites (none: its slot has no file) */
+#endif
     pnl->portrait_dirty[0] = 1;
     pnl->portrait_dirty[1] = 1;
     pnl->portrait_dirty[2] = 1;

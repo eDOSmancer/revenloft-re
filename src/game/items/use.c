@@ -1182,4 +1182,345 @@ int party_attack_all(void)
     }
     return n;
 }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   FIX_B1131, lane 6.K (docs/gamepad.md 5, 8; docs/fixes.md "B1131", third slice): the wheels' contents, the sequences
+   of their actions and the favourites.  The rules' side: what an item is on a wheel, which segments a member's wheel
+   has, the equip and use sequences built from the game's own operations (hud_click_hand with a carried item - the
+   game's lift and place -, hud_click_hand's plain click - the hand button -, hud_clear_hand), and the favourites file.
+   The pad's buttons, the wheel's state and its overlay are src/game/world/interact.c's. */
+#include <stdio.h>
+#include <string.h>
+#include "padui.h"
+#include "c2save.h"                         /* g_dir_work */
+#define PADW_WEAPONS    0                   /* the wheels: Weapons, Items (the Spells wheel of slice 4 will be 2) */
+#define PADW_ITEMS      1
+#define PADU_NONE       0                   /* what using an item from the Items wheel needs (pad_item_use): no Items item */
+#define PADU_SELF       1                   /* nothing: it is used at once */
+#define PADU_AHEAD      2                   /* a direction: straight ahead (spell_pick_direction's step-movement answer) */
+#define PADU_CONFIRM    3                   /* the item that ends the game, when it would: asked first */
+#define PADU_TARGET     4                   /* a monster or a member picked with the mouse: slice 4 (not on the wheel yet) */
+#define PADU_SCREEN     5                   /* a screen that waits for the mouse (documents, the automap): slice 6 (not yet) */
+#define PADT_NONE       0                   /* what a spell needs (pad_spell_target) */
+#define PADT_AHEAD      1
+#define PADT_MONSTER    2
+#define PADT_MEMBER     3
+#define PADT_SCREEN     4
+#define PADFAV_TYPES    512                 /* item numbers a favourite can have (OBJECTS.DAT has 336) */
+#define PADFAV_NAME     "PADFAV.TXT"        /* the favourites file, next to SAVE.DAT in the work directory (and so in each slot) */
+#define PADFAV_HEADER   "RAVENLOFT PAD FAVOURITES"
+#define PADFAV_MAX      (64 + PADFAV_TYPES * 52)
+int g_pad_aim_ahead;                        /* while the pad uses an item: a direction asked is straight ahead (cast.c) */
+unsigned char g_pad_fav[PADFAV_TYPES / 8];  /* the favourites: bit n = item number n (docs/gamepad.md 8, as built: by item number) */
+int g_pad_fav_file;                         /* a favourites file was read or written in this game: an empty set is written too */
+
+/* The spell a scroll casts - item_use_hand's table (its `case ITEM_CLASS_SCROLL`) - or -2 for the three story scrolls
+   (story_use_special_scroll), -1 for an item that is no scroll of that table.  Pure. */
+int pad_scroll_spell(int item)
+{
+    static const short first[] = { 0xa7, 0xae, 0xb4, 0xb9, 0xba, 0xc2, 0xc4, 0xca, 0xd1, 0xd3, 0xd4, 0xd7, 0xdc, 0xe0, 0xe3, 0x12d };
+    static const short last[]  = { 0xad, 0xb3, 0xb8, 0xb9, 0xc1, 0xc3, 0xc9, 0xd0, 0xd2, 0xd3, 0xd6, 0xdb, 0xdf, 0xe2, 0xe4, 0x12d };
+    static const short spell[] = { 0x00, 0x0a, 0x14, 0x19, 0x1a, 0x28, 0x32, 0x50, 0x5a, 0x19, 0x5d, 0x64, 0x6e, 0x78, 0x82, 0x7b };
+    int k;
+    if (item == 0x114 || item == 0x115 || item == 0x128) return -2;
+    for (k = 0; k < (int)(sizeof first / sizeof first[0]); k++)
+        if (item >= first[k] && item <= last[k]) return spell[k] + item - first[k];
+    return -1;
+}
+/* What spell_cast asks the player for when it casts `spell` (PADT_*): a direction (spell_pick_direction), a monster
+   (spell_pick_monster), a member (spell_cast_on_member), a screen (Wizard Eye), else nothing.  Pure. */
+int pad_spell_target(int spell)
+{
+    static const unsigned char ahead[] = { 0x0a, 0x35, 0x1c, 0x15, 0x0f, 0x28, 0x16, 0x05, SPELL_WIZARD_LOCK, SPELL_KNOCK };
+    static const unsigned char monster[] = { SPELL_FLAME_STRIKE, 0x1f, 0x18, 0x1a, 0x19, 0x5c, 0x29 };
+    static const unsigned char member[] = { 0x00, 0x06, 0x0b, 0x17, 0x37, 0x20, 0x50, 0x54, SPELL_SLOW_POISON, 0x5a, SPELL_CURE_LIGHT,
+        SPELL_CURE_SERIOUS, SPELL_CURE_CRITICAL, SPELL_CURE_DISEASE, SPELL_NEUTRALIZE_POISON, SPELL_REMOVE_PARALYSIS, SPELL_HEAL, 0x66,
+        SPELL_RAISE_DEAD, SPELL_LAY_ON_HANDS };
+    int k;
+    for (k = 0; k < (int)sizeof ahead; k++) if (spell == ahead[k]) return PADT_AHEAD;
+    for (k = 0; k < (int)sizeof monster; k++) if (spell == monster[k]) return PADT_MONSTER;
+    for (k = 0; k < (int)sizeof member; k++) if (spell == member[k]) return PADT_MEMBER;
+    if (spell == SPELL_WIZARD_EYE) return PADT_SCREEN;
+    return PADT_NONE;
+}
+/* What using `item` from a hand (item_use_hand) needs from the player (PADU_*), by item_use_hand's own dispatch.  The
+   weapons (what Attack uses) and the items that do nothing there are PADU_NONE.  Pure but for the relics' test of the
+   ending item (party_has_item: the party's items). */
+int pad_item_use(int item)
+{
+    int cls, spell, t;
+    if (item < 0) return PADU_NONE;
+    if (item_is_weapon(item) || item_is_throwable(item)) return PADU_NONE;
+    cls = ITEMS[item].cls;
+    if (cls == ITEM_CLASS_SCROLL) {
+        spell = pad_scroll_spell(item);
+        if (spell == -2) return PADU_SELF;
+        if (spell < 0) return PADU_NONE;
+        t = pad_spell_target(spell);
+        return t == PADT_NONE ? PADU_SELF : t == PADT_AHEAD ? PADU_AHEAD : t == PADT_SCREEN ? PADU_SCREEN : PADU_TARGET;
+    }
+    switch (item) {
+    case 0x4c: case 0x14a: case 0x14b: case 0x14c: case 0x14d: case 0x4e: case 0x4d: case 0x14e: case 0x14f: case 0x73: return PADU_AHEAD;
+    case 0x3c: case 0x3d: case 0x3e: case 0x3f: case 0x40: case 0x42: return PADU_SELF;            /* potions, the ointment */
+    case 0x49: case 0x7c: case 0x65: case 0x7b: case 0x61: case 0x62: case 0x63: case 0x64: return PADU_SELF;   /* story items */
+    case 0x79:                              /* the ending: asked only when it would end the game (item_relics_complete's test) */
+        return party_has_item(0x74) && party_has_item(0x5c) && party_has_item(0x76) && party_has_item(0x8b) && party_has_item(0x77) ? PADU_CONFIRM : PADU_SELF;
+    case 0x4f: return PADU_TARGET;          /* the staff: a monster */
+    case 0x4b: case 0x35: case 0x38: case 0x126: case 0x78: case 0x113: case 0x8c: case 0x8d: case 0x8e: case 0x8f:
+    case 0xe5: case 0xe6: case 0xe7: case ITEM_MAGNIFYING_GLASS: case 0xe8: case 0xe9: case 0xea: case 0xeb: return PADU_SCREEN;
+    }
+    return PADU_NONE;
+}
+/* The wheel an item belongs on: PADW_WEAPONS (weapons - item_is_weapon -, shields, the slings, the throwing weapons but
+   loose arrows and stones), PADW_ITEMS (pad_item_use: used at once or straight ahead, or the ending item), else -1 (and
+   the spell items, which stay in their hand).  Pure (as pad_item_use). */
+int pad_wheel_kind(int item)
+{
+    int cls, u;
+    if (item < 0 || (item >= ITEM_SPELL_FIRST && item <= ITEM_SPELL_LAST)) return -1;
+    cls = ITEMS[item].cls;
+    if (item_is_weapon(item) || cls == ITEM_CLASS_SHIELD || item == ITEM_SLING || item == 0x5b) return PADW_WEAPONS;
+    if (item_is_throwable(item) && cls != ITEM_CLASS_ARROW && cls != ITEM_CLASS_BULLET) return PADW_WEAPONS;
+    u = pad_item_use(item);
+    return u == PADU_SELF || u == PADU_AHEAD || u == PADU_CONFIRM ? PADW_ITEMS : -1;
+}
+
+/* the favourites (docs/gamepad.md 8): a set of item numbers for the whole party - an item has no identity in the save
+   but its number (struct party_member inv[] holds item numbers, the identified flag is the slot's, charges and container
+   contents are per kind), so a mark follows the item between slots and members, and holds for every item of that number */
+int pad_fav_is(int item) { return item >= 0 && item < PADFAV_TYPES && (g_pad_fav[item >> 3] >> (item & 7) & 1); }
+void pad_fav_set(int item, int on)
+{
+    if (item < 0 || item >= PADFAV_TYPES) return;
+    if (on) g_pad_fav[item >> 3] |= (unsigned char)(1 << (item & 7));
+    else g_pad_fav[item >> 3] &= (unsigned char)~(1 << (item & 7));
+}
+void pad_fav_clear(void) { memset(g_pad_fav, 0, sizeof g_pad_fav); g_pad_fav_file = 0; }
+/* The file's text (pure): the header line "RAVENLOFT PAD FAVOURITES 1", then one line "item N NAME" per favourite in
+   the order of the numbers (NAME, from names[] when given, only for a reader: not read back); returns its length, at
+   most max - 1 (0-terminated). */
+int pad_fav_encode(const unsigned char *set, const char *const *names, char *out, int max)
+{
+    int n, k, len;
+    if (max <= 0) return 0;
+    n = snprintf(out, (size_t)max, "%s 1\n", PADFAV_HEADER);
+    for (k = 0; k < PADFAV_TYPES && n < max - 1; k++) {
+        if (!(set[k >> 3] >> (k & 7) & 1)) continue;
+        len = snprintf(out + n, (size_t)(max - n), "item %d%s%.39s\n", k, names && names[k] ? " " : "", names && names[k] ? names[k] : "");
+        if (len >= max - n) { out[n] = 0; break; }      /* no room for the whole line: the line left out */
+        n += len;
+    }
+    return n < max ? n : max - 1;
+}
+/* The file read back (pure): the header must be the first line (any version from 1 on), each line "item N ..." with N
+   below PADFAV_TYPES sets bit N; other lines (later sections, a bad number) are skipped.  Returns the number of
+   favourites set, -1 (set unchanged) without the header. */
+int pad_fav_parse(const char *text, int len, unsigned char *set)
+{
+    int p = 0, e, n = 0, hl = (int)strlen(PADFAV_HEADER), v, d;
+    if (len < hl || memcmp(text, PADFAV_HEADER, (size_t)hl)) return -1;
+    memset(set, 0, PADFAV_TYPES / 8);
+    while (p < len) {
+        for (e = p; e < len && text[e] != '\n'; e++) ;
+        if (e - p > 5 && !memcmp(text + p, "item ", 5)) {
+            v = 0; d = 0;
+            for (p += 5; p < e && text[p] >= '0' && text[p] <= '9' && v < 100000; p++, d++) v = v * 10 + text[p] - '0';
+            if (d && (p == e || text[p] == ' ' || text[p] == '\r') && v < PADFAV_TYPES) {
+                if (!(set[v >> 3] >> (v & 7) & 1)) n++;
+                set[v >> 3] |= (unsigned char)(1 << (v & 7));
+            }
+        }
+        p = e + 1;
+    }
+    return n;
+}
+/* save_write: the favourites into the work directory's PADFAV.TXT, beside SAVE.DAT (the slot copy takes it along; the
+   original programs copy it as any file and read nothing of it) - when there is one or a file was read or written in
+   this game (an emptied set must replace the file) */
+extern int padfav_fmt_write(const char *path, const char *text, int length), padfav_fmt_read(const char *path, char *text, int max);
+static char *pad_fav_path(char *p) { strcpy(p, g_dir_work); strcat(p, "\\"); strcat(p, PADFAV_NAME); return p; }
+void pad_fav_save(void)
+{
+    static char text[PADFAV_MAX]; static const char *names[PADFAV_TYPES]; char path[32]; int k, any = 0;
+    for (k = 0; k < PADFAV_TYPES; k++) {
+        names[k] = k < gd->item_type_count ? ITEMS[k].name : 0;
+        if (pad_fav_is(k)) any = 1;
+    }
+    if (!any && !g_pad_fav_file) return;
+    if (padfav_fmt_write(pad_fav_path(path), text, pad_fav_encode(g_pad_fav, names, text, sizeof text)) == 0) g_pad_fav_file = 1;
+}
+/* save_read: the favourites of the loaded game (none when its slot has no file) */
+void pad_fav_load(void)
+{
+    static char text[PADFAV_MAX]; char path[32]; int n;
+    pad_fav_clear();
+    n = padfav_fmt_read(pad_fav_path(path), text, sizeof text - 1);
+    if (n < 0) return;
+    text[n] = 0;
+    if (pad_fav_parse(text, n, g_pad_fav) >= 0) g_pad_fav_file = 1;
+}
+
+/* The segments of member m's wheel `kind` (docs/gamepad.md 5): the item numbers into items[] (PADW_EMPTY_HAND for the
+   empty hand) and the inventory slot of each into slots[] (-1 for the empty hand); returns their number (at most max).
+   Weapons: the pack's weapons and shields (pad_wheel_kind), then "empty hand"; Items: the items of the Items wheel in
+   both hands and in the pack.  An item number once (its first slot: the hands, then the pack in its order).  When the
+   member carries a favourite of that wheel, only the favourites; else everything of that wheel (the fallback). */
+int pad_wheel_build(int m, int kind, int *items, int *slots, int max)
+{
+    static const signed char order[2][PACK_SLOTS + 2] = {
+        { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, -1, -1 },
+        { SLOT_HAND0, SLOT_HAND1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 } };
+    int k, j, n = 0, it, fav = 0, pass;
+    struct party_member *who;
+    if (m < 0 || m >= PARTY_SIZE || kind < PADW_WEAPONS || kind > PADW_ITEMS || max <= 0) return 0;
+    who = &g->party[m];
+    if (who->status & MEMBER_GONE) return 0;
+    for (pass = 0; pass < 2; pass++) {      /* 0: is there a favourite of this wheel; 1: the segments */
+        for (k = 0; k < PACK_SLOTS + 2 && order[kind][k] >= 0; k++) {
+            it = who->inv[(int)order[kind][k]];
+            if (pad_wheel_kind(it) != kind) continue;
+            if (pass == 0) { if (pad_fav_is(it)) fav = 1; continue; }
+            if (fav && !pad_fav_is(it)) continue;
+            for (j = 0; j < n && items[j] != it; j++) ;
+            if (j < n || n >= max) continue;
+            items[n] = it; slots[n] = order[kind][k]; n++;
+        }
+    }
+    if (kind == PADW_WEAPONS && n < max) { items[n] = PADW_EMPTY_HAND; slots[n] = -1; n++; }
+    return n;
+}
+/* How many of member m's slots hold `item` (the hands and the pack): the wheel's label shows "x N" */
+int pad_item_count(int m, int item)
+{
+    int k, n = 0;
+    for (k = 0; k < PACK_SLOTS; k++) if (g->party[m].inv[k] == item) n++;
+    if (g->party[m].inv[SLOT_HAND0] == item) n++;
+    if (g->party[m].inv[SLOT_HAND1] == item) n++;
+    return n;
+}
+
+/* the item at (m, slot) and hand h exchanged without a trace (the slots' items and identified flags): the test of a hand
+   that the use would borrow */
+static void pad_swap_quiet(int m, int slot, int h)
+{
+    struct party_member *who = &g->party[m]; short t = who->inv[slot]; int a = party_slot_identified(m, slot), b = party_slot_identified(m, SLOT_HAND0 + h);
+    who->inv[slot] = who->inv[SLOT_HAND0 + h]; who->inv[SLOT_HAND0 + h] = t;
+    party_set_slot_identified(m, slot, b); party_set_slot_identified(m, SLOT_HAND0 + h, a);
+}
+/* The hand member m would use `item` of inventory slot `slot` with (docs/gamepad.md 5.2): its own hand when it is held,
+   else the hand it borrows - an empty hand first, then a hand with a shield or another item that is no weapon, then a
+   weapon hand -, of the hands that are ready (no cooldown) and with which the hand button would use it (the member can
+   act, member_hand_usable with the item in that hand).  -1: none (the segment is dimmed). */
+int pad_use_hand(int m, int item, int slot)
+{
+    struct party_member *who = &g->party[m]; int pass, h, it, ok, cls;
+    if (who->status & (MEMBER_GONE | MEMBER_CANNOT_ACT) || item < 0 || slot < 0 || slot >= INV_SLOTS || who->inv[slot] != item) return -1;
+    if (slot == SLOT_HAND0 || slot == SLOT_HAND1) {
+        h = slot - SLOT_HAND0;
+        return !who->hand_cooldown[h] && member_hand_usable(m, h) ? h : -1;
+    }
+    if (slot >= PACK_SLOTS) return -1;
+    for (pass = 0; pass < 3; pass++)
+        for (h = 0; h < 2; h++) {
+            it = who->inv[SLOT_HAND0 + h];
+            cls = it < 0 ? 0 : ITEMS[it].cls;
+            if (pass == 0 ? it != -1 : pass == 1 ? (it == -1 || item_is_weapon(it) || item_is_throwable(it) || cls == ITEM_CLASS_BULLET) : (it == -1 || !(item_is_weapon(it) || item_is_throwable(it) || cls == ITEM_CLASS_BULLET))) continue;
+            if (who->hand_cooldown[h] || (it >= ITEM_SPELL_FIRST && it <= ITEM_SPELL_LAST)) continue;
+            pad_swap_quiet(m, slot, h);
+            ok = member_hand_usable(m, h);
+            pad_swap_quiet(m, slot, h);
+            if (ok) return h;
+        }
+    return -1;
+}
+
+/* the item at (m, slot) lifted (onto the cursor, as the inventory lifts it) and placed on hand h (hud_click_hand with a
+   carried item: the game's swap - the hand's item is carried then), and what was carried put into that slot; returns 1
+   when the hand took it */
+static int pad_place(int m, int slot, int h)
+{
+    struct party_member *who = &g->party[m]; int item = who->inv[slot], ident = party_slot_identified(m, slot);
+    who->inv[slot] = -1; party_set_slot_identified(m, slot, 0);
+    cursor_set_held_item((short)item, (unsigned char)ident);
+    hud_click_hand(m, h, 8);
+    if (pnt->cursor.held_item == item && who->inv[SLOT_HAND0 + h] != item) {   /* refused (a spell item in that hand) */
+        who->inv[slot] = (short)item; party_set_slot_identified(m, slot, ident);
+        cursor_set_held_item(-1, 0);
+        return 0;
+    }
+    who->inv[slot] = pnt->cursor.held_item;
+    party_set_slot_identified(m, slot, pnt->cursor.held_item == -1 ? 0 : pnt->cursor.held_identified);
+    cursor_set_held_item(-1, 0);
+    pnl->portrait_dirty[m] = 1;
+    return 1;
+}
+/* hand h's item into pack slot `slot` (free), the hand emptied (hud_clear_hand: the button redrawn; the off hand's open
+   container record cleared as hud_click_hand clears it when a container leaves that hand) */
+static void pad_hand_to_pack(int m, int h, int slot)
+{
+    struct party_member *who = &g->party[m];
+    who->inv[slot] = who->inv[SLOT_HAND0 + h];
+    party_set_slot_identified(m, slot, party_slot_identified(m, SLOT_HAND0 + h));
+    hud_clear_hand(m, h);
+    if (h == 1 && g_open_container[m].kind != -1) { g_open_container[m].kind = -1; g_open_container[m].type = -1; g_open_container[m].state = -1; g_open_container[m].item = -1; }
+    pnl->portrait_dirty[m] = 1;
+}
+
+/* The Weapons wheel's action (docs/gamepad.md 5.1): `item` of pack slot `slot` into hand h of member m - the game's lift
+   and place, the replaced item into the slot the new one came from (a full pack never blocks it); PADW_EMPTY_HAND: the
+   hand's item into the first free pack slot (none: the game's "NOT ENOUGH SPACE IN INVENTORY.").  A spell item in the
+   hand stays (hud_click_hand's rule); with an item carried on the cursor nothing.  Returns 1 when done. */
+int pad_wheel_equip(int m, int h, int item, int slot)
+{
+    struct party_member *who; int k, old;
+    if (m < 0 || m >= PARTY_SIZE || (h & ~1) || pnt->cursor.held_item != -1) return 0;
+    who = &g->party[m];
+    if (who->status & MEMBER_GONE) return 0;
+    old = who->inv[SLOT_HAND0 + h];
+    if (old >= ITEM_SPELL_FIRST && old <= ITEM_SPELL_LAST) return 0;
+    if (item == PADW_EMPTY_HAND) {
+        if (old == -1) return 0;
+        for (k = 0; k < PACK_SLOTS && who->inv[k] != -1; k++) ;
+        if (k == PACK_SLOTS) { hud_msg_post(P32_GET(g_msg_inventory_full.inventory_full)); return 0; }
+        pad_hand_to_pack(m, h, k);
+        return 1;
+    }
+    if (slot < 0 || slot >= PACK_SLOTS || who->inv[slot] != item) return 0;
+    return pad_place(m, slot, h);
+}
+
+/* The Items wheel's action and Use's tap (docs/gamepad.md 5.2): member m uses `item` of inventory slot `slot` with the
+   normal hand action (hud_click_hand's plain click -> item_use_hand: its rules, cooldown, sounds and messages).  Held:
+   that hand.  From the pack: the hand pad_use_hand borrows - the item placed on it (pad_place: the hand's item goes into
+   the item's slot meanwhile), the hand clicked, then put back: the item (if not used up) back into its slot, the hand's
+   own item back into the hand (the hand keeps the cooldown of the use).  A direction asked is straight ahead
+   (g_pad_aim_ahead: spell_pick_direction's step-movement answer).  Returns 1 when the hand was clicked. */
+int pad_wheel_use(int m, int item, int slot)
+{
+    struct party_member *who; int h, own, now;
+    if (m < 0 || m >= PARTY_SIZE || pnt->cursor.held_item != -1) return 0;
+    who = &g->party[m];
+    if ((h = pad_use_hand(m, item, slot)) < 0) return 0;
+    if (slot == SLOT_HAND0 + h) {
+        g_pad_aim_ahead = 1; hud_click_hand(m, h, 1); g_pad_aim_ahead = 0;
+        return 1;
+    }
+    own = who->inv[SLOT_HAND0 + h];
+    if (!pad_place(m, slot, h)) return 0;
+    g_pad_aim_ahead = 1; hud_click_hand(m, h, 1); g_pad_aim_ahead = 0;
+    now = who->inv[SLOT_HAND0 + h];
+    if (who->inv[slot] != own) {            /* the use changed the pack slot itself: leave everything where it is */
+        pnl->portrait_dirty[m] = 1;
+        return 1;
+    }
+    if (own == -1) {                        /* the hand was empty: what is left of the item back into its slot */
+        if (now != -1) pad_hand_to_pack(m, h, slot);
+    } else if (now == -1) {                 /* used up: the hand's own item back from the slot (the game's place) */
+        pad_place(m, slot, h);
+    } else {                                /* both back: the slot's item placed on the hand, the item carried back */
+        pad_place(m, slot, h);
+    }
+    pnl->portrait_dirty[m] = 1;
+    return 1;
+}
 #endif
