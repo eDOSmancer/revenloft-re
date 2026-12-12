@@ -1469,7 +1469,8 @@ void inventory_loop(void)
     clock_state_push(0);
     inventory_enter();
 #if FIX_B1131 && !defined(__WATCOMC__)
-    pad_inv_begin();            /* lane 6.N: the pad's highlight on this screen, the buttons held now used up */
+    if (g_pad_screen_step) pad_inv_begin();     /* lane 6.N: the pad's highlight on this screen, the buttons held now used up
+                                                   (only with the main loop's module: a test linking this file has no pad) */
 #endif
     while (g_ui_screen == 1) {
         if (eng_next_event(&ev, ENG_EVENT_PEEK) && ev.code == 0x44 && pnt->cursor.held_item != -1)
@@ -1487,7 +1488,7 @@ void inventory_loop(void)
         ui_click_dispatch();
     }
 #if FIX_B1131 && !defined(__WATCOMC__)
-    pad_ui_after_screen();      /* lane 6.N: the buttons held now are used up for the 3D view (B, Back, A ...) */
+    if (g_pad_screen_step) pad_ui_after_screen();   /* lane 6.N: the buttons held now are used up for the 3D view (B, Back, A ...) */
 #endif
     clock_state_pop();
 }
