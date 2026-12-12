@@ -6328,7 +6328,35 @@ docs/RUNNING.md "Controls").  The inventory screen on the pad.  Default builds u
   doing the mouse's clicks on the screen - the party records, carried item, floor items, missiles, container windows,
   sheet modes and container contents equal when the screen is left; the rest listed in docs/fixes.md), SDL pad5 (Back,
   the overlay on the screen, lift with the picture at the highlight, move, place, the star, B; the game clock standing).
-MUTANTS_GATE_PLACEHOLDER
+- *Mutants* (hand mutants against fx1131q / fx1131r / fx1131y; build/6n/mutants.py, mutants.log): 34, 30 killed (four of
+  them - the carried picture, the unequip, X leaving nothing carried, the D-pad
+  while A is held - only after the tests were sharpened).  Survived: a column counted as one row in horizontal moves (the
+  screen's targets give the same choice either way); the earlier hot spots ignored in the click point search (no hot
+  spot's centre lies in an earlier box of the game's tables: equivalent there); the replaced item put back by the
+  fallback (it clicks the same slot: equivalent); the view's machinery seeing the new bits (nothing of slices 1 - 4 reads
+  them in the tests).  One mutant first failed to build and was run again in a valid form.
+- *tools/ edits*: tools/fixes.py NATIVE_ONLY (the new native-only functions and g_pad_screen_step), tools/port/sdltest.py
+  (pad5_e2e).  gates.py and the host runner untouched.
+- *Gates* (the tree merged with enhancements 1e8c6d9a - lane 6.M; `make gates J=3`, the lean set; log build/6n/gates.log):
+  every row PASS, wall time 2112 s (35 minutes; 3905 s of rows) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different;
+  test HOST 64 221 ok, 30 SKIP-HOST; test HOST 64 FIX 224 ok, 41 FIX-DIFF, 2 FIX-FAIL (listed), 27 SKIP-HOST; sdl-test
+  direct 64 FIX with pad1 .. pad5.  `mutrec.py stale` 0 of 403.  The first run (build/6n/gates1.log) failed one row: inv2
+  with FIX=all - a unit test linking inventory.c without interact.c reached the native-only stub of pad_ui_get; the pad's
+  begin and end in inventory_loop now run only when the main loop's module set its step; run again from the start.
+- *Not done / limits.*  Nobody has seen the frame, the line, the stars or the carried picture on a screen or held a real
+  pad: the tests see what the platform is handed.  The status icons (load, ailments, effects) wait for a mouse click
+  (slice 6).  The info line covers the game's description bar.  The click points of the paper doll are searched per
+  build of the list (a few thousand points per hot spot, several builds per step; not measured on a slow machine).
+  Item descriptions are the game's bar only (no screen opens from this one); the character sheet is reached (R3 / L3)
+  but not navigated (it has no places).
+- *Open for the owner:* (1) Back leaves as B does; (2) no room anywhere: B says so, B again leaves with the item carried
+  (the original's rule); (3) X fills the free hand / ring first, else the left one; (4) hold A gives without lifting
+  first, into the member's first free pack slot (the quiver / pouch rule of the 3D view's pick-up is not used: the
+  mouse's give is a click on a pack slot); (5) LT is the screen's own drop, 1.5 cells ahead; (6) the info line over the
+  description bar, "CARRIED > PLACE"; (7) the highlight starts on the pack of the member of the last wheel action; (8)
+  the move's cone (no jump across the screen's edge) and pad-doll-order's order and its ends; (9) the status icons left
+  for slice 6; (10) new strings: "NO ROOM", "NO ROOM IN THE PACK", "NO ROOM: LT DROPS, B LEAVES", "CANNOT EQUIP", "NOT
+  HERE", "EMPTY ...", "GIVE ... TO?", "MOVE ... HERE? A: YES B: NO", ": ORDER", the slot names.
 
 ### 6.8 Summary of gates per step
 
