@@ -264,7 +264,7 @@ int fk_py_case(int k)
     case 15: for (i = 0; i < 5; i++) put(0, i, relics[i], 1); put(0, 5, IT_ENDING, 1); break;
     case 16: put(0, 5, IT_ENDING, 1); break;
     case 17: for (i = 0; i < 10 && i < nweapons; i++) put(0, i, weapons[i], 0); put(0, 10, IT_POTION, 0); break;
-    case 18: put(0, 0, IT_SWORD, 0); put(0, 1, IT_DAGGER, 0); put(0, 2, IT_POTION, 0); put(0, 3, IT_WAND, 0); put(1, 0, IT_SWORD, 0);
+    case 18: put(0, 0, IT_SWORD, 0); put(0, 1, IT_DAGGER, 0); put(0, 2, IT_POTION, 0); put(0, 3, IT_WAND, 0); put(0, 4, IT_POTION, 0); put(1, 0, IT_SWORD, 0);
              pad_fav_set(IT_DAGGER, 1); break;
     case 20: add_item(IT_POTION, 2); break;
     case 21: put(0, 2, IT_POTION, 0); PARTY[0].hp = (short)(PARTY[0].hp_max - 9); add_item(IT_SWORD, 2); break;
@@ -396,7 +396,7 @@ int fk_py_check(int k)
    the game loaded (save_read): the set of the save back; the file removed, loaded again: no favourite */
 int fk_py_file(void)
 {
-    static char text[4096]; FILE *f; int n = 0, ok, back, none, parsed; unsigned char set[64];
+    static char text[4096]; FILE *f; int n = 0, ok, back, none, parsed, emptied, n2 = 0; unsigned char set[64];
     pad_fav_clear(); pad_fav_set(IT_DAGGER, 1); pad_fav_set(IT_POTION, 1);
     save_write(-1);
     f = fopen("WORK/PADFAV.TXT", "rb");
@@ -406,13 +406,19 @@ int fk_py_file(void)
     pad_fav_clear(); pad_fav_set(IT_SWORD, 1);
     save_read();
     back = pad_fav_is(IT_DAGGER) && pad_fav_is(IT_POTION) && !pad_fav_is(IT_SWORD) && g_pad_fav_file;
+    pad_fav_set(IT_DAGGER, 0); pad_fav_set(IT_POTION, 0);   /* the set emptied after a file was read: the file must be replaced */
+    save_write(-1);
+    f = fopen("WORK/PADFAV.TXT", "rb");
+    if (f) { n2 = (int)fread(text + 2048, 1, 2000, f); fclose(f); }
+    text[2048 + n2] = 0;
+    emptied = n2 > 0 && pad_fav_parse(text + 2048, n2, set) == 0;
     remove("WORK/PADFAV.TXT");
     pad_fav_set(IT_SWORD, 1);
     save_read();
     none = !pad_fav_is(IT_SWORD) && !pad_fav_is(IT_DAGGER) && !g_pad_fav_file;
-    ok = n > 0 && parsed == 2 && !strncmp(text, "RAVENLOFT PAD FAVOURITES 1\nitem 43 ", 35) && strstr(text, "\nitem 63 POTION OF HEALING\n") && back && none;
-    fk_out("  favourites file %s: %d bytes, %d read back by the parser, after save_read %s, without the file %s", ok ? "as expected" : "UNEXPECTED", n, parsed,
-           back ? "the saved set" : "NOT the saved set", none ? "none" : "SOME");
+    ok = n > 0 && parsed == 2 && !strncmp(text, "RAVENLOFT PAD FAVOURITES 1\nitem 43 ", 35) && strstr(text, "\nitem 63 POTION OF HEALING\n") && back && none && emptied;
+    fk_out("  favourites file %s: %d bytes, %d read back by the parser, after save_read %s, emptied %s, without the file %s", ok ? "as expected" : "UNEXPECTED", n, parsed,
+           back ? "the saved set" : "NOT the saved set", emptied ? "replaced" : "NOT replaced", none ? "none" : "SOME");
     if (!ok) { failed_py = 1; fk_out("  (the file: %.120s)", text); }
     return 0;
 }

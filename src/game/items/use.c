@@ -1360,6 +1360,10 @@ void pad_fav_load(void)
     if (pad_fav_parse(text, n, g_pad_fav) >= 0) g_pad_fav_file = 1;
 }
 
+/* save_write / save_read's hook (a pointer, so that a test linking save.c without this file gets none) */
+static void pad_fav_io_impl(int load) { if (load) pad_fav_load(); else pad_fav_save(); }
+void (*pad_fav_io)(int load) = pad_fav_io_impl;
+
 /* The segments of member m's wheel `kind` (docs/gamepad.md 5): the item numbers into items[] (PADW_EMPTY_HAND for the
    empty hand) and the inventory slot of each into slots[] (-1 for the empty hand); returns their number (at most max).
    Weapons: the pack's weapons and shields (pad_wheel_kind), then "empty hand"; Items: the items of the Items wheel in

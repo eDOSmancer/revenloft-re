@@ -121,12 +121,13 @@ original; the environment wins over the option).
 Keyboard and mouse work as in the DOS game (the keypad walks and turns, the mouse clicks the movement panel, the hand
 buttons and the view, Space switches mouse look).
 
-**Game pad (slices 1 and 2; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
+**Game pad (slices 1 to 3; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
 docs/fixes.md "B1131", docs/gamepad.md).**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the
 first one connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes
-over.  Keyboard and mouse keep working alongside.  Y, B (but as the chooser's cancel), the triggers, Start and Back have
-no meaning yet (later slices: use, cast, the wheels, the menus).  The pad controls the party in the 3D view; menus, the
-inventory, spells, dialogues and the picture screens still need the mouse or the keyboard (later slices).
+over.  Keyboard and mouse keep working alongside.  B (but as the chooser's and the wheels' cancel), Start and Back have no
+meaning yet, nor the triggers outside the Weapons wheel (later slices: cast and the Spells wheel, the inventory, the
+menus).  The pad controls the party in the 3D view; menus, the inventory, spells, dialogues and the picture screens
+still need the mouse or the keyboard (later slices).
 
 **The cursor.**  At the first pad input (a stick out of its dead zone or any button) the mouse cursor disappears, with
 a carried item drawn as the cursor (the item stays carried); moving the mouse or pressing a mouse button shows it
@@ -143,7 +144,36 @@ game's own "something to click" cursor shape.
 | A, the bottom face button (Interact), tapped | the game's own click on the thing in focus: an item on the floor is picked up and goes straight into a pack (arrows into the quiver, sling stones into a pouch in hand, anything else into the first free pack slot) - of the member chosen last (at first the first member), else the next living member with room; the message line says who took it; nobody with room: "NOT ENOUGH SPACE IN INVENTORY." and the item stays on the floor.  A door opens or closes, a switch is pulled, a person is talked to, a picture is looked at.  A lock: the party's key that fits (or a key ring holding it) is tried, else the thief's tools, else any other key - the game says "wrong key" or that the lock cannot be picked; with nothing to try a message says so; the key or tools go back where they were (tools can break, as with the mouse).  Nothing in focus: nothing happens.  With an item still carried on the (hidden) cursor, A first puts that item away and does nothing else |
 | A held on an item (0.44 s) | the portraits light up with a direction mark each: the D-pad direction of a member gives the item to that member (and makes him the first choice for the next tap); letting A go or pressing B without a direction cancels, the item stays on the floor |
 | LB / RB (the shoulder buttons) | the focus to the next thing to the left / right (with wrap round) |
+| D-pad left / up / down / right | open the wheels of member 1 / 2 / 3 / 4 (the portraits from left to right) on the Weapons wheel; another direction switches member, the same one (or B) closes |
+| Y (Use), tapped | the one usable item held in the whole party is used (a potion, a wand, a scroll that needs no target or only a direction, ...); with none or several held nothing happens |
+| Y held (0.44 s) | the Items wheel of the member who used an item last opens; a D-pad direction switches member; pointing the right stick at an item and letting Y go uses it, letting Y go with the right stick centred cancels |
 
+**The wheels** (slice 3).  A ring of up to eight item pictures over the member's portrait, one line above it naming
+the pointed item (with its charges, the bow's arrows, "x2" for two of a kind), dots under it for the pages.  The right
+stick points at an item; the item stays pointed when the stick is let go.  LB / RB go to the previous / next page and on
+to the other wheel.
+- *Weapons*: the weapons and shields in the member's pack, and "empty hand".  LT puts the pointed one into the left
+  hand, RT into the right hand; what the hand held goes into the slot the new item came from (a full pack is no
+  obstacle).  "Empty hand" puts the hand's item into the first free pack slot.  The wheel stays open.
+- *Items*: the items in the hands and in the pack that can be used at once or straight ahead (potions, the ointment,
+  wands - their fire goes straight ahead -, scrolls whose spell needs no target or a direction, the story items that
+  need nothing).  A uses the pointed item: from the pack it is put into a free hand (else a hand with a shield or
+  another item, else a weapon hand), used with the hand button and put back; that hand's recovery time follows.  An item
+  no ready hand can use is drawn dimmed ("NOT READY").  The item that ends the game asks first ("END THE GAME? A: YES"):
+  A again uses it, any other button cancels.  Items that need a monster or a member picked, documents and the other
+  items that open a screen are not on the wheel yet (later slices).
+- With favourites (below) a wheel shows only the member's favourites of that wheel; a member with none shows
+  everything.
+- While a wheel or the pick-up chooser is open the world stands still (setting `pad-pause`, also an eleventh line of the
+  game's options screen while a pad is connected); with `pad-pause 0` it runs on: the left stick still walks, the right
+  stick points instead of turning.
+
+**Favourites.**  Marking favourites from the pad comes with the inventory slice.  They are kept per saved game in
+`PADFAV.TXT` beside `SAVE.DAT` (the work directory, copied into each save slot with the game's other files; the DOS
+programs copy it along and ignore it): a text file, one line `item N NAME` per favourite after the line
+`RAVENLOFT PAD FAVOURITES 1`; it can be written by hand (N the item's number in OBJECTS.DAT; the name is not read).  A
+favourite is an item kind: every item of that number is one, whoever carries it (the save has no other identity for an
+item).
 **The focus** is the thing nearest the middle of the view that a mouse click there would act on from where the party
 stands: an item on the floor (up to about two cells ahead: nearer, it lies below the view; farther, it is too small to
 click), a person to talk to, a picture fixture, a door that reacts to a click, a switch, a lock (its keyhole).  Hostile
@@ -169,11 +199,15 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-member1 B` .. `--pad-member4 B` | left, up, down, right | the buttons that choose members 1 .. 4 (the portraits from left to right) in the chooser |
 | `--pad-step-delay N` | 5 | step movement: the world steps a stick is held before it repeats (0 .. 100; 0: no repeat) |
 | `--pad-step-repeat N` | 1 | step movement: then one move every N world steps (1 .. 100) |
-| `--pad-hold N` | 4 | the world steps A is held for the chooser (1 .. 100; a step is 1 / 9.1 s) |
+| `--pad-hold N` | 4 | the world steps A is held for the chooser, Y for the Items wheel (1 .. 100; a step is 1 / 9.1 s) |
+| `--pad-use B` | y | the Use button (tap: the one usable item held; hold: the Items wheel) |
+| `--pad-left-hand B`, `--pad-right-hand B` | lt, rt | with the Weapons wheel open: the pointed weapon into the left / right hand |
+| `--pad-pause N` | 1 | 1: the world stands while a wheel or the chooser is open; 0: it runs on (the options screen changes it for the session) |
 
 The speeds and times are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks
-slower, as with the keypad.  Nobody has played the second slice with a real pad yet: the controls are tested with
-SDL's virtual pad and in the game's own code (docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J").
+slower, as with the keypad.  Nobody has played the second and third slices with a real pad yet, nor looked at the
+wheels on a screen: the controls are tested with SDL's virtual pad and in the game's own code (docs/REFACTOR.md 6.7
+"Status: 6.H", "Status: 6.J", "Status: 6.K").
 
 ## Without a display
 

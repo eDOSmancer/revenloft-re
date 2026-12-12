@@ -1,7 +1,8 @@
 # Gamepad control: design
 
 Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second
-(interact and pick up) lane 6.J; the rest is not built. This file is the reference for the later slices.
+(interact and pick up) lane 6.J, the third (the Weapons and Items wheels, Use, the favourites file, the pause option)
+lane 6.K; the rest is not built. This file is the reference for the later slices.
 
 Scope: the SDL program only, behind a switch that is off by default. The DOS programs and the default builds do not
 change. Mouse and keyboard keep working next to the pad.
@@ -78,7 +79,7 @@ Each member has three radial wheels, drawn on the member's own portrait.
 | Wheel | Contents | Confirm |
 |---|---|---|
 | Weapons | Favourite weapons and shields in the pack, plus "empty hand" | LT = left hand, RT = right hand |
-| Items | Usable items held or in the pack (potions, wands, scrolls, holy symbol, ...) | Uses it |
+| Items | Usable items held or in the pack (potions, wands, scrolls, ...) | Uses it |
 | Spells | Favourite memorised spells, with the copies left | Casts it |
 
 **Opening and closing**
@@ -94,6 +95,12 @@ Each member has three radial wheels, drawn on the member's own portrait.
 - A wheel has up to eight segments per ring page. LB / RB step through the pages of a wheel and then to the next
   wheel; dots under the ring show the position.
 - A member with no favourites of a kind shows everything usable of that kind.
+- As built (lane 6.K): the pointed segment stays pointed when the stick is let go (A is pressed with the same thumb).
+  The Items wheel holds what item_use_hand uses without a picker or with a direction only (potions, the ointment, the
+  wands, the Holy Symbol of Ravenkind's fan of rays, scrolls whose spell needs nothing or a direction, the story items
+  that need nothing, the ending item); items that need a monster or a member picked (the staff, most scrolls) join it
+  with slice 4, documents and the items that open a screen with slice 6.  The cleric's and the paladin's holy symbols
+  do nothing from a hand in the original (item_use_hand has no case for them): they are no Items segment.
 
 **Drawing**
 - The ring is an overlay at the window's resolution, centred on the member's portrait and hand slots, confined to
@@ -105,12 +112,14 @@ open. It is in the options menu and in `RAVENLOFT.INI`.
 
 ### 5.1 Weapons wheel
 - A swap is the game's own lift and place; the replaced item goes to the slot the new one came from, so a full pack
-  never blocks a swap. A two-handed weapon empties the other hand as the rules say.
+  never blocks a swap. A two-handed weapon empties the other hand as the rules say. (Lane 6.K: the rules empty no hand -
+  hud_click_hand swaps only the one hand, and member_hand_usable makes the other hand unusable beside a two-handed
+  weapon; the wheel does the same.)
 - A bow shows the arrow count of the quiver.
 
 ### 5.2 Use (Y) and the Items wheel
 - Tap Y with exactly one usable item held in the whole party: it is used at once. Otherwise tap does nothing and
-  the wheel is the way.
+  the wheel is the way. (As built: held by a member who can act; the ending item only through the wheel, which asks.)
 - Items are used straight from the pack: the wheel puts the item in a hand, uses it with the normal hand action and
   puts back what was there. It borrows an empty hand first, then a hand with a shield or other non-weapon, then a
   weapon hand. It costs that hand's recovery time; with no ready hand the segment is dimmed.
@@ -142,8 +151,9 @@ A cancelled pick spends nothing.
 - **A** sends the game's left click at the focus: pick up, talk, remark, picture, door, switch, lock. With nothing
   in focus A does nothing (the original's "click the floor to walk" is dropped).
 - **Picking up.** Tap A: the item goes straight to a pack by the game's own put-away rule (quiver, pouch, pack), to
-  the member whose wheel was used last (until the wheels exist: the member chosen last with hold A, at first the first
-  member), else the next with room; a line says who took what. Hold A: the portraits light up and a D-pad direction
+  the member whose wheel was used last (as built in lane 6.K: the member of the last wheel action - an item used or a
+  weapon put into a hand - or the member chosen last with hold A, at first the first member), else the next with room;
+  a line says who took what. Hold A: the portraits light up and a D-pad direction
   chooses the member. With no room the item stays on the floor.
 - **Locks.** A on a lock tries what the party has: a fitting key from any pack, then the thief's tools. The game's
   own messages report a wrong key or a lock that cannot be picked.
@@ -180,6 +190,12 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 - An item's mark follows the item between slots and members.
 - Kept in a small file next to each save slot, not inside the save, so saves stay readable by the original
   programs. To confirm before building: that items have a stable identity in the save.
+- Lane 6.K's finding: they have none. An inventory slot holds an item number (struct party_member inv[]), the
+  identified flag is the slot's, charges are per kind of charged item and container contents per container kind; an
+  item on the floor is a number and a flag too. So a favourite is an item number for the whole party: the mark follows
+  the item between slots and members (and to the floor and back), and holds for every item of that number. The file is
+  `PADFAV.TXT` beside `SAVE.DAT` in the work directory (the save slot copy takes it along), one line `item N NAME` per
+  favourite under the header `RAVENLOFT PAD FAVOURITES 1`; slice 4 adds spell lines, which this version skips.
 
 ## 9. Menus and other screens
 
@@ -209,7 +225,7 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 |---|---|---|
 | 1 | Sticks, Attack | Lane 6.H |
 | 2 | Interact and pick up, focus marker, locks | Lane 6.J |
-| 3 | Wheels: Weapons, Items (Use), favourites file, overlay, pause-or-run option | Not started |
+| 3 | Wheels: Weapons, Items (Use), favourites file, overlay, pause-or-run option | Lane 6.K |
 | 4 | Spells wheel, Cast, targets | Not started |
 | 5 | Inventory | Not started |
 | 6 | Menus, dialogue, spellbook, automap, text entry, title and character generation | Not started |

@@ -76,7 +76,7 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                          'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
                                   'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4,
                                   'pf_overlay_image': 4, 'g_pad_aim_ahead': 4, 'g_pad_fav': 64, 'g_pad_fav_file': 4,
-                                  'g_pad_last_user': 4, 'g_pad_pause': 4, 'g_pad_present': 4}}}
+                                  'g_pad_last_user': 4, 'g_pad_pause': 4, 'g_pad_present': 4, 'pad_fav_io': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""

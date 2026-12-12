@@ -57,7 +57,7 @@ extern void gfx_page_show(int), gfx_page_show_back(void);
    as when the original read into the objects themselves) and back (save_read, block by block). */
 #include "save_fmt.h"
 #if FIX_B1131 && !defined(__WATCOMC__)
-extern void pad_fav_save(void), pad_fav_load(void);
+extern void (*pad_fav_io)(int load);    /* src/game/items/use.c (0 in a test that does not link it: the runner's data stub) */
 #endif
 static void save_image_collect(struct save_image *img)
 {
@@ -114,7 +114,7 @@ int save_write(int slot)
         if (save_fmt_write(file, &save_fmt_image, SAVE_TICKS, SAVE_END) == 0) {
             save_fmt_close(file);
 #if FIX_B1131 && !defined(__WATCOMC__)
-            pad_fav_save();             /* FIX_B1131 (lane 6.K): the pad's favourites beside SAVE.DAT (src/game/items/use.c) */
+            if (pad_fav_io) pad_fav_io(0);   /* FIX_B1131 (lane 6.K): the pad's favourites beside SAVE.DAT (src/game/items/use.c) */
 #endif
             return 0;
         }
@@ -204,7 +204,7 @@ int save_read(void)
     eng_mem_free(buffer);
     save_fmt_close(file);
 #if FIX_B1131 && !defined(__WATCOMC__)
-    pad_fav_load();                     /* FIX_B1131 (lane 6.K): the loaded game's favourites (none: its slot has no file) */
+    if (pad_fav_io) pad_fav_io(1);      /* FIX_B1131 (lane 6.K): the loaded game's favourites (none: its slot has no file) */
 #endif
     pnl->portrait_dirty[0] = 1;
     pnl->portrait_dirty[1] = 1;

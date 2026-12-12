@@ -11,7 +11,7 @@
 # favourites and their fallback, the world running, the chooser holding the world, A kept from the focus after the
 # wheel) and the favourites file through save_write / save_read.  It ends the run with exit code 4d only when all held
 # (manifest option verdict; tests/expected-fix/code2/fx1131w.txt).
-# covers: pad_wheel_build pad_wheel_equip pad_wheel_use pad_use_hand pad_item_use pad_wheel_kind pad_ui_act pad_overlay_describe pad_overlay_label pad_icon_get pad_fav_save pad_fav_load pad_world_held
+# covers: pad_wheel_build pad_wheel_equip pad_wheel_use pad_use_hand pad_item_use pad_wheel_kind pad_ui_act pad_overlay_describe pad_overlay_label pad_icon_get pad_fav_save pad_fav_load pad_fav_io pad_world_held
 # reaches: hud_click_hand item_use_hand item_potion_heal missile_launch spell_pick_direction save_write save_read hud_clear_hand
 click 200 160
 click 200 160

@@ -637,3 +637,92 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     comparisons above; tests/fake/pad/pad2_fk.c), the SDL scenario pad2 (`make sdl-test BACKEND=direct FIX=...`:
     tests/sdl/pad2.txt - the chooser's overlay, its cancel, a potion picked up into a pack - and tests/sdl/pad2door.txt,
     a door moved by A on level 1 through the program's developer start-up).
+- Third slice (lane 6.K; docs/gamepad.md 5, 8, docs/REFACTOR.md 6.7 "Status: 6.K"): the Weapons and Items wheels, Use (Y),
+  the favourites file, the overlay's pictures and text, the pause option.  Every site native-only as before; the game's
+  sites besides the pad's own blocks: save_write / save_read call the favourites file's writer and reader
+  (src/game/save/save.c), spell_pick_direction answers "straight ahead" while the pad uses an item (src/game/spells/cast.c,
+  g_pad_aim_ahead), the options screen shows an eleventh option while a pad is connected (src/game/ui/menu.c).
+  - Contents (src/game/items/use.c pad_wheel_kind, pad_item_use, pad_wheel_build): Weapons - the pack's weapons
+    (item_is_weapon), shields, the slings and the throwing weapons but loose arrows and stones, then "empty hand";
+    Items - in both hands and the pack, what item_use_hand uses without a picker (potions 0x3c .. 0x40, the ointment
+    0x42, the story items 0x49, 0x61 .. 0x65, 0x7b, 0x7c, the special scrolls) or with a direction (the wands, 0x73, the
+    scrolls whose spell asks spell_pick_direction - pad_scroll_spell is item_use_hand's scroll table, pad_spell_target
+    spell_cast's pickers), and the ending item 0x79.  Not on the wheel yet: the staff 0x4f and the scrolls whose spell
+    picks a monster or a member (slice 4: spell_pick_monster, spell_cast_on_member wait for the mouse), documents, the
+    letters, the glass, the picture 0x126, detect enemies 0x4b (its automap) and the tome 0x35 (screens: slice 6).  An
+    item number once per wheel (its first slot: the hands, then the pack), "xN" in the line for several.  With a
+    favourite of that wheel the member's wheel shows only favourites, else everything of it (the owner's design: "a
+    member with no favourites of a kind shows everything usable of that kind").  Eight segments a page.
+  - Weapons (pad_wheel_equip): the pointed item lifted from its pack slot onto the cursor (cursor_set_held_item, as the
+    inventory lifts it), placed on the hand by hud_click_hand(member, hand, 8) - the game's swap: its refusals (a spell
+    item 0x7e .. 0x86 stays in its hand), the hand buttons, hand_ready, the off hand's open-container record - and what
+    the hand held put into the slot the item came from with its identified flag; "empty hand": the hand's item into the
+    first free pack slot (hud_clear_hand; none: the game's "NOT ENOUGH SPACE IN INVENTORY.").  No hand is emptied for a
+    two-handed weapon: the original's hud_click_hand swaps one hand and member_hand_usable blocks the other.
+  - Items (pad_wheel_use, pad_use_hand): an item held is used with its hand's button (hud_click_hand(member, hand, 1)
+    -> item_use_hand).  From the pack the hand is borrowed: an empty hand first, then a hand holding a shield or another
+    item that is no weapon, then a weapon hand - of the hands without cooldown with which the button would use it (the
+    member can act, member_hand_usable with the item in that hand: a two-handed weapon in the other hand rules a hand
+    out); the item placed on the hand as for Weapons (the hand's item goes into the item's slot meanwhile), the button
+    clicked, then put back - what is left of the item into its slot, the hand's own item back into the hand (the hand
+    keeps the use's cooldown).  No such hand: the segment is dimmed, "NOT READY", A does nothing.  A direction is
+    straight ahead: spell_pick_direction returns spell_direction_default (the party's facing) while g_pad_aim_ahead is
+    set - the bearing spell_direction_of_click gives a click on the view's middle column; with step movement off the
+    missile starts from the party's position as with the mouse.  The ending item (0x79), when item_relics_complete's
+    test holds (all five relics), asks first: "END THE GAME? A: YES" on the line, A again uses it, any other button
+    cancels; otherwise it is used at once (the game's story event 0x35).
+  - Use (Y; src/game/world/interact.c pad_use_map): a tap (let go before `hold` steps) uses the one item of the Items
+    wheel (PADU_SELF or PADU_AHEAD) held by a member who can act in the whole party; none or several: nothing.  Held
+    `hold` steps (pad-hold, as A's): the Items wheel of the member who used an item last (g_pad_last_user, at first the
+    first member present); a D-pad direction switches member; at the release the pointed item is used if the right stick
+    still points (out of 640 of 1024), else nothing (centred: cancelled).
+  - The wheel's buttons (pad_wheel_act): a D-pad direction opens that member's wheels on Weapons (no wheel open, the
+    chooser closed), another direction switches member (the same wheel, page 1), the same direction closes a wheel the
+    D-pad opened, B closes; LB / RB step pages and wheels round (pad_wheel_step); the right stick points
+    (pad_wheel_point: the segment whose direction is nearest the stick's, from 640 of 1024 out; nearer the centre the
+    segment stays pointed - A and the right stick are under the same thumb); LT / RT equip the pointed weapon into the
+    left (hand 0) / right (hand 1) hand and the wheel stays open; A uses the pointed item and the wheel closes (not when
+    nothing was used).  While a wheel is open A, LB, RB, B, the triggers and the D-pad are the wheel's, and a button the
+    wheel took stays away from the interact machine until it is let go (no pick-up at the release of the A that used an
+    item).  The right stick does not turn while a wheel is open.  The member of the last wheel action (an item used, a
+    weapon put into a hand) is the pick-up's first choice too (docs/gamepad.md 6).
+  - The pause option (g_pad_pause; setting pad-pause, default 1): while a wheel or the chooser is open the main loop
+    holds the world as game_pause does - g_world_active 0 and the game clock stopped (clock_state_push(0)) - and per step
+    reads the pad, acts on its buttons, hands the overlay over, redraws the party panels and the message line, keeps the
+    step's pace (clock_wait_ticks) and its Space latch; nothing else of the step runs (no world step, no frame, no story
+    event, no click of the mouse).  With pad-pause 0 the world runs on.  The options screen's eleventh line "Pad Wheels
+    Pause" (its check box, drawn and clicked while a pad is connected: g_pad_present) changes it for the session; the
+    setting is taken again only when its value changes.  FIX_B1124's world clock does not catch up the time held (its
+    MAX_LAG rule, as after the game's pause).
+  - The favourites (pad_fav_*; docs/gamepad.md 8): items have no identity in the save - a slot holds an item number,
+    the identified flag is the slot's, charges are per kind of charged item (cmbt->item_charges by the item's sub), the
+    contents of a container per container kind, a floor item is a number and a flag - so a favourite is an item number
+    for the whole party (g_pad_fav, 512 bits): it follows the item between slots, members and the floor, and holds for
+    every item of that number.  Kept in WORK\PADFAV.TXT beside SAVE.DAT: written by save_write after SAVE.DAT when a
+    favourite is set or a file was read or written in this game (an emptied set replaces the file), read by save_read
+    (a slot without the file: none); the slot copy (res_slot_copy, every file of WORK) takes it into SAVEnn and back.
+    Text: the header line "RAVENLOFT PAD FAVOURITES 1", one line "item N NAME" per favourite in the order of the numbers
+    (NAME for a reader only); read back, other lines and numbers out of range are skipped (slice 4's spell lines).  The
+    DOS programs copy the file along and read nothing of it.  Until favourites can be marked (slice 5) the wheels show
+    everything (the fallback); the developer's way is the file itself (or, in the tests, pad_fav_set / a poke).
+  - The overlay (include/pf_overlay.h): two new kinds - PF_OVL_IMAGE, a picture of an image slot that pf_overlay_image
+    filled (palette indices, w x h up to 64, a key colour; the platform draws it in the picture's palette, darkened for
+    PF_OVL_DIM), and PF_OVL_TEXT, one line in the platform's 5 x 7 letters (pf_overlay_font, pf_overlay_text_fit); both
+    whole or not at all (pf_overlay_clip).  The game describes a picture by the item's number (PADOVL_ICON; the main loop
+    asks pad_icon_get - the item type's inventory icon, frame 0, de-planarised by pad_sprite_pixels - and keeps up to 16
+    slots) and the line by PADOVL_TEXT (pad_overlay_label).  The wheel (padw_describe): a dim field behind the ring, the
+    page's pictures on a ring of radius 22 columns / 44 rows (16 x 32 each, the hand buttons' size) round the member's
+    portrait (its centre kept 32 columns from the picture's edges), the pointed one framed, the line at row 0x105 above
+    the portraits, a dot per page of the member's wheels at row 0x18b - all in the bottom band, never over the 3D view.
+  - Settings (docs/RUNNING.md "Controls"): pad-use (y), pad-left-hand (lt), pad-right-hand (rt), pad-pause (1);
+    machine.h PFM_PAD_SETTINGS 19.
+  - Tests: fx1131v (unit, hand-written: pad_wheel_point, pad_wheel_pages, pad_wheel_step, pad_use_map, pad_wheel_dpad,
+    pad_wheel_centre, pad_wheel_seg_pos, pad_sprite_pixels, pad_scroll_spell, pad_spell_target, pad_fav_encode,
+    pad_fav_parse; pf_overlay_clip's new kinds, pf_overlay_text_fit, pf_overlay_font), fx1131w (integration, game data,
+    level 0, the real main loop with tests/fake/pad/pad3_fk.c's pad, at 64 bits: 24 cases - the potion and the wand used
+    from the pack and a potion through a borrowed weapon hand each against the mouse's original operations (the item put
+    into the hand, the hand button, the items put back: the same hit points, hands, slot, charges, cooldowns, missile) -
+    and the favourites file through save_write / save_read), the SDL scenario pad3 (tests/sdl/pad3.txt: the Weapons
+    wheel's overlay through the platform with its two 16 x 32 pictures, the world standing, a sword into the right hand,
+    a potion used from the pack).  fx1131i resets the pad's state at each case (the D-pad of its cursor case now opens a
+    wheel).
