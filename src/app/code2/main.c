@@ -250,6 +250,7 @@ extern void pad_ui_input(unsigned bits, int hold);
 extern int pad_wheel_open(void), pad_world_held(void), pad_overlay_label(char *out, int max), g_pad_present;
 extern int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, int *key);
 extern void pad_wheel_input(int rx, int ry), pad_pause_setting(int on), pad_ui_reset(void);
+extern void pad_marker_setting(int on);                     /* lane 6.Q: the focus marker drawn (pad-marker) */
 extern int pad_overlay_text(int mark, char *out, int max);   /* lane 6.L: a spell's short name */
 extern int pad_overlay_screen(void);                        /* lane 6.N: the overlay is the inventory screen's */
 #include "engpad.h"                     /* lane 6.O: the pad on the game's own screens (src/engine/input/events.c) */
@@ -412,6 +413,7 @@ void game_main_loop(void)
                               || pad.axis[PF_PAD_LTRIG] || pad.axis[PF_PAD_RTRIG]);
             g_pad_present = 1;
             pad_pause_setting(pad.pause);               /* lane 6.K: the option (the options screen's choice holds) */
+            pad_marker_setting(pad.marker);             /* lane 6.Q: the focus marker, by default not drawn */
             pad_wheel_input(pad.axis[PF_PAD_RX], pad.axis[PF_PAD_RY]);
             pad_ui_input(pad_abstract(&pad), pad.hold);
             if (after) pad_ui_after_screen();
