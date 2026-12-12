@@ -633,7 +633,7 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     not hostile are not centred by mon_snap_to_grid.  Pinned by fx1131i (monsters in step movement: level 0's hostile
     monsters, three of them put near the party, 60 steps - every move whole cells, the fractions 0x8000).
   - Tests: fx1131u (unit: pad_step_due and the repeat in pad_move_map, pad_cursor_next, pad_focus_pick, pad_ui_map,
-    pf_overlay_clip / pf_overlay_to_window), fx1131i (integration, game data, levels 0 and 1: 30 cases and the two
+    pf_overlay_clip / pf_overlay_to_window), fx1131i (integration, game data, levels 0 and 1: 42 cases and the two
     comparisons above; tests/fake/pad/pad2_fk.c), the SDL scenario pad2 (`make sdl-test BACKEND=direct FIX=...`:
     tests/sdl/pad2.txt - the chooser's overlay, its cancel, a potion picked up into a pack - and tests/sdl/pad2door.txt,
     a door moved by A on level 1 through the program's developer start-up).

@@ -5927,6 +5927,126 @@ suite at 64 bits and the lean gate (the owner's decisions of 2026-12-11).**  Def
   isrhk, isrhm, hooks3, kbd2, swift2, ring1; DOS only (host-skip class DOS or slow, FULL=1 only): irq, irqint, mcb, kbdev,
   kbdev2, mwait, mouse3, mouse4, mstart1, mstart2, herr and the hardware-timed irqauto, irqhw, keych.
 
+**Status: 6.J (branch `refactor-6j` from enhancements ccab7612, merged with enhancements 9d99bc4e - lane 6.I; 2026-12-12): the game pad, second slice (docs/gamepad.md
+section 6, slice 2 of section 11) and three follow-ups of slice 1 - switch `FIX_B1131`** (register B1131; docs/fixes.md
+"B1131", second-slice paragraph; docs/RUNNING.md "Controls").  The owner had played slice 1 on a real pad ("works
+perfectly") and decided: A - the mouse cursor hidden at pad input and shown at mouse input; B - no diagonal movement
+(unchanged); C - step movement repeats a held stick, and the question whether the monsters move in steps there; D -
+slice 2.  Default builds unchanged: every game and app site `#if FIX_B1131 && !defined(__WATCOMC__)`, the platform's
+under `#if FIX_B1131`; the one engine site (src/engine/gfx/cursor.c cursor_show's draw condition) keeps the original text
+in its `#else`.
+- *A, the cursor.*  src/game/ui/movepanel.c pad_cursor_next (pure: mouse input shows, else pad input hides, else no
+  change) and pad_cursor_update (once per world step where the pad is read, before the sticks are merged: mouse input
+  is a change of the mouse callback's position or buttons since the last step, or motion of the captured mouse look);
+  the engine's cursor_set_suppressed (src/engine/gfx/cursor.c): a suppressed cursor is a shown one in every respect but
+  the drawing of its shape and of a carried item's icon (position, clamp, saved background, shape test, show count), and
+  the switch redraws it as the mouse callback does.  What the game does with the mouse position is unchanged: no click,
+  and the menu bar opens only on a mouse event at row 0 (src/engine/input/mouse.c mouse_follow), which a hidden cursor at
+  rest never makes - fx1131i cursor.hide leaves it at row 0 under pad input: no menu request, no click queued.  A carried
+  item is hidden with the cursor and stays carried; A puts it away (below).  The SDL program's own pointer was hidden
+  already (SDL_HideCursor).
+- *B.*  No change.
+- *C.1, step movement's repeat.*  pad_step_due: a stick held acts at its edge, again after `pad-step-delay` world steps
+  (5) and every `pad-step-repeat` steps (1).  Measured on the game's keyboard path (fx1131i step 1 / 2, 3 / 4): one move
+  request per world step - a held key's typematic repeat is faster than the 9.1 steps a second - gives one cell (one
+  quarter turn) per step, and the held stick gives the same poses as requests at the steps it acts; 5 steps is the
+  keyboard's 0.5 s typematic delay.  Found: the keypad's forward velocity builds up while the key is held (acceleration
+  0x14 per request, deceleration 0x14 per step), so after the release the party walks on for as many cells as requests
+  came (at most 8); the stick stops at once.  Turning does not overshoot (deceleration 0x50 > acceleration 0xf).
+- *C.2, the monsters in step movement.*  The original already moves them in steps, so no rule and no switch were added
+  (B1132 not taken).  Evidence: src/game/monster/monster.c mon_move takes its displacement from move_step_vector
+  (`move_step_vector(&step_col, &step_row, speed, angle)`), and src/game/party/move.c move_step_vector returns, with
+  g_opt_step_movement, whole-cell unit vectors per 45-degree sector (its `else` branch) instead of the type's step length
+  (0x5000: 5/16 of a cell, STEP_LENGTH); mon_move moves only on even animation frames in step movement (`if
+  (!g_opt_step_movement || !(monster->frame & 1))`); interact_toggle_step_mode and level_enter centre every present
+  hostile monster first (mon_snap_to_grid, src/game/world/interact.c).  So a hunting monster goes from cell centre to
+  cell centre every other action; mon_move_ambient a whole cell every action (the same function).  Not in steps, left
+  as they are: the stalker (type 8) jumps to random points of its area with random fractions (mon_wander_next_target);
+  erratic monsters and the random heading of a fourth retry (mon_pick_heading choice 4) may face diagonally and then
+  step one cell diagonally; monsters that are not hostile are not centred.  Missiles and thrown items are no creatures.
+  Pinned by fx1131i "monsters in step movement" (level 0's hostile monsters, three of them put four cells from the party,
+  60 main-loop steps: 357 moves, every one whole cells along the axes with the fractions 0x8000, none diagonal).
+- *D, slice 2 as built* (src/game/world/interact.c, the block at its end; the main loop src/app/code2/main.c).  The focus
+  rule, the candidate order, the pick-up and lock sequences: docs/fixes.md "B1131" (second slice).  In short: candidates
+  are what the game's click in the 3D view acts on from where the party stands (the click path's tests - floor items,
+  monsters to talk to and bystanders, clickable fixtures, doors that react, enabled switches at their hit rectangle,
+  locked locks at their keyhole, pictures; never a hostile monster, nor a point a hostile monster in front would take),
+  made from each frame before it is shown; the focus is the one nearest the view's centre (a column counted twice) or
+  the one LB / RB chose (order column, row, index, wrap); its marker the cursor's shape 1, while the cursor is hidden.
+  A tap acts at the release through pad_click (interact_click as ui_click_dispatch calls it, the original's walk to an
+  untaken click undone); a floor item goes to the first member with room by the put-away rule (pad_room =
+  hud_click_member flag 8's tests) starting with the member chosen last, via hud_click_member itself, "NAME takes ITEM"
+  on the message line; hold A on an item opens the chooser (the portraits framed with their D-pad marks by the platform
+  overlay), a direction chooses, A or B released without one cancels; a lock gets the party's fitting key (or key ring),
+  else the thief's tools, else any key, carried from its slot to the keyhole and put back with its identified flag.
+- *The overlay interface* (include/pf_overlay.h): `struct pf_overlay_item { kind (frame, fill, glyph), glyph (the four
+  D-pad arrows, digits), colour (highlight, white, dim), col, row, w, h }` in the game's 320 x 400 picture; the setter
+  `pf_overlay_set(items, n)` (0 on a platform without overlays); pure `pf_overlay_clip` (cut to the picture and the bottom
+  band, rows 0x104 ..: never over the 3D view; a glyph whole or not at all) and `pf_overlay_to_window`.  The game
+  describes (include/padui.h: PADOVL_INTS ints per item, a member mark instead of a glyph), the main loop maps a mark
+  to the glyph of the button bound to that member and hands the items over; src/platform/native/events.c keeps them,
+  src/platform/sdl/sdl.c draws them after the picture at the window's resolution (machine.h pfm_overlay_get; the script
+  command `overlay LABEL` logs them).  Abstract buttons (include/padui.h PADUI_*): the main loop maps the user's
+  bindings; the game knows no physical button and includes no platform header.
+- *Settings* (src/app/sdl/main.c, RAVENLOFT.INI): pad-interact (a), pad-prev / pad-next (lb, rb), pad-member1 .. 4 (left,
+  up, down, right), pad-step-delay (5), pad-step-repeat (1), pad-hold (4); B is the chooser's cancel (fixed).  Y, the
+  triggers, Start and Back have no meaning.  machine.h's pfm_pad_settings now takes the PFM_PAD_SETTINGS (15) ints.
+- *Tests* (test first; all `native`; logs build/6j/ of the worktree).  fx1131u (unit, hand-written expectations: the
+  repeat counter and its use in pad_move_map, the cursor rule's eight cases, the focus rule - none, one, the nearest with
+  the column weight, left / right with wrap -, the buttons' state machine step by step, the overlay's cut and window
+  mapping).  fx1131i (integration, game data, levels 0 and 1, the real main loop with the fake's pad, at 64 bits: 42
+  cases - focus none / one / several with LB, RB and the wrap; a hostile monster no candidate and blocking the item behind
+  it (A attacks nothing); items 3 and 4 cells ahead too small to click, one cell ahead below the view; picking up into the
+  pack, the quiver, a pouch in hand, the next member, not the dead member, nobody (the game's message, the item stays);
+  the chooser with a member, cancelled by A and by B (the overlay four items, then none), the member chosen last; a
+  carried item put away; a talk target a candidate; a door (level 1), a door that does not react, a door a monster blocks
+  (no walk); a switch straight on, at 25 and 42 degrees, two cells away (too small); locks with the fitting key behind a
+  wrong one, a key ring, the thief's tools, a wrong key (event 0x3e), nothing ("You have no key."), an unpickable lock
+  (0x3f), seen at angles and from two cells; the cursor hidden and shown (rec of hidden / drawn per step, no menu request,
+  no click); hold on a switch; then step movement's repeat against the keyboard's requests and the monsters in step
+  movement).  SDL (`make sdl-test BACKEND=direct FIX=...` with FIX_B1131): pad2 - tests/sdl/pad2.txt (the chooser's
+  overlay through the platform, its cancel, a potion picked up: the pack, the floor, the cursor, "AB takes POTION OF
+  HEALING") and tests/sdl/pad2door.txt (level 1 through the developer start-up: A moves a door, the party stays).
+- *Mutants* (hand mutants of the implementation against fx1131u / fx1131i / fx1131p / fx1131m / fx1131a; build/6j/mutants.py,
+  mutants.log): 26, 25 killed - the repeat dropped, the pad winning over the mouse, the suppressed cursor drawn, the column
+  weight dropped, the wrap dropped, the tap at the press, the chooser on anything, B not cancelling, a hostile not
+  blocking, the reach ignored, the switch rectangle skipped (killed after the angle cases were added), every door a
+  candidate (killed after the non-reacting level-1 door), a full pack counted as room, the dead taking, the last member
+  ignored, the key not put back, the fitting key not searched, the walk kept, no focus list, no overlay, the carried item
+  not put away, the members' buttons swapped, the repeat settings not handed over, mouse input ignored, the cursor never
+  suppressed.  Survived: the keyhole test skipped in the candidate search - on every lock of the levels used, from every
+  place tried, the first point the search tries is inside the keyhole, so the test does not decide there (the click's own
+  test, interact_click_lock, still does; a miss with a carried key would throw it).  The first 23 ran on the 32-bit host
+  build before the merge with lane 6.I, the last three and the final suite at 64 bits.
+- *Gates* (the merged tree; `make gates J=3`, the lean set; log build/6j/gates.log): every row PASS, rc 0, wall time 39
+  minutes (2333 s of rows side by side) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different (the DOS programs
+  unchanged); test HOST 64 221 ok, 30 SKIP-HOST; test HOST 64 FIX 218 ok, 41 FIX-DIFF, 2 FIX-FAIL (listed), 27 SKIP-HOST,
+  fx1131p / u / m / i / a ok; sdl-test direct 64 FIX (pad1, pad2), the sanitizer row, both release rows.  `mutrec.py
+  stale` 0 of 403 (the game code changed only in native-only blocks; cursor.c's DOS text is the original's).  The first
+  run stopped at fix-check (include/padui.h named the switch in a comment without including fixes.h); fixed, run again
+  from the start.
+- *tools/ edits*: tools/fixes.py NATIVE_ONLY (the new native-only functions and data of B1131), tools/port/sdltest.py
+  (pad2_e2e, called after pad_e2e).  Nothing else of tools/ (gates.py and the host runner untouched).
+- *Found*: the keypad's step-movement overshoot (above); items right in front of the party (within about 1.5 cells)
+  cannot be clicked - they lie below the 3D view - nor items three cells away (too small), with the mouse as with the pad;
+  wall objects two cells away are too small for a click (the 0x2d column height); hud_click_member's pack slot does not
+  take the carried item's identified flag (the put-away rule as in the original: the slot keeps its old flag) - not
+  changed; the original's view click on a picture starts a walk towards it after the picture screen (the pad does not).
+- *Not done / limits.*  Talk and pictures are reached by A but not tested end to end: a dialogue and the picture screen
+  wait for the mouse or a key (slice 6 gives them pad controls), so a pad-only player is stuck there for now.  The
+  marker is drawn at the step's point on FIX_B1130's frames between the steps (up to a step's motion off).  The focus
+  list costs a scan of the view per drawn frame (a few hundred thousand texture picks at worst for a big lock wall);
+  not measured on a slow machine.  The member chosen last is not saved.  Nobody has held a real pad against slice 2:
+  every check is the fake's pad or SDL's virtual pad, the marker and the overlay were never looked at (the overlay's
+  drawing is not checked at all - only what the platform was handed), and the hold time, the repeat delay and the focus
+  rule's feel are unverified.
+- *Open for the owner:* (1) the focus rule wider than the cursor test (items, doors, switches, locks included -
+  docs/gamepad.md section 6 corrected); (2) A with a carried item puts it away instead of acting; (3) the defaults
+  pad-step-delay 5 / pad-step-repeat 1 (9 moves a second once repeating, as the keyboard - perhaps too fast for turning)
+  and pad-hold 4; (4) "You have no key." is a new string; (5) whether the keypad's overshoot in step movement should get
+  a fix of its own; (6) B as the chooser's cancel (fixed, not a setting); (7) the stalker's off-grid jumps and the
+  diagonal steps of erratic monsters in step movement (left as the original has them).
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
