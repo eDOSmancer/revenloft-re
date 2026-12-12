@@ -1,0 +1,46 @@
+# lane 6.K (FIX_B1131), tools/port/sdltest.py pad3_e2e: the wheels through the SDL program in lock step with a virtual game
+# pad (as pad1, pad2).  CODE.2 with chars1's CHARS on the start level (22: cell 4, 4 facing 270).  The first member gets a
+# long sword in pack slot 0 and a potion of healing in slot 2, and is hurt (hit points 1) (`poke`).  The D-pad's left
+# opens his wheels on Weapons (the overlay: the field, two pictures - the sword, the empty hand -, the line, the page
+# dots; the platform holds two pictures of 16 x 32); the world stands while it is open (the game clock); the right stick
+# up points at the sword, the right trigger puts it into the right hand; RB goes on to the Items wheel (the potion), A
+# uses it (the member drinks: hit points up, the slot empty) and the wheel closes (no overlay).  @name is a symbol of
+# CODE.2 (names/CODE2.csv), resolved by the test; `peek` / `overlay` log what it checks.
+program 2
+click 200 160
+click 200 160
+frameto 10
+peek inv.before @g_party+0x40 42
+poke @g_party+0x40 2800
+poke @g_party+0x44 3f00
+poke @g_party+0x1c 0100
+pad attach
+frameto 12
+pad button 13 1
+frameto 13
+pad button 13 0
+frameto 15
+overlay weapons
+peek clock.open1 @g_game_clock 4
+frameto 18
+peek clock.open2 @g_game_clock 4
+pad axis 3 -32768
+frameto 19
+pad axis 5 32767
+frameto 20
+pad axis 5 0
+frameto 21
+peek inv.equipped @g_party+0x40 42
+pad button 10 1
+frameto 22
+pad button 10 0
+frameto 23
+overlay items
+pad button 0 1
+frameto 24
+pad button 0 0
+pad axis 3 0
+frameto 27
+overlay closed
+peek inv.after @g_party+0x40 42
+peek hp.after @g_party+0x1c 2
