@@ -684,6 +684,7 @@ def e2e(verbose):
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad_e2e(verbose, cfg))   # lane 6.H: the game pad through SDL
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad2_e2e(verbose, cfg))  # lane 6.J: picking up and a door with A
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad3_e2e(verbose, cfg))  # lane 6.K: the wheels
+    if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad4_e2e(verbose, cfg))  # lane 6.L: the Spells wheel, Cast, a member pick
     if 'B1130' in H.fixes.parse(FIXSPEC): res.append(present_ini(verbose, cfg))   # lane 6.H: RAVENLOFT.INI "present N"
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
@@ -899,6 +900,45 @@ def pad3_e2e(verbose, cfg):
           'slot 2 %s, hands %s %s, hit points %s, overlay %s after the use' % (i2[2] if i2 else None, i2[14] if i2 else None, i2[15] if i2 else None, hp, n))
     check('exit', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
     print('e2e pad3: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
+    return ok
+
+def pad4_e2e(verbose, cfg):
+    """lane 6.L (FIX_B1131): the Spells wheel, Cast and a member pick through the SDL program with the virtual pad -
+    tests/sdl/pad4.txt on the start level: the first member a priest with Cure Light Wounds and Light, hurt; B held opens
+    his Spells wheel (the overlay: the spells' short names CLW and LIG, the line with his name), the right stick up and B
+    let go cast Cure Light Wounds, whose member pick opens (the portraits' frames and D-pad marks, the line "WHO?") while
+    the world stands (the game clock); the D-pad's left picks him: hit points up, the copy spent, no overlay."""
+    import csv
+    orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
+    syms = prog2_symbols()
+    def resolve(m): return '%x' % (syms[orig.get(m.group(1), m.group(1))] + int(m.group(2) or '0', 0))
+    def lines(f): return [l if l.startswith('#') else re.sub(r'@(\w+)(?:\+(0x[0-9a-fA-F]+|\d+))?', resolve, l) for l in open(P('tests', 'sdl', f)).read().splitlines()]
+    t0 = time.time(); ok = True
+    def check(what, good, detail):
+        nonlocal ok
+        ok &= bool(good)
+        print('e2e pad4 %-10s %s  %s' % (what, 'ok  ' if good else 'FAIL', detail))
+    r = lockstep_run('pad4', cfg, lines('pad4.txt'))
+    log = r[0] if r else []
+    pk = {}
+    for l in log:
+        m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
+        if m: pk[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
+    def ovl(label): return [l for l in log if l.startswith('overlay %s item' % label)], [int(m.group(1)) for l in log for m in [re.match(r'overlay %s frame \d+: (\d+) items' % label, l)] if m]
+    def texts(items): return [l.split(" text '", 1)[1].rstrip("'") for l in items if ' kind 5 ' in l]
+    items, n = ovl('spells')
+    t = texts(items)
+    check('wheel', 'CLW' in t and 'LIG' in t and any(x.endswith(': SPELLS') or 'CURE LIGHT WOUNDS' in x for x in t), '%s overlay items, texts %s' % (n, t))
+    items, n = ovl('pick')
+    t = texts(items)
+    check('pick', sum(' kind 1 ' in l for l in items) >= 2 and sum(' kind 3 ' in l for l in items) >= 2 and any('WHO?' in x for x in t), '%s overlay items, texts %s' % (n, t))
+    check('paused', pk.get('clock.pick1') is not None and pk.get('clock.pick1') == pk.get('clock.pick2'), 'the game clock %s .. %s while the pick is open' % (pk.get('clock.pick1', b'').hex(), pk.get('clock.pick2', b'').hex()))
+    hp = struct.unpack('<h', pk['hp.after'])[0] if len(pk.get('hp.after', b'')) == 2 else None
+    cell = pk.get('cell.after', b'\xff')[0]
+    items, n = ovl('closed')
+    check('cast', hp is not None and hp > 1 and cell >> 4 == 0 and n == [0], 'hit points %s, the spell cell %02x (copies %d), overlay %s after the pick' % (hp, cell, cell >> 4, n))
+    check('exit', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
+    print('e2e pad4: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     return ok
 
 # lane 5.X: the sanitizers' reports of the e2e runs (STDERR.TXT of each scenario), summed up by site.  In the 64-bit build two
