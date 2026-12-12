@@ -336,6 +336,8 @@ void *ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, i
 /* The magnifying glass screen: grabs the picture on screen as 400 one-pixel columns, then follows the mouse with a
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
+#include "fixes.h"                     /* lane 6.P: the switches are seen here (fixes.h came only further down: FIX_B1131 read as 0,
+                                           the lens's pad code below left out of every build) */
 #if FIX_B1131 && !defined(__WATCOMC__)
 /* FIX_B1131, lane 6.O (include/engpad.h): the lens on the game pad - the D-pad or the left stick moves it (the pointer it
    follows), A or B ends the screen (its button) */
