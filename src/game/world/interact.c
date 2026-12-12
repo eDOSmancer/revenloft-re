@@ -1569,10 +1569,11 @@ void pad_ui_input(unsigned bits, int hold) { pad_ui_bits = (int)bits; pad_ui_hol
    of the members the spell may reach framed with their D-pad marks; a direction picks, A or B cancels); one that asks for
    a monster opens the monster pick (the visible hostile monsters the mouse's click could pick, the one Attack's "ahead"
    finds marked first, else the one nearest the view's centre; D-pad left / right or LB / RB step, B confirms, A cancels;
-   no monster visible: the game's message, nothing done).  The picked target is handed to the game's own picker
-   (g_pad_pick_member / g_pad_pick_monster: spell_cast_on_member, spell_pick_monster answer it instead of waiting for the
-   mouse); a cancelled pick spends nothing.  The option g_pad_pause holds the world during a pick too.  The Items wheel
-   now also holds the items that ask for a member or a monster (the scrolls of such spells, the staff). */
+   lane 6.M: no monster in view - cast or used as with the mouse, the game's own path decides).  The picked target is
+   handed to the game's own picker (g_pad_pick_member / g_pad_pick_monster: spell_cast_on_member, spell_pick_monster
+   answer it instead of waiting for the mouse); a cancelled pick spends nothing.  The option g_pad_pause holds the world
+   during a pick too.  The Items wheel now also holds the items that ask for a member or a monster (the scrolls of such
+   spells, the staff). */
 #define PADW_WEAPONS    0
 #define PADW_ITEMS      1
 #define PADW_SPELLS     2                   /* lane 6.L */
@@ -1803,8 +1804,11 @@ static int pad_action_do(int what, int m, int thing, int slot, int member, int m
 }
 /* lane 6.L: spell `thing` cast by member m (PADA_SPELL) or item `thing` of slot `slot` used by him (PADA_ITEM) with the
    target it asks for (docs/gamepad.md 5.4): nothing or a direction - at once; a member - the member pick opens; a monster
-   - the monster pick opens (no monster visible: the game's message, nothing done).  Not now (he cannot cast it, no hand
-   to use it with): nothing.  Returns 0 nothing done, 1 done, 3 a pick opened. */
+   - the monster pick opens.  Lane 6.M: no monster in view (spell_view_has_monster: the draw list on screen has none) -
+   done as the mouse does it, the game's own path (spell_pick_monster: "no visible creatures", none picked; then what the
+   spell or the item does with none: aborted, failed - the copy or the scroll spent -, the staff's cooldown); monsters
+   drawn but none the pad can offer (the mouse's picker would wait for a click): the game's message, nothing done.  Not
+   now (he cannot cast it, no hand to use it with): nothing.  Returns 0 nothing done, 1 done, 3 a pick opened. */
 static int pad_action_begin(int what, int m, int thing, int slot)
 {
     int t;
@@ -1812,7 +1816,11 @@ static int pad_action_begin(int what, int m, int thing, int slot)
     else { if (pad_use_hand(m, thing, slot) < 0) return 0; t = pad_item_target(thing); padt_arg = pad_item_spell(thing); }
     if (t != PADT_MEMBER && t != PADT_MONSTER) return pad_action_do(what, m, thing, slot, -1, -1) ? 1 : 0;
     padt_what = what; padt_m = m; padt_thing = thing; padt_slot = slot; padt_mon = -1;
-    if (t == PADT_MONSTER && !padt_refresh()) { hud_msg_post(P32_GET(g_cast_no_monsters)); return 0; }
+    if (t == PADT_MONSTER && !padt_refresh()) {
+        if (!spell_view_has_monster()) return pad_action_do(what, m, thing, slot, -1, -1) ? 1 : 0;   /* lane 6.M: the mouse's way */
+        hud_msg_post(P32_GET(g_cast_no_monsters));
+        return 0;
+    }
     padt_open = t;
     return 3;
 }
