@@ -1,0 +1,67 @@
+# fx1131v: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.K): the wheel's pointer,
+# pages, Use's button, the D-pad, the ring's geometry, the sprite's pixels, the scrolls' spells and the spells' targets,
+# the favourites file's text, the overlay's image and text items (tests/fixes/t_fxpad3.c)
+fix.B1131 switch on                          1
+point up 8: 0, right 8: 2, down right 8: 3, left 8: 6
+point down of 3: 1, up of 1: 0, left of 2: 0
+point near the centre keeps 5 of 8: 5, 7 of 4: -1, none: -1
+point edge 640: 1, 639: -1, no segments: -1
+pages 0 1 8 9 16 17: 0 1 1 2 2 3
+step 13/3       +1: 1 -> kind 0 page 1
+step 13/3       +1: 1 -> kind 1 page 0
+step 13/3       +1: 1 -> kind 0 page 0
+step 13/3       -1: 1 -> kind 1 page 0
+step 13/3       -1: 1 -> kind 0 page 1
+step 13/3       -1: 1 -> kind 0 page 0
+step 5/0        +1: 0 -> kind 0 page 0
+step 0/4        -1: 0 -> kind 1 page 0
+step bad kind   +1: 0 -> kind 2 page 0
+use down        : -       (held  1, wheel 0)
+use up.tap      : TAP     (held  0, wheel 0)
+use down        : -       (held  1, wheel 0)
+use held        : -       (held  2, wheel 0)
+use held.open   : OPEN    (held -1, wheel 1)
+use held.more   : -       (held -1, wheel 1)
+use up.release  : RELEASE (held  0, wheel 0)
+use idle        : -       (held  0, wheel 0)
+use other       : -       (held  0, wheel 0)
+use hold0       : OPEN    (held -1, wheel 1)
+use up          : RELEASE (held  0, wheel 0)
+dpad: open 2 2, close -1, held same -2, switch 0, none -2, first of two 1
+centre 0: 32 332
+centre 1: 81 332
+centre 2: 239 332
+centre 3: 288 332
+seg 1 8 0: 73 272
+seg 1 8 2: 95 316
+seg 1 8 3: 88 347
+seg 1 8 5: 58 347
+seg 0 3 2: 5 338
+seg 3 1 0: 280 272
+seg 1 8 9: 73 272
+sprite frame 0: 1 8x2 key 7: 10 20 30 40 11 21 31 41 / 12 22 32 42 13 23 33 43
+sprite frame 1: 1 8x2 key 9: 60 70 80 90 61 71 81 91 / 62 72 82 92 63 73 83 93
+sprite no key: 1 key -1: 1 5 9 13 2 / 3
+sprite too big: 0, none: 0
+scrolls: a7:0 ad:6 ae:10 b3:15 b4:20 b9:25 d3:25 ba:26 c1:33 c2:40 c9:55 ca:80 d0:86 d2:91 d4:93 db:104 df:113 e2:122 e4:131 12d:123 114:-2 128:-2 a6:-1 e5:-1
+targets: 0a 1, 0d 1, 7a 2, 18 2, 00 3, 82 3, 21 4, 04 0, 1b 0, 58 0
+encode: 58
+text: "RAVENLOFT PAD FAVOURITES 1\nitem 3\nitem 63 POTION\nitem 300\n"
+encode in 40: 34
+text: "RAVENLOFT PAD FAVOURITES 1\nitem 3\n"
+no names: "RAVENLOFT PAD FAVOURITES 1\nitem 3\nitem 63\nitem 300\n"
+parse round trip   -> 3: 3 63 300
+parse lines        -> 4: 3 7 63 300
+parse no header: -1, set kept 1
+parse header only  -> 0:
+clip image          -> 1
+clip image.slot     -> 0
+clip image.view     -> 0
+clip text           -> 1
+clip text.edge      -> 0
+fit 200 18 20: 16 px 2 x0 4
+fit 600 9 10: 10 px 1 x0 270
+fit 4 9 3: 0 px 1 x0 2
+fit 100 0 5: 5 px 1 x0 35
+font A0 0e A3 1f a3 1f 70 1f sp 00 # 00 X2 0a :1 0c A7 00 !6 04
+PASSED

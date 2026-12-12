@@ -31,6 +31,7 @@ extern unsigned char g_cursor_save_under[2][0x400];
 extern int g_pad_cursor_hidden, g_cursor_suppressed, g_pad_focus, g_pad_last_member;
 extern unsigned char *level_find_cell_object(int col, int row);
 extern int pad_cand_get(int k, int *out);
+extern void pad_ui_reset(void);
 extern void move_step_vector(int *col_step, int *row_step, int dist, int ang);
 extern void input_post_move(int key), gfx_get_block(void *dst, int row, int col, int w, int h), pagestack_push(int), pagestack_pop(void);
 extern void interact_toggle_step_mode(void), cursor_set_held_item(short item, unsigned char identified);
@@ -199,6 +200,7 @@ int fk_px_case(int k)
 {
     const struct pxcase *c = &cases[k]; int m, i;
     fk_pd_path(3);                          /* the saved state back (pad_fk.c) */
+    pad_ui_reset();                         /* lane 6.K: no wheel left open by the case before (cursor.hide's D-pad opens one) */
     pf_pad_read = px_reader;
     for (i = 0; i < gd->level_header.n_monsters; i++) MON(i)->absent = 1;
     NFLOOR = 0;

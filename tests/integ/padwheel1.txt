@@ -1,0 +1,122 @@
+# CODE.2 the game pad's third slice: the wheels (Weapons, Items), Use, the favourites file, the pause option (FIX_B1131;
+# lane 6.K: docs/REFACTOR.md 6.7 "Status: 6.K", docs/fixes.md B1131, docs/gamepad.md 5, 8; a test of tests/fixes.txt,
+# native builds only).  The game is started as in wstep1 (CHARS of chars1, two start-up clicks); on level 0 (the game's
+# own level_enter) the state is saved (fk_pd_save) and every case starts from it: the real main loop runs (`frames N`)
+# with the pad of tests/fake/pad/pad3_fk.c pressing the case's buttons and pointing the case's right stick; the fake
+# checks each case against the expectations written there by hand (the wheel opened and closed by the D-pad with the
+# world paused, a weapon into the right / left hand by the game's swap - a full pack too -, the empty hand, a spell item
+# that stays, a potion and a wand used from the pack against the mouse's original operations - the item put into the
+# hand, the hand button, the items put back -, Use's tap with one and with two items held, Use held: the Items wheel of
+# the last user, used at the release or cancelled centred, no ready hand, the ending item asking, the pages, the
+# favourites and their fallback, the world running, the chooser holding the world, A kept from the focus after the
+# wheel) and the favourites file through save_write / save_read.  It ends the run with exit code 4d only when all held
+# (manifest option verdict; tests/expected-fix/code2/fx1131w.txt).
+# covers: pad_wheel_build pad_wheel_equip pad_wheel_use pad_use_hand pad_item_use pad_wheel_kind pad_ui_act pad_overlay_describe pad_overlay_label pad_icon_get pad_fav_save pad_fav_load pad_world_held
+# reaches: hud_click_hand item_use_hand item_potion_heal missile_launch spell_pick_direction save_write save_read hud_clear_hand
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+void level_enter
+call level_enter 0
+frames 1
+call fk_pd_save
+call fk_py_items
+srand 4321
+call fk_py_case 0
+frames 9
+call fk_py_check 0
+srand 4321
+call fk_py_case 1
+frames 8
+call fk_py_check 1
+srand 4321
+call fk_py_case 2
+frames 8
+call fk_py_check 2
+srand 4321
+call fk_py_case 3
+frames 8
+call fk_py_check 3
+srand 4321
+call fk_py_case 4
+frames 8
+call fk_py_check 4
+srand 4321
+call fk_py_case 5
+frames 8
+call fk_py_check 5
+srand 4321
+call fk_py_case 6
+frames 8
+call fk_py_check 6
+srand 4321
+call fk_py_case 7
+frames 8
+call fk_py_check 7
+srand 4321
+call fk_py_case 8
+frames 8
+call fk_py_check 8
+srand 4321
+call fk_py_case 9
+frames 8
+call fk_py_check 9
+srand 4321
+call fk_py_case 10
+frames 5
+call fk_py_check 10
+srand 4321
+call fk_py_case 11
+frames 5
+call fk_py_check 11
+srand 4321
+call fk_py_case 12
+frames 10
+call fk_py_check 12
+srand 4321
+call fk_py_case 13
+frames 10
+call fk_py_check 13
+srand 4321
+call fk_py_case 14
+frames 9
+call fk_py_check 14
+srand 4321
+call fk_py_case 15
+frames 11
+call fk_py_check 15
+srand 4321
+call fk_py_case 16
+frames 8
+call fk_py_check 16
+srand 4321
+call fk_py_case 17
+frames 15
+call fk_py_check 17
+srand 4321
+call fk_py_case 18
+frames 8
+call fk_py_check 18
+srand 4321
+call fk_py_case 19
+frames 8
+call fk_py_check 19
+srand 4321
+call fk_py_case 20
+frames 13
+call fk_py_check 20
+srand 4321
+call fk_py_case 21
+frames 11
+call fk_py_check 21
+srand 4321
+call fk_py_case 22
+frames 8
+call fk_py_check 22
+srand 4321
+call fk_py_case 23
+frames 8
+call fk_py_check 23
+call fk_py_file
+call fk_py_end
