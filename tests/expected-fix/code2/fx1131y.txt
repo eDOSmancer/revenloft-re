@@ -1,0 +1,7 @@
+# fx1131y: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.L); manifest option
+# verdict: only the last line is compared - the fake (tests/fake/pad/pad4_fk.c fk_ps_check, fk_ps_file) checks every
+# case against the expectations written there by hand and ends the run with exit code 4d only when all held.
+#   every check held
+exit=4d
+runs: 2, identical results: yes
+PASSED

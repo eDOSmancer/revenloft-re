@@ -1,0 +1,49 @@
+# fx1131x: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.L): Cast's button, the
+# spells' short names, every spell's target and the scrolls' and the staff's, the favourites file's spell lines, the
+# overlay's mark (tests/fixes/t_fxpad4.c)
+fix.B1131 switch on                          1
+cast down        : -       (held  1, wheel 0)
+cast up.tap      : TAP     (held  0, wheel 0)
+cast down        : -       (held  1, wheel 0)
+cast held        : -       (held  2, wheel 0)
+cast held.open   : OPEN    (held -1, wheel 1)
+cast held.more   : -       (held -1, wheel 1)
+cast up.release  : RELEASE (held  0, wheel 0)
+cast idle        : -       (held  0, wheel 0)
+cast down        : -       (held  1, wheel 0)
+cast used.held   : -       (held -1, wheel 0)
+cast used.held   : -       (held -1, wheel 0)
+cast used.held   : -       (held -1, wheel 0)
+cast used.up     : -       (held  0, wheel 0)
+cast idle        : -       (held  0, wheel 0)
+short "MAGIC MISSILE": 2 "MM"
+short "CURE LIGHT WOUNDS": 3 "CLW"
+short "LIGHT": 3 "LIG"
+short " FIREBALL ": 3 "FIR"
+short "A B C D": 3 "ABC"
+short "MELF'S ACID ARROW": 3 "MAA"
+short "": 0 ""
+short "HOLD PERSON": 2 "HP"
+spells 1: 05 0a 0d 0e 0f 15 16 1c 28 35
+spells 2: 18 19 1a 1f 29 5c 7a
+spells 3: 00 06 0b 17 20 37 50 51 54 57 5a 5d 64 66 68 6e 71 78 7b 82
+spells 0: 123
+items: a7 3/0, b8 2/24, ae 1/10, ab 0/4, c1 0/33, cb 3/81, d7 3/100, 4f 2/-1, 114 0/-2
+encode: 45
+text: "spell 0\nspell 81 CURE LIGHT WOUNDS\nspell 159\n"
+encode in 40: 35
+text: "spell 0\nspell 81 CURE LIGHT WOUNDS\n"
+no names: "spell 0\nspell 81\nspell 159\n"
+parse no header: -1, set kept 255
+parse round trip   -> 3: 0 81 159
+parse lines        -> 3: 0 81 159
+parse items of it  -> 1: 63
+parse 6.K file     -> 0:
+clip view         -> 1 at 96 64 size 32 48
+clip into band    -> 1 at 96 240 size 32 20
+clip left edge    -> 1 at 32 4 size 16 46
+clip right edge   -> 1 at 272 64 size 16 48
+clip band only    -> 0 at 96 260 size 32 48
+clip frame band   -> 1 at 96 260 size 32 28
+clip bad kind     -> 0 at 96 64 size 32 48
+PASSED

@@ -1,0 +1,154 @@
+# CODE.2 the game pad's fourth slice: the Spells wheel, Cast, targets, the spell favourites (FIX_B1131; lane 6.L:
+# docs/REFACTOR.md 6.7 "Status: 6.L", docs/fixes.md B1131, docs/gamepad.md 5.3, 5.4, 8; a test of tests/fixes.txt, native
+# builds only).  The game is started as in wstep1 (CHARS of chars1, two start-up clicks); on level 0 (the game's own
+# level_enter) the state is saved (fk_pd_save) and every case starts from it: the real main loop runs (`frames N`) with
+# the pad of tests/fake/pad/pad4_fk.c pressing the case's buttons and pointing the case's right stick; the fake checks
+# each case against the expectations written there by hand (the Spells wheel of a caster and none of a fighter, a cast
+# that asks for nothing, a direction, a member and a monster each against its twin that does the mouse's clicks on the
+# spell panel and answers the picker's wait with the fake's auto click, the monster pick's step, the picks cancelled, no
+# monster in view, Cast tapped - again at once: busy -, nothing left, Cast held, released and centred, a busy and a dead
+# caster dimmed, the spell favourites and their fallback, a scroll and the staff with their picks, the conjured item and
+# Attack, a pick with the world running, the spell panel as it was, B of the chooser and of a wheel no cast) and the spell
+# favourites through save_write / save_read with a file of lane 6.K.  The fake's auto answer to a wait is off in every
+# case (fk_ps_case): a pad action that waited for the mouse would stall the run; the twins turn it on for their picker.
+# It ends the run with exit code 4d only when all held (manifest option verdict; tests/expected-fix/code2/fx1131y.txt).
+# covers: pad_spell_build pad_spell_cast pad_spell_ready pad_caster_ready pad_spell_left pad_spell_member_ok pad_ui_act pad_overlay_describe pad_overlay_label pad_overlay_text pad_fav_save pad_fav_load pad_wheel_build
+# reaches: spellpanel_click spellpanel_toggle spell_cast spell_cast_on_member spell_pick_monster spell_pick_direction spell_cast_from_scroll item_use_hand party_attack_all save_write save_read
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+void level_enter
+call level_enter 0
+frames 1
+call fk_pd_save
+srand 4321
+call fk_ps_case 0
+frames 6
+call fk_ps_check 0
+srand 4321
+call fk_ps_case 1
+frames 8
+call fk_ps_check 1
+srand 4321
+call fk_ps_case 2
+frames 7
+call fk_ps_check 2
+srand 4321
+call fk_ps_case 3
+frames 7
+call fk_ps_check 3
+srand 4321
+call fk_ps_case 4
+frames 7
+call fk_ps_check 4
+srand 4321
+call fk_ps_case 5
+frames 7
+call fk_ps_check 5
+srand 4321
+call fk_ps_case 6
+frames 9
+call fk_ps_check 6
+srand 4321
+call fk_ps_case 7
+frames 9
+call fk_ps_check 7
+srand 4321
+call fk_ps_case 8
+frames 9
+call fk_ps_check 8
+srand 4321
+call fk_ps_case 9
+frames 9
+call fk_ps_check 9
+srand 4321
+call fk_ps_case 10
+frames 11
+call fk_ps_check 10
+srand 4321
+call fk_ps_case 11
+frames 9
+call fk_ps_check 11
+srand 4321
+call fk_ps_case 12
+frames 9
+call fk_ps_check 12
+srand 4321
+call fk_ps_case 13
+frames 7
+call fk_ps_check 13
+srand 4321
+call fk_ps_case 14
+frames 7
+call fk_ps_check 14
+srand 4321
+call fk_ps_case 15
+frames 4
+call fk_ps_check 15
+srand 4321
+call fk_ps_case 16
+frames 9
+call fk_ps_check 16
+srand 4321
+call fk_ps_case 17
+frames 9
+call fk_ps_check 17
+srand 4321
+call fk_ps_case 18
+frames 9
+call fk_ps_check 18
+srand 4321
+call fk_ps_case 19
+frames 6
+call fk_ps_check 19
+srand 4321
+call fk_ps_case 20
+frames 9
+call fk_ps_check 20
+srand 4321
+call fk_ps_case 21
+frames 9
+call fk_ps_check 21
+srand 4321
+call fk_ps_case 22
+frames 10
+call fk_ps_check 22
+srand 4321
+call fk_ps_case 23
+frames 10
+call fk_ps_check 23
+srand 4321
+call fk_ps_case 24
+frames 7
+call fk_ps_check 24
+srand 4321
+call fk_ps_case 25
+frames 14
+call fk_ps_check 25
+srand 4321
+call fk_ps_case 26
+frames 8
+call fk_ps_check 26
+srand 4321
+call fk_ps_case 27
+frames 8
+call fk_ps_check 27
+srand 4321
+call fk_ps_case 28
+frames 6
+call fk_ps_check 28
+srand 4321
+call fk_ps_case 29
+frames 11
+call fk_ps_check 29
+srand 4321
+call fk_ps_case 30
+frames 7
+call fk_ps_check 30
+srand 4321
+call fk_ps_case 31
+frames 7
+call fk_ps_check 31
+call fk_ps_file
+call fk_ps_end
