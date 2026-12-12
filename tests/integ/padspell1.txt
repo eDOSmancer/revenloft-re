@@ -9,7 +9,11 @@
 # monster in view, Cast tapped - again at once: busy -, nothing left, Cast held, released and centred, a busy and a dead
 # caster dimmed, the spell favourites and their fallback, a scroll and the staff with their picks, the conjured item and
 # Attack, a pick with the world running, the spell panel as it was, B of the chooser and of a wheel no cast) and the spell
-# favourites through save_write / save_read with a file of lane 6.K.  The fake's auto answer to a wait is off in every
+# favourites through save_write / save_read with a file of lane 6.K.  Lane 6.M (docs/REFACTOR.md 6.7 "Status: 6.M"): no
+# monster in view - Slow and Flame Strike from the wheel, Cast held and tapped, a scroll and the staff by Use's tap, a
+# scroll from the Items wheel, each as the mouse's own clicks do it (twins) -, a monster drawn but none hostile (nothing
+# done, the mouse's picker would wait), three monsters (the one ahead first where another is nearer the centre; the
+# step's side left and right).  The fake's auto answer to a wait is off in every
 # case (fk_ps_case): a pad action that waited for the mouse would stall the run; the twins turn it on for their picker.
 # It ends the run with exit code 4d only when all held (manifest option verdict; tests/expected-fix/code2/fx1131y.txt).
 # covers: pad_spell_build pad_spell_cast pad_spell_ready pad_caster_ready pad_spell_left pad_spell_member_ok pad_ui_act pad_overlay_describe pad_overlay_label pad_overlay_text pad_fav_save pad_fav_load pad_wheel_build
@@ -150,5 +154,61 @@ srand 4321
 call fk_ps_case 31
 frames 7
 call fk_ps_check 31
+srand 4321
+call fk_ps_case 32
+frames 7
+call fk_ps_check 32
+srand 4321
+call fk_ps_case 33
+frames 7
+call fk_ps_check 33
+srand 4321
+call fk_ps_case 34
+frames 7
+call fk_ps_check 34
+srand 4321
+call fk_ps_case 35
+frames 7
+call fk_ps_check 35
+srand 4321
+call fk_ps_case 36
+frames 9
+call fk_ps_check 36
+srand 4321
+call fk_ps_case 37
+frames 5
+call fk_ps_check 37
+srand 4321
+call fk_ps_case 38
+frames 5
+call fk_ps_check 38
+srand 4321
+call fk_ps_case 39
+frames 5
+call fk_ps_check 39
+srand 4321
+call fk_ps_case 40
+frames 5
+call fk_ps_check 40
+srand 4321
+call fk_ps_case 41
+frames 5
+call fk_ps_check 41
+srand 4321
+call fk_ps_case 42
+frames 7
+call fk_ps_check 42
+srand 4321
+call fk_ps_case 43
+frames 13
+call fk_ps_check 43
+srand 4321
+call fk_ps_case 44
+frames 11
+call fk_ps_check 44
+srand 4321
+call fk_ps_case 45
+frames 7
+call fk_ps_check 45
 call fk_ps_file
 call fk_ps_end

@@ -17,7 +17,9 @@
    fake's auto click answering the picker's wait (the member's portrait, the monster's point, the view's middle column),
    the icon again (the panel closes) - every click through interact_click and its click boxes; both outcomes must be
    the same.  fk_ps_file (the spell favourites through save_write and save_read, a file of lane 6.K) and fk_ps_end
-   (pad_fk.c's verdict: exit code 0x4d when every check held). */
+   (pad_fk.c's verdict: exit code 0x4d when every check held).  Lane 6.M: cases 32 .. 45 - no monster in view (the
+   pad goes the mouse's way; twins 33, 35, 39, 41 - the last two click the caster's hand button), a monster drawn but
+   none hostile, three monsters placed by placef (not moving). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,10 +63,13 @@ extern int (*pf_pad_read)(struct pf_pad *pad);
 #define SP_SLOW     0x18                    /* Slow - a monster */
 #define SP_CURE     0x51                    /* Cure Light Wounds - a member */
 #define SP_CHILL    0x02                    /* Chill Touch - the conjured hand item 0x7e */
+#define SP_FLAME    0x7a                    /* lane 6.M: Flame Strike - a monster (spell_cast: none picked, the copy spent) */
 #define IT_SCROLL_CURE 0xcb                 /* a scroll of Cure Light Wounds (item_use_hand: spell 0x51) */
 #define IT_STAFF    0x4f                    /* the staff: a monster */
 #define IT_POTION   0x3f
 #define IT_CHILL    0x7e
+#define IT_SCROLL_ICE  0xbf                 /* lane 6.M: a scroll of Ice Storm (item_use_hand: spell 0x1f - a monster) */
+#define IT_SCROLL_HOLD 0xba                 /* lane 6.M: a scroll of spell 0x1a (a monster; none picked: aborted) */
 /* the caster's book: spell, copies (the wheel's order: level by level, in a level mage k then priest k - 51, 02, 03, 05, 18) */
 static const int book[][2] = { { SP_DETECT, 2 }, { SP_MISSILE, 1 }, { SP_SLOW, 2 }, { SP_CURE, 2 }, { SP_CHILL, 1 } };
 #define NBOOK ((int)(sizeof book / sizeof book[0]))
@@ -116,7 +121,7 @@ static int ps_reader(struct pf_pad *p)
     p->use = PF_PAD_USE; p->lhand = PF_PAD_LHAND; p->rhand = PF_PAD_RHAND; p->pause = pause_opt; p->cast = PF_PAD_CAST;
     if (s < NP) {
         pad_wheel_get(rec_wheel[s]); pad_target_get(rec_pick[s]); rec_clock[s] = g_game_clock; rec_busy[s] = pnl->spellpanel_busy_until[0] != 0;
-        rec_cool[s] = PARTY[CASTER].hand_cooldown[PARTY[CASTER].inv[SLOT_HAND0] == IT_CHILL ? 0 : 1] != 0;
+        rec_cool[s] = PARTY[CASTER].hand_cooldown[PARTY[CASTER].inv[SLOT_HAND0] == IT_CHILL || PARTY[CASTER].inv[SLOT_HAND0] == IT_STAFF ? 0 : 1] != 0;
         rec_novl[s] = ovl_n; rec_marks[s] = ovl_marks; rec_dim[s] = ovl_dims; rec_frames[s] = ovl_frames; rec_glyphs[s] = ovl_glyphs;
         memcpy(rec_text[s], ovl_text, sizeof ovl_text); memcpy(rec_seg[s], ovl_seg, sizeof ovl_seg);
     }
@@ -166,7 +171,7 @@ static void program(const char *spec, int twin)
 }
 
 /* ------------------------------------------------------------------ the cases */
-static int mon_ix = -1, mon2_ix = -1;
+static int mon_ix = -1, mon2_ix = -1, mon3_ix = -1, friend_ix = -1;
 static void pose(int col, int row, int facing) { g_party_x = (col << 16) | 0x8000; g_party_y = (row << 16) | 0x8000; g_party_facing = facing; }
 /* the cell offset (dcol, drow) of `ahead` cells along the facing and `aside` cells to its right */
 static void offset(int facing, int ahead, int aside, int *dcol, int *drow)
@@ -185,6 +190,19 @@ static void place(int ix, int ahead, int aside, int hp)
     mon->cell = (unsigned short)((mon->row >> 16) * gd->level_header.width + (mon->col >> 16));
     mon->absent = 0; mon->ambient = 0; mon->ai = 1; mon->hp = (short)hp; mon->timer = 0; mon->state = 0;
     MONSTER_FLAG_WORD(mon) &= ~(MONSTER_SLOW | 8);
+}
+/* lane 6.M: monster ix at `ahead` / `aside` (to the right) of the party in 1/0x10000 cells, not moving */
+static void placef(int ix, int ahead, int aside)
+{
+    struct monster *mon; int c1, r1, c2, r2;
+    place(ix, 0, 0, 30);
+    mon = MON(ix);
+    move_step_vector(&c1, &r1, 0x10000, g_party_facing);
+    move_step_vector(&c2, &r2, 0x10000, (g_party_facing + 270) % 360);
+    mon->col = g_party_x + (ahead >> 8) * (c1 >> 8) + (aside >> 8) * (c2 >> 8);
+    mon->row = g_party_y + (ahead >> 8) * (r1 >> 8) + (aside >> 8) * (r2 >> 8);
+    mon->cell = (unsigned short)((mon->row >> 16) * gd->level_header.width + (mon->col >> 16));
+    mon->ai = 0;                            /* it stays where it is put (the world step moves a monster with ai or erratic set) */
 }
 static void put(int m, int slot, int item, int ident) { PARTY[m].inv[slot] = (short)item; party_set_slot_identified(m, slot, ident); }
 static void give_book(int m)
@@ -237,15 +255,33 @@ static const struct pscase cases[] = {
     /* 29 */ { "member.not.reached", 1, "U r p05 p05a . D . L . ." },
     /* 30 */ { "y.tap.scroll",       1, "y . . L . ." },
     /* 31 */ { "panel.scrolls",      1, "U r p35 p35a . ." },
+    /* lane 6.M: no monster in view - the pad goes the mouse's way (the game's own path), each against its twin */
+    /* 32 */ { "nomon.slow",         1, "U r p45 p45a* . ." },
+    /* 33 */ { "nomon.slow.ref",     1, "U r p45 p45a* . ." },
+    /* 34 */ { "nomon.flame",        1, "U r p56 p56a* . ." },
+    /* 35 */ { "nomon.flame.ref",    1, "U r p56 p56a* . ." },
+    /* 36 */ { "nomon.hold",         1, "B B B B p45B p45 . ." },
+    /* 37 */ { "nomon.tap",          1, "B . . ." },
+    /* 38 */ { "nomon.scroll.y",     1, "y* . . ." },
+    /* 39 */ { "nomon.scroll.y.ref", 1, "y* . . ." },
+    /* 40 */ { "nomon.staff.y",      1, "y* . . ." },
+    /* 41 */ { "nomon.staff.y.ref",  1, "y* . . ." },
+    /* 42 */ { "nomon.scroll.wheel", 1, "U r p01 p01a . ." },
+    /* lane 6.M: three monsters - the one ahead marked first where it is not the one nearest the centre; the step's side */
+    /* 43 */ { "monster.three",      1, "U r p45 p45a . L . L . B . ." },
+    /* 44 */ { "monster.three.right",1, "U r p45 p45a . R . B . ." },
+    /* 45 */ { "nomon.friendly",     1, "U r p45 p45a . ." },   /* lane 6.M: a monster in view but no hostile one */
 };
 #define NCASES ((int)(sizeof cases / sizeof cases[0]))
 static int hp_before[4], left_before[NBOOK], charges_before, mon_hp_before;
+static int out_fs[NCASES], out_hand[NCASES][2], out_cool[NCASES][2], out_charges[NCASES], out_cooled[NCASES];   /* lane 6.M */
 static int out_left[NCASES][NBOOK], out_hp[NCASES][4], out_eff[NCASES][4], out_flag[NCASES], out_miss[NCASES], out_busy[NCASES][2], out_open[NCASES][2]; static unsigned char out_missile[NCASES][22];
 static char out_msg[NCASES][80];
 
 static int mon_point(int ix, int *row, int *col);
 /* the twin's original operations: the mouse's clicks through interact_click and its click boxes */
 static int ref_spell, ref_row, ref_col;     /* the target click for the picker's wait (ref_row -1: none) */
+static void ref_hand1(void);
 static void click_box(int box) { interact_click((g_click_boxes[box].x0 + g_click_boxes[box].x1) / 2, (g_click_boxes[box].y0 + g_click_boxes[box].y1) / 2, 1); }
 static void ref_cast(void)
 {
@@ -260,6 +296,8 @@ static void ref_cast(void)
     fk_auto_row = -1;
     click_box(2 + 4 * CASTER);              /* the icon again: the panel closes */
 }
+static void ref_hand0(void) { click_box(1 + 4 * CASTER); }   /* lane 6.M: the caster's hand buttons */
+static void ref_hand1(void) { click_box(3 + 4 * CASTER); }
 /* the monster's point on screen (its screen box's centre in the draw list on screen) */
 static int mon_point(int ix, int *row, int *col)
 {
@@ -273,7 +311,7 @@ static int mon_point(int ix, int *row, int *col)
 
 int fk_ps_case(int k)
 {
-    const struct pscase *c = &cases[k]; int m, i, twin = k == 3 || k == 5 || k == 7 || k == 9;
+    const struct pscase *c = &cases[k]; int m, i, twin = k == 3 || k == 5 || k == 7 || k == 9 || k == 33 || k == 35 || k == 39 || k == 41;
     fk_pd_path(3);                          /* the saved state back (pad_fk.c) */
     pad_ui_reset(); pad_fav_clear();
     pf_pad_read = ps_reader;
@@ -282,7 +320,11 @@ int fk_ps_case(int k)
             if (MON(i)->type < 0x22 && mon_type_is_hostile(MON(i)->type) && !MON(i)->absent) {
                 if (mon_ix < 0) mon_ix = i;
                 else if (mon2_ix < 0 && MON(i)->type == MON(mon_ix)->type) mon2_ix = i;
+                else if (mon3_ix < 0 && MON(i)->type == MON(mon_ix)->type) mon3_ix = i;
             }
+    if (friend_ix < 0)                      /* lane 6.M: a monster that is not hostile (the level's own) */
+        for (i = 0; i < gd->level_header.n_monsters; i++)
+            if (MON(i)->type < 0x50 && !mon_type_is_hostile(MON(i)->type) && !MON(i)->absent) { friend_ix = i; break; }
     for (i = 0; i < gd->level_header.n_monsters; i++) MON(i)->absent = 1;
     NFLOOR = 0;
     memcpy(&PARTY[2], &PARTY[0], sizeof PARTY[0]); strcpy(PARTY[2].name, "EF");
@@ -311,7 +353,6 @@ int fk_ps_case(int k)
         ref_row = (g_click_boxes[4].x0 + g_click_boxes[4].x1) / 2; ref_col = (g_click_boxes[4].y0 + g_click_boxes[4].y1) / 2; break;   /* member 1's portrait */
     case 8: case 9: case 12: ref_spell = SP_SLOW; place(mon_ix, 2, 0, 30); show_view(); mon_point(mon_ix, &ref_row, &ref_col); break;
     case 10: place(mon_ix, 2, 0, 30); if (mon2_ix >= 0) place(mon2_ix, 3, 1, 30); show_view(); break;
-    case 13: show_view(); break;
     case 14: g_pad_last_caster = CASTER; g_pad_last_spell = SP_DETECT + 1; break;
     case 15: g_pad_last_caster = CASTER; g_pad_last_spell = SP_DETECT + 1; PARTY[CASTER].mage_spell[0][3].left = 0; break;
     case 16: case 17: g_pad_last_caster = CASTER; g_pad_last_spell = SP_MISSILE + 1; PARTY[0].caster = CASTER_PRIEST; break;   /* member 1 a caster
@@ -335,9 +376,22 @@ int fk_ps_case(int k)
     case 29: PARTY[0].hp = (short)(PARTY[0].hp_max - 5); PARTY[2].status = MEMBER_DEAD; break;   /* member 3 dead: Cure Light Wounds cannot reach him */
     case 30: put(CASTER, SLOT_HAND1, IT_SCROLL_CURE, 1); PARTY[0].hp = (short)(PARTY[0].hp_max - 5); break;
     case 31: PARTY[CASTER].mage_spell[0][3].left = 5; break;   /* Detect Undead x5: Magic Missile's line is the ninth (the panel scrolls) */
+    /* lane 6.M: no monster in view (the view drawn again: the draw list on screen has none, as the mouse's picker sees it) */
+    case 13: case 32: case 33: ref_spell = SP_SLOW; break;
+    case 34: case 35: ref_spell = SP_FLAME; break;
+    case 36: g_pad_last_caster = CASTER; g_pad_last_spell = SP_SLOW + 1; break;
+    case 37: g_pad_last_caster = CASTER; g_pad_last_spell = SP_FLAME + 1; break;
+    case 38: case 39: put(CASTER, SLOT_HAND1, IT_SCROLL_ICE, 1); break;
+    case 40: case 41: put(CASTER, SLOT_HAND0, IT_STAFF, 1); cmbt->item_charges[(int)IT(IT_STAFF).sub] = 5; break;
+    case 42: put(CASTER, 0, IT_SCROLL_HOLD, 1); break;
+    case 43: placef(mon_ix, 0x20000, 0x6000); if (mon2_ix >= 0) placef(mon2_ix, 0x50000, 0); if (mon3_ix >= 0) placef(mon3_ix, 0x30000, -0x10000); show_view(); break;
+    case 45: ref_spell = SP_SLOW; if (friend_ix >= 0) placef(friend_ix, 0x20000, 0); break;
+    case 44: placef(mon_ix, 0x20000, 0); if (mon2_ix >= 0) placef(mon2_ix, 0x30000, -0x10000); if (mon3_ix >= 0) placef(mon3_ix, 0x30000, 0x10000); show_view(); break;
     }
+    if (k == 34 || k == 35 || k == 37) { PARTY[CASTER].priest_spell[4][2].memorised = 1; PARTY[CASTER].priest_spell[4][2].left = 1; }   /* Flame Strike x1: the sixth segment */
+    if (k == 13 || (k >= 32 && k <= 42) || k == 45) show_view();
     if (k == 24) { pnl->spellpanel_open[0] = 2; pnl->spellpanel_member[0] = CASTER; PARTY[CASTER].spell_level_shown = 2; }
-    if (twin) ref_op = ref_cast;
+    if (twin) ref_op = k == 39 ? ref_hand1 : k == 41 ? ref_hand0 : ref_cast;
     for (m = 0; m < 4; m++) hp_before[m] = PARTY[m].hp;
     for (i = 0; i < NBOOK; i++) left_before[i] = left_of(CASTER, book[i][0]);
     charges_before = cmbt->item_charges[(int)IT(IT_STAFF).sub];
@@ -346,6 +400,8 @@ int fk_ps_case(int k)
     return 0;
 }
 
+/* lane 6.M: the square distance of monster ix's point from the view's centre (pad_focus_pick's measure; -1 not on screen) */
+static int centre_d2(int ix) { int r, c; return mon_point(ix, &r, &c) ? 4 * (c - 0xa0) * (c - 0xa0) + (r - 0x84) * (r - 0x84) : -1; }
 static int msg_has(const char *s) { return strstr(gh->msg_text, s) != 0; }
 static int clock_held(int from, int to) { int k; for (k = from + 1; k <= to && k < NP; k++) if (rec_clock[k] != rec_clock[from]) return 0; return 1; }
 static int lefts_changed(void) { int i, n = 0; for (i = 0; i < NBOOK; i++) if (left_of(CASTER, book[i][0]) != left_before[i]) n++; return n; }
@@ -362,12 +418,16 @@ static void keep(int k)                     /* the outcome of a cast, for the tw
     out_busy[k][0] = i < prog_n; out_busy[k][1] = pnl->spellpanel_busy_until[1] != 0;
     out_open[k][0] = pnl->spellpanel_open[0]; out_open[k][1] = pnl->spellpanel_open[1];
     snprintf(out_msg[k], sizeof out_msg[k], "%s", gh->msg_text);
+    out_fs[k] = left_of(CASTER, SP_FLAME); out_charges[k] = cmbt->item_charges[(int)IT(IT_STAFF).sub];
+    for (i = 0; i < 2; i++) { out_hand[k][i] = PARTY[CASTER].inv[SLOT_HAND0 + i]; out_cool[k][i] = PARTY[CASTER].hand_cooldown[i] != 0; }
+    for (out_cooled[k] = 0, i = 0; i < NP && i < prog_n; i++) out_cooled[k] |= rec_cool[i];   /* the hand's cooldown at a step */
 }
 static int same_outcome(int a, int b)
 {
     return !memcmp(out_left[a], out_left[b], sizeof out_left[a]) && !memcmp(out_hp[a], out_hp[b], sizeof out_hp[a]) && !memcmp(out_eff[a], out_eff[b], sizeof out_eff[a])
         && out_flag[a] == out_flag[b] && out_miss[a] == out_miss[b] && !memcmp(out_missile[a], out_missile[b], 22) && !memcmp(out_busy[a], out_busy[b], sizeof out_busy[a])
-        && !memcmp(out_open[a], out_open[b], sizeof out_open[a]) && !strcmp(out_msg[a], out_msg[b]);
+        && !memcmp(out_open[a], out_open[b], sizeof out_open[a]) && !strcmp(out_msg[a], out_msg[b])
+        && out_fs[a] == out_fs[b] && out_charges[a] == out_charges[b] && !memcmp(out_hand[a], out_hand[b], sizeof out_hand[a]) && !memcmp(out_cool[a], out_cool[b], sizeof out_cool[a]) && out_cooled[a] == out_cooled[b];
 }
 
 int fk_ps_check(int k)
@@ -413,8 +473,11 @@ int fk_ps_check(int k)
         if (k == 11) ok = ok && rec_frames[5] == 3 && rec_glyphs[5] == 3 && strstr(rec_text[5], "WHO?");
         else ok = ok && rec_marks[5] == 1 && rec_pick[5][1] == mon_ix;
         break;
-    case 13:                                /* no monster in view: the game's message, no pick, nothing spent */
-        ok = !rec_pick[5][0] && lefts_changed() == 0 && msg_has("no visible creatures") && w[0] == 1;   /* the wheel stays open, as for a dimmed segment */
+    case 13:                                /* lane 6.M: no monster in view - the game's own path (spell_pick_monster: "no visible
+                                               creatures", -1: Slow aborted, nothing spent, the panel busy), no pick; the wheel
+                                               closes as after any cast */
+        keep(k);
+        ok = !rec_pick[5][0] && lefts_changed() == 0 && msg_has("ABORTED") && !w[0] && out_busy[k][0] && !t[0];
         break;
     case 14:                                /* tap: the last cast again (the world runs: the panel's 0x40 ticks of busy are over by the
                                                next tap); the third tap: no copy left - nothing */
@@ -491,6 +554,45 @@ int fk_ps_check(int k)
     case 31:                                /* the spell's line below the panel's six: the strip scrolls; the panel as it was after */
         sprintf(why, "magic missile %d, detect undead %d, first line %d, open %d", left_of(CASTER, SP_MISSILE), left_of(CASTER, SP_DETECT), PARTY[CASTER].spell_first_shown, pnl->spellpanel_open[0]);
         ok = left_of(CASTER, SP_MISSILE) == 0 && left_of(CASTER, SP_DETECT) == 5 && PARTY[CASTER].spell_first_shown == 0 && !pnl->spellpanel_open[0];
+        break;
+    case 32: case 34: case 38: case 40: keep(k); ok = !rec_pick[5][0] && !t[0] && !w[0]; break;   /* no pick, no wheel; compared with the twin */
+    case 33: case 35: case 39: case 41:     /* lane 6.M: no monster in view, the pad and the mouse */
+        keep(k);
+        sprintf(why, "pad: slow %d flame %d hands %x %x cool %d%d charges %d busy %d%d msg '%s'; mouse: slow %d flame %d hands %x %x cool %d%d charges %d busy %d%d msg '%s'",
+                out_left[k - 1][book_index(SP_SLOW)], out_fs[k - 1], out_hand[k - 1][0], out_hand[k - 1][1], out_cool[k - 1][0], out_cool[k - 1][1], out_charges[k - 1], out_busy[k - 1][0], out_busy[k - 1][1], out_msg[k - 1],
+                out_left[k][book_index(SP_SLOW)], out_fs[k], out_hand[k][0], out_hand[k][1], out_cool[k][0], out_cool[k][1], out_charges[k], out_busy[k][0], out_busy[k][1], out_msg[k]);
+        ok = same_outcome(k - 1, k) && lefts_changed() == 0;
+        if (k == 33) ok = ok && out_busy[k][0] && strstr(out_msg[k], "ABORTED");
+        if (k == 35) ok = ok && out_busy[k][0] && strstr(out_msg[k], "FAILS") && out_fs[k] == 0 && g_pad_last_spell == SP_FLAME + 1;
+        if (k == 39) ok = ok && out_hand[k][1] == -1 && strstr(out_msg[k], "FAILS");
+        if (k == 41) ok = ok && out_hand[k][0] == IT_STAFF && out_charges[k] == 5 && out_cooled[k] && strstr(out_msg[k], "no visible creatures");
+        break;
+    case 36: case 37:                       /* Cast held and released / tapped: the outcome of the wheel's cast's twin */
+        keep(k);
+        sprintf(why, "slow %d flame %d busy %d msg '%s'", out_left[k][book_index(SP_SLOW)], out_fs[k], out_busy[k][0], out_msg[k]);
+        ok = same_outcome(k == 36 ? 33 : 35, k) && !t[0] && !w[0];
+        break;
+    case 42:                                /* the Items wheel's scroll of 0x1a, from the pack: aborted, back in its slot */
+        sprintf(why, "pick %d, slot %x, hands %x %x, msg '%s'", rec_pick[5][0], PARTY[CASTER].inv[0], PARTY[CASTER].inv[SLOT_HAND0], PARTY[CASTER].inv[SLOT_HAND1], gh->msg_text);
+        ok = !rec_pick[5][0] && !t[0] && !w[0] && PARTY[CASTER].inv[0] == IT_SCROLL_HOLD && PARTY[CASTER].inv[SLOT_HAND0] == -1 && PARTY[CASTER].inv[SLOT_HAND1] == -1
+             && msg_has("ABORTED") && lefts_changed() == 0;
+        break;
+    case 43:                                /* three: the one ahead (not the nearest the centre) first; L twice: the next to its left */
+        sprintf(why, "monsters %d, marked %d, after L %d, after L %d (ahead %d, centre %d, left %d; centre distances %d %d), flags %x %x %x", rec_pick[5][2], rec_pick[5][1], rec_pick[7][1], rec_pick[9][1], mon_ix, mon2_ix, mon3_ix, centre_d2(mon_ix), centre_d2(mon2_ix),
+                MONSTER_FLAG_WORD(MON(mon_ix)), mon2_ix >= 0 ? MONSTER_FLAG_WORD(MON(mon2_ix)) : 0, mon3_ix >= 0 ? MONSTER_FLAG_WORD(MON(mon3_ix)) : 0);
+        ok = mon3_ix >= 0 && centre_d2(mon2_ix) >= 0 && centre_d2(mon2_ix) < centre_d2(mon_ix) && rec_pick[5][0] == 2 && rec_pick[5][2] == 3 && rec_pick[5][1] == mon_ix && rec_pick[7][1] == mon2_ix && rec_pick[9][1] == mon3_ix && !t[0]
+             && left_of(CASTER, SP_SLOW) == left_before[book_index(SP_SLOW)] - 1 && lefts_changed() == 1 && !(MONSTER_FLAG_WORD(MON(mon_ix)) & MONSTER_SLOW) && !(MONSTER_FLAG_WORD(MON(mon2_ix)) & MONSTER_SLOW)
+             && (MONSTER_FLAG_WORD(MON(mon3_ix)) & MONSTER_SLOW) == (P32_GET(gw->monster_types)[MON(mon3_ix)->type].immunity & 1 ? 0 : MONSTER_SLOW);
+        break;
+    case 45:                                /* a monster drawn, none hostile: the mouse's picker would wait for a click (the pad
+                                               must not) - the game's message, nothing done, the wheel open */
+        sprintf(why, "monster %d drawn %d, pick %d, busy %d, msg '%s'", friend_ix, centre_d2(friend_ix) >= 0, rec_pick[5][0], pnl->spellpanel_busy_until[0] != 0, gh->msg_text);
+        ok = friend_ix >= 0 && centre_d2(friend_ix) >= 0 && !rec_pick[5][0] && !t[0] && w[0] == 1 && lefts_changed() == 0 && !pnl->spellpanel_busy_until[0] && msg_has("no visible creatures");
+        break;
+    case 44:                                /* three in a row: the middle one ahead first; R: the one to its right */
+        sprintf(why, "monsters %d, marked %d, after R %d (ahead %d, left %d, right %d)", rec_pick[5][2], rec_pick[5][1], rec_pick[7][1], mon_ix, mon2_ix, mon3_ix);
+        ok = mon3_ix >= 0 && rec_pick[5][2] == 3 && rec_pick[5][1] == mon_ix && rec_pick[7][1] == mon3_ix && !t[0] && !(MONSTER_FLAG_WORD(MON(mon2_ix)) & MONSTER_SLOW)
+             && (MONSTER_FLAG_WORD(MON(mon3_ix)) & MONSTER_SLOW) == (P32_GET(gw->monster_types)[MON(mon3_ix)->type].immunity & 1 ? 0 : MONSTER_SLOW);
         break;
     }
     fk_out("  case %-18s %s%s%s; wheel %d member %d kind %d page %d point %d of %d; pick %d", c->name, ok ? "as expected" : "UNEXPECTED", why[0] ? ": " : "", why,
