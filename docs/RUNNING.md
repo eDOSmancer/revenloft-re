@@ -121,12 +121,18 @@ original; the environment wins over the option).
 Keyboard and mouse work as in the DOS game (the keypad walks and turns, the mouse clicks the movement panel, the hand
 buttons and the view, Space switches mouse look).
 
-**Game pad (first slice; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
-docs/fixes.md "B1131").**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the first one
-connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes over.
-Keyboard and mouse keep working alongside.  The other buttons have no meaning yet (planned: Y "use", the D-pad
-per-member hand panels, the shoulders and triggers cycling hand items there).  No cursor: the pad controls the party in the 3D view only - menus, the
-inventory, spells, picking up and dialogues still need the mouse (later slices).
+**Game pad (slices 1 and 2; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
+docs/fixes.md "B1131", docs/gamepad.md).**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the
+first one connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes
+over.  Keyboard and mouse keep working alongside.  Y, B (but as the chooser's cancel), the triggers, Start and Back have
+no meaning yet (later slices: use, cast, the wheels, the menus).  The pad controls the party in the 3D view; menus, the
+inventory, spells, dialogues and the picture screens still need the mouse or the keyboard (later slices).
+
+**The cursor.**  At the first pad input (a stick out of its dead zone or any button) the mouse cursor disappears, with
+a carried item drawn as the cursor (the item stays carried); moving the mouse or pressing a mouse button shows it
+again, the next pad input hides it again.  A hidden cursor does nothing by itself: it clicks nothing, and resting at
+the top edge it does not open the menu bar.  While it is hidden the pad's focus is marked in the 3D view with the
+game's own "something to click" cursor shape.
 
 | pad | does |
 |---|---|
@@ -134,9 +140,20 @@ inventory, spells, picking up and dialogues still need the mouse (later slices).
 | left stick left / right | sidestep (the stick gives one axis at a time: the one deflected more; the other takes over only when it leads clearly) |
 | right stick left / right | turn, rate proportional to the deflection (10 degrees a step at full deflection) |
 | X, the left face button (Attack) | every member whose hand is ready attacks: a melee weapon or bare hands swing only when a monster is in reach, a bow, a sling, a thrown weapon (spear, knife, javelin, the returning axe and dagger, loose stones and arrows, oil) fires / is thrown only when a hostile monster is visible straight ahead; potions, wands, scrolls, documents and other items are never used.  Held, it attacks again as each hand becomes ready |
+| A, the bottom face button (Interact), tapped | the game's own click on the thing in focus: an item on the floor is picked up and goes straight into a pack (arrows into the quiver, sling stones into a pouch in hand, anything else into the first free pack slot) - of the member chosen last (at first the first member), else the next living member with room; the message line says who took it; nobody with room: "NOT ENOUGH SPACE IN INVENTORY." and the item stays on the floor.  A door opens or closes, a switch is pulled, a person is talked to, a picture is looked at.  A lock: the party's key that fits (or a key ring holding it) is tried, else the thief's tools, else any other key - the game says "wrong key" or that the lock cannot be picked; with nothing to try a message says so; the key or tools go back where they were (tools can break, as with the mouse).  Nothing in focus: nothing happens.  With an item still carried on the (hidden) cursor, A first puts that item away and does nothing else |
+| A held on an item (0.44 s) | the portraits light up with a direction mark each: the D-pad direction of a member gives the item to that member (and makes him the first choice for the next tap); letting A go or pressing B without a direction cancels, the item stays on the floor |
+| LB / RB (the shoulder buttons) | the focus to the next thing to the left / right (with wrap round) |
 
-With step movement on (the game's option), a stick moves one cell or turns 90 degrees each time it is pushed out of the
-centre; hold it and nothing more happens until it is back in the centre.
+**The focus** is the thing nearest the middle of the view that a mouse click there would act on from where the party
+stands: an item on the floor (up to about two cells ahead: nearer, it lies below the view; farther, it is too small to
+click), a person to talk to, a picture fixture, a door that reacts to a click, a switch, a lock (its keyhole).  Hostile
+monsters are never in focus (X attacks them), nor a thing where the click would hit a hostile monster standing in
+front of it: A never attacks.
+
+With step movement on (the game's option), a stick moves one cell or turns 90 degrees when it is pushed out of the
+centre; held, it moves again after 5 world steps (about half a second) and then every step - as a key held down does
+(the keyboard's own repeat).  Unlike the keyboard, the party stops as soon as the stick is let go (the keypad's speed
+builds up while a key is held, so the party walks on for some cells after the key is released).
 
 Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-deadzone 6000`):
 
@@ -147,10 +164,16 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-turn N` | 160 | the turn rate at full deflection (160: 10 degrees a step); negative inverts |
 | `--pad-strafe N` | 160 | the sidestep speed at full deflection (the keypad's limit); negative inverts |
 | `--pad-attack B` | x | the Attack button: a b x y back guide start ls rs lb rb up down left right lt rt (the face buttons by the Xbox names: a bottom, b right, x left, y top) |
+| `--pad-interact B` | a | the Interact button (the same names) |
+| `--pad-prev B`, `--pad-next B` | lb, rb | the focus to the left / to the right |
+| `--pad-member1 B` .. `--pad-member4 B` | left, up, down, right | the buttons that choose members 1 .. 4 (the portraits from left to right) in the chooser |
+| `--pad-step-delay N` | 5 | step movement: the world steps a stick is held before it repeats (0 .. 100; 0: no repeat) |
+| `--pad-step-repeat N` | 1 | step movement: then one move every N world steps (1 .. 100) |
+| `--pad-hold N` | 4 | the world steps A is held for the chooser (1 .. 100; a step is 1 / 9.1 s) |
 
-The speeds are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks slower, as with
-the keypad.  Nobody has played with a real pad yet: the controls are tested with SDL's virtual pad and in the game's
-own code (docs/REFACTOR.md 6.7 "Status: 6.H").
+The speeds and times are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks
+slower, as with the keypad.  Nobody has played the second slice with a real pad yet: the controls are tested with
+SDL's virtual pad and in the game's own code (docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J").
 
 ## Without a display
 

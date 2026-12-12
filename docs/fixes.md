@@ -552,5 +552,82 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
   within 0x8fa0 (about 0.56 cell) on both axes; at the throw the flask is at least 0.75 cell ahead, so Attack cannot burn
   the party (no wounds in the cases at one and two cells), walking into the flames afterwards can.
 - Open for the owner: the sidestep that replaces the forward speed (a diagonal of the left stick is one axis, not both);
-  the step movement's edge (no repeat while held); the "ahead" line ignoring a thrown weapon's range (a target beyond it
+  the step movement's edge (no repeat while held - lane 6.J: repeats now, below); the "ahead" line ignoring a thrown weapon's range (a target beyond it
   is thrown at and missed); a door cell ends the line even when the door is open.
+- Second slice (lane 6.J; docs/gamepad.md 6, docs/REFACTOR.md 6.7 "Status: 6.J"): interact and pick up on A, the focus
+  and its marker, LB / RB, the member chooser with the platform overlay, keys and thief's tools on locks, the cursor
+  hidden for the pad, step movement's repeat.  Every site native-only as before (`#if FIX_B1131 && !defined(__WATCOMC__)`;
+  the engine's cursor_set_suppressed in src/engine/gfx/cursor.c, whose DOS text is the original's).
+  - The cursor (the owner's decision A): pad input (a stick out of its dead zone, any button) hides the game's cursor,
+    mouse input (the mouse callback's position or buttons changed since the last world step, or the captured mouse
+    look moved) shows it; both in one step: shown.  Hidden is cursor_set_suppressed (src/engine/gfx/cursor.c): the
+    cursor is handled as a shown one in every respect - position read and clamped, background saved and restored, the
+    shape test asked, the show count - but its shape and a carried item's icon are not drawn; the mouse position the
+    game uses is unchanged, nothing is clicked, and the menu bar opens only on a mouse event at row 0 (mouse_follow),
+    which a hidden cursor at rest never makes (pinned by fx1131i cursor.hide: the cursor at row 0, pad input, no menu
+    request, no click queued).  The SDL program's own pointer is hidden always (SDL_HideCursor, lane 5).
+  - The focus: a thing the game's click in the 3D view acts on from where the party stands - the click path's own
+    tests, not only the cursor test of shape 1 (view_target_at_cursor gives shape 1 for talk targets, bystanders and
+    clickable fixtures only; floor items, doors, switches and locks never change the cursor in the original): sprites as
+    interact_click_sprites scans them (a floor item, a monster to talk to or that greets, a clickable fixture, at least
+    CLICK_MIN_SCALE big, at a point no sprite in front takes - a hostile monster in front would be attacked) and wall
+    objects as interact_click's wall branch finds them (a wall column at least 0x2d high; a door that door_try_toggle's
+    flags let react, an enabled switch at a point of its hit rectangle, a locked lock at a point of its keyhole, a
+    picture; at a point no sprite takes and not below row 0xbc, where a click with a carried item drops it).  The list
+    is made from each frame before it is shown (its draw list is the one on screen when A acts); the focus is the one
+    nearest the view's centre (a column counted twice), or the one LB / RB chose while it stays in the list (the order:
+    column, row, index; wrap at both ends).  Its marker is the game's cursor shape 1 centred on its point, clipped to the
+    3D view, drawn only while the cursor is hidden (with FIX_B1130 also on the frames between the steps, at the step's
+    point).  Reach as the click's: a floor item one cell ahead lies below the 3D view (its box starts below row 0x103),
+    three cells ahead it is smaller than CLICK_MIN_SCALE - only about two cells ahead can it be clicked, with the mouse
+    as with the pad.
+  - A (src/game/world/interact.c pad_ui_map, pad_ui_act): a tap acts when released; held `hold` world steps (default 4)
+    on a floor item it opens the chooser, on anything else it is a tap at the release.  The click is pad_click - what
+    ui_click_dispatch does for a click of the view (interact_click) - but the original's walk towards a click that
+    nothing took is undone (the movement intent, the held zone and the speed limits as they were: the design drops the
+    walk-click; it matters for a door that a monster blocks and for a picture, after which the original walks).  A floor
+    item: the taker first (the member chosen last - member 0 at the start, not saved - then the next members who are
+    there and alive, each by pad_room, the put-away rule of hud_click_member with a carried item: an arrow into the
+    container in the quiver slot, a stone into the first sling pouch in hand, anything else and what did not fit into the
+    first free pack slot); nobody: the game's "NOT ENOUGH SPACE IN INVENTORY." and no click.  Then the click (the
+    original's "You pick up" message and story events) and hud_click_member(taker, 0, 0, 8) - a spell panel open over
+    the taker, which would take that click, closed for the call; the message line then reads "NAME takes ITEM [+N]".
+    The chooser: the platform's overlay highlights the portraits with the mark of each member's D-pad button; a
+    direction gives the item to that member (and makes him the first choice); A released or B pressed without a
+    direction cancels.  A lock: the first inventory slot of any member holding a fitting key (item_container_holds: the
+    key, or a key ring that holds it), else the thief's tools (0x32), else any key or key ring; the item is taken from its
+    slot onto the cursor, the keyhole clicked, and put back into the same slot with its identified flag (tools that
+    break are gone - the game's rule); the game's story events report a wrong key (0x3e), a lock that cannot be picked
+    (0x3f), a failed pick (0x40), broken tools (0x41); nothing to try: "You have no key." (not a string of the game's).
+    An item left on the cursor by the mouse: A puts it away by the same rule (no click).  Not exercised by a test: talk
+    (it starts a dialogue, which waits for the mouse) and pictures (their screen waits for a click or a key).
+  - The overlay (include/pf_overlay.h): the game describes it (pad_overlay_describe: PADOVL_INTS ints per item - frame,
+    fill, member mark - in the coordinates of its 320 x 400 picture; include/padui.h), the main loop turns a member's
+    mark into the glyph of the button bound to him and hands the items to the platform (pf_overlay_set); the SDL front
+    end draws them after the picture at the window's resolution, cut to the bottom band (rows 0x104 ..: never over the
+    3D view; pf_overlay_clip), frames two window pixels or more thick, arrows as triangles, digits from a 3 x 5 font.
+    The DOS backend compiled natively and the machine model have none.
+  - Step movement (pad_step_due): a stick held acts at its edge, again after `step-delay` world steps (5) and then every
+    `step-repeat` steps (1).  Measured on the game's own keyboard path (fx1131i, step 1 / 2): a move request at every
+    world step - a key held with the keyboard's typematic repeat, faster than the 9.1 steps a second - moves one cell
+    per step, and the stick held gives the same poses as the requests at the steps it acts; the default delay is the
+    keyboard's 0.5 s typematic delay in world steps.  Found: the keypad's forward speed builds up while a key is held
+    (each request adds the acceleration 0x14, a step without one takes the deceleration 0x14 back), so in step movement
+    the party walks on after the key is released for as many cells as requests came (up to the limit 0xa0: 8); the
+    stick stops at once.  Turning has no such overshoot (the deceleration 0x50 is larger than the acceleration 0xf).
+  - The monsters in step movement (the owner's question C.2): the original already moves them cell by cell, so no rule
+    was added.  Evidence: mon_move (src/game/monster/monster.c) takes its step from move_step_vector, which with
+    g_opt_step_movement returns whole-cell unit steps (src/game/party/move.c move_step_vector's `else` branch) instead of
+    the type's step length (0x5000, 5/16 of a cell), and moves only on even animation frames (monster.c `if
+    (!g_opt_step_movement || !(monster->frame & 1))`): a hunting monster goes from cell centre to cell centre every
+    other action; interact_toggle_step_mode and level_enter centre the hostile monsters first (mon_snap_to_grid).
+    mon_move_ambient moves a whole cell every action through the same function.  Exceptions, left as they are: the
+    stalker (type 8) jumps to random points of its area, fractions included (mon_wander_next_target); erratic monsters
+    and the random heading of a fourth retry may face diagonally and then step one cell diagonally; monsters that are
+    not hostile are not centred by mon_snap_to_grid.  Pinned by fx1131i (monsters in step movement: level 0's hostile
+    monsters, three of them put near the party, 60 steps - every move whole cells, the fractions 0x8000).
+  - Tests: fx1131u (unit: pad_step_due and the repeat in pad_move_map, pad_cursor_next, pad_focus_pick, pad_ui_map,
+    pf_overlay_clip / pf_overlay_to_window), fx1131i (integration, game data, levels 0 and 1: 30 cases and the two
+    comparisons above; tests/fake/pad/pad2_fk.c), the SDL scenario pad2 (`make sdl-test BACKEND=direct FIX=...`:
+    tests/sdl/pad2.txt - the chooser's overlay, its cancel, a potion picked up into a pack - and tests/sdl/pad2door.txt,
+    a door moved by A on level 1 through the program's developer start-up).

@@ -1,7 +1,7 @@
 # Gamepad control: design
 
-Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H; the rest is
-not built. This file is the reference for the later slices.
+Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second
+(interact and pick up) lane 6.J; the rest is not built. This file is the reference for the later slices.
 
 Scope: the SDL program only, behind a switch that is off by default. The DOS programs and the default builds do not
 change. Mouse and keyboard keep working next to the pad.
@@ -49,7 +49,8 @@ All bindings, the dead zone and the stick scales are read from `RAVENLOFT.INI`.
 - In the original a sidestep replaces forward movement within one step. The left stick therefore follows its
   stronger axis (with hysteresis). Forward and turn, on two sticks, combine. True diagonal movement would be a rule
   change and is not part of this design.
-- In step mode a stick push gives one move (a whole square, or 90 degrees), not a speed.
+- In step mode a stick push gives one move (a whole square, or 90 degrees), not a speed; held, it repeats after a delay
+  as a held key does (lane 6.J, the owner's decision of 2026-12-11).
 
 ## 4. Attack (X)
 
@@ -134,13 +135,16 @@ A cancelled pick spends nothing.
 ## 6. Interact and pick up (A)
 
 - **Focus.** The pad keeps one thing in focus: the interactable nearest the centre of the view that the game's own
-  cursor test says can be clicked from where the party stands. It is marked with the game's "something to click"
-  cursor shape. LB / RB step the focus when no wheel is open. Hostile monsters are not focus targets.
+  click would act on from where the party stands (as built in lane 6.J: the click path's own tests - the cursor test
+  alone gives the "something to click" shape for talk targets and clickable fixtures only, never for items, doors,
+  switches or locks). It is marked with the game's "something to click" cursor shape. LB / RB step the focus when no
+  wheel is open. Hostile monsters are not focus targets.
 - **A** sends the game's left click at the focus: pick up, talk, remark, picture, door, switch, lock. With nothing
   in focus A does nothing (the original's "click the floor to walk" is dropped).
 - **Picking up.** Tap A: the item goes straight to a pack by the game's own put-away rule (quiver, pouch, pack), to
-  the member whose wheel was used last, else the next with room; a line says who took what. Hold A: the portraits
-  light up and a D-pad direction chooses the member. With no room the item stays on the floor.
+  the member whose wheel was used last (until the wheels exist: the member chosen last with hold A, at first the first
+  member), else the next with room; a line says who took what. Hold A: the portraits light up and a D-pad direction
+  chooses the member. With no room the item stays on the floor.
 - **Locks.** A on a lock tries what the party has: a fitting key from any pack, then the thief's tools. The game's
   own messages report a wrong key or a lock that cannot be picked.
 
@@ -204,7 +208,7 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 | Slice | Content | State |
 |---|---|---|
 | 1 | Sticks, Attack | Lane 6.H |
-| 2 | Interact and pick up, focus marker, locks | Not started |
+| 2 | Interact and pick up, focus marker, locks | Lane 6.J |
 | 3 | Wheels: Weapons, Items (Use), favourites file, overlay, pause-or-run option | Not started |
 | 4 | Spells wheel, Cast, targets | Not started |
 | 5 | Inventory | Not started |
