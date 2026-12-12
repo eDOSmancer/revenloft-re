@@ -6047,6 +6047,114 @@ in its `#else`.
   a fix of its own; (6) B as the chooser's cancel (fixed, not a setting); (7) the stalker's off-grid jumps and the
   diagonal steps of erratic monsters in step movement (left as the original has them).
 
+**Status: 6.K (branch `refactor-6k` from enhancements 3c99b3f4; 2026-12-12): the game pad, third slice (docs/gamepad.md
+sections 5 and 8, slice 3 of section 11) - switch `FIX_B1131`** (register B1131; docs/fixes.md "B1131", third-slice
+paragraph; docs/RUNNING.md "Controls").  The Weapons and Items wheels, Use (Y), the favourites file, the overlay's
+pictures and text, the pause option.  Default builds unchanged: every game and app site `#if FIX_B1131 &&
+!defined(__WATCOMC__)`, the platform's under `#if FIX_B1131`.
+- *Item identity (the open question of docs/gamepad.md 8).*  There is none in the save: a slot of struct party_member
+  inv[] holds an item number, the identified flag is the slot's (party_slot_identified), charges are per kind of charged
+  item (cmbt->item_charges by the item type's sub), container contents per container kind (g_container_types[t].slots),
+  a floor item is a number and a flag.  So a favourite is an item number for the whole party: it follows the item
+  between slots, members and the floor, and holds for every item of that number (two potions of healing are both
+  favourites).  The file: WORK\PADFAV.TXT beside SAVE.DAT (save_write writes it after SAVE.DAT, save_read reads it; the
+  slot copy res_slot_copy takes every file of WORK into SAVEnn and back, the DOS programs copy it along and read nothing
+  of it); text - "RAVENLOFT PAD FAVOURITES 1", then "item N NAME" per favourite (NAME for a reader; other lines skipped:
+  slice 4's spells).  Until slice 5 marks favourites the wheels show everything of their kind (the design's own rule for
+  a member with no favourites); the developer's way is the file (the tests: pad_fav_set, a poke).
+- *Built* (src/game/items/use.c, the rules: pad_item_use, pad_wheel_kind, pad_wheel_build, pad_use_hand,
+  pad_wheel_equip, pad_wheel_use, pad_scroll_spell, pad_spell_target, the favourites; src/game/world/interact.c, the
+  pad's side: pad_wheel_act, pad_use_map, pad_wheel_point, pad_wheel_step, pad_wheel_dpad, the overlay; the main loop
+  src/app/code2/main.c; spell_pick_direction's "straight ahead" while the pad uses an item, src/game/spells/cast.c; the
+  options screen's eleventh line, src/game/ui/menu.c).  The D-pad opens a member's wheels on Weapons, LB / RB page round
+  the wheels, the right stick points (the segment stays pointed: A is under the same thumb), LT / RT equip (the game's
+  swap - hud_click_hand with a carried item -, the replaced item into the slot the new one came from; "empty hand"), A
+  uses (the hand borrowed - empty, then no weapon, then a weapon, the ready hands with which the button would use it -,
+  hud_click_hand's click, everything put back; no such hand: dimmed, "NOT READY"), the ending item asks; Y tapped uses
+  the one usable item held in the party, held opens the Items wheel of the last user and uses the pointed item at its
+  release (centred: cancelled).  Contents and the details: docs/fixes.md.
+- *The overlay interface* (include/pf_overlay.h): PF_OVL_IMAGE (an image slot: pf_overlay_image(slot, w, h, key,
+  palette indices), up to 16 slots of at most 64 x 64; drawn in the picture's palette, darkened for PF_OVL_DIM) and
+  PF_OVL_TEXT (struct pf_overlay_item gained `text[40]`; the platform's 5 x 7 letters); both whole or not at all in
+  pf_overlay_clip; pure pf_overlay_text_fit, pf_overlay_font (unit-tested).  The game describes a picture by the item's
+  number (padui.h PADOVL_ICON) and the line by PADOVL_TEXT; the main loop asks pad_icon_get (the item type's icon, frame
+  0, de-planarised by the pure pad_sprite_pixels) and pad_overlay_label and hands both over; the direct backend keeps
+  the pictures (events.c pfn_overlay_image_put, machine.h pfm_overlay_image_get), src/platform/sdl/sdl.c draws them.
+  The wheel: a ring of up to eight 16 x 32 pictures (the hand buttons' size) of radius 22 columns / 44 rows round the
+  member's portrait, the pointed one framed, the line at row 0x105, page dots at row 0x18b - the bottom band only.
+- *The pause option* (g_pad_pause, setting pad-pause, default 1): while a wheel or the chooser is open the main loop
+  holds the world as game_pause does (g_world_active 0, clock_state_push(0)) and per step only reads the pad, acts,
+  hands the overlay over, redraws the party panels and the message line, keeps the pace and the Space latch.  The
+  options screen shows "Pad Wheels Pause" as an eleventh line while a pad is connected (g_pad_present; without a pad the
+  screen is the original's, so no options test changes); its choice holds for the session, RAVENLOFT.INI / the command
+  line hold the default (the game writes no INI).
+- *Settings*: pad-use (y), pad-left-hand (lt), pad-right-hand (rt), pad-pause (1); PFM_PAD_SETTINGS 19.
+- *Tests* (test first for the pure parts - fx1131v's expectations were written by hand before its first run and held
+  at once; the integration fixture was written against the drafted code; all `native`; logs build/6k/ of the worktree).
+  fx1131v (unit: the pointer, pages and their round, Use's button, the D-pad rule, the ring's geometry, the sprite's
+  pixels, the scrolls' spells against item_use_hand's table, the spells' targets against spell_cast's pickers, the
+  favourites file's text both ways, the overlay's new kinds, the text's layout, the letters).  fx1131w (integration, game
+  data, level 0, the real main loop with tests/fake/pad/pad3_fk.c's pad, at 64 bits, the P32 slots: 24 cases - the
+  wheel opened and closed with the world held (game clock, no walk), a weapon into the right / left hand by the swap and
+  with a full pack, the empty hand and its full pack, a spell item that stays; a potion and a wand from the pack and a
+  potion through a borrowed weapon hand, each against its twin that does the mouse's original operations at the same
+  step (the item put into the hand, the hand button, the items put back): the same hit points, hands, slot, charges,
+  cooldowns and missile record, the wand's direction the bearing of a click on the view's middle column (the fake's
+  answer to waits off: asking would hang); Use's tap with one and with two items held, Use held (opened for the last
+  user, used at the release, cancelled centred), no ready hand (dimmed, "NOT READY", A does nothing), the ending item
+  asking and cancelled, the ending item without the relics (story event 0x35), the pages round both wheels, the
+  favourites, their fallback and the mark following the dagger to another member, the world running with pad-pause 0
+  (the left stick walks, the right stick does not turn), the chooser holding the world, the A of a use kept from the
+  pick-up; then the favourites file through save_write / save_read, an emptied set replacing it, a slot without it).
+  SDL: pad3 (tests/sdl/pad3.txt through `make sdl-test BACKEND=direct FIX=...` with FIX_B1131: the Weapons wheel's
+  overlay - six items, two pictures handed over as 16 x 32 -, the game clock standing, the sword into the right hand by
+  the right stick and trigger, RB, A: the potion used from the pack, the overlay gone).  fx1131i: the fixture resets the
+  pad's state at each case (its cursor case's D-pad now opens a wheel); fx1131u: its "bad kind" is now one past the
+  text kind (4 and 5 became valid).
+- *Mutants* (hand mutants against fx1131v / w / u / i; build/6k/mutants.py, mutants.log): 29, 28 killed - the pointer's
+  ties, the sticky pointer, the round of the pages, Use's tap at the press, the D-pad never closing, the favourites
+  filter, the item number once, the weapon hand borrowed first, the replaced item left on the cursor, no put-back, no
+  straight-ahead answer (killed after the fake's waits were turned off for the wand), the ending item's question, the
+  pause ignored, turning while a wheel is open, the buttons not kept from the interact machine, the favourites' number
+  range, an emptied set not written, the sprite's planes, the image slot's range, "NOT READY", a centred release using,
+  the wheel acting under the chooser, the identified flag lost, the favourites not loaded, a tap with several items, the
+  full pack ignored for "empty hand", the Weapons wheel closing after a swap, the hands swapped.  Survived (equivalent):
+  pad_use_hand's own cooldown test dropped - member_hand_usable, which it calls next, tests the cooldown itself.
+- *Found*: the cleric's and the paladin's holy symbols do nothing from a hand (item_use_hand has no case: they are the
+  spell panels' focus), the Holy Symbol of Ravenkind is the fan of rays (0x73, a direction); the original empties no hand
+  for a two-handed weapon (docs/gamepad.md 5.1 corrected); item_relics_complete queues story event 0x35 as a side effect
+  of its test, so the wheel tests the relics with party_has_item itself; a unit test that links save.c without use.c
+  ended at a call of a native-only stub (svgame3 with FIX=all) - save.c reaches the favourites through a pointer
+  (pad_fav_io) that the runner's data stub leaves 0.
+- *tools/ edits*: tools/fixes.py NATIVE_ONLY (the new native-only functions and data), tools/port/sdltest.py (pad3_e2e).
+  gates.py and the host runner untouched.
+- *Gates* (`make gates J=3`, the lean set, after the FIX goldens of earlier lanes that the worktree held; log
+  build/6k/gates.log): every row PASS, rc 0, wall time 2259 s (38 minutes; 4021 s of rows side by side) - gate b4 CODE1
+  397 / CODE2 722 equivalent, 0 different (the DOS programs unchanged); test HOST 64 221 ok, 30 SKIP-HOST; test HOST 64
+  FIX 220 ok, 41 FIX-DIFF, 2 FIX-FAIL (mem1, listed), 27 SKIP-HOST (fx1131p / u / v / m / i / a / w ok); sdl-test direct
+  64 FIX with pad1, pad2, pad3; the sanitizer row, both release rows.  `mutrec.py stale` 0 of 403 (the game code changed
+  only in native-only blocks).  A FIX=all host run before the gate found svgame3 (the stub that ends the run, above),
+  fixed before the gate.
+- *Not done / limits.*  Nobody has looked at the wheel on a screen or held a real pad against it: the drawing in sdl.c
+  (the pictures' palette and key, the letters, the ring's place over the portraits) is unchecked - the tests see only
+  what the platform is handed (items, text, picture sizes).  The party panels redrawn while the world is held go to
+  the draw page as the main loop's own call does; whether a change made while held (a hand's new item) shows before the
+  world runs again was not looked at.  The options screen's eleventh line was not exercised by a test (its drawing and
+  click are four lines; the options screen waits for the mouse).  Hold Y and the right stick are under the same thumb
+  on most pads (see the owner's decisions).  Items that need a monster or member picked and the screen items are not on
+  the Items wheel; the Spells wheel (slice 4) has its place (the wheel order, PADW_KINDS).
+- *Open for the owner:* (1) favourites by item number (the save has no item identity): every item of a kind is marked;
+  (2) the fallback (no favourite of a wheel: everything of it) as the design's rule - kept, also as the content until
+  slice 5; (3) the default pad-pause 1 (the world stands while a wheel or chooser is open - it also stands now for the
+  slice-2 chooser, which ran on before); (4) the options screen's toggle lasts the session only (the game writes no
+  RAVENLOFT.INI); (5) hold Y + the right stick need a claw grip on most pads - a release with the stick centred cancels
+  as designed; alternative: the wheel stays open on a centred release (as a D-pad wheel); (6) the pointed segment stays
+  pointed after the stick is let go (A shares the thumb); (7) the Weapons wheel stays open after LT / RT, the Items wheel
+  closes after a use; (8) Y's hold time is pad-hold, A's (one setting); (9) the pick-up's first choice is also the
+  member of the last wheel action; (10) items with a monster / member target and the screen items wait for slices 4 / 6
+  (not dimmed but absent); (11) the line's words ("NOT READY", "CANNOT USE", "END THE GAME? A: YES", "Pad Wheels Pause")
+  are new strings.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
