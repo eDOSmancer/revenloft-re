@@ -139,6 +139,7 @@ void pfm_service(void) { if (vif) service_queue(); }
 void pfm_pad_post(int present, const int axis[6], unsigned buttons) { (void)present; (void)axis; (void)buttons; }
 void pfm_pad_settings(const int s[PFM_PAD_SETTINGS]) { (void)s; }
 int pfm_overlay_get(struct pf_overlay_item *items, int max) { (void)items; (void)max; return 0; }     /* lane 6.J: no overlay */
+unsigned pfm_overlay_image_get(int slot, int *w, int *h, int *key, unsigned char *pixels) { (void)slot; (void)pixels; *w = *h = 0; *key = -1; return 0; }   /* lane 6.K */
 #endif
 
 static void point(int kind)

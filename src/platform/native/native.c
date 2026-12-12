@@ -206,7 +206,7 @@ void pf_printer_flush(void) { fflush(pf_printer_stream()); }
    shaped with the user's dead zone (pf_pad_from_raw), with the user's settings */
 static int native_pad_read(struct pf_pad *pad)
 {
-    int raw[PF_PAD_AXES], s[15], k; unsigned buttons;
+    int raw[PF_PAD_AXES], s[PFN_PAD_SETTINGS], k; unsigned buttons;
     memset(pad, 0, sizeof *pad);
     if (!pfn_pad_get(raw, &buttons, s)) return 0;
     pf_pad_from_raw(pad, raw, buttons, s[0]);
@@ -214,6 +214,7 @@ static int native_pad_read(struct pf_pad *pad)
     pad->interact = (unsigned)s[5]; pad->prev = (unsigned)s[6]; pad->next = (unsigned)s[7];     /* lane 6.J */
     for (k = 0; k < 4; k++) pad->member[k] = (unsigned)s[8 + k];
     pad->step_delay = s[12]; pad->step_repeat = s[13]; pad->hold = s[14];
+    pad->use = (unsigned)s[15]; pad->lhand = (unsigned)s[16]; pad->rhand = (unsigned)s[17]; pad->pause = s[18];   /* lane 6.K */
     return 1;
 }
 int (*pf_pad_read)(struct pf_pad *pad) = native_pad_read;
@@ -221,4 +222,6 @@ int (*pf_pad_read)(struct pf_pad *pad) = native_pad_read;
 #include "pf_overlay.h"
 static void native_overlay_set(const struct pf_overlay_item *items, int n) { pfn_overlay_put(items, n); }
 void (*pf_overlay_set)(const struct pf_overlay_item *items, int n) = native_overlay_set;
+/* lane 6.K: the overlay's pictures, kept for the front end too */
+void (*pf_overlay_image)(int slot, int w, int h, int key, const unsigned char *pixels) = pfn_overlay_image_put;
 #endif

@@ -84,7 +84,7 @@ void pfm_post_mouse(int x, int y, int buttons, int mx, int my) { struct ev e = {
 static pthread_mutex_t padlock = PTHREAD_MUTEX_INITIALIZER;
 static int pad_present, pad_axis[6], pad_settings[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE,
     PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV, PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4,
-    PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD };   /* include/pf_pad.h's defaults */
+    PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD, PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE };   /* include/pf_pad.h's defaults */
 static unsigned pad_buttons;
 void pfm_pad_post(int present, const int axis[6], unsigned buttons)
 {
@@ -124,6 +124,30 @@ int pfm_overlay_get(struct pf_overlay_item *items, int max)
     memcpy(items, ovl, sizeof ovl[0] * (size_t)n);
     pthread_mutex_unlock(&padlock);
     return n;
+}
+/* lane 6.K: the overlay's pictures (include/pf_overlay.h pf_overlay_image) - set by the program, read by the front end
+   with a count of the changes, so that it converts a picture only when it changed */
+static struct { int w, h, key; unsigned version; unsigned char pix[PF_OVL_IMAGE_MAX * PF_OVL_IMAGE_MAX]; } img[PF_OVERLAY_IMAGES];
+void pfn_overlay_image_put(int slot, int w, int h, int key, const unsigned char *pixels)
+{
+    if (slot < 0 || slot >= PF_OVERLAY_IMAGES) return;
+    pthread_mutex_lock(&padlock);
+    if (w < 1 || h < 1 || w > PF_OVL_IMAGE_MAX || h > PF_OVL_IMAGE_MAX || !pixels) w = h = 0;
+    img[slot].w = w; img[slot].h = h; img[slot].key = key;
+    if (w) memcpy(img[slot].pix, pixels, (size_t)(w * h));
+    img[slot].version++;
+    pthread_mutex_unlock(&padlock);
+}
+unsigned pfm_overlay_image_get(int slot, int *w, int *h, int *key, unsigned char *pixels)
+{
+    unsigned v;
+    *w = *h = 0; *key = -1;
+    if (slot < 0 || slot >= PF_OVERLAY_IMAGES) return 0;
+    pthread_mutex_lock(&padlock);
+    *w = img[slot].w; *h = img[slot].h; *key = img[slot].key; v = img[slot].version;
+    if (pixels && *w) memcpy(pixels, img[slot].pix, (size_t)(*w * *h));
+    pthread_mutex_unlock(&padlock);
+    return v;
 }
 #endif
 

@@ -245,4 +245,5 @@ struct pf_pad;
 int (*pf_pad_read)(struct pf_pad *pad) = 0;
 struct pf_overlay_item;                 /* lane 6.J: include/pf_overlay.h - no overlay either */
 void (*pf_overlay_set)(const struct pf_overlay_item *items, int n) = 0;
+void (*pf_overlay_image)(int slot, int w, int h, int key, const unsigned char *pixels) = 0;   /* lane 6.K */
 #endif

@@ -117,7 +117,7 @@ int main(void)
     clip("glyph", PF_OVL_GLYPH, PF_OVL_ARROW_UP, PF_OVL_HIGHLIGHT, 0x11, 0x151, 0x0e, 0x1c);
     clip("glyph.half", PF_OVL_GLYPH, PF_OVL_DIGIT_0 + 3, PF_OVL_HIGHLIGHT, 0x11, 0xfc, 0x0e, 0x1c);
     clip("glyph.bad", PF_OVL_GLYPH, PF_OVL_DIGIT_0 + 10, PF_OVL_HIGHLIGHT, 0x11, 0x151, 0x0e, 0x1c);
-    clip("kind.bad", 4, 0, PF_OVL_HIGHLIGHT, 4, 0x112, 0x34, 0x78);
+    clip("kind.bad", PF_OVL_TEXT + 1, 0, PF_OVL_HIGHLIGHT, 4, 0x112, 0x34, 0x78);   /* lane 6.K: kinds 4, 5 are the image and the text */
     clip("colour.bad", PF_OVL_FRAME, 0, PF_OVL_COLOURS, 4, 0x112, 0x34, 0x78);
     clip("empty", PF_OVL_FRAME, 0, PF_OVL_WHITE, 4, 0x112, 0, 0x78);
     pf_overlay_to_window(160, 200, 0, 0, 1280, 800, &x, &y); t_line("window 160 200 in 1280 x 800: %d %d", x, y);

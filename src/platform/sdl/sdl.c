@@ -161,8 +161,35 @@ static const Uint8 ovl_rgb[PF_OVL_COLOURS][3] = { { 255, 208, 64 }, { 255, 255, 
 /* the digits 0 .. 9 in 3 x 5 cells (bit 2 the left column, rows top down) */
 static const Uint8 ovl_digit[10][5] = { { 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 }, { 7, 1, 3, 1, 7 }, { 5, 5, 7, 1, 1 },
     { 7, 4, 7, 1, 7 }, { 7, 4, 7, 5, 7 }, { 7, 1, 1, 1, 1 }, { 7, 5, 7, 5, 7 }, { 7, 5, 7, 1, 7 } };
-/* the program's overlay over the picture, at the window's resolution (after the picture, before the present) */
-static void draw_overlay(void)
+/* lane 6.K: picture slot k as a texture in the picture's palette (pal: 768 bytes, 8 bits a component, as the scan-out
+   gives them - pfm_frame_argb's; the key transparent), converted again when the picture, its shade or the palette changed */
+static SDL_Texture *ovl_tex[PF_OVERLAY_IMAGES]; static unsigned ovl_ver[PF_OVERLAY_IMAGES], ovl_pal[PF_OVERLAY_IMAGES]; static int ovl_dim[PF_OVERLAY_IMAGES], ovl_w[PF_OVERLAY_IMAGES], ovl_h[PF_OVERLAY_IMAGES];
+static SDL_Texture *ovl_image(int k, const unsigned char *pal, int dim)
+{
+    static unsigned char pix[PF_OVL_IMAGE_MAX * PF_OVL_IMAGE_MAX]; static Uint32 argb[PF_OVL_IMAGE_MAX * PF_OVL_IMAGE_MAX];
+    int w, h, key, i; unsigned v = pfm_overlay_image_get(k, &w, &h, &key, 0), ph = 0;
+    for (i = 0; i < 768; i++) ph = ph * 31 + pal[i];
+    if (!w || !h) return 0;
+    if (ovl_tex[k] && ovl_ver[k] == v && ovl_pal[k] == ph && ovl_dim[k] == dim) return ovl_tex[k];
+    pfm_overlay_image_get(k, &w, &h, &key, pix);
+    if (!ovl_tex[k]) {
+        ovl_tex[k] = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, PF_OVL_IMAGE_MAX, PF_OVL_IMAGE_MAX);
+        if (!ovl_tex[k]) return 0;
+        SDL_SetTextureScaleMode(ovl_tex[k], SDL_SCALEMODE_NEAREST);
+        SDL_SetTextureBlendMode(ovl_tex[k], SDL_BLENDMODE_BLEND);
+    }
+    for (i = 0; i < w * h; i++) {
+        unsigned r = pal[3 * pix[i]], g = pal[3 * pix[i] + 1], b = pal[3 * pix[i] + 2];
+        if (dim) { r /= 2; g /= 2; b /= 2; }
+        argb[i] = (key >= 0 && pix[i] == key ? 0u : 0xff000000u) | r << 16 | g << 8 | b;
+    }
+    { SDL_Rect u = { 0, 0, w, h }; SDL_UpdateTexture(ovl_tex[k], &u, argb, w * 4); }
+    ovl_ver[k] = v; ovl_pal[k] = ph; ovl_dim[k] = dim; ovl_w[k] = w; ovl_h[k] = h;
+    return ovl_tex[k];
+}
+/* the program's overlay over the picture, at the window's resolution (after the picture, before the present); pal the
+   picture's palette (lane 6.K: the pictures' colours) */
+static void draw_overlay(const unsigned char *pal)
 {
     struct pf_overlay_item it[PF_OVERLAY_MAX]; int n = pfm_overlay_get(it, PF_OVERLAY_MAX), k, x0, y0, x1, y1, t, r, c;
     SDL_FRect f;
@@ -173,7 +200,26 @@ static void draw_overlay(void)
         rgb = ovl_rgb[it[k].colour];
         pf_overlay_to_window(it[k].col, it[k].row, view.vx, view.vy, view.vw, view.vh, &x0, &y0);
         pf_overlay_to_window(it[k].col + it[k].w, it[k].row + it[k].h, view.vx, view.vy, view.vw, view.vh, &x1, &y1);
-        if (it[k].kind == PF_OVL_FILL) {
+        if (it[k].kind == PF_OVL_IMAGE) {     /* lane 6.K: a picture scaled into the rectangle */
+            SDL_Texture *tx = ovl_image(it[k].glyph, pal, it[k].colour == PF_OVL_DIM);
+            if (tx) { SDL_FRect src = { 0, 0, (float)ovl_w[it[k].glyph], (float)ovl_h[it[k].glyph] }; f.x = (float)x0; f.y = (float)y0; f.w = (float)(x1 - x0); f.h = (float)(y1 - y0); SDL_RenderTexture(ren, tx, &src, &f); }
+        } else if (it[k].kind == PF_OVL_TEXT) {   /* lane 6.K: the platform's letters, as high as the rectangle */
+            int px, xs, len, i, cr, cc, bits;
+            it[k].text[PF_OVL_TEXT_MAX - 1] = 0;
+            len = pf_overlay_text_fit(x1 - x0, y1 - y0, (int)strlen(it[k].text), &px, &xs);
+            SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);   /* a dark shadow one pixel down right, then the letters */
+            for (c = 0; c < 2; c++) {
+                if (c) SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
+                for (i = 0; i < len; i++)
+                    for (cr = 0; cr < 7; cr++) {
+                        bits = pf_overlay_font((unsigned char)it[k].text[i], cr);
+                        for (cc = 0; cc < 5; cc++) if (bits & (16 >> cc)) {
+                            f.x = (float)(x0 + xs + i * 6 * px + cc * px + (c ? 0 : (px + 1) / 2)); f.y = (float)(y0 + cr * px + (c ? 0 : (px + 1) / 2));
+                            f.w = (float)px; f.h = (float)px; SDL_RenderFillRect(ren, &f);
+                        }
+                    }
+            }
+        } else if (it[k].kind == PF_OVL_FILL) {
             SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
             SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 96);
             f.x = (float)x0; f.y = (float)y0; f.w = (float)(x1 - x0); f.h = (float)(y1 - y0); SDL_RenderFillRect(ren, &f);
@@ -219,7 +265,7 @@ static void present(void)
         { SDL_FRect src = { 0, 0, 320, (float)rows }; SDL_RenderTexture(ren, tex, &src, &dst); }
     }
 #if FIX_B1131
-    draw_overlay();                         /* lane 6.J */
+    draw_overlay(rgb);                      /* lane 6.J */
 #endif
     SDL_RenderPresent(ren);
 }

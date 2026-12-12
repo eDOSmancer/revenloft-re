@@ -45,7 +45,8 @@
      poke ADDR BYTES    the bytes (hex, no spaces) written at ADDR (a test's set-up of the game's state)
    Lane 6.J (FIX_B1131 only; pad2):
      overlay LABEL      the overlay the program has set (include/pf_overlay.h, machine.h pfm_overlay_get) to the log,
-                        one item per line (kind, glyph, colour, column, row, width, height)
+                        one item per line (kind, glyph, colour, column, row, width, height; lane 6.K: a text item's
+                        text, an image item's picture size and key)
    Debugging (lane 5.G): RAVENLOFT_POINTS=1 counts the service points between events; RAVENLOFT_PEEK=ADDR:N logs N bytes at
    the address (hex; `nm build/sdl/ravenloft`) and their CRC at every main-loop iteration. */
 #include <SDL3/SDL.h>
@@ -266,7 +267,12 @@ static void point(int kind)
             if (prog != 2 || kind != PT_FRAME) return;
             n = pfm_overlay_get(it, PF_OVERLAY_MAX);
             slog("overlay %s frame %lu: %d items", s->text, frames, n);
-            for (i = 0; i < n; i++) slog("overlay %s item %d: kind %d glyph %d colour %d at %d %d size %d %d", s->text, i, it[i].kind, it[i].glyph, it[i].colour, it[i].col, it[i].row, it[i].w, it[i].h);
+            for (i = 0; i < n; i++) {
+                char extra[80] = "";
+                if (it[i].kind == PF_OVL_TEXT) { it[i].text[PF_OVL_TEXT_MAX - 1] = 0; snprintf(extra, sizeof extra, " text '%s'", it[i].text); }   /* lane 6.K */
+                if (it[i].kind == PF_OVL_IMAGE) { int w, h, key; pfm_overlay_image_get(it[i].glyph, &w, &h, &key, 0); snprintf(extra, sizeof extra, " image %dx%d key %d", w, h, key); }
+                slog("overlay %s item %d: kind %d glyph %d colour %d at %d %d size %d %d%s", s->text, i, it[i].kind, it[i].glyph, it[i].colour, it[i].col, it[i].row, it[i].w, it[i].h, extra);
+            }
             pos++; continue;
         }
 #endif

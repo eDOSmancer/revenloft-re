@@ -6,7 +6,8 @@
    after the picture, confined to the bottom band below the 3D view (rows PF_OVERLAY_BAND_ROW .. 399): an overlay never
    covers the 3D view.  The SDL direct program draws them (src/platform/sdl/sdl.c); every other platform has no
    overlay (pf_overlay_set 0, or a setter that keeps nothing on screen).  Nothing here is SDL, and nothing here knows
-   what the overlay means (the game's portrait highlight of the pick-up chooser is the first user). */
+   what the overlay means (the game's portrait highlight of the pick-up chooser is the first user; lane 6.K: the wheels -
+   pictures the game hands over as palette indices, and one line of text). */
 #ifndef PF_OVERLAY_H
 #define PF_OVERLAY_H
 
@@ -17,29 +18,44 @@
 
 enum { PF_OVL_FRAME = 1,                /* the outline of the rectangle (two window pixels per game row, at least 2) */
        PF_OVL_FILL,                     /* the rectangle filled (half transparent) */
-       PF_OVL_GLYPH };                  /* a glyph centred in the rectangle */
+       PF_OVL_GLYPH,                    /* a glyph centred in the rectangle */
+       PF_OVL_IMAGE,                    /* lane 6.K: the picture of image slot `glyph` (pf_overlay_image) scaled into the
+                                           rectangle; colour PF_OVL_DIM draws it darkened, the others as it is */
+       PF_OVL_TEXT };                   /* lane 6.K: `text` in the platform's letters (pf_overlay_font), one line, the
+                                           letters as high as the rectangle, centred, cut to the letters that fit */
 enum { PF_OVL_ARROW_LEFT, PF_OVL_ARROW_UP, PF_OVL_ARROW_DOWN, PF_OVL_ARROW_RIGHT,   /* the D-pad's four directions */
        PF_OVL_DIGIT_0 };                /* PF_OVL_DIGIT_0 + n: the digit n (0 .. 9) */
 enum { PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM, PF_OVL_COLOURS };   /* the platform's colours */
 
+#define PF_OVL_TEXT_MAX     40          /* lane 6.K: a text item's characters, its terminating 0 included */
+#define PF_OVERLAY_IMAGES   16          /* lane 6.K: image slots */
+#define PF_OVL_IMAGE_MAX    64          /* an image's width and height at most (pixels of the game's picture) */
+
 struct pf_overlay_item {
-    int kind, glyph, colour;            /* PF_OVL_FRAME .., PF_OVL_ARROW_LEFT .. (a glyph), PF_OVL_HIGHLIGHT .. */
+    int kind, glyph, colour;            /* PF_OVL_FRAME .., PF_OVL_ARROW_LEFT .. (a glyph; an image's slot), PF_OVL_HIGHLIGHT .. */
     int col, row, w, h;                 /* the rectangle in the game's picture */
+    char text[PF_OVL_TEXT_MAX];         /* lane 6.K: PF_OVL_TEXT's line (0-terminated) */
 };
 
 /* the platform's setter: the overlay from now on is items[0 .. n-1] (n 0: none; more than PF_OVERLAY_MAX: the first
    ones); the platform copies them.  0 (no function) on a platform without overlays. */
 extern void (*pf_overlay_set)(const struct pf_overlay_item *items, int n);
+/* lane 6.K: the platform's image setter: image slot `slot` (0 .. PF_OVERLAY_IMAGES - 1) from now on is the w x h picture
+   pixels[] (rows top down, w bytes a row: palette indices of the game's picture, shown in the palette the picture has;
+   key 0 .. 255 the transparent index, -1 none); the platform copies it.  A slot with a bad size is emptied (an image item
+   of an empty slot draws nothing).  0 (no function) on a platform without overlays. */
+extern void (*pf_overlay_image)(int slot, int w, int h, int key, const unsigned char *pixels);
 
 /* an item cut to the picture and to the bottom band (pure): returns 0 when nothing of it is left (or its kind / glyph /
    colour is none of the above), else 1 with the rectangle cut (a glyph is kept whole or dropped) */
 static inline int pf_overlay_clip(struct pf_overlay_item *it)
 {
     int r0 = it->row, c0 = it->col, r1 = it->row + it->h, c1 = it->col + it->w;
-    if (it->kind < PF_OVL_FRAME || it->kind > PF_OVL_GLYPH || it->colour < 0 || it->colour >= PF_OVL_COLOURS) return 0;
+    if (it->kind < PF_OVL_FRAME || it->kind > PF_OVL_TEXT || it->colour < 0 || it->colour >= PF_OVL_COLOURS) return 0;
     if (it->kind == PF_OVL_GLYPH && (it->glyph < 0 || it->glyph > PF_OVL_DIGIT_0 + 9)) return 0;
+    if (it->kind == PF_OVL_IMAGE && (it->glyph < 0 || it->glyph >= PF_OVERLAY_IMAGES)) return 0;
     if (it->w <= 0 || it->h <= 0) return 0;
-    if (it->kind == PF_OVL_GLYPH)
+    if (it->kind == PF_OVL_GLYPH || it->kind == PF_OVL_IMAGE || it->kind == PF_OVL_TEXT)   /* whole or not at all */
         return r0 >= PF_OVERLAY_BAND_ROW && r1 <= PF_OVERLAY_ROWS && c0 >= 0 && c1 <= PF_OVERLAY_COLS;
     if (r0 < PF_OVERLAY_BAND_ROW) r0 = PF_OVERLAY_BAND_ROW;
     if (c0 < 0) c0 = 0;
@@ -56,6 +72,51 @@ static inline void pf_overlay_to_window(int col, int row, int vx, int vy, int vw
 {
     *x = vx + col * vw / PF_OVERLAY_COLS;     /* at most 400 * a window's size: an int (no long: PORT_LONG32) */
     *y = vy + row * vh / PF_OVERLAY_ROWS;
+}
+
+/* lane 6.K: a text item's layout (pure): the line of len letters in a rectangle of w x h window pixels - the letter's
+   pixel *px (a letter is 5 x 7 pixels in a cell of 6 x 8: px = h / 8, at least 1), the first letter's x *x0 from the
+   rectangle's left (the letters drawn centred), returns the number of letters that fit (the first ones; 0 when none) */
+static inline int pf_overlay_text_fit(int w, int h, int len, int *px, int *x0)
+{
+    int s = h / 8, n;
+    if (s < 1) s = 1;
+    n = w > 0 ? w / (6 * s) : 0;
+    if (len < 0) len = 0;
+    if (n > len) n = len;
+    *px = s;
+    *x0 = (w - n * 6 * s) / 2;
+    if (*x0 < 0) *x0 = 0;
+    return n;
+}
+/* lane 6.K: the platform's letters (pure): row r (0 .. 6, top down) of the letter c as five bits, bit 4 the left column;
+   A .. Z (a .. z as capitals), 0 .. 9, space and + - . , ' ( ) / ? : ! - any other character is blank */
+static inline int pf_overlay_font(int c, int r)
+{
+    static const char chars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.,'()/?:!";
+    static const unsigned char rows[][7] = {
+        { 0x0e, 0x11, 0x11, 0x1f, 0x11, 0x11, 0x11 }, { 0x1e, 0x11, 0x11, 0x1e, 0x11, 0x11, 0x1e }, { 0x0e, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0e },
+        { 0x1e, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1e }, { 0x1f, 0x10, 0x10, 0x1e, 0x10, 0x10, 0x1f }, { 0x1f, 0x10, 0x10, 0x1e, 0x10, 0x10, 0x10 },
+        { 0x0e, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0f }, { 0x11, 0x11, 0x11, 0x1f, 0x11, 0x11, 0x11 }, { 0x0e, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0e },
+        { 0x07, 0x02, 0x02, 0x02, 0x02, 0x12, 0x0c }, { 0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11 }, { 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1f },
+        { 0x11, 0x1b, 0x15, 0x15, 0x11, 0x11, 0x11 }, { 0x11, 0x11, 0x19, 0x15, 0x13, 0x11, 0x11 }, { 0x0e, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0e },
+        { 0x1e, 0x11, 0x11, 0x1e, 0x10, 0x10, 0x10 }, { 0x0e, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0d }, { 0x1e, 0x11, 0x11, 0x1e, 0x14, 0x12, 0x11 },
+        { 0x0f, 0x10, 0x10, 0x0e, 0x01, 0x01, 0x1e }, { 0x1f, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04 }, { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0e },
+        { 0x11, 0x11, 0x11, 0x11, 0x11, 0x0a, 0x04 }, { 0x11, 0x11, 0x11, 0x15, 0x15, 0x15, 0x0a }, { 0x11, 0x11, 0x0a, 0x04, 0x0a, 0x11, 0x11 },
+        { 0x11, 0x11, 0x11, 0x0a, 0x04, 0x04, 0x04 }, { 0x1f, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1f },
+        { 0x0e, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0e }, { 0x04, 0x0c, 0x04, 0x04, 0x04, 0x04, 0x0e }, { 0x0e, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1f },
+        { 0x1f, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0e }, { 0x02, 0x06, 0x0a, 0x12, 0x1f, 0x02, 0x02 }, { 0x1f, 0x10, 0x1e, 0x01, 0x01, 0x11, 0x0e },
+        { 0x06, 0x08, 0x10, 0x1e, 0x11, 0x11, 0x0e }, { 0x1f, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08 }, { 0x0e, 0x11, 0x11, 0x0e, 0x11, 0x11, 0x0e },
+        { 0x0e, 0x11, 0x11, 0x0f, 0x01, 0x02, 0x0c },
+        { 0x00, 0x04, 0x04, 0x1f, 0x04, 0x04, 0x00 }, { 0x00, 0x00, 0x00, 0x1f, 0x00, 0x00, 0x00 }, { 0x00, 0x00, 0x00, 0x00, 0x00, 0x0c, 0x0c },
+        { 0x00, 0x00, 0x00, 0x00, 0x0c, 0x04, 0x08 }, { 0x0c, 0x04, 0x08, 0x00, 0x00, 0x00, 0x00 }, { 0x02, 0x04, 0x08, 0x08, 0x08, 0x04, 0x02 },
+        { 0x08, 0x04, 0x02, 0x02, 0x02, 0x04, 0x08 }, { 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x00 }, { 0x0e, 0x11, 0x01, 0x02, 0x04, 0x00, 0x04 },
+        { 0x00, 0x0c, 0x0c, 0x00, 0x0c, 0x0c, 0x00 }, { 0x04, 0x04, 0x04, 0x04, 0x04, 0x00, 0x04 } };
+    int k;
+    if (r < 0 || r > 6 || c <= 0) return 0;
+    if (c >= 'a' && c <= 'z') c -= 'a' - 'A';
+    for (k = 0; chars[k]; k++) if (chars[k] == c) return rows[k][r];
+    return 0;
 }
 
 #endif
