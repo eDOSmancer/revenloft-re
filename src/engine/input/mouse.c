@@ -95,6 +95,7 @@ void mouse_pad_place(int row, int col)
     }
 }
 void mouse_pad_queue(int row, int col, int buttons) { (void)row; (void)col; (void)buttons; }
+void mouse_pad_buttons(int buttons) { if (buttons) g_cursor.buttons = (short)(g_cursor.buttons | buttons); }
 #endif
 /* @modular CODE2 */
 #include "c2state.h"
@@ -457,6 +458,9 @@ void mouse_pad_place(int row, int col)
 /* lane 6.O: a click at (row, col) with the buttons queued as the mouse callback queues one (the 3D view, the inventory,
    the automap: ui_click_push) */
 void mouse_pad_queue(int row, int col, int buttons) { ui_click_push(row, col, buttons); }
+/* lane 6.O: the pad's buttons put into the pointer record as the cursor's show puts the callback's there (a screen that
+   reads the record itself: the magnifying glass); a button the mouse holds stays */
+void mouse_pad_buttons(int buttons) { if (buttons) pnt->mouse.buttons = (short)(pnt->mouse.buttons | buttons); }
 #else
 int mouse_poll_buttons(void)
 {

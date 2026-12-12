@@ -45,6 +45,7 @@ int eng_next_event(struct eng_event *ev, int how)
 extern unsigned clock_ticks(void);
 extern int g_kbd_code_table[89];
 extern void mouse_pad_place(int row, int col), mouse_pad_queue(int row, int col, int buttons);   /* per program: src/engine/input/mouse.c */
+extern void mouse_pad_buttons(int buttons);
 
 #define EPAD_DEPTH 8
 void (*g_epad_service_hook)(void) = epad_service;
@@ -302,6 +303,16 @@ static int ep_step(int polled)
         n = ep_put(it, n, PF_OVL_FRAME, 0, PF_OVL_HIGHLIGHT, col, row, w, h, 0);
         ep_overlay(it, n);
         return 0;
+    }
+    if (s->kind == EPAD_POINT) {                /* a free point and the pointer record's buttons */
+        int ft[EPAD_TINTS] = { -1, 0, 0, 1, 1, 0, 0, 0 };
+        if (ep_dir_due(dx, dy, delay, repeat)) { ep_free_row += dy * s->free_dr; ep_free_col += dx * s->free_dc; }
+        ep_free_point(s, ft);
+        mouse_pad_place(ep_free_row, ep_free_col);
+        vb = ((bits & EPAD_A) ? 1 : 0) | ((bits & (EPAD_B | EPAD_BACK)) ? 2 : 0);
+        mouse_pad_buttons(vb);
+        if (ep_novl > 0) ep_overlay(it, 0);
+        return vb;
     }
     /* a screen with targets */
     ep_targets();

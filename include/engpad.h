@@ -24,6 +24,9 @@
 #define EPAD_KEYS       3               /* no targets: the buttons are keys (a_scan, b_scan; Start = B) */
 #define EPAD_TEXT       4               /* a text entry: the letter grid (A types the cell, X Backspace, Y space, Start
                                            Enter, B Esc) */
+#define EPAD_POINT      6               /* a screen that follows the pointer and ends at a button (the magnifying glass): the
+                                           D-pad moves a free point (free_dr ..), A / B are the left / right button as the
+                                           pointer record shows them (mouse_pad_buttons), stepped by sys_poll_quit */
 #define EPAD_PLAIN      5               /* a click to continue over a screen (A the left button, B the right one), the
                                            screen below (its highlight) left alone: a page of speech over the answers */
 

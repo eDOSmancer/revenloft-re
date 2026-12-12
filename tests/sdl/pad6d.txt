@@ -1,0 +1,31 @@
+# lane 6.O (FIX_B1131), tools/port/sdltest.py pad6_e2e, pad6d: a document read from the Items wheel with the game pad alone.
+# CODE.2 with chars1's CHARS on the start level; a letter (item 0x8c: item_use_hand reads document 10) in the first member's
+# first pack slot (`poke`).  Y held opens the Items wheel (lane 6.K; the items that open a screen are on it now), the right
+# stick up points at the letter, Y let go uses it: the document screen waits for a click or a key and reads the pad
+# (g_epad_waited 1); A ends it: the 3D view again (the main loop's next step clears g_epad_waited), the letter back in its
+# slot.
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_party+0x40 8c00
+pad attach
+frameto 12
+pad button 3 1
+frameto 18
+overlay wheel
+pad axis 3 -32768
+frameto 20
+pad button 3 0
+padby 3
+pad axis 3 0
+padby 20
+peek reading @g_epad_waited 4
+pad button 0 1
+padby 3
+pad button 0 0
+padby 5
+frameto 30
+peek read @g_epad_waited 4
+peek slot @g_party+0x40 2
+peek end @g_ui_screen 1

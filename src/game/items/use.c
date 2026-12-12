@@ -336,6 +336,13 @@ void *ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, i
 /* The magnifying glass screen: grabs the picture on screen as 400 one-pixel columns, then follows the mouse with a
    lens window (the background behind it saved and restored on each of the two display pages) until a mouse button is
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* FIX_B1131, lane 6.O (include/engpad.h): the lens on the game pad - the D-pad or the left stick moves it (the pointer it
+   follows), A or B ends the screen (its button) */
+#include "engpad.h"
+static const struct epad_screen pad_lens = { .kind = EPAD_POINT, .grid_row = -1, .free_dr = 8, .free_dc = 4,
+                                             .free_row0 = 0, .free_row1 = 0x18f, .free_col0 = 0, .free_col1 = 0x13f };
+#endif
 void ui_magnifier_run(void)
 {
     P32T(void) *column_sprites; int k;
@@ -351,6 +358,9 @@ void ui_magnifier_run(void)
     *(int *)&g_cursor_shapes_enabled = 0;   /* B210: an int store into the short flag; it also clears g_menu_request behind it */
     mouse_x = pnt->mouse.x;
     mouse_y = pnt->mouse.y;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_push(&pad_lens);               /* lane 6.O: the lens on the pad */
+#endif
     while (pnt->mouse.buttons == 0) {
         lens_y = mouse_y & ~3;
         gfx_set_draw_page(g_draw_page);
@@ -379,6 +389,9 @@ void ui_magnifier_run(void)
         }
         sys_poll_quit();
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    epad_pop();
+#endif
     *(int *)&g_cursor_shapes_enabled = 1;   /* B210 */
     if (page_used[0]) res_sprite_free(saved_sprite[0]);
     if (page_used[1]) res_sprite_free(saved_sprite[1]);
@@ -1201,7 +1214,8 @@ int party_attack_all(void)
 #define PADU_AHEAD      2                   /* a direction: straight ahead (spell_pick_direction's step-movement answer) */
 #define PADU_CONFIRM    3                   /* the item that ends the game, when it would: asked first */
 #define PADU_TARGET     4                   /* a monster or a member picked (lane 6.L: the pad's pick, pad_item_target) */
-#define PADU_SCREEN     5                   /* a screen that waits for the mouse (documents, the automap): slice 6 (not yet) */
+#define PADU_SCREEN     5                   /* a screen that waits for the mouse (documents, the automap): lane 6.O - on the Items
+                                               wheel, the screen on the pad (include/engpad.h) */
 #define PADT_NONE       0                   /* what a spell needs (pad_spell_target) */
 #define PADT_AHEAD      1
 #define PADT_MONSTER    2
@@ -1298,7 +1312,9 @@ int pad_wheel_kind(int item)
     if (item_is_weapon(item) || cls == ITEM_CLASS_SHIELD || item == ITEM_SLING || item == 0x5b) return PADW_WEAPONS;
     if (item_is_throwable(item) && cls != ITEM_CLASS_ARROW && cls != ITEM_CLASS_BULLET) return PADW_WEAPONS;
     u = pad_item_use(item);
-    return u == PADU_SELF || u == PADU_AHEAD || u == PADU_CONFIRM || u == PADU_TARGET ? PADW_ITEMS : -1;   /* lane 6.L: with a target */
+    return u == PADU_SELF || u == PADU_AHEAD || u == PADU_CONFIRM || u == PADU_TARGET || u == PADU_SCREEN ? PADW_ITEMS : -1;   /* lane 6.L: with
+                                               a target; lane 6.O: the items that open a screen (documents, the glass, the
+                                               automap's item: their screens take the pad) */
 }
 
 /* the favourites (docs/gamepad.md 8): a set of item numbers for the whole party - an item has no identity in the save

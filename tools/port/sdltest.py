@@ -1001,6 +1001,8 @@ def pad6_e2e(verbose, cfg):
              (the line "LOAD"), A opens its screen (a wait that reads the pad), B ends it (the inventory again), B leaves;
       pad6b  tests/sdl/pad6b.txt: a cleric's spell memorisation screen - [+] of the first spell by A (count 0 -> 1, the same as
              its twin pad6bm by the mouse's clicks), Y marks the spell a favourite (its bit, a star), B "done", B the menu bar;
+      pad6d  tests/sdl/pad6d.txt: a letter used from the Items wheel (Y held, the right stick, Y let go): the document's wait
+             reads the pad, A ends it, the letter back in its slot;
       pad6p  tests/sdl/pad6p.txt: level 1 by the developer start-up before a picture on a wall: A looks at it (the picture
              screen, g_ui_screen 2), A ends its wait (the 3D view);
       pad6c  tests/sdl/pad6c.txt: CODE.1 without CHARS - two members made with the pad alone (cards, the names on the letter
@@ -1068,6 +1070,13 @@ def pad6_e2e(verbose, cfg):
           'the memorised count by the pad %s, by the mouse %s' % (pk.get('cell', b'').hex(), pk2.get('cell', b'').hex()))
     check('favourite', pk.get('fav', b'')[10:11] == b'\x01' and any('kind 3 glyph 20 ' in x for x in ov.get('fav', [0])[1:]) and pk.get('end') == b'\x00'
           and exited(log, 2, '61'), 'Y: the spell favourites %s, the star %s' % (pk.get('fav', b'').hex(), any(' glyph 20 ' in x for x in ov.get('fav', [0])[1:])))
+    # pad6d: a document from the Items wheel
+    r = lockstep_run('pad6d', cfg, lines('pad6d.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    check('document', ov.get('wheel', [0])[0] > 0 and pk.get('reading', b'')[:1] == b'\x01' and pk.get('read', b'')[:1] == b'\x00' and pk.get('slot') == b'\x8c\x00'
+          and pk.get('end') == b'\x00' and exited(log, 2, '61'), 'the Items wheel %s items, the document waited %s, A ended it %s, the letter back %s' % (
+          ov.get('wheel', [0])[0], pk.get('reading', b'').hex(), pk.get('read', b'').hex(), pk.get('slot', b'').hex()))
     # pad6p: A on a picture (level 1 by the developer start-up)
     r = lockstep_run('pad6p', cfg, lines('pad6p.txt'), extra_env={'ALSIU': '1', 'KHSSDKJ': '14', 'CANLW': '28', 'SEPVON': '270'})
     pk = parse(r[0] if r else [])[0]
