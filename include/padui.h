@@ -2,7 +2,8 @@
    docs/gamepad.md 6): abstract buttons, one bit each.  The main loop (src/app/code2/main.c) reads the platform's pad
    (include/pf_pad.h) and turns the buttons the user bound (RAVENLOFT.INI) into these bits; the game knows no physical
    button and includes no platform header.  Also the game's description of an overlay (pad_overlay_describe), which
-   the main loop hands to the platform (include/pf_overlay.h); lane 6.K: the wheels' buttons, pictures and text. */
+   the main loop hands to the platform (include/pf_overlay.h); lane 6.K: the wheels' buttons, pictures and text;
+   lane 6.L: Cast, the spells' short names, the target's mark. */
 #ifndef PADUI_H
 #define PADUI_H
 
@@ -16,6 +17,9 @@
 #define PADUI_USE       0x100           /* use: tap = the one usable item held, hold = the Items wheel (default Y) */
 #define PADUI_LEFT_HAND 0x200           /* with the Weapons wheel open: the pointed weapon into the left hand (LT) */
 #define PADUI_RIGHT_HAND 0x400          /* ... into the right hand (RT) */
+/* lane 6.L (docs/gamepad.md 5.3, 5.4): Cast */
+#define PADUI_CAST      0x800           /* cast: tap = the last cast again, hold = the Spells wheel (default B; B is also
+                                           PADUI_CANCEL, fixed) */
 
 /* an overlay item as the game describes it: PADOVL_INTS ints per item - kind, mark, colour, col, row, w, h (the game's
    picture: column 0 .. 319, row 0 .. 399) */
@@ -26,7 +30,9 @@
                                            which button that is and asks the platform for its glyph */
 #define PADOVL_ICON     4               /* lane 6.K: the picture of item `mark` (PADW_EMPTY_HAND, -2: the empty hand): the
                                            main loop asks the game for its pixels (pad_icon_get) and hands them to the platform */
-#define PADOVL_TEXT     5               /* lane 6.K: the game's line of text (pad_overlay_label) */
+#define PADOVL_TEXT     5               /* lane 6.K: the game's line of text (pad_overlay_label); lane 6.L: mark 0 the line,
+                                           mark n > 0 the short name of spell n - 1 (pad_overlay_text) */
+#define PADOVL_MARK     6               /* lane 6.L: PF_OVL_MARK - a target's frame in the 3D view (the monster a spell aims at) */
 #define PADW_EMPTY_HAND (-2)            /* lane 6.K: the Weapons wheel's segment "empty hand" */
 #define PADOVL_HIGHLIGHT 0              /* the colours: PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM */
 #define PADOVL_WHITE    1

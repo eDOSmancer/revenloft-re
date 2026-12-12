@@ -81,7 +81,7 @@ void pfn_video_set_rop(unsigned rop);       /* the raster operation byte (tests:
 
 /* lane 6.H (register entry B1131): the game pad's state as the front end last posted it (machine.h pfm_pad_post, pfm_pad_settings):
    returns present; axis[6] raw, *buttons, settings[5] = dead zone, forward, turn, strafe, attack mask */
-#define PFN_PAD_SETTINGS 19                 /* src/platform/sdl/machine.h PFM_PAD_SETTINGS (lane 6.K: 19) */
+#define PFN_PAD_SETTINGS 20                 /* src/platform/sdl/machine.h PFM_PAD_SETTINGS (lane 6.K: 19; lane 6.L: 20) */
 int pfn_pad_get(int axis[6], unsigned *buttons, int settings[PFN_PAD_SETTINGS]);
 /* lane 6.J: the program's overlay (include/pf_overlay.h) kept for the front end (machine.h pfm_overlay_get) */
 struct pf_overlay_item;

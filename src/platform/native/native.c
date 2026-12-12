@@ -215,6 +215,7 @@ static int native_pad_read(struct pf_pad *pad)
     for (k = 0; k < 4; k++) pad->member[k] = (unsigned)s[8 + k];
     pad->step_delay = s[12]; pad->step_repeat = s[13]; pad->hold = s[14];
     pad->use = (unsigned)s[15]; pad->lhand = (unsigned)s[16]; pad->rhand = (unsigned)s[17]; pad->pause = s[18];   /* lane 6.K */
+    pad->cast = (unsigned)s[19];            /* lane 6.L */
     return 1;
 }
 int (*pf_pad_read)(struct pf_pad *pad) = native_pad_read;

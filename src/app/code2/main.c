@@ -250,6 +250,7 @@ extern void pad_ui_input(unsigned bits, int hold);
 extern int pad_wheel_open(void), pad_world_held(void), pad_overlay_label(char *out, int max), g_pad_present;
 extern int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, int *key);
 extern void pad_wheel_input(int rx, int ry), pad_pause_setting(int on), pad_ui_reset(void);
+extern int pad_overlay_text(int mark, char *out, int max);   /* lane 6.L: a spell's short name */
 /* lane 6.J: the buttons the user bound as the game's abstract ones (include/padui.h) */
 static unsigned pad_abstract(const struct pf_pad *p)
 {
@@ -262,6 +263,7 @@ static unsigned pad_abstract(const struct pf_pad *p)
     if (p->buttons & p->use) b |= PADUI_USE;            /* lane 6.K */
     if (p->buttons & p->lhand) b |= PADUI_LEFT_HAND;
     if (p->buttons & p->rhand) b |= PADUI_RIGHT_HAND;
+    if (p->buttons & p->cast) b |= PADUI_CAST;          /* lane 6.L */
     return b;
 }
 /* lane 6.K: the image slot of an overlay picture (an item's icon, the empty hand): the slot that holds it, else one this
@@ -295,10 +297,12 @@ static void pad_overlay_hand_over(const struct pf_pad *p)
     if (n == last_n && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n) && !strcmp(label, last_label)) return;
     for (k = 0; k < n; k++) {
         const int *e = d + PADOVL_INTS * k;
-        it[k].kind = e[0] == PADOVL_MEMBER ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE : e[0] == PADOVL_TEXT ? PF_OVL_TEXT : e[0];
+        it[k].kind = e[0] == PADOVL_MEMBER ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE : e[0] == PADOVL_TEXT ? PF_OVL_TEXT
+                   : e[0] == PADOVL_MARK ? PF_OVL_MARK : e[0];
         it[k].glyph = 0; it[k].text[0] = 0;
         if (e[0] == PADOVL_ICON) it[k].glyph = pad_image_slot(e[1], &in_use);
-        if (e[0] == PADOVL_TEXT) strcpy(it[k].text, label);
+        if (e[0] == PADOVL_TEXT) { if (e[1]) pad_overlay_text(e[1], it[k].text, PF_OVL_TEXT_MAX); else strcpy(it[k].text, label); }   /* lane 6.L: a
+                                           spell's short name (a function of the mark alone: the comparison above holds) */
         if (e[0] == PADOVL_MEMBER) {
             mk = p->member[e[1] & 3];
             it[k].glyph = mk & PF_PAD_LEFT ? PF_OVL_ARROW_LEFT : mk & PF_PAD_UP ? PF_OVL_ARROW_UP : mk & PF_PAD_DOWN ? PF_OVL_ARROW_DOWN
