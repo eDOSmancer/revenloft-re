@@ -6442,6 +6442,41 @@ docs/RUNNING.md "Controls").  Every other screen on the pad.  Default builds unc
   (12) new strings: the grid's help line "A TYPE X DEL Y SPACE START OK B ESC" and cells "SPACE", "DEL", "OK", "ESC", the
   inventory line's "LOAD", "AILMENTS", "EFFECTS".
 
+**Status: 6.Q (branch `refactor-6q` from enhancements 5c4c2072; 2026-12-13): the game pad's focus marker off by default -
+switch `FIX_B1131`** (docs/gamepad.md 6 "Marker", docs/fixes.md B1131 lane 6.Q paragraph, docs/RUNNING.md "Controls").  The
+owner after playing: the marker on things to interact with gave away secret buttons.  Default builds unchanged (every site
+native-only; gate b4 below).
+- *Change.*  Setting `pad-marker` (RAVENLOFT.INI / `--pad-marker 0|1`, default 0): include/pf_pad.h PF_PAD_MARKER and
+  `marker`, PFM_PAD_SETTINGS / PFN_PAD_SETTINGS 26, src/app/sdl/main.c's option, src/platform/native's reader; the main loop
+  hands it to the game at every pad read (pad_marker_setting -> g_pad_marker); pad_focus_draw draws nothing without it
+  (both callers: the main loop's pad_focus_mark and FIX_B1130's frames between the steps).  g_pad_marks_drawn counts the
+  markers drawn (for the tests).  Unchanged: the candidate list, the focus rule, A, LB / RB, hold A's chooser; the spell
+  target marks (6.L) and the inventory highlight (6.N).
+- *What else tells the focus with the marker off (read from the code; not changed).*  (1) A acts on whatever is in
+  focus, an enabled switch whether the wall's picture shows it or not (pad_object_kind: every MAP_OBJECT_SWITCH with
+  `enabled`; pad_wall_cand searches its hit rectangle for a point) - tapping A while walking along walls presses secret
+  buttons that the mouse player has to find by clicking the right spot (the original's cursor never changes over a
+  switch).  The focus nearest the centre may also be a hidden switch where the player sees a visible thing to act on.
+  (2) Hold A opens the chooser only when a floor item is in focus (pad_ui_map's `item`) - items are no secret (accepted).
+  (3) "You have no key." (pad_lock) appears only when A acts on a lock in focus; locks are visible.  (4) Nothing else: no
+  message line, no overlay item (pad_overlay_describe is empty unless the chooser, a wheel or a pick is open), no cursor
+  shape change (the cursor is suppressed while the pad is used, cursor_set_suppressed; with the mouse it is the
+  original's), no sound; the candidate scan only reads (pad_collect's callees are lookups).  Without the marker LB / RB
+  still step the focus, unseen.
+- *Tests.*  fx1131i: per step the reader records whether the marker is on the page on screen at the focus point
+  (marker_shown: drawn there once more it changes nothing; measured 0 pixels changed with the marker, about 280 without);
+  every default case checks it never is and g_pad_marks_drawn stays; new cases marker.on (pad-marker 1: on screen, A
+  takes the potion), marker.off (default: not on screen, A takes the same potion), marker.off.switch (not on screen, A
+  flips the switch).  SDL pad2 (tools/port/sdltest.py pad2_e2e, tests/sdl/pad2.txt): the script runs twice, the default
+  (0 markers counted) and RAVENLOFT.INI `pad-marker 1` (markers counted, the `screen focus` picture not the default
+  run's); both pass lane 6.J's chooser / cancel / pick-up checks.  tools/ edit: tools/port/sdltest.py pad2_e2e only.
+- *Mutants* (build/6q/mutants.sh, mutants.log): 7, 7 killed - drawn despite 0 (fx1131i and SDL pad2), the setting
+  ignored, A dead without the marker, the focus made only with the marker, RAVENLOFT.INI's value not handed to the game,
+  the default 1.
+- *Open for the owner:* (1) whether A should skip switches that are secret (a flag of the level data would be needed; the
+  code does not show one that tells a hidden switch from a visible one) or skip switches altogether unless the marker is
+  on; (2) whether LB / RB should do anything with the marker off.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |

@@ -131,7 +131,8 @@ automap, the rest, the pictures and documents, the films, the title menu and cha
 **The cursor.**  At the first pad input (a stick out of its dead zone or any button) the mouse cursor disappears, with
 a carried item drawn as the cursor (the item stays carried); moving the mouse or pressing a mouse button shows it
 again, the next pad input hides it again.  A hidden cursor does nothing by itself: it clicks nothing, and resting at
-the top edge it does not open the menu bar.  While it is hidden the pad's focus is marked in the 3D view with the
+the top edge it does not open the menu bar.  The pad's focus is not marked in the 3D view: a marker on everything A
+can act on would give secret buttons away.  With `pad-marker 1` it is marked, while the cursor is hidden, with the
 game's own "something to click" cursor shape.
 
 | pad | does |
@@ -247,7 +248,8 @@ the spellbook (slice 6).
 stands: an item on the floor (up to about two cells ahead: nearer, it lies below the view; farther, it is too small to
 click), a person to talk to, a picture fixture, a door that reacts to a click, a switch, a lock (its keyhole).  Hostile
 monsters are never in focus (X attacks them), nor a thing where the click would hit a hostile monster standing in
-front of it: A never attacks.
+front of it: A never attacks.  Unmarked (the default), the focus is what is nearest the middle of the view; LB / RB
+still step it, unseen.
 
 With step movement on (the game's option), a stick moves one cell or turns 90 degrees when it is pushed out of the
 centre; held, it moves again after 5 world steps (about half a second) and then every step - as a key held down does
@@ -277,6 +279,7 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-sheet B`, `--pad-sheet-all B` | rs, ls | on the inventory screen: the sheet or the pack of the highlighted member / of all |
 | `--pad-doll-order N` | 0 | on the inventory screen: 0 the frame goes to the nearest paper doll slot; 1 up / down step through the slots in a fixed order (head, amulet, body, key / quiver, gloves, left hand, right hand, left ring, right ring) |
 | `--pad-menu B` | start | the menu bar in the 3D view (on the game's screens Start also closes it, skips a film and ends a typed entry) |
+| `--pad-marker N` | 0 | 0: what A would act on is not marked in the 3D view (a marker gave secret buttons away); 1: the game's hand cursor is drawn on it |
 
 The speeds and times are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks
 slower, as with the keypad.  Nobody has played the second to sixth slices with a real pad yet, nor looked at the
