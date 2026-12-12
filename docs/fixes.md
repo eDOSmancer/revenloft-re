@@ -813,3 +813,81 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     platform, a Cure Light Wounds cast by B's release, its member pick holding the world, the member picked by the D-pad).
     fx1131v's expectation of Wizard Eye's target (0, was 4) and fx1131u's bad overlay kind (one past the mark) changed
     with the code.
+- Fifth slice (lane 6.N; docs/gamepad.md 7, 8, docs/REFACTOR.md 6.7 "Status: 6.N"): the inventory screen.  Every site
+  native-only as before; the game's sites besides the pad's own blocks: inventory_loop calls the main loop module's step
+  of the pad once per pass (g_pad_screen_step, src/app/code2/main.c pad_screen_step; 0 without the switch's app), starts
+  the screen's highlight (pad_inv_begin) and, when the screen is left, uses up the buttons still held for the 3D view
+  (pad_ui_after_screen: B that left is no Cast, Back does not open it again) - also when the mouse opened the screen.
+  - How the screen works (checked in the code, src/game/ui/inventory.c): inventory_loop runs its own loop (the clock
+    state pushed: the world stands) until g_ui_screen is not 1; ui_click_dispatch hands the mouse's clicks to
+    inventory_panel_click (row x, column y of the 320 x 400 picture; the four member panels are columns of 0x50, the
+    description bar runs across at row 0x62).  Per member: the name bar (rows 0 .. 0xf: party_swap_members, which then
+    waits for a second click), the portrait box with the status icons (their screens wait for a click), the sheet / pack
+    button (rows 0x45 .. 0x60, columns 0x39 .. 0x4d: left this member, right all), the paper doll (inventory_click_doll:
+    with an item carried member_doll_slot_for_item picks the slot from its class - ring and hand by the column, the
+    left half ring 0 / hand 0 -, body armour refused to a pure mage and a thief; with nothing carried the first of the
+    ten hot spots g_doll_hotspots_medium / _small - 10 per race size, the gloves twice - that holds the point and an
+    item), the open container window of the off hand (inventory_click_container, rows 0xdb .. 0x11f: container_window_accepts
+    by kind, container_exchange_fits by weight), the pack grid (inventory_click_pack_grid: rows 0x129 .., 3 x 4 slots;
+    inventory_swap_hand_slot - a carried item clicked on a container in the pack goes inside, container_put_item; the
+    spell book scribes a mage scroll; the quest pieces; the spell items 0x7e .. 0x86 never leave).  A right click that
+    no handler takes ends the screen (eng_mem_free of the bar, view_redraw_screen); the carried item stays on the cursor
+    (the mouse's rule: the screen keeps nothing).  The D key (0x44) drops the carried item with floor_item_drop(0x80, ...,
+    thrown 1): 1.5 cells ahead at the party's facing + 10 degrees (column 0x80 against the middle 0xa0), at the party's
+    position when blocked.  The 3D view's click with a carried item where nothing takes it throws it
+    (thrown_item_throw, column - 0x20; its flight is made at once by thrown_item_launch: the item lies where it fell).
+    There is no cursed-item rule in the code (nothing refuses taking an item off).
+  - The highlight (pad_inv_layout, pure on the hot spot tables): per member who is there his name bar, and while his
+    panel shows the pack the ten hot spots - each at the point nearest its box's centre that the click gives to it (in no
+    box before it in the table, not in the open container window: with a window open the right ring is under it and no
+    target, the left ring's point is at the panel's edge, the hand and body boxes are framed above the window) -, the
+    window's slots and the twelve pack slots; on the sheet his name bar alone.  pad_inv_nav (pure): the nearest target in
+    the pushed direction within a cone (the distance along plus twice the distance across, a column counting two rows;
+    across at most twice along), none: it stays; pad-doll-order 1: up / down from a paper doll slot to the one ranked
+    before / after (head, amulet, body, key / quiver, gloves, left hand, right hand, left ring, right ring), past the ends
+    the nearest target outside his paper doll.  The D-pad, else the left stick out half way (its larger axis); at the
+    edge, then pad-step-delay / pad-step-repeat as a held stick in step movement; not while A is held.  LB / RB: the same
+    place in the previous / next member's column (else his name bar), round the members who are there.
+  - The actions, each the click a player makes (padi_click: inventory_panel_click with the click ring's rectangle reset,
+    as ui_click_dispatch): A tapped (pad_ui_map, the interact machine of slice 2) lifts the highlighted item, places or
+    swaps the carried one (nothing carried and an empty place: no click - a click there could reach a hot spot behind);
+    A on a name bar lifts the member (g_panel_selected and his panel redrawn, as party_swap_members' first click), the
+    D-pad / LB / RB move along the four name bars, A puts him there (party_swap_members' second half: party_members_swap,
+    the sheet modes, the open container windows, the panels; the same bar: put back), B / Back cancels.  A held `hold`
+    steps on an item: the give chooser (the members' columns framed with their D-pad marks); a member's direction - his
+    first free pack slot (none: "NO ROOM"), the item lifted and placed there by the two clicks; A released or B cancels.
+    X: a pack or window item lifted and clicked onto the paper doll (column 0x10 - the left ring / hand - unless the left
+    one is taken and the right one free: 0x40); what it replaced (or the item itself when refused: "CANNOT EQUIP") clicked
+    back into the slot it came from, else into a free pack slot; a paper doll item into the member's first free pack slot
+    (none: "NO ROOM IN THE PACK", nothing lifted).  Y: pad_fav_set of the highlighted item's number (the carried one's
+    when one is carried).  LT: the item lifted if none is carried, then the D key's floor_item_drop.  RT: lifted, the screen
+    left by the right click, then the view's thrown_item_throw at the middle column (0x80) and the cursor emptied.  R3 /
+    L3: the sheet button of the highlighted member, left / right click.  B / Back: a carried item back to the place the
+    pad lifted it from if that is empty (a paper doll slot: clicked there, the class decides as for the mouse), else into
+    the first free pack slot of the highlighted member, then of the others; with no room "NO ROOM: LT DROPS, B LEAVES",
+    and a B while the message shows leaves with the item on the cursor (in the 3D view slice 2's A puts it away).  With
+    nothing carried B / Back leave (the right click at the portrait).  The status icons are no targets: their screens wait
+    for a mouse click in loops of their own (mouse_poll_buttons) - slice 6.
+  - The overlay (pad_inv_describe, pad_inv_label): a dim field and the line over the description bar, the frame round the
+    highlighted place (dim on an empty one), the carried item's picture at the highlight while the cursor is hidden for
+    the pad (a mouse move shows the game's cursor with it again), the chooser's frames and marks, the party order's frame,
+    a star (PF_OVL_STAR) on every item of a favourite number in sight.  The screen is no 3D view: its overlay items are
+    `screen` items (include/pf_overlay.h; pad_overlay_screen), which pf_overlay_clip cuts to the picture alone - a mark
+    (PF_OVL_MARK) is none there; the 3D view's rules are unchanged.  PF_OVERLAY_MAX 96 (the stars).
+  - The left and right hands: hand 0 / ring 0 are the paper doll's left side (the panel's left half), which the Weapons
+    wheel's LT fills (pad_wheel_equip hand 0): the line says "LEFT HAND" for slot 14 as the wheel does.
+  - Settings: pad-inventory (back), pad-sheet (rs), pad-sheet-all (ls), pad-doll-order (0); X, Y, LT, RT are the attack,
+    use, left-hand and right-hand buttons; machine.h PFM_PAD_SETTINGS 24.  The SDL lock step's script gets a service point
+    at each pad read (padto; pad, peek, poke and overlay lines run there too), so that a script works inside the screen's
+    own loop.
+  - Tests: fx1131q (unit, hand-written: pad_inv_layout for both races, with a window and on the sheet; pad_inv_nav's
+    moves, its cone and the fixed order; pf_overlay_clip of screen items and the star), fx1131r (integration, game data,
+    level 0, the real main loop and the screen's own loop with tests/fake/pad/pad5_fk.c's pad, at 64 bits: 35 cases - lift
+    and place, quick equip to the left and the right hand and with a swap, unequip, give, drop, throw, the party order and
+    the class rule's refusal, each against a twin that does the mouse's clicks on the screen (the D key's drop, the
+    right click and the view's click for the throw, the order's second click by the fake's auto click): the same party
+    records, carried item, floor items, missiles, container windows, sheet modes and container contents when the screen
+    is left; the screen held (game clock), its overlay anywhere, moves, the chooser cancelled, favourites and stars, the
+    sheet buttons, put back, the mouse's carried item stowed, no room, the container window, B after the screen no Cast,
+    the fixed order, the stick's repeat, Back leaving, LB / RB, the D-pad while A is held), the SDL scenario pad5 (tests/sdl/pad5.txt: Back, the
+    overlay on the screen, lift, move, place, the star, B).

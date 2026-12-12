@@ -2,8 +2,8 @@
 
 Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second
 (interact and pick up) lane 6.J, the third (the Weapons and Items wheels, Use, the favourites file, the pause option)
-lane 6.K, the fourth (the Spells wheel, Cast, targets, spell favourites) lane 6.L; the rest is not built. This file is
-the reference for the later slices.
+lane 6.K, the fourth (the Spells wheel, Cast, targets, spell favourites) lane 6.L, the fifth (the inventory screen) lane 6.N;
+the rest is not built. This file is the reference for the later slices.
 
 Scope: the SDL program only, behind a switch that is off by default. The DOS programs and the default builds do not
 change. Mouse and keyboard keep working next to the pad.
@@ -199,10 +199,26 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
   and which hand.
 - **Party order:** highlight a name bar, A to lift the member, move sideways, A to place.
 - **Containers and status icons:** A does what the click does.
+- As built (lane 6.N): every action is the click the mouse makes at the highlighted place (the screen's own
+  inventory_panel_click), so the rules are the game's.  The highlight's places are the name bars, the paper doll's ten
+  hot spots (each at a point the click gives to it; with the off hand's container window open the right ring lies under
+  the window and is no place), the window's slots and the pack slots; on a member's character sheet his name bar alone.
+  The move is the nearest place in the pushed direction within a cone (no jump across the screen's edge); held, it
+  repeats as a held stick in step movement.  X puts a pack item on the free hand / ring first, else the left one (the
+  Weapons wheel's left: hand 0); what it replaces goes into the slot the item came from.  Hold A gives the item to the
+  chosen member's first free pack slot (the item stays in place until a member is chosen).  LT is the screen's own drop
+  (its D key): the item lands about 1.5 cells ahead, not at the party's feet (there only when blocked).  RT leaves the
+  screen and throws as the view's click does.  B puts a lifted item back where it came from, else into a free pack slot;
+  with no room anywhere it says so, and B again leaves with the item carried (the mouse's rule: the screen keeps
+  nothing; slice 2's A puts it away in the view).  Back leaves too.  The status icons are not reached: their screens
+  wait for a mouse click (slice 6).  The info line lies over the game's description bar (the screen has no free row);
+  while an item is carried it reads "CARRIED > PLACE".  On this screen overlay items may lie anywhere on the picture (it
+  is no 3D view): include/pf_overlay.h's `screen` items.
 
 ## 8. Favourites
 
-- Marked with Y in the inventory (items) and in the spellbook (spells).
+- Marked with Y in the inventory (items) and in the spellbook (spells).  (Lane 6.N: Y in the inventory marks the highlighted item's kind - the carried item's while one is carried; a star on
+  every item of that kind in sight.)
 - An item's mark follows the item between slots and members.
 - Kept in a small file next to each save slot, not inside the save, so saves stay readable by the original
   programs. To confirm before building: that items have a stable identity in the save.
@@ -245,7 +261,7 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 | 2 | Interact and pick up, focus marker, locks | Lane 6.J |
 | 3 | Wheels: Weapons, Items (Use), favourites file, overlay, pause-or-run option | Lane 6.K |
 | 4 | Spells wheel, Cast, targets | Lane 6.L |
-| 5 | Inventory | Not started |
+| 5 | Inventory | Lane 6.N |
 | 6 | Menus, dialogue, spellbook, automap, text entry, title and character generation | Not started |
 
 Each slice is tested before it is changed: the pure mapping functions as unit tests, the game-side sequences as

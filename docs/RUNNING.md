@@ -121,13 +121,13 @@ original; the environment wins over the option).
 Keyboard and mouse work as in the DOS game (the keypad walks and turns, the mouse clicks the movement panel, the hand
 buttons and the view, Space switches mouse look).
 
-**Game pad (slices 1 to 4; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
+**Game pad (slices 1 to 5; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
 docs/fixes.md "B1131", docs/gamepad.md).**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the
 first one connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes
-over.  Keyboard and mouse keep working alongside.  Start and Back have no meaning yet, nor the triggers outside the
-Weapons wheel (later slices: the inventory, the menus).  The pad controls the party in the 3D view; menus, the
-inventory, the spellbook (memorising), dialogues and the picture screens still need the mouse or the keyboard (later
-slices).
+over.  Keyboard and mouse keep working alongside.  Start has no meaning yet, nor the triggers outside the Weapons wheel
+and the inventory (a later slice: the menus).  The pad controls the party in the 3D view and on the inventory screen
+(slice 5); menus, the spellbook (memorising), dialogues and the picture screens still need the mouse or the keyboard
+(a later slice).
 
 **The cursor.**  At the first pad input (a stick out of its dead zone or any button) the mouse cursor disappears, with
 a carried item drawn as the cursor (the item stays carried); moving the mouse or pressing a mouse button shows it
@@ -149,6 +149,28 @@ game's own "something to click" cursor shape.
 | Y held (0.44 s) | the Items wheel of the member who used an item last opens; a D-pad direction switches member; pointing the right stick at an item and letting Y go uses it, letting Y go with the right stick centred cancels |
 | B (Cast), tapped | the last spell cast is cast again - the same member, the same spell (also a cast made with the mouse on the spell panel) - when he has a copy left and can cast now; otherwise nothing.  In a wheel or in the pick-up chooser B closes / cancels instead |
 | B held (0.44 s) | the Spells wheel of the member who cast last (at first the first member who can cast) opens; a D-pad direction switches member; pointing the right stick at a spell and letting B go casts it, letting B go with the right stick centred cancels |
+| Back | the inventory screen (below), when no wheel, chooser or pick is open |
+
+**The inventory screen** (slice 5).  The game's own screen, as a portrait click opens it (the world stands still); a
+frame marks the highlighted place instead of the cursor, a line over the description bar names the item there (or the
+empty place: "EMPTY LEFT HAND"), after the name of the carried item and ">" while one is carried, whose picture moves
+with the frame.  Every action is the click the mouse makes there, so the game's rules hold as they are (which slot an
+item fits, classes, two-handed weapons, quivers and pouches, containers and their weight limits, the fixed spell items).
+
+| pad | on the inventory screen |
+|---|---|
+| left stick, D-pad | the frame to the nearest place in that direction: the pack slots, the paper doll's slots, the open container window's slots, the name bars at the top; past a column's edge into the next member's; held, it repeats after `pad-step-delay` steps every `pad-step-repeat` steps |
+| LB / RB | the previous / next member's column (the same place) |
+| A | lift the item, place the carried one there (or swap; on a container in the pack it goes inside, as a click does); on the paper doll the game picks the slot by the item's kind, the frame's side picks the ring or the hand.  On a name bar: the member is lifted (framed), the frame moves along the name bars, A puts him there (the party order), B cancels |
+| A held on an item (0.44 s) | the members' columns light up with their D-pad marks: a direction gives the item to that member (his first free pack slot); letting A go or B cancels |
+| X (the attack button) | quick equip: a pack or container item onto the paper doll (the free hand / ring first, else the left one; what it replaces goes into its slot); an item of the paper doll into the first free pack slot |
+| Y (the use button) | mark / unmark the item's kind as a favourite (a star on every item of that kind) |
+| LT (the left-hand button) | drop: the item (lifted first if none is carried) goes down as the screen's D key drops it - about one and a half cells ahead, at the party's feet when that is blocked |
+| RT (the right-hand button) | throw: the item (lifted first) is thrown straight ahead and the screen closes - as a click on the view with a carried item |
+| R3 / L3 | the character sheet or the pack of the highlighted member / of all members (the sheet button's left and right click) |
+| B, Back | a lifted item back where it was (else into a free pack slot); otherwise the screen closes.  With no room anywhere it stays carried ("NO ROOM: LT DROPS, B LEAVES"): B again closes the screen with it on the cursor, as the mouse leaves it |
+
+The status icons (load, ailments, effects) wait for a mouse click and are not reached from the pad yet (a later slice).
 
 **The wheels** (slice 3).  A ring of up to eight item pictures over the member's portrait, one line above it naming
 the pointed item (with its charges, the bow's arrows, "x2" for two of a kind), dots under it for the pages.  The right
@@ -185,7 +207,7 @@ to the other wheel.
   game's options screen while a pad is connected); with `pad-pause 0` it runs on: the left stick still walks, the right
   stick points instead of turning.
 
-**Favourites.**  Marking favourites from the pad comes with the inventory slice.  They are kept per saved game in
+**Favourites.**  Y on the inventory screen marks an item's kind (slice 5).  They are kept per saved game in
 `PADFAV.TXT` beside `SAVE.DAT` (the work directory, copied into each save slot with the game's other files; the DOS
 programs copy it along and ignore it): a text file, one line `item N NAME` per favourite after the line
 `RAVENLOFT PAD FAVOURITES 1`; it can be written by hand (N the item's number in OBJECTS.DAT; the name is not read).  A
@@ -224,11 +246,14 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-left-hand B`, `--pad-right-hand B` | lt, rt | with the Weapons wheel open: the pointed weapon into the left / right hand |
 | `--pad-pause N` | 1 | 1: the world stands while a wheel, the chooser or a target pick is open; 0: it runs on (the options screen changes it for the session) |
 | `--pad-cast B` | b | the Cast button (tap: the last cast again; hold: the Spells wheel); B stays the cancel of the chooser, the wheels and the member pick, and confirms the monster pick |
+| `--pad-inventory B` | back | opens the inventory screen; there it closes it as B does |
+| `--pad-sheet B`, `--pad-sheet-all B` | rs, ls | on the inventory screen: the sheet or the pack of the highlighted member / of all |
+| `--pad-doll-order N` | 0 | on the inventory screen: 0 the frame goes to the nearest paper doll slot; 1 up / down step through the slots in a fixed order (head, amulet, body, key / quiver, gloves, left hand, right hand, left ring, right ring) |
 
 The speeds and times are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks
-slower, as with the keypad.  Nobody has played the second to fourth slices with a real pad yet, nor looked at the
-wheels and the picks on a screen: the controls are tested with SDL's virtual pad and in the game's own code
-(docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J", "Status: 6.K", "Status: 6.L").
+slower, as with the keypad.  Nobody has played the second to fifth slices with a real pad yet, nor looked at the
+wheels, the picks and the inventory's frame on a screen: the controls are tested with SDL's virtual pad and in the
+game's own code (docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J", "Status: 6.K", "Status: 6.L", "Status: 6.N").
 
 ## Without a display
 
