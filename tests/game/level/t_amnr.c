@@ -75,12 +75,12 @@ int main(void)
     for (n = 0; n < 100; n++) {               /* the live notes kept, another level's shown, the live ones back */
         unsigned long live;
         count = make_chain((int)t_rand_n(40), 40); live = t_crc(0, g_automap_notes, sizeof g_automap_notes);
-        g_automap_saved_notes.data = 0; g_automap_saved_notes.size = 0;
+        P32_SET(g_automap_saved_notes.data, 0); g_automap_saved_notes.size = 0;
         automap_notes_stash(); rep("stash", n, 10, g_automap_saved_notes.size);
         if (n % 3 == 0) { automap_notes_stash(); rep("stash2", n, 5, g_automap_saved_notes.size); }   /* kept already: nothing */
         make_chain((int)t_rand_n(40), 40);
         automap_notes_restore(); rep("restore", n, 10, g_automap_saved_notes.size);
-        t_prop("the live notes back", t_crc(0, g_automap_notes, sizeof g_automap_notes) == live && g_automap_saved_notes.data == 0);
+        t_prop("the live notes back", t_crc(0, g_automap_notes, sizeof g_automap_notes) == live && P32_GET(g_automap_saved_notes.data) == 0);
     }
     t_check("allocations", nalloc, 100); t_check("frees", nfree, 100);
     /* hand-computed */

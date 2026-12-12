@@ -2,7 +2,7 @@
  "base": "cacdff6e850cf802354b4e9652fde960ec35edf1",
  "code": "889c791d2d42f6350a4580c6c282f2cf785ef0c8",
  "config": "modular",
- "files": "51ccdb13b503e836b21d9b1aa230efa7d1e99579",
+ "files": "246137f57abd5eab2270a347bf158acbc9757614",
  "function": "party_teleport",
  "killed": 16,
  "object": "MOVE.OBJ",

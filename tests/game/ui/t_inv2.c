@@ -223,7 +223,7 @@ extern int g_panel_y, g_panel_selected, g_member_sheet_mode[4], g_draw_page, g_p
 extern signed char g_open_container[16];
 extern signed char g_dex_adj_and_slot_store[896];
 extern struct container_type g_container_types[62];
-extern void *g_desc_bar_save, *g_doll_hotspots;
+extern P32T(void) g_desc_bar_save; extern P32T(void) g_doll_hotspots;
 extern struct cursor_state g_cursor;
 extern unsigned char g_missiles[150 * 22], g_floor_items[300 * 22];
 extern unsigned char t_stubdata_lo, t_stubdata_hi;
@@ -311,13 +311,13 @@ static void reset(void)
     int i;
     t_region_put(dlo, dhi, dsv);
     fk_log = 1; fk_maxlines = 20; fk_ticks = 1000; g_draw_page = 0; g_pending_story_event = 0; g_desc_msg_active = 0; g_detect_magic_count[0] = 0; g_held_item = -1; g_held_item_flag = 0;
-    g_panel_y = 80; g_panel_selected = -1; g_res_base_item_icons[0] = 1000; g_res_base_portraits = 2000; g_res_base_hud = 3000; g_ui_screen = 0; g_desc_bar_save = fk_alloc;
+    g_panel_y = 80; g_panel_selected = -1; g_res_base_item_icons[0] = 1000; g_res_base_portraits = 2000; g_res_base_hud = 3000; g_ui_screen = 0; P32_SET(g_desc_bar_save, fk_alloc);
     for (i = 0; i < 4; i++) { g_member_sheet_mode[i] = 0; fk_usable[i][0] = i & 1; fk_usable[i][1] = 1; fk_icon[i] = i % 3; }
     memset(fk_has_class, 0, sizeof fk_has_class); memset(fk_caster, 0, sizeof fk_caster);
     memset(g_open_container, 0xff, 16);
     for (i = 0; i < 14; i++) g_item_charges[i] = (unsigned char)(i * 3);
     for (i = 0; i < 13; i++) g_mage_max_spells_by_int[i] = (unsigned char)(2 + i);
-    g_item_types = (void *)itemtab; memset(g_text_buf, 0, 177); g_cursor.held_item = -1; g_cursor.held_identified = 0;
+    P32_SET(g_item_types, (void *)itemtab); memset(g_text_buf, 0, 177); g_cursor.held_item = -1; g_cursor.held_identified = 0;
     fk_nbtn = 0; fk_ibtn = 0; fk_poll_hook = 0; fk_dispatch_hook = 0; fk_ndispatch = 0; fk_nkeys = 0; fk_ikey = 0; g_mouse_col = 0; g_item_type_count = 150; g_missile_count = 0; g_level_header.n_floor_items = 0;
 }
 static void hold(int item, int ident) { g_held_item = (short)item; g_held_item_flag = (unsigned char)ident; g_cursor.held_item = (short)item; g_cursor.held_identified = (unsigned char)ident; }
@@ -402,13 +402,13 @@ int main(void)
             x = 0xdb + (i % 4) * 0x22 + 3; y = g_container_types[t].slot_y0 + row * 0x12 + 2;
             if (i == 11) y = g_container_types[t].slot_y0 + g_container_types[t].slots_per_col * 0x12 + 1;
             if (i == 10) y = g_container_types[t].slot_y0 - 1;
-            { short *sl = g_container_types[t].slots; int q; for (q = 0; q < g_container_types[t].capacity; q++) sl[q] = (short)((q & 1) ? -1 : 60 + q); }
+            { short *sl = P32_GET(g_container_types[t].slots); int q; for (q = 0; q < g_container_types[t].capacity; q++) sl[q] = (short)((q & 1) ? -1 : 60 + q); }
             if (i == 9) g_member_sheet_mode[m] = 1;
             ex_all(); logreset(); fk_maxlines = k == 0 && i < 2 ? 30 : 0;
             t_line("click_container.%d.%d type %d (kind %d cap %d cols %d col0 %d maxw %d) held %d at %d,%d sheet %d", k, i, t, k, g_container_types[t].capacity, g_container_types[t].slots_per_col,
                    g_container_types[t].slot_y0, g_container_types[t].max_weight, h, x, y, g_member_sheet_mode[m]);
             RUN("inventory_click_container", r = inventory_click_container(m, x, y, i == 8 ? 2 : 1));
-            t_line("  ret=%d slots %d %d %d %d %d", r, g_container_types[t].slots[0], g_container_types[t].slots[1], g_container_types[t].slots[2], g_container_types[t].slots[3], g_container_types[t].slots[4]); calls();
+            t_line("  ret=%d slots %d %d %d %d %d", r, P32_GET(g_container_types[t].slots)[0], P32_GET(g_container_types[t].slots)[1], P32_GET(g_container_types[t].slots)[2], P32_GET(g_container_types[t].slots)[3], P32_GET(g_container_types[t].slots)[4]); calls();
         }
     }
 
@@ -426,7 +426,7 @@ int main(void)
         static const int HC[] = { 3, 4, 8, 6, 7, 5, 5, 0, 1, 14, 28 };       /* held items: classes 3, 4, 8, 6, 7, 5 (twice), 0, 1, 1 .. */
         for (i = 0; i < 11 * 3; i++) {
             int h = HC[i % 11], y = i / 11 == 0 ? 0x10 : 0x35, variant = i / 11;
-            make_party(70 + i % 5); reset(); m = 3; g_panel_y = 240; g_doll_hotspots = (i % 2) ? g_doll_hotspots_small : g_doll_hotspots_medium; hold(h, 0);
+            make_party(70 + i % 5); reset(); m = 3; g_panel_y = 240; P32_SET(g_doll_hotspots, (i % 2) ? g_doll_hotspots_small : g_doll_hotspots_medium); hold(h, 0);
             if (variant == 2) { fk_has_class[m][5] = 1; P8(m, 0x15, 4); P8(m, 0x16, 0xff); }
             if (i % 11 == 4 && variant == 1) P8(m, 0x15, 4);
             for (k = 12; k < 21; k++) g_party[m].inv[k] = (short)(i % 4 == 0 ? -1 : 60 + k);
@@ -436,11 +436,11 @@ int main(void)
         }
         for (i = 0; i < 30; i++) {
             int x, y, mask, hs;
-            make_party(80 + i % 6); reset(); m = 2; g_panel_y = 160; g_doll_hotspots = (i % 2) ? g_doll_hotspots_small : g_doll_hotspots_medium; hold(-1, 0);
-            hs = i % 10; { int *p = (int *)g_doll_hotspots + hs * 6; x = (p[2] + p[4]) / 2; y = (p[3] + p[5]) / 2; mask = p[1]; if (i >= 20) { mask = 2; } if (i >= 24) { x = 0; } if (i >= 28) { mask = 1; y = 200; } }
-            if (i % 7 == 3) g_party[m].inv[((int *)g_doll_hotspots)[hs * 6]] = -1;
+            make_party(80 + i % 6); reset(); m = 2; g_panel_y = 160; P32_SET(g_doll_hotspots, (i % 2) ? g_doll_hotspots_small : g_doll_hotspots_medium); hold(-1, 0);
+            hs = i % 10; { int *p = (int *)P32_GET(g_doll_hotspots) + hs * 6; x = (p[2] + p[4]) / 2; y = (p[3] + p[5]) / 2; mask = p[1]; if (i >= 20) { mask = 2; } if (i >= 24) { x = 0; } if (i >= 28) { mask = 1; y = 200; } }
+            if (i % 7 == 3) g_party[m].inv[((int *)P32_GET(g_doll_hotspots))[hs * 6]] = -1;
             ex_all(); logreset(); fk_maxlines = i < 3 ? 30 : 0;
-            t_line("click_doll_empty.%d hotspot %d slot %d at %d,%d mask %d", i, hs, ((int *)g_doll_hotspots)[hs * 6], x, y, mask); RUN("inventory_click_doll", r = inventory_click_doll(m, x, y, mask));
+            t_line("click_doll_empty.%d hotspot %d slot %d at %d,%d mask %d", i, hs, ((int *)P32_GET(g_doll_hotspots))[hs * 6], x, y, mask); RUN("inventory_click_doll", r = inventory_click_doll(m, x, y, mask));
             t_line("  ret=%d inv12..20 crc=%08lx", r, t_crc(0, &g_party[m].inv[12], 18)); calls();
         }
     }
@@ -503,7 +503,7 @@ int main(void)
             t_line("panel_click.%d member %d at %d,%d mode %d status %04x", i, mem, x, mem * 0x50 + y, mode, g_party[mem].status);
             RUN("inventory_panel_click", inventory_panel_click(x, mem * 0x50 + y, mode));
             t_line("  panel_y=%d polls=%d sheet %d%d%d%d hotspots=%s", g_panel_y, fk_ibtn, g_member_sheet_mode[0], g_member_sheet_mode[1], g_member_sheet_mode[2], g_member_sheet_mode[3],
-                   g_doll_hotspots == g_doll_hotspots_small ? "small" : g_doll_hotspots == g_doll_hotspots_medium ? "medium" : "none"); calls();
+                   P32_GET(g_doll_hotspots) == g_doll_hotspots_small ? "small" : P32_GET(g_doll_hotspots) == g_doll_hotspots_medium ? "medium" : "none"); calls();
         }
     }
 
@@ -543,18 +543,18 @@ int main(void)
                 if (i == 3 || i == 4 || i == 10) itemtab[14 * ITSZ + 0x35] &= 0xfc;              /* one-handed */
                 if (i == 9) itemtab[3 * ITSZ + 0x30] = 100;                                     /* a heavy item */
                 if (i == 10) { itemtab[14 * ITSZ + 0x31] = (unsigned char)u; itemtab[50 * ITSZ + 0x30] = 100;      /* a container with heavy contents */
-                               for (q = 0; q < g_container_types[u].capacity; q++) g_container_types[u].slots[q] = (short)(q == 0 ? 50 : -1); }
+                               for (q = 0; q < g_container_types[u].capacity; q++) P32_GET(g_container_types[u].slots)[q] = (short)(q == 0 ? 50 : -1); }
                 if (i == 3) itemtab[14 * ITSZ + 0x31] = (unsigned char)t;                        /* a container of the same kind */
                 if (i == 4) itemtab[14 * ITSZ + 0x31] = (unsigned char)u;                        /* a container of another kind */
                 if (i == 5) itemtab[3 * ITSZ + 0x31] = (unsigned char)t;                         /* not a container, sub byte = the type */
                 if (i == 6) { itemtab[14 * ITSZ + 0x31] = (unsigned char)u; itemtab[14 * ITSZ + 0x30] = 100; itemtab[50 * ITSZ + 0x30] = 100;
-                              for (q = 0; q < g_container_types[u].capacity; q++) g_container_types[u].slots[q] = (short)(q == 0 ? 50 : -1); }
+                              for (q = 0; q < g_container_types[u].capacity; q++) P32_GET(g_container_types[u].slots)[q] = (short)(q == 0 ? 50 : -1); }
                 g_open_container[m * 4] = 1; g_open_container[m * 4 + 1] = (signed char)t; g_open_container[m * 4 + 2] = 3; g_open_container[m * 4 + 3] = 20;
-                { short *sl = g_container_types[t].slots; for (q = 0; q < g_container_types[t].capacity; q++) sl[q] = (short)(q == 0 ? old : -1); }
+                { short *sl = P32_GET(g_container_types[t].slots); for (q = 0; q < g_container_types[t].capacity; q++) sl[q] = (short)(q == 0 ? old : -1); }
                 hold(h, 1);
                 ex_all(); logreset(); fk_maxlines = 0;
                 RUN("inventory_click_container", r = inventory_click_container(m, 0xdb + 3, g_container_types[t].slot_y0 + 2, 1));
-                t_line("click_container2.%d.%d kind %d type %d held %d old %d -> ret=%d slot0=%d hand=%d event=%d", k, i, k, t, h, old, r, g_container_types[t].slots[0], g_cursor.held_item, g_pending_story_event); calls();
+                t_line("click_container2.%d.%d kind %d type %d held %d old %d -> ret=%d slot0=%d hand=%d event=%d", k, i, k, t, h, old, r, P32_GET(g_container_types[t].slots)[0], g_cursor.held_item, g_pending_story_event); calls();
                 memcpy(itemtab_area, itsave, sizeof itsave);
             }
         }
@@ -562,13 +562,13 @@ int main(void)
            holding a container, the dexterity gloves taken off */
         for (i = 0; i < 5; i++) {
             int h = i == 0 ? 4 : i == 1 ? 0x10 : i == 2 ? 6 : i == 3 ? 0 : -1, x = 0x90, y = i == 0 || i == 1 ? 0x35 : 0x10, mask = 1;
-            make_party(160); reset(); m = 3; g_panel_y = 240; g_doll_hotspots = g_doll_hotspots_medium; memcpy(itsave, itemtab_area, sizeof itsave);
+            make_party(160); reset(); m = 3; g_panel_y = 240; P32_SET(g_doll_hotspots, g_doll_hotspots_medium); memcpy(itsave, itemtab_area, sizeof itsave);
             for (k = 12; k < 21; k++) g_party[m].inv[k] = (short)(60 + k);
             if (i == 0) { P8(m, 0x15, CLASS_MAGE); P8(m, 0x16, CLASS_FIGHTER); }
             if (i == 1) { fk_has_class[m][CLASS_THIEF] = 1; itemtab[0x10 * ITSZ + 0x2f] = 4; }
             if (i == 2) itemtab[6 * ITSZ + 0x2f] = 0;
             if (i == 3) { g_party[m].inv[14] = 14; itemtab[14 * ITSZ + 0x31] = (unsigned char)firstkind(2); for (k = -1; k < NTABLE; k++) itemtab[k * ITSZ + 0x30] = 0; }
-            if (i == 4) { int *hp = (int *)g_doll_hotspots + 4 * 6; g_party[m].inv[20] = 0x53; x = (hp[2] + hp[4]) / 2; y = (hp[3] + hp[5]) / 2; mask = hp[1]; }
+            if (i == 4) { int *hp = (int *)P32_GET(g_doll_hotspots) + 4 * 6; g_party[m].inv[20] = 0x53; x = (hp[2] + hp[4]) / 2; y = (hp[3] + hp[5]) / 2; mask = hp[1]; }
             hold(h, 0);
             ex_all(); logreset(); fk_maxlines = 0;
             RUN("inventory_click_doll", r = inventory_click_doll(m, x, y, mask));

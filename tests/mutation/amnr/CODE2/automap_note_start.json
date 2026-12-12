@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "cf342af6342f4ea1b2b38b84b1f5f01aa2b090dd",
  "config": "modular",
- "files": "7530dcb7b7fb6b15e600c1d437f63c230ce0b355",
+ "files": "3476fadc745e9c1178df9a9db6eb884deff78cde",
  "function": "automap_note_start",
  "killed": 1,
  "object": "AMNOTES.OBJ",

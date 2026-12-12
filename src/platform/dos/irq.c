@@ -68,7 +68,7 @@ unsigned pf_ticks(void) { return g_ticks; }
 void __interrupt __far pf_irq_timer_handler(void)
 {
     pf_host_tick();
-    (*g_irq_old_timer)();
+    (*P32_GET(g_irq_old_timer))();
 }
 /* @fragment CODE2:m40700:4 */
 
@@ -78,7 +78,7 @@ void __interrupt __far pf_irq_timer_handler(void)
 void __interrupt __far pf_irq_timer_handler(void)
 {
     pf_host_tick();
-    (*g_irq_old_timer)();
+    (*P32_GET(g_irq_old_timer))();
 }
 /* @fragment CODE1:m17f50:5 */
 
@@ -163,18 +163,18 @@ void __interrupt __far pf_irq_divide_handler(void)
 {
     pf_host_set_mode(0xff);
     pf_mouse_reset();
-    _dos_setvect(9, g_irq_old_kbd);
-    _dos_setvect(8, g_irq_old_timer);
-    (*g_irq_old_div)();
+    _dos_setvect(9, P32_GET(g_irq_old_kbd));
+    _dos_setvect(8, P32_GET(g_irq_old_timer));
+    (*P32_GET(g_irq_old_div))();
 }
 /* @fragment CODE2:m40700:21 */
 void __interrupt __far pf_irq_divide_handler(void)
 {
     pf_host_set_mode(0xff);
     pf_mouse_reset();
-    _dos_setvect(VECTOR_KEYBOARD, g_irq_old_kbd);
-    _dos_setvect(VECTOR_TIMER, g_irq_old_timer);
-    (*g_irq_old_div)();
+    _dos_setvect(VECTOR_KEYBOARD, P32_GET(g_irq_old_kbd));
+    _dos_setvect(VECTOR_TIMER, P32_GET(g_irq_old_timer));
+    (*P32_GET(g_irq_old_div))();
 }
 /* @fragment CODE1:m17f50:21 */
 
@@ -183,7 +183,7 @@ void __interrupt __far pf_irq_divide_handler(void)
 #include <dos.h>
 
 
-void pf_irq_install(void) { if (!g_irq_installed) { g_irq_old_kbd = _dos_getvect(9); _dos_setvect(9, pf_irq_keyboard_handler); g_irq_old_timer = _dos_getvect(8); _dos_setvect(8, pf_irq_timer_handler); g_irq_old_div = _dos_getvect(0); _dos_setvect(0, pf_irq_divide_handler); g_irq_installed = 1; } }
+void pf_irq_install(void) { if (!g_irq_installed) { P32_SET(g_irq_old_kbd, _dos_getvect(9)); _dos_setvect(9, pf_irq_keyboard_handler); P32_SET(g_irq_old_timer, _dos_getvect(8)); _dos_setvect(8, pf_irq_timer_handler); P32_SET(g_irq_old_div, _dos_getvect(0)); _dos_setvect(0, pf_irq_divide_handler); g_irq_installed = 1; } }
 /* @fragment CODE2:m40700:22 */
 
 /* Installs the keyboard, timer and divide-error interrupt handlers, saving the old vectors; does nothing if they
@@ -194,11 +194,11 @@ void pf_irq_install(void) { if (!g_irq_installed) { g_irq_old_kbd = _dos_getvect
 void pf_irq_install(void)
 {
     if (!g_irq_installed) {
-        g_irq_old_kbd = _dos_getvect(VECTOR_KEYBOARD);
+        P32_SET(g_irq_old_kbd, _dos_getvect(VECTOR_KEYBOARD));
         _dos_setvect(VECTOR_KEYBOARD, pf_irq_keyboard_handler);
-        g_irq_old_timer = _dos_getvect(VECTOR_TIMER);
+        P32_SET(g_irq_old_timer, _dos_getvect(VECTOR_TIMER));
         _dos_setvect(VECTOR_TIMER, pf_irq_timer_handler);
-        g_irq_old_div = _dos_getvect(VECTOR_DIVIDE);
+        P32_SET(g_irq_old_div, _dos_getvect(VECTOR_DIVIDE));
         _dos_setvect(VECTOR_DIVIDE, pf_irq_divide_handler);
         g_irq_installed = 1;
     }
@@ -209,7 +209,7 @@ void pf_irq_install(void)
 #include <dos.h>
 
 
-void pf_irq_uninstall(void) { if (g_irq_installed) { _dos_setvect(9, g_irq_old_kbd); _dos_setvect(8, g_irq_old_timer); _dos_setvect(0, g_irq_old_div); g_irq_installed = 0; } }
+void pf_irq_uninstall(void) { if (g_irq_installed) { _dos_setvect(9, P32_GET(g_irq_old_kbd)); _dos_setvect(8, P32_GET(g_irq_old_timer)); _dos_setvect(0, P32_GET(g_irq_old_div)); g_irq_installed = 0; } }
 /* @fragment CODE2:m40700:23 */
 
 /* Restores the saved keyboard, timer and divide-error vectors (if installed). */
@@ -219,9 +219,9 @@ void pf_irq_uninstall(void) { if (g_irq_installed) { _dos_setvect(9, g_irq_old_k
 void pf_irq_uninstall(void)
 {
     if (g_irq_installed) {
-        _dos_setvect(VECTOR_KEYBOARD, g_irq_old_kbd);
-        _dos_setvect(VECTOR_TIMER, g_irq_old_timer);
-        _dos_setvect(VECTOR_DIVIDE, g_irq_old_div);
+        _dos_setvect(VECTOR_KEYBOARD, P32_GET(g_irq_old_kbd));
+        _dos_setvect(VECTOR_TIMER, P32_GET(g_irq_old_timer));
+        _dos_setvect(VECTOR_DIVIDE, P32_GET(g_irq_old_div));
         g_irq_installed = 0;
     }
 }

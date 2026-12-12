@@ -24,7 +24,13 @@ STANDALONE=1` (release v0.1.1 is that build).  The interpolation of FIX_B1130 is
 the frames are then drawn once per world step, as the original; tested by the e2e scenario present1 of make sdl-test
 whenever the set holds FIX_B1130).
 
-Gate rows (tools/refactor/gates.py): FIX=all - DOS build and suite, Open Watcom 2 build, host build and suite, SDL direct
+Gate rows (tools/refactor/gates.py; lane 6.I): the routine gate `make gates` (the lean set: gcc, 64 bits, the SDL direct
+backend, no DOS test run) builds and tests FIX=release and FIX=all as the 64-bit SDL direct program (build, `sdl-test`,
+`sdl-rt`; the e2e steps tests/fix-expect.txt lists for the set - ldmenu with B1122 - against the saved DOS run of the FIX
+build, `make fix-goldens FIX=release` / `FIX=all` once per worktree, kept in tests/expected-local-fix/), the hardened
+64-bit standalone release build and its ci-test, and the native game suite with FIX=all; the DOS FIX build of each set is
+compiled (the SDL and native builds take its imports and map), its DOS tests are not run.  `make gates FULL=1`, the
+complete matrix, has the rows that follow.  FULL=1: FIX=all - DOS build and suite, Open Watcom 2 build, host build and suite, SDL direct
 program and its tests; and (lane 6.F; since 2026-12-11 the release set above, FIX=release) the release set alone - DOS
 build and the whole DOS suite (`build FIX release`, `test FIX release`; FIX_B1130 is native-only: the DOS programs compile
 its sites' original text, its tests are skipped there), the SDL direct program and `sdl-test` (unit, contract, the e2e

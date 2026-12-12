@@ -52,6 +52,7 @@
 #include <process.h>
 #include "t.h"
 #include "lg.h"
+#include "p32.h"
 
 struct RMI { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
 extern void pf_rm_int33(void *rm_regs);
@@ -73,7 +74,7 @@ extern struct mouse_record g_mouse_driver;
 extern short g_mouse_present, g_mouse_button_count, g_mouse_swift;
 #endif
 struct cfg_s { char unk_00[8]; short unk_08; char unk_0a[0xa]; short unk_14; };
-extern struct cfg_s *g_cfg;
+extern P32T(void) g_cfg;
 extern int g_snd_music_ready, g_snd_sfx_ready;
 
 /* faked callees */
@@ -154,7 +155,7 @@ int main(int argc, char **argv)
     memset(blk, 0, 256); memcpy(blk + 0x10, code, sizeof code);
     in.x.eax = 0x200; in.x.ebx = 0x33; int386(0x31, &in, &out); old_seg = out.w.cx; old_off = out.w.dx;
     set_vector(blk_seg, 0x10);
-    g_cfg = &cfg;
+    P32_SET(g_cfg, &cfg);
 
     if (mode == 0) {
         /* pf_rm_int33 on its own: function 0, function 53C1h writing a byte at es:dx, an unknown function */

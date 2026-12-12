@@ -2,7 +2,7 @@
  "base": "151256aac0519625add547ce09fe34c1eb7842a9",
  "code": "832870d50c63defee99cedef2062ca663f567551",
  "config": "modular",
- "files": "86c16c6fc8337fc4a52a6107efee6bef37c23763",
+ "files": "57a48d4819cff71286792420e79a52259d192dd4",
  "function": "spell_flame_strike_hit",
  "killed": 1,
  "object": "STRIKE.OBJ",

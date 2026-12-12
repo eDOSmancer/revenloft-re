@@ -186,7 +186,7 @@ static void fixture(unsigned long seed)
         it->cls = (unsigned char)(t_rand_n(4) ? t_rand_n(17) : 9 + t_rand_n(7)); it->weight = (unsigned char)t_rand_n(4);
         it->grip = t_rand_n(4);
     }
-    g_item_types = (struct IT *)TAB; tab0 = t_crc(0, tab_, sizeof tab_);
+    P32_SET(g_item_types, (struct item_type *)TAB); tab0 = t_crc(0, tab_, sizeof tab_);
     g_level_header.sky_set = (unsigned char)(t_rand_n(2) ? 0xff : t_rand_n(3));
     for (i = 0; i < 4; i++) {
         struct party_member *p = &g_party[i];

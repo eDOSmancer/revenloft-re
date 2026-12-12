@@ -120,7 +120,7 @@ static void world(int v, int missiles)
     g_spellpanel_member[0] = 1 + v; g_spellpanel_member[1] = 2 + v; g_ambient_level = 9 + v; g_light_boost = 4 + v; for (i = 0; i < 14; i++) g_item_charges[i] = (unsigned char)(i + 16 * v);
     for (i = 0; i < 5840; i++) g_npc_member_templates[i] = (unsigned char)(i * 5 + v); for (i = 0; i < 16; i++) g_open_container[i] = (unsigned char)(i + 1 + v);
     for (i = 0; i < 300; i++) slots_a[i] = (short)(i * 11 + v);
-    for (i = 0; i < 62; i++) { g_container_types[i].capacity = (unsigned char)(i % 4); g_container_types[i].slots = slots_a + i * 4; g_container_types[i].id_mask = (unsigned char)(i * 3 + v); }
+    for (i = 0; i < 62; i++) { g_container_types[i].capacity = (unsigned char)(i % 4); P32_SET(g_container_types[i].slots, slots_a + i * 4); g_container_types[i].id_mask = (unsigned char)(i * 3 + v); }
     strcpy((char *)g_dir_work, "WORK"); for (k = 0; k < 11; k++) sprintf(g_save_slot_names + k * 0x32, "NAME%d", k);
     memset(g_save_path, 'p' + v, sizeof g_save_path);
     g_opt_step_movement = 0;
@@ -190,7 +190,7 @@ int main(void)
     world(0, 3);
     { static const signed char cl[4][3] = { { 0, 5, 4 }, { 0, 3, -1 }, { 0, 5, 3 }, { 0, -1, -1 } }; int m;
       for (m = 0; m < 4; m++) { g_party[m].cls[0] = cl[m][0]; g_party[m].cls[1] = cl[m][1]; g_party[m].cls[2] = cl[m][2]; g_party[m].caster = 0; } }
-    g_container_types[5].slots = 0; fsize = 0; save_write(2);
+    P32_SET(g_container_types[5].slots, 0); fsize = 0; save_write(2);
     world(1, 7); rpos = 0; fk_reset(); r = save_read();
     t_line("read.classes returned %d casters=%d,%d,%d,%d slots crc=%08lx type 5 slot=%d log crc=%08lx calls=%d", r, g_party[0].caster, g_party[1].caster, g_party[2].caster, g_party[3].caster,
            t_crc(0, slots_a, sizeof slots_a), slots_a[5 * 4], fk_crc, fk_calls);

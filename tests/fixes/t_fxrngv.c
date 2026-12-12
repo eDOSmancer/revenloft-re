@@ -32,11 +32,11 @@ extern void view_draw_sky(int), view_render_scene(void), view_draw_sprites(void)
 extern void rng_draw_seed(unsigned);
 extern unsigned char g_monsters[], g_missiles[], g_view_draw_list[];
 extern unsigned short g_level_map[];
-extern unsigned char *g_monster_types, *g_missile_types, g_view_fog_limit, g_shade_level, g_opt_sky;
+extern unsigned char g_view_fog_limit, g_shade_level, g_opt_sky; extern P32T(uchar) g_monster_types; extern P32T(uchar) g_missile_types;
 extern int g_draw_page, g_missile_count, g_party_facing, g_sintab_param3;
 extern short g_view_sprite_base[4];
 extern struct view_column g_view_columns[256];
-extern struct SKY **g_sky_sets; extern short g_sky_tile_base[10];
+extern P32SP(SKY) g_sky_sets; extern short g_sky_tile_base[10];
 extern short g_view_group_fixture[10];
 
 /* vcol's window of the draw list (its comment: the 4 bytes behind g_view_group_fixture are no result) */
@@ -74,7 +74,7 @@ void gfx_draw_res_mono_clipped(int a, int b, int c, int d, int e, unsigned char 
 
 static struct TY types[0x60]; static unsigned char mtypes[16 * OBJECT_TYPE_SIZE];
 static struct SKY s0[] = { { 0x18, 90, 40, 20 }, { 3, 0, 60, 30 }, { 9, 180, 50, 25 }, { 0, 0, 0, 0 } };
-static struct SKY *sets[1];
+static P32S(SKY) sets[1];
 
 extern void scene_ops_register(void);
 int main(void)
@@ -84,7 +84,7 @@ int main(void)
     t_check("fix.B1122 switch on", FIX_B1122, 1);
     t_stub_counting = 1;
     scene_ops_register();
-    g_monster_types = (unsigned char *)types; g_missile_types = mtypes;
+    P32_SET(g_monster_types, (unsigned char *)types); P32_SET(g_missile_types, mtypes);
     all = 0;
     /* ---- vcol's cases */
     for (s = 0; s < 120; s++) {
@@ -140,7 +140,7 @@ int main(void)
     {
         static const int facings[] = { 0, 45, 90, 180, 270, 340, 359 }, shades[] = { 0, 5, 8, 9, 10 };
         int f, h, want[32], equal, ok = 0, cases = 0;
-        sets[0] = s0; g_sky_sets = sets; g_sky_tile_base[0] = 20;
+        P32_SET(sets[0], s0); P32_SET(g_sky_sets, sets); g_sky_tile_base[0] = 20;
         for (h = 0; h < 5; h++) for (f = 0; f < 7; f++) {
             k = shades[h] <= 8 ? 0 : shades[h] == 9 ? 8 : 0x10;
             srand(facings[f]); for (i = 0; i < 32; i++) want[i] = 20 + k + ((unsigned)rand() * 7 >> 15);
@@ -158,7 +158,7 @@ int main(void)
     /* ---- a drawn frame: sky, dying monsters (state 3, type 8 in state 3) in view */
     {
         int f;
-        sets[0] = s0; g_sky_sets = sets; g_sky_tile_base[0] = 20; g_opt_sky = 1;
+        P32_SET(sets[0], s0); P32_SET(g_sky_sets, sets); g_sky_tile_base[0] = 20; g_opt_sky = 1;
         g_level_header.sky_set = 0; g_level_header.ceiling_tex = 0; g_level_header.n_fixtures = 0; g_level_header.n_floor_items = 0; g_missile_count = 0;
         for (f = 0; f < 4; f++) {
             t_seed(900 + f); memset(types, 0, sizeof types);

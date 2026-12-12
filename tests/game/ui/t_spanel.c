@@ -383,7 +383,7 @@ int main(void)
         for (k = 0; k < nit; k++) { tab[items[k] * 0x41 + 0x30] = (unsigned char)(k * 11 % 70); tab[items[k] * 0x41 + 0x2f] = (unsigned char)((k % 5 == 0) ? 0xf : (k % 5 == 1) ? 0xd : 3); }
         for (k = 0; k < nit * 12; k++) {
             int it = items[k % nit], who = (k / nit) % 3 - 1 + ((k / nit) % 3 == 2 ? 1 : 0), ang = ((k * 37) % 360), fl = (k >> 1) & 1;
-            reset(); g_item_types = (struct IT *)tab; g_level_header.n_floor_items = (short)(k % 7 == 3 ? 300 : 2); g_level_header.width = 40; sc_near_n = k % 3;
+            reset(); P32_SET(g_item_types, (struct item_type *)tab); g_level_header.n_floor_items = (short)(k % 7 == 3 ? 300 : 2); g_level_header.width = 40; sc_near_n = k % 3;
             for (j = 0; j < 4; j++) g_party[j].ability[0][1] = (unsigned char)(8 + 3 * j);
             ex[0].p = g_floor_items; ex[0].n = sizeof g_floor_items; ex[1].p = &g_level_header; ex[1].n = sizeof g_level_header; before = wc0(ex, 2);
             thrown_item_launch(it, fl, ang, who, 0x00040000 + k * 99, 0x00060000 + k * 57); sprintf(id, "launch it=%x who=%d ang=%d flag=%d nfloor0=%d near=%d", it, who, ang, fl, k % 7 == 3 ? 300 : 2, k % 3);
@@ -393,7 +393,7 @@ int main(void)
         t_line("launch sweep crc=%08lx", rs);
         /* thrown_item_throw: the compass maths (facing - (dir - 0x80) / 3, wrapped), launch logged by its own effects */
         for (k = 0; k < 24; k++) {
-            reset(); g_item_types = (struct IT *)tab; g_party_facing = (k * 61) % 360; a = (k % 3 == 0) ? 0x80 : (k * 29) % 256; g_level_header.n_floor_items = 1; sc_near_n = 0;
+            reset(); P32_SET(g_item_types, (struct item_type *)tab); g_party_facing = (k * 61) % 360; a = (k % 3 == 0) ? 0x80 : (k * 29) % 256; g_level_header.n_floor_items = 1; sc_near_n = 0;
             g_party[2].ability[0][1] = 12;
             thrown_item_throw(0x24, k & 1, a, 2); t_line("throw k=%d facing=%d dir=%d -> n=%d item=%d dirfield=%d flag=%d", k, g_party_facing, a, g_level_header.n_floor_items, g_floor_items[1].item, g_floor_items[1].dir, (g_floor_items[1].fb >> 10) & 1);
             dumpc("   log");
@@ -404,7 +404,7 @@ int main(void)
             for (ty = 0; ty < 6; ty++) { tcrc = 0;
               for (fl = 0; fl < 2; fl++) for (tm = 0; tm < 2; tm++) for (bs = 0; bs < 2; bs++) for (st = 0; st < 3; st++) for (sd = 0; sd < 2; sd++) for (hm = 0; hm < 2; hm++) for (wl = 0; wl < 2; wl++) {
                 struct prj p; int ret, own = (ty + st) & 3;
-                reset(); g_item_types = (struct IT *)tab; g_level_header.width = 40; sc_vec_da = 0x00008000 * (sd ? 1 : -1); sc_vec_db = 0x00010000; sc_stand = sd; sc_hit_mon = hm;
+                reset(); P32_SET(g_item_types, (struct item_type *)tab); g_level_header.width = 40; sc_vec_da = 0x00008000 * (sd ? 1 : -1); sc_vec_db = 0x00010000; sc_stand = sd; sc_hit_mon = hm;
                 memset(&p, 0, sizeof p); p.row = 0x00030000 + 0x1800; p.col = 0x00050000 + 0x2800; p.dir = 100 + 90 * st; p.type = (unsigned short)types[ty]; p.timer = (short)(tm ? 7 : 0);
                 p.bits = (unsigned short)(bs << 9 | sd << 10 | own << 11 | st << 14 | 0x1 | 0x8); p.s = 0;
                 g_level_map[(unsigned short)(3 * 40 + 5)] = (unsigned short)(wl ? 0x3f : 0); g_level_map[(unsigned short)(4 * 40 + 5)] = (unsigned short)(wl ? 0x01 : 0); g_level_map[(unsigned short)(3 * 40 + 4)] = (unsigned short)(wl ? 2 : 0);

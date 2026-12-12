@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "61b9dd18d954c64d1c44b3015cc21a4d6676303f",
  "config": "modular",
- "files": "30e632b8d997140d51e7f288681c34a3858dee35",
+ "files": "ed3294b7db3e404dc42c56aa5cc680e52722fca4",
  "function": "chargen_deal_cards",
  "killed": 10,
  "object": "CHARGEN.OBJ",

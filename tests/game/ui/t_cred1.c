@@ -13,6 +13,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: credits_alloc_lines CODE2 (4.S12)
  *   source: src/game/ui/credits.c at phase3; case ids of tests/expected/code2/cred1.txt
  *   loop#1  for i < 17: exit at the bound alloc alloc.buffers (17 allocations, every byte cleared); no early exit
@@ -48,7 +49,7 @@
  */
 /* covers: credits_alloc_lines credits_free_lines credits_scroll_in_line credits_draw_lines credits_run */
 extern void credits_alloc_lines(void), credits_free_lines(void), credits_scroll_in_line(int), credits_draw_lines(int, int), credits_run(void);
-extern char *g_credits_lines[17]; extern unsigned char g_credits_underline[192], g_palette[];
+extern P32T(char) g_credits_lines[17]; extern unsigned char g_credits_underline[192], g_palette[];
 extern int g_draw_page, g_res_base_hud, g_snd_base_ui;
 
 static char L[1400]; static unsigned long lcrc; static int ln;
@@ -102,13 +103,13 @@ void game_exit(int c) { R("exit(%d)", c); }
 static void show_lines(const char *tag)
 {
     char b[400]; int k; b[0] = 0;
-    for (k = 0; k < 17; k++) { if (k) strcat(b, ","); strcat(b, g_credits_lines[k]); }
+    for (k = 0; k < 17; k++) { if (k) strcat(b, ","); strcat(b, P32_GET(g_credits_lines[k])); }
     t_line("%s lines=%s", tag, b);
 }
 static void fresh(void)
 {
     int k;
-    for (k = 0; k < 17; k++) { memset(pool[k], 0, 0x50); sprintf(pool[k], "B%d", k); g_credits_lines[k] = pool[k]; }
+    for (k = 0; k < 17; k++) { memset(pool[k], 0, 0x50); sprintf(pool[k], "B%d", k); P32_SET(g_credits_lines[k], pool[k]); }
 }
 static void scroll(int line_no) { char t[40]; R("scroll"); credits_scroll_in_line(line_no); sprintf(t, "scroll.%d", line_no); emit(t); show_lines("  after"); }
 static void draw(int pos, int on) { char t[40]; credits_draw_lines(pos, on); sprintf(t, "draw.%x.%d", pos, on); emit(t); show_lines("  after"); }
@@ -130,7 +131,7 @@ int main(void)
     credits_alloc_lines();
     for (dirty = 0, k = 0; k < 17 * 0x50; k++) dirty += ((char *)pool)[k] != 0;
     emit("alloc");
-    t_line("alloc.buffers %d,%d,%d dirty=%d", bufno(g_credits_lines[0]), bufno(g_credits_lines[8]), bufno(g_credits_lines[16]), dirty);
+    t_line("alloc.buffers %d,%d,%d dirty=%d", bufno(P32_GET(g_credits_lines[0])), bufno(P32_GET(g_credits_lines[8])), bufno(P32_GET(g_credits_lines[16])), dirty);
     /* ---- credits_free_lines */
     fresh(); credits_free_lines(); emit("free");
     /* ---- credits_scroll_in_line */

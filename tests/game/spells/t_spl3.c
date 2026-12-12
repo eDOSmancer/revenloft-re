@@ -51,7 +51,7 @@ extern int g_light_boost, g_see_illusions_count, g_party_x, g_party_y, g_party_f
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
 extern unsigned char g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_opt_step_movement, g_world_active;
 extern unsigned char g_mouse[2];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 extern unsigned short g_level_map[16384];
 extern unsigned char g_missiles[150 * 0x16];
 
@@ -68,7 +68,7 @@ static int cellobj_null;
 static jmp_buf jb;
 
 static int mon_idx(void *m) { int d = (int)((char *)m - (char *)g_monsters); return d >= 0 && d < 2200 ? d / 0x16 : -1; }
-static int def_idx(void *m) { int d = (int)((char *)m - g_monster_types); return d >= 0 && d < 0x60 * 0x45 ? d / 0x45 : -1; }
+static int def_idx(void *m) { int d = (int)((char *)m - P32_GET(g_monster_types)); return d >= 0 && d < 0x60 * 0x45 ? d / 0x45 : -1; }
 int dice_roll(int n, int sides, int add, int bonus) { int r = dq[dqi++ % dqn]; sprintf(ftmp, " d(%d,%d,%d,%d)=%d", n, sides, add, bonus, r); lg(); return r; }
 int clock_game_ticks(void) { sprintf(ftmp, " clock=%d", ticks_game); lg(); return ticks_game; }
 void clock_state_push(int v) { sprintf(ftmp, " push(%d)", v); lg(); }
@@ -130,11 +130,11 @@ static void badat(int line) { bad++; if (bad < 6) t_line("MISMATCH at source lin
 static unsigned char *p8(void *o) { return (unsigned char *)o; }
 static unsigned long sdcrc(void)       /* all data stubs except what the driver reads back separately: the mouse record, g_text_buf, g_party, the portrait / panel flags; the two table pointers (absolute addresses) are masked */
 {
-    unsigned long c; char *a = g_monster_types; void *b = (void *)g_item_types; unsigned char sv[6], tb[177], pa[sizeof g_party], fl[8], mo[2200], mi[sizeof g_missiles]; int mcnt = g_missile_count, sil = g_see_illusions_count; short sd_[3]; unsigned char sw = g_world_active, oc[16];  memcpy(oc, g_open_container, 16); memset(g_open_container, 0, 16); sd_[0] = g_detect_undead_count; sd_[1] = g_detect_magic_count; sd_[2] = g_detect_enemies_count;
+    unsigned long c; char *a = P32_GET(g_monster_types); void *b = (void *)P32_GET(g_item_types); unsigned char sv[6], tb[177], pa[sizeof g_party], fl[8], mo[2200], mi[sizeof g_missiles]; int mcnt = g_missile_count, sil = g_see_illusions_count; short sd_[3]; unsigned char sw = g_world_active, oc[16];  memcpy(oc, g_open_container, 16); memset(g_open_container, 0, 16); sd_[0] = g_detect_undead_count; sd_[1] = g_detect_magic_count; sd_[2] = g_detect_enemies_count;
     memcpy(sv, g_mouse, 6); memcpy(tb, g_text_buf, 177); memcpy(pa, g_party, sizeof pa); fl[0] = g_portrait_dirty; fl[1] = g_portrait_dirty_1; fl[2] = g_portrait_dirty_2; fl[3] = g_portrait_dirty_3; fl[4] = g_spellpanel_open; fl[5] = g_spellpanel_open_1;
     memcpy(mo, g_monsters, 2200); memcpy(mi, g_missiles, sizeof mi); memset(g_monsters, 0, 2200); memset(g_missiles, 0, sizeof mi); g_missile_count = 0; g_see_illusions_count = 0; g_detect_undead_count = g_detect_magic_count = g_detect_enemies_count = 0; g_world_active = 0;
     memset(g_mouse, 0, 6); memset(g_text_buf, 0, 177); memset(g_party, 0, sizeof g_party); g_portrait_dirty = g_portrait_dirty_1 = g_portrait_dirty_2 = g_portrait_dirty_3 = g_spellpanel_open = g_spellpanel_open_1 = 0;
-    g_monster_types = 0; g_item_types = 0; c = t_crc_stubdata(); g_monster_types = a; g_item_types = (struct IT *)b;
+    P32_SET(g_monster_types, 0); P32_SET(g_item_types, 0); c = t_crc_stubdata(); P32_SET(g_monster_types, a); P32_SET(g_item_types, (struct item_type *)b);
     memcpy(g_monsters, mo, 2200); memcpy(g_missiles, mi, sizeof mi); g_missile_count = mcnt; g_see_illusions_count = sil; g_detect_undead_count = sd_[0]; g_detect_magic_count = sd_[1]; g_detect_enemies_count = sd_[2]; g_world_active = sw; memcpy(g_open_container, oc, 16); memcpy(g_mouse, sv, 6); memcpy(g_text_buf, tb, 177); memcpy(g_party, pa, sizeof pa); g_portrait_dirty = fl[0]; g_portrait_dirty_1 = fl[1]; g_portrait_dirty_2 = fl[2]; g_portrait_dirty_3 = fl[3]; g_spellpanel_open = fl[4]; g_spellpanel_open_1 = fl[5];
     return c;
 }
@@ -175,9 +175,9 @@ static void world_fixture(void)
     for (k = 0; k < 0x60; k++) { int c; for (c = 0; c < 0x15; c++) mtypes[k * 0x45 + c] = (unsigned char)('A' + (mtypes[k * 0x45 + c] & 15)); mtypes[k * 0x45 + 0x15] = 0;
         *(unsigned short *)(mtypes + k * 0x45 + 0x16) = (unsigned short)(t_rand_n(3) ? t_rand_n(0x40000) : t_rand_n(0x1000)); mtypes[k * 0x45 + 0x1d] = (unsigned char)(1 + t_rand_n(6));
         *(int *)(mtypes + k * 0x45 + 0x31) = (int)t_rand(); *(int *)(mtypes + k * 0x45 + 0x32) = (int)t_rand(); *(int *)(mtypes + k * 0x45 + 0x3a) = t_rand_n(2) ? 0x20 : (int)(t_rand() & ~0x20UL); }
-    g_monster_types = (char *)mtypes;
+    P32_SET(g_monster_types, (char *)mtypes);
     for (k = 0; k < (int)sizeof ittab; k++) ittab[k] = (unsigned char)t_rand();
-    g_item_types = (struct IT *)ittab;
+    P32_SET(g_item_types, (struct item_type *)ittab);
     for (k = 0; k < 0x150; k++) { unsigned char *it = ittab + k * 0x41; it[0x2f] = (unsigned char)(t_rand_n(2) ? 9 + t_rand_n(3) : t_rand_n(16)); it[0x38] = (unsigned char)t_rand_n(4); it[0x39] = (unsigned char)(2 + t_rand_n(9)); it[0x3a] = (unsigned char)t_rand_n(5); it[0x37] = (unsigned char)t_rand_n(4); }
     memset(&g_level_header, 0, sizeof g_level_header);
     g_level_header.width = 30; g_level_header.height = 28; g_level_header.n_monsters = 6;

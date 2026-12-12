@@ -2,7 +2,7 @@
  "base": "d8efe7ea4cb8668126294674fac3794630165052",
  "code": "7058f4e294dd84f8be56185d801ec9f8ff278c2a",
  "config": "reference",
- "files": "b74c73a919332492fc37f3d28ea72768e8078dfc",
+ "files": "980fc14fbf2302e563f74f730806680057560b66",
  "function": "inventory_loop",
  "killed": 5,
  "object": "M1EEE0.OBJ",

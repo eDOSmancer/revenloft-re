@@ -205,8 +205,8 @@ int fk_pa_probe(void)
 }
 #define g_monsters_v ((struct monster *)g_monsters)    /* the tables, typed (records.h) */
 #define g_party_v ((struct party_member *)g_party)
-extern struct item_type *g_item_types;
-extern struct monster_type *g_monster_types;
+extern P32S(item_type) g_item_types;
+extern P32S(monster_type) g_monster_types;
 extern struct container_type g_container_types[62];
 extern unsigned char g_clock_state_depth;
 extern unsigned short g_view_draw_count[2];
@@ -232,29 +232,29 @@ int fk_pa_items(void)
     int k, cls, ct;
     for (k = 0; k < g_level_header.n_monsters && mon_ix < 0; k++) if (g_monsters_v[k].type < 0x22 && !g_monsters_v[k].absent) mon_ix = k;
     for (k = 0; k < N_ITEMS; k++) {
-        cls = g_item_types[k].cls;
+        cls = P32_GET(g_item_types)[k].cls;
         if (k == IT_SPEAR || k == IT_OIL || k == 0x2f || k == 0x57 || k == 0x59 || k == 0x5a || (k >= 0x7e && k <= 0x86)) continue;
-        if (it_sword < 0 && cls == ITEM_CLASS_EDGED && g_item_types[k].grip != ITEM_GRIP_TWO_HANDED && !g_item_types[k].enchantment) it_sword = k;
-        if (it_twoh < 0 && (cls == ITEM_CLASS_EDGED || cls == ITEM_CLASS_BLUNT) && g_item_types[k].grip == ITEM_GRIP_TWO_HANDED) it_twoh = k;
+        if (it_sword < 0 && cls == ITEM_CLASS_EDGED && P32_GET(g_item_types)[k].grip != ITEM_GRIP_TWO_HANDED && !P32_GET(g_item_types)[k].enchantment) it_sword = k;
+        if (it_twoh < 0 && (cls == ITEM_CLASS_EDGED || cls == ITEM_CLASS_BLUNT) && P32_GET(g_item_types)[k].grip == ITEM_GRIP_TWO_HANDED) it_twoh = k;
         if (it_stone < 0 && cls == ITEM_CLASS_BULLET) it_stone = k;
         if (it_arrow < 0 && cls == ITEM_CLASS_ARROW) it_arrow = k;
         if (it_scroll < 0 && cls == ITEM_CLASS_SCROLL) it_scroll = k;
-        if (it_quiver < 0 && cls == ITEM_CLASS_CONTAINER && strstr(g_item_types[k].name, "QUIVER")) it_quiver = k;
+        if (it_quiver < 0 && cls == ITEM_CLASS_CONTAINER && strstr(P32_GET(g_item_types)[k].name, "QUIVER")) it_quiver = k;
     }
-    ct = it_quiver >= 0 ? g_item_types[it_quiver].sub : 0;
+    ct = it_quiver >= 0 ? P32_GET(g_item_types)[it_quiver].sub : 0;
     fk_out("  items: sword %x %s, two-handed %x %s, stone %x %s, arrow %x %s, quiver %x %s (container %d: %d slots, kind %d), scroll %x, bow grip %d",
-           it_sword, it_sword >= 0 ? g_item_types[it_sword].name : "-", it_twoh, it_twoh >= 0 ? g_item_types[it_twoh].name : "-",
-           it_stone, it_stone >= 0 ? g_item_types[it_stone].name : "-", it_arrow, it_arrow >= 0 ? g_item_types[it_arrow].name : "-",
-           it_quiver, it_quiver >= 0 ? g_item_types[it_quiver].name : "-", ct, g_container_types[ct].capacity, g_container_types[ct].kind, it_scroll,
-           g_item_types[IT_BOW].grip);
+           it_sword, it_sword >= 0 ? P32_GET(g_item_types)[it_sword].name : "-", it_twoh, it_twoh >= 0 ? P32_GET(g_item_types)[it_twoh].name : "-",
+           it_stone, it_stone >= 0 ? P32_GET(g_item_types)[it_stone].name : "-", it_arrow, it_arrow >= 0 ? P32_GET(g_item_types)[it_arrow].name : "-",
+           it_quiver, it_quiver >= 0 ? P32_GET(g_item_types)[it_quiver].name : "-", ct, g_container_types[ct].capacity, g_container_types[ct].kind, it_scroll,
+           P32_GET(g_item_types)[IT_BOW].grip);
     fk_out("  damage dice: arrow %dd%d+%d, stone %dd%d+%d, spear %dd%d+%d; the monster type %d: radius %x",
-           g_item_types[it_arrow].dmg_dice, g_item_types[it_arrow].dmg_sides, g_item_types[it_arrow].dmg_add,
-           g_item_types[it_stone].dmg_dice, g_item_types[it_stone].dmg_sides, g_item_types[it_stone].dmg_add,
-           g_item_types[IT_SPEAR].dmg_dice, g_item_types[IT_SPEAR].dmg_sides, g_item_types[IT_SPEAR].dmg_add, mon_ix < 0 ? -1 : g_monsters_v[mon_ix].type,
-           mon_ix < 0 ? 0 : g_monster_types[g_monsters_v[mon_ix].type].radius);
+           P32_GET(g_item_types)[it_arrow].dmg_dice, P32_GET(g_item_types)[it_arrow].dmg_sides, P32_GET(g_item_types)[it_arrow].dmg_add,
+           P32_GET(g_item_types)[it_stone].dmg_dice, P32_GET(g_item_types)[it_stone].dmg_sides, P32_GET(g_item_types)[it_stone].dmg_add,
+           P32_GET(g_item_types)[IT_SPEAR].dmg_dice, P32_GET(g_item_types)[IT_SPEAR].dmg_sides, P32_GET(g_item_types)[IT_SPEAR].dmg_add, mon_ix < 0 ? -1 : g_monsters_v[mon_ix].type,
+           mon_ix < 0 ? 0 : P32_GET(g_monster_types)[g_monsters_v[mon_ix].type].radius);
     fk_out("  items: spear %s, oil %s, bow %s, sling %s, potion %s, wand %s, document %s, ending %s, spell %s",
-           g_item_types[IT_SPEAR].name, g_item_types[IT_OIL].name, g_item_types[IT_BOW].name, g_item_types[IT_SLING].name,
-           g_item_types[IT_POTION].name, g_item_types[IT_WAND].name, g_item_types[IT_DOCUMENT].name, g_item_types[IT_ENDING].name, g_item_types[IT_SPELLC].name);
+           P32_GET(g_item_types)[IT_SPEAR].name, P32_GET(g_item_types)[IT_OIL].name, P32_GET(g_item_types)[IT_BOW].name, P32_GET(g_item_types)[IT_SLING].name,
+           P32_GET(g_item_types)[IT_POTION].name, P32_GET(g_item_types)[IT_WAND].name, P32_GET(g_item_types)[IT_DOCUMENT].name, P32_GET(g_item_types)[IT_ENDING].name, P32_GET(g_item_types)[IT_SPELLC].name);
     return 0;
 }
 
@@ -347,11 +347,11 @@ int fk_pa_case(int k)
     if (c->flags & GONE01) g_party_v[0].status = g_party_v[1].status = MEMBER_GONE;
     if (c->flags & MAGE0) g_party_v[0].cls[0] = CLASS_MAGE;
     if (c->flags & COOL) g_party_v[0].hand_cooldown[0] = g_game_clock + 200;
-    ct = g_item_types[it_quiver].sub;
+    ct = P32_GET(g_item_types)[it_quiver].sub;
     if (c->flags & (QUIVER | QEMPTY)) {
         g_party_v[0].inv[SLOT_KEY] = it_quiver;
-        for (i = 0; i < g_container_types[ct].capacity; i++) g_container_types[ct].slots[i] = -1;
-        if (c->flags & QUIVER) g_container_types[ct].slots[0] = it_arrow;
+        for (i = 0; i < g_container_types[ct].capacity; i++) P32_GET(g_container_types[ct].slots)[i] = -1;
+        if (c->flags & QUIVER) P32_GET(g_container_types[ct].slots)[0] = it_arrow;
     }
     sky = g_level_header.sky_set;
     if (c->flags & DUNGEON) g_level_header.sky_set = SKY_NONE;

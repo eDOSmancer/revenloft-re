@@ -69,7 +69,7 @@ extern volatile unsigned char g_kbd_port61;
 extern short g_mouse_cb_buttons;
 extern short g_mouse_cb_col;
 extern short g_mouse_cb_row;
-extern unsigned char*g_mouse_rm_buf;
+extern P32T(uchar) g_mouse_rm_buf;
 extern unsigned g_mouse_rm_seg;
 extern unsigned short g_mouse_rm_sel;
 extern P32T(short) g_mouse_state;

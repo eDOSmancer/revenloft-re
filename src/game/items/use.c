@@ -338,12 +338,12 @@ void *ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, i
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 void ui_magnifier_run(void)
 {
-    void **column_sprites; int k;
+    P32T(void) *column_sprites; int k;
     int clip[4]; void *saved_sprite[2]; int saved_x[2], page_used[2], saved_w[2], saved_y[2], saved_h[2];
     int warmup, i, mouse_y, mouse_x, lens_x, lens_y;
-    column_sprites = eng_mem_alloc(SCREEN_WIDTH * sizeof(void *));
+    column_sprites = eng_mem_alloc(SCREEN_WIDTH * sizeof(P32T(void)));   /* lane 6.I: slots - the block the original allocates, 4 bytes a column, in the 64-bit build too */
     gfx_set_draw_page(g_draw_page);
-    for (k = 0; k < SCREEN_WIDTH; k++) column_sprites[k] = gfx_grab_sprite(k, 0, 1, SCREEN_HEIGHT, 0xff);
+    for (k = 0; k < SCREEN_WIDTH; k++) P32_SET(column_sprites[k], gfx_grab_sprite(k, 0, 1, SCREEN_HEIGHT, 0xff));
     gfx_page_show_back();
     warmup = 2;
     page_used[1] = 0;
@@ -364,7 +364,7 @@ void ui_magnifier_run(void)
         gfx_get_clip(clip);
         gfx_set_clip(lens_x, lens_y, lens_x + 0x27, lens_y + 0x63);
         for (i = 0; i < 0x28; i++) {
-            if (lens_x + i < SCREEN_WIDTH) gfx_draw_image_clipped(0, lens_x + i, 0, column_sprites[lens_x + i]);
+            if (lens_x + i < SCREEN_WIDTH) gfx_draw_image_clipped(0, lens_x + i, 0, P32_GET(column_sprites[lens_x + i]));
         }
         gfx_set_clip(clip[0], clip[2], clip[1], clip[3]);
         gfx_draw_res_clip(0, lens_x - 7, lens_y - 0x1d, gd->res_base_hud + 0x4c, 0);
@@ -382,7 +382,7 @@ void ui_magnifier_run(void)
     *(int *)&g_cursor_shapes_enabled = 1;   /* B210 */
     if (page_used[0]) res_sprite_free(saved_sprite[0]);
     if (page_used[1]) res_sprite_free(saved_sprite[1]);
-    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free(column_sprites[i]);
+    for (i = 0; i < SCREEN_WIDTH; i++) res_sprite_free(P32_GET(column_sprites[i]));
     eng_mem_free(column_sprites);
 }
 

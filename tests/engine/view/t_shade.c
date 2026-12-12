@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: sky_hourly_update CODE2 (4.G4)
  *   source: src/engine/view/sky.c at phase3; case ids of tests/expected/code2/shade.txt (sky.SET.LAST.PIC: SET 2 = no sky
  *           (0xff), LAST 1 = the hour unchanged, PIC 1 = no night picture yet; 16 hours each, 0xffff among them, in crc=)
@@ -41,10 +42,10 @@ extern int light_party_boost(void);
 extern int g_sky_night_picture, g_sky_next_night_picture, g_light_boost, g_ambient_level, g_sky_last_hour;
 extern unsigned char g_shade_level;
 struct SKY { short id, ang, w, y; };
-extern struct SKY **g_sky_sets; extern short g_sky_tile_base[10];
+extern P32SP(SKY) g_sky_sets; extern short g_sky_tile_base[10];
 /* fixtures of other modules */
 #include "state.h"
-T_STATEDEF4 char *g_shade_table;
+T_STATEDEF4 P32T(char) g_shade_table;
 signed char g_view_row_shade[256], g_view_row_shade_rev[256], g_view_row_shade_rev_mid[512];
 unsigned short g_view_far_shade;
 int g_sintab_tile_count, g_sintab_shade_max;
@@ -91,7 +92,7 @@ int main(void)
 #endif
     t_check("region m414b0.data known", t_region("m414b0.data", &dlo, &dhi), 1);
     t_check("region m414b0.bss known", t_region("m414b0.bss", &blo, &bhi), 1);
-    g_shade_table = (char *)tbl;
+    P32_SET(g_shade_table, (char *)tbl);
     ex[0].p = &g_shade_level; ex[0].n = 1;
 
     for (d = 0; d < 7; d++) {
@@ -170,9 +171,9 @@ int main(void)
 
     /* sky_hourly_update: a sky set of one record {id, angle, width, row} (4 shorts, only 0, 1, 3 are written) */
     {
-        static unsigned short rec[2][4]; static unsigned short *sets[2]; static const unsigned hrs[] = { 0, 1, 7, 8, 12, 14, 15, 22, 23, 24, 25, 47, 48, 100, 0xfffe, 0xffff };
+        static unsigned short rec[2][4]; static P32T(ushort) sets[2]; static const unsigned hrs[] = { 0, 1, 7, 8, 12, 14, 15, 22, 23, 24, 25, 47, 48, 100, 0xfffe, 0xffff };
         int last, sky, pic; unsigned hv;
-        g_sky_sets = (struct SKY **)sets; sets[0] = rec[0]; sets[1] = rec[1];
+        P32_SET(g_sky_sets, (P32S(SKY) *)sets); P32_SET(sets[0], rec[0]); P32_SET(sets[1], rec[1]);
         for (sky = 0; sky < 3; sky++) for (last = 0; last < 3; last++) for (pic = 0; pic < 2; pic++) {
             crc = 0; w[0] = 0;
             for (i = 0; i < 16; i++) for (j = 0; j < 2; j++) {
@@ -197,7 +198,7 @@ int main(void)
         static struct SKY s1[] = { { 4, 200, 20, 5 }, { 0, 0, 0, 0 } };
         static const int facings[] = { 0, 45, 90, 180, 270, 340, 359 };
         static const int sets[] = { 0, 1 };
-        struct SKY *two[2]; int sh, f, sn; two[0] = s0; two[1] = s1; g_sky_sets = two;
+        P32S(SKY) two[2]; int sh, f, sn; P32_SET(two[0], s0); P32_SET(two[1], s1); P32_SET(g_sky_sets, two);
         for (i = 0; i < 10; i++) g_sky_tile_base[i] = (short)(20 + i * 3);
         for (sn = 0; sn < 2; sn++) for (sh = 0; sh <= 10; sh++) {
             crc = 0;

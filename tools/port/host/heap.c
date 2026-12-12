@@ -16,18 +16,24 @@
    either side.  realloc grows or shrinks in place when the next block is free (_nexpand), else moves.  Not modelled:
    the miniheap chain and its growth through sbrk (one block of the whole size), _heapmin.  The block headers are not
    read by any test (lane 5.B), only how much fits and what merges.
+   Lane 6.I: the list links are 4-byte addresses (FB / AD), so that a free block's header and links take 12 bytes in the
+   64-bit test programs as well (tools/port/hosttest.py --m64: the program and its break lie below 2 GB,
+   tools/port/host/low64.c) - the same block sizes, the same fits.
    Test scaffolding: not a backend service. */
 #define _GNU_SOURCE
 #include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <stdint.h>
 
 #define HEAP_SIZE (32UL << 20)
 #define MINBLK 12u
 #define USED 1u
 
-struct fb { unsigned size; struct fb *prev, *next; };   /* a free block: header, then the list links in its data */
+struct fb { unsigned size, prev, next; };               /* a free block: header, then the list links (addresses) in its data */
+#define FB(a) ((struct fb *)(uintptr_t)(a))             /* a link to the block */
+#define AD(f) ((unsigned)(uintptr_t)(f))                /* the block to a link */
 static unsigned char *base, *top;
 static struct fb head;                                   /* the list's sentinel (address order, circular) */
 
@@ -39,10 +45,10 @@ static void init(void)
     base = (unsigned char *)p + pad; top = base + HEAP_SIZE - 4;
     *(unsigned *)top = USED;                              /* the end marker: a block in use of size 0 */
     {   struct fb *f = (struct fb *)base; f->size = (unsigned)(top - base);
-        head.size = 0; head.prev = head.next = f; f->prev = f->next = &head; }
+        head.size = 0; head.prev = head.next = AD(f); f->prev = f->next = AD(&head); }
 }
 
-static void unlink_fb(struct fb *f) { f->prev->next = f->next; f->next->prev = f->prev; }
+static void unlink_fb(struct fb *f) { FB(f->prev)->next = f->next; FB(f->next)->prev = f->prev; }
 
 void *port_heap_malloc(size_t n)
 {
@@ -50,11 +56,11 @@ void *port_heap_malloc(size_t n)
     if (!base) init();
     if (n == 0 || n > HEAP_SIZE) return 0;
     sz = ((unsigned)n + 7u) & ~3u; if (sz < MINBLK) sz = MINBLK;
-    for (f = head.next; f != &head; f = f->next) {
+    for (f = FB(head.next); f != &head; f = FB(f->next)) {
         if (f->size < sz) continue;
         if (f->size - sz >= MINBLK) {                     /* the low part is the block; the rest takes its place in the list */
             struct fb *r = (struct fb *)((unsigned char *)f + sz);
-            r->size = f->size - sz; r->prev = f->prev; r->next = f->next; r->prev->next = r; r->next->prev = r;
+            r->size = f->size - sz; r->prev = f->prev; r->next = f->next; FB(r->prev)->next = AD(r); FB(r->next)->prev = AD(r);
             f->size = sz;
         } else unlink_fb(f);
         f->size |= USED;
@@ -73,11 +79,11 @@ void port_heap_free(void *p)
     b = (struct fb *)((unsigned char *)p - 4);
     if (!(b->size & USED)) return;                        /* not in use: Watcom ignores it as well */
     b->size &= ~USED;
-    for (f = head.next; f != &head && f < b; f = f->next) ;   /* the first free block behind b */
+    for (f = FB(head.next); f != &head && f < b; f = FB(f->next)) ;   /* the first free block behind b */
     next = (struct fb *)((unsigned char *)b + b->size);
-    b->prev = f->prev; b->next = f; f->prev->next = b; f->prev = b;
+    b->prev = f->prev; b->next = AD(f); FB(f->prev)->next = AD(b); f->prev = AD(b);
     if (f == next) { b->size += f->size; unlink_fb(f); }  /* merge with the block behind */
-    if (b->prev != &head && (unsigned char *)b->prev + b->prev->size == (unsigned char *)b) { b->prev->size += b->size; unlink_fb(b); }
+    if (FB(b->prev) != &head && (unsigned char *)FB(b->prev) + FB(b->prev)->size == (unsigned char *)b) { FB(b->prev)->size += b->size; unlink_fb(b); }
 }
 
 void *port_heap_calloc(size_t n, size_t z)

@@ -97,13 +97,13 @@ extern unsigned char g_monsters[];
 extern unsigned char g_fixtures[];
 extern unsigned char g_view_columns[];
 extern unsigned char g_ui_screen, g_opt_step_movement;
-extern unsigned char *g_monster_types;
+extern P32T(uchar) g_monster_types;
 extern int g_party_x, g_party_y, g_draw_page, g_sintab_param3, g_party_facing;
 extern unsigned short g_view_draw_count[2];
 extern unsigned char g_view_draw_list[];
 extern short g_view_group_dir[10], g_view_group_fixture[10], g_cell_ring1[16], g_cell_ring2[16];
 extern unsigned char g_sintab_block_a_part[100];
-extern void *g_sintab_block_a;
+extern P32T(void) g_sintab_block_a;
 
 static unsigned char types[0x60 * 0x45];
 static int costab[360], sintab[360];
@@ -118,7 +118,7 @@ static void trig(void)
 {
     int a;
     for (a = 0; a < 360; a++) { costab[a] = sn(a + 90); sintab[a] = sn(a); }
-    *(int **)g_sintab_block_a_part = costab; g_sintab_block_a = sintab;
+    P32_SET(*(P32T(int) *)g_sintab_block_a_part, costab); P32_SET(g_sintab_block_a, sintab);
 }
 
 static unsigned char *d1, *d2, *b1, *b2, *d3, *b3;      /* m3ac80, m3c800, m2c0c0 regions (data and bss) */
@@ -154,7 +154,7 @@ int main(void)
     t_region("m3c800.data", &d2, &e2); t_region("m3c800.bss", &b2, &f2);   /* (m3c800 has bss only; absent regions stay empty) */
     t_check("region m2c0c0.data", t_region("m2c0c0.data", &d3, &e3), 1); t_check("region m2c0c0.bss", t_region("m2c0c0.bss", &b3, &f3), 1);
     memcpy(saved, g_sintab_block_a_part, 100); trig();
-    memset(types, 0, sizeof types); g_monster_types = types;
+    memset(types, 0, sizeof types); P32_SET(g_monster_types, types);
 
     /* type predicates: every value -3 .. 0x120 and a few large ones; talk target under all 8 combinations of the three quest flags */
     {

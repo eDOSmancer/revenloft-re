@@ -221,8 +221,8 @@ extern unsigned short g_level_map[128 * 128];
 extern struct container_type g_container_types[62];
 extern unsigned short g_view_draw_count[2];
 extern struct draw_entry g_view_draw_list[2][400];
-extern char *g_msg_no_quiver, *g_msg_no_arrows, *g_msg_no_stones, *g_msg_need_sling_stone, *g_fmt_no_healing_needed, *g_fmt_feels_better;   /* the module's own strings */
-extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted;   /* m32e40's: data stubs here, set by the driver */
+extern P32T(char) g_msg_no_quiver; extern P32T(char) g_msg_no_arrows; extern P32T(char) g_msg_no_stones; extern P32T(char) g_msg_need_sling_stone; extern P32T(char) g_fmt_no_healing_needed; extern P32T(char) g_fmt_feels_better;   /* the module's own strings */
+extern P32T(char) g_spell_msg_casts; extern P32T(char) g_spell_msg_fails; extern P32T(char) g_spell_msg_aborted;   /* m32e40's: data stubs here, set by the driver */
 
 /* ---- fakes */
 static int quest[0x100], quest_set_log;
@@ -342,7 +342,7 @@ static void reset(void)
     lg_reset(); quest_set_log = 0; ticks = 7000; grab_n = grab_hash = free_hash = free_n = 0; grab_log = 0; sprite_ret = 1000; mouse_script = 0; mi = ki = polls = 0; memset(ms, 0, sizeof ms); memset(ks, 0, sizeof ks); ks[1] = ks[2] = 1;   /* default script: a key press ends item_read_document's waits */
     cast_result = 1; music_group = -1; music_song = 5; party_ident = 1; container_ident = 40;
     memset(pic, 0, sizeof pic); pic[2] = 2; pic[4] = 40; pic[6] = 20;
-    g_item_types = (struct IT *)tab;
+    P32_SET(g_item_types, (struct item_type *)tab);
     strcpy(g_party[0].name, "ALPHA"); strcpy(g_party[1].name, "BETA"); strcpy(g_party[2].name, "GAMMA"); strcpy(g_party[3].name, "DELTA");
 }
 #define ENT(i) (g_monsters + (i) * 0x16)
@@ -353,7 +353,7 @@ static void ent(int i, int type, int cell, int fl) { *(int *)(ENT(i) + 0xb) = fl
 /* ---- extra fakes for item_use_hand */
 static int pick_dir = 3, pick_mon = -1, add_str = 7, dice_val = 9, has_all = 1, has_missing = -1;
 extern signed char g_item_charges[64]; extern int g_party_facing; extern short g_detect_enemies_count; extern unsigned char g_world_active;
-extern char *g_fmt_no_ointment_needed;
+extern P32T(char) g_fmt_no_ointment_needed;
 int party_attack(int who, int hand, unsigned wpn, int target) { lg("party_attack", 4, who, hand, (int)wpn, target); return 0; }
 int spell_pick_direction(int a) { lg("spell_pick_direction", 1, a); return pick_dir; }
 void missile_launch(int a, int b, int c, int d, int e) { lg("missile_launch", 5, a, b, c, d, e); }
@@ -388,7 +388,7 @@ static void prep(int id, int cls)
     g_party_x = 0x00030000 + 0x40; g_party_y = 0x00040000 + 0x80;
     g_party[1].hp = 5; g_party[1].hp_max = 12; g_party[1].status = 0; g_party[1].effects = 0;
     pick_dir = 3; pick_mon = -1; add_str = 7; dice_val = 9; has_all = 1; has_missing = -1; srand(77);
-    g_fmt_no_ointment_needed = "%s DOES NOT NEED"; g_fmt_feels_better = "%s BETTER"; g_fmt_no_healing_needed = "%s FULL";
+    P32_SET(g_fmt_no_ointment_needed, "%s DOES NOT NEED"); P32_SET(g_fmt_feels_better, "%s BETTER"); P32_SET(g_fmt_no_healing_needed, "%s FULL");
     mouse_script = 0; mi = 0; ki = 0; g_mouse_buttons = 1;
 }
 static void run(const char *tag, int id, int hand, int target)
@@ -409,7 +409,7 @@ int main(void)
     t_check("region m33df0.data", t_region("m33df0.data", &dlo, &dhi), 1);
     if (!t_region("m33df0.bss", &blo, &bhi)) blo = bhi = 0;
     t_stub_counting = 1;
-    g_spell_msg_casts = "%s CASTS "; g_spell_msg_fails = "FAILS"; g_spell_msg_aborted = "ABORTED";
+    P32_SET(g_spell_msg_casts, "%s CASTS "); P32_SET(g_spell_msg_fails, "FAILS"); P32_SET(g_spell_msg_aborted, "ABORTED");
 
     /* the hand is cooling down; no item in the hand; the item number has no case */
     prep(0x3d, 1); g_party[1].hand_cooldown[0] = 5; run("cooling down", 0x3d, 0, 0);

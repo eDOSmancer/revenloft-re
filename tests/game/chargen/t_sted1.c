@@ -18,7 +18,7 @@ extern struct party_member g_chargen_party[4]; extern int g_stat_selected, g_car
 struct sted_act { int raise, button; };
 extern int sted_slot, sted_x, sted_nact; extern struct sted_act sted_act[5]; void sted_case(void); unsigned long sted_state(void);
 void fscript_file(const char *name, const unsigned char *img, unsigned n);
-extern int g_chargen_text_fd, g_card_state[], g_card_sprites[]; extern void *g_card_sprite_name;
+extern int g_chargen_text_fd, g_card_state[], g_card_sprites[]; extern P32T(void) g_card_sprite_name;
 static struct fev evb[64]; static int nev;
 static unsigned char timg[1000];
 static void mk_text(void)              /* the text file T (as in t_chgen6.c) */
@@ -42,7 +42,7 @@ int main(void)
         sted_case(); nev = 0;
         fscript_file("T", timg, sizeof timg); g_chargen_text_fd = 9; fset_res(0x30, 5); fpool_reset();
         memset(g_card_state, 0, 12 * 8); for (k = 0; k < 9; k++) { g_card_state[2 * k] = 0x15; g_card_state[2 * k + 1] = -1; }
-        g_stat_selected = -1; g_card_sprite_name = 0; g_card_sprites[0] = 0;
+        g_stat_selected = -1; P32_SET(g_card_sprite_name, 0); g_card_sprites[0] = 0;
         e_click(sted_x, g_card_pos[15] + 5, 1);
         for (k = 0; k < sted_nact; k++) e_click(g_card_pos[sted_act[k].raise ? 12 : 16] + 5, g_card_pos[sted_act[k].raise ? 13 : 17] + 5, sted_act[k].button);
         e_click(0x114, 0x10c, 1);

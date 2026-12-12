@@ -83,8 +83,8 @@
 /* covers: ui_msg_box_wait ui_msg_panel ui_confirm_dialogue game_menu */
 extern struct party_member g_party[4];
 extern void ui_msg_box_wait(char *a, char *b), ui_msg_panel(int a), game_menu(void); extern int ui_confirm_dialogue(char *msg);
-extern int g_draw_page, g_palette_set; extern char *g_res_base_hud; extern short g_menu_request, g_pause_requested, g_held_item; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture, g_held_item_flag;
-extern unsigned char g_spellbook_palette_bright, g_palette[769], g_ui_colour_map[256], g_spell_slots[2]; extern char g_text_buf[177]; struct LSP { signed char id, cnt; }; extern struct LSP *g_spellbook_rows[6]; extern void *g_ui_saved_strips[10];
+extern int g_draw_page, g_palette_set; extern int g_res_base_hud; extern short g_menu_request, g_pause_requested, g_held_item; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture, g_held_item_flag;
+extern unsigned char g_spellbook_palette_bright, g_palette[769], g_ui_colour_map[256], g_spell_slots[2]; extern char g_text_buf[177]; struct LSP { signed char id, cnt; }; extern P32S(LSP) g_spellbook_rows[6]; extern P32T(void) g_ui_saved_strips[10];
 extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2]; extern unsigned g_level;
 extern char g_save_slot_names[551], g_save_dir_template[16], g_save_path[160], g_save_name_edit[80]; extern unsigned char g_dir_work[5];
 extern int (*fk_fn_pf_key_get)(int, int, int, int, int, int); extern int g_party_x;
@@ -125,13 +125,13 @@ int main(void)
     int bad = 0, i, k, r; unsigned long before, after; t_span ex[20]; char s[100];
     t_check("region m13a78.data known", t_region("m13a78.data", &dlo, &dhi), 1);
     t_check("region m13a78.bss known", t_region("m13a78.bss", &blo, &bhi), 1);
-    t_stub_counting = 1; g_res_base_hud = (char *)1000; g_palette_set = 3;
+    t_stub_counting = 1; g_res_base_hud = 1000; g_palette_set = 3;
     fk_fn_mouse_poll_buttons = h_poll; fk_fn_pf_key_peek = h_key; fk_fn_gfx_grab_sprite = h_grab; fk_fn_mem_alloc = h_alloc; fk_fn_pf_file_open_rw = 0; fk_ret_pf_file_open_rw = 5;
     ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = g_mouse; ex[1].n = 2; ex[2].p = g_mouse_col; ex[2].n = 2; ex[3].p = g_mouse_buttons; ex[3].n = 2;
     ex[4].p = &g_menu_request; ex[4].n = 2; ex[5].p = &g_pause_requested; ex[5].n = 2; ex[6].p = &g_level_save_inhibit; ex[6].n = 1; ex[7].p = &g_ui_screen; ex[7].n = 1;
     ex[8].p = &g_frame_recapture; ex[8].n = 1; ex[9].p = &g_spellbook_palette_bright; ex[9].n = 1;
     ex[10].p = g_palette; ex[10].n = 769; ex[11].p = g_ui_colour_map; ex[11].n = 256; ex[12].p = g_spellbook_rows; ex[12].n = sizeof g_spellbook_rows; ex[13].p = g_text_buf; ex[13].n = 177;
-    ex[14].p = g_spell_slots; ex[14].n = 3; ex[15].p = g_ui_saved_strips; ex[15].n = sizeof(void *) * 10;
+    ex[14].p = g_spell_slots; ex[14].n = 3; ex[15].p = g_ui_saved_strips; ex[15].n = sizeof g_ui_saved_strips;
     ex[16].p = g_save_slot_names; ex[16].n = 551; ex[17].p = g_save_dir_template; ex[17].n = 16; ex[18].p = g_save_path; ex[18].n = 160; ex[19].p = g_save_name_edit; ex[19].n = 80;
 
     /* ---- ui_msg_box_wait */

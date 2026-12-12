@@ -28,6 +28,7 @@
 #include <io.h>
 #include <sys/stat.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: save_delete_dir_files CODE2 (4.V1)
  *   source: src/game/save/save.c at phase3; case ids of tests/expected/code2/svgame3.txt
  *   none:   straight-line code (delete: three files deleted; delete empty: nothing to delete; wildcard: the request)
@@ -97,10 +98,10 @@
 /* covers: save_delete_dir_files save_copy_dir save_quick_save save_quick_load save_screen_save save_screen_load */
 extern void save_delete_dir_files(void), save_quick_save(void), save_quick_load(void);
 extern int save_screen_save(void), save_screen_load(void);
-extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2]; extern char g_save_slot_names[551], *g_res_base_hud;
+extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2]; extern char g_save_slot_names[551]; extern int g_res_base_hud;
 extern int (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_pf_key_get)(int, int, int, int, int, int);
 extern int save_copy_dir(char *src, char *dst);
-extern char g_dir_work[], g_save_dir_template[], g_fcb_wildcard[48], *g_quick_restore_failed, *g_quick_save_failed, *g_quick_save_no_space, *g_dos_dir_error, *g_restore_no_space;
+extern char g_dir_work[], g_save_dir_template[], g_fcb_wildcard[48]; extern P32T(char) g_quick_restore_failed; extern P32T(char) g_quick_save_failed; extern P32T(char) g_quick_save_no_space; extern P32T(char) g_dos_dir_error; extern P32T(char) g_restore_no_space;
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
 extern int (*fk_fn_pf_file_size)(int, int, int, int, int, int), (*fk_fn_pf_file_open_read)(int, int, int, int, int, int), (*fk_fn_pf_file_open_rw)(int, int, int, int, int, int),
            (*fk_fn_pf_file_create)(int, int, int, int, int, int), (*fk_fn_pf_file_close)(int, int, int, int, int, int), (*fk_fn_pf_file_read)(int, int, int, int, int, int),
@@ -170,7 +171,7 @@ int main(void)
     t_stub_counting = 1;
     fk_fn_pf_file_size = h_size; fk_fn_pf_file_open_read = h_open_read; fk_fn_pf_file_open_rw = h_open_rw; fk_fn_pf_file_create = h_create; fk_fn_pf_file_close = h_close; fk_fn_pf_file_read = h_read;
     fk_fn_pf_file_write = h_write; fk_fn_pf_file_delete = h_delete; fk_fn_mem_alloc = h_alloc; fk_fn_mem_free = h_free; fk_fn_hud_msg_post = h_msg; fk_fn_sys_fatal = h_msg;
-    g_quick_restore_failed = "restore failed"; g_quick_save_failed = "save failed"; g_quick_save_no_space = "no space for save"; g_dos_dir_error = "dir error"; g_restore_no_space = "no space for restore";
+    P32_SET(g_quick_restore_failed, "restore failed"); P32_SET(g_quick_save_failed, "save failed"); P32_SET(g_quick_save_no_space, "no space for save"); P32_SET(g_dos_dir_error, "dir error"); P32_SET(g_restore_no_space, "no space for restore");
     strcpy(g_dir_work, "WORK"); strcpy(g_save_dir_template, "SAVE00\\SAVE.DAT");
     getcwd(cwd, sizeof cwd);
     clean("TDIR"); clean("TSRC"); clean("TDST"); clean("WORK"); clean("SAVE00");
@@ -225,7 +226,7 @@ int main(void)
         static const int cl[][4] = { { 0, 0, 0, 0 }, { 1, 0x10, 0x20, 1 }, { 0, 0, 0, 0 }, { 1, 0x180, 0x20, 1 }, { 0, 0, 0, 0 }, { 1, 0x20, 0x10, 1 },
                                      { 0, 0, 0, 0 }, { 1, 0x20, 0x5c, 1 }, { 0, 0, 0, 0 }, { 1, 0x2f, 0x20, 1 }, { 0, 0, 0, 0 }, { 1, 0x20, 0x20, 1 } };
         static const int one[][4] = { { 0, 0, 0, 0 }, { 1, 0x20, 0x20, 1 } };     /* release, a click on slot 1 */
-        fk_fn_mouse_poll_buttons = h_poll; fk_fn_pf_key_get = h_key; g_res_base_hud = (char *)1000;
+        fk_fn_mouse_poll_buttons = h_poll; fk_fn_pf_key_get = h_key; g_res_base_hud = 1000;
         strcpy(g_save_slot_names + 50, "SLOT ONE");
         clean("WORK"); mk("WORK\\SAVE.DAT", 20, 3); mk("WORK\\LEV001.DAT", 64, 4); clean("SAVE01"); mk("SAVE01\\OLD.DAT", 12, 8);
         memcpy(mscript, cl, sizeof cl); mpos = 0; mn = 12; mflip = 0;

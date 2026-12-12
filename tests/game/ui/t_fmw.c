@@ -11,6 +11,7 @@
 #include "fixes.h"
 #include "keys.h"
 #include "t.h"
+#include "p32.h"
 /* branch-review: front_manual_word_check CODE2 (4.S12)
  *   source: src/game/ui/frontend.c at phase3; case ids of tests/expected/code2/fmw.txt (plan letters per attempt: r right, w wrong, e edit, l long)
  *   if#1    g_cfg->intro_done == 1: taken asked; not taken plan.*
@@ -37,10 +38,10 @@
  *   4.V4: the drawing calls gfx_fill_rect, gfx_blit -> gfx_rect_fill, gfx_image_blit (include/engdraw.h: the same platform call); the branches above unchanged; mutation run again (lane 4.V4)
  */
 /* covers: front_manual_word_check */
-struct QZ { int page; char *heading, *ordinal, *answer; };
+struct QZ { int page; P32T(char) heading; P32T(char) ordinal; P32T(char) answer; };
 struct CFG { char unknown_0[0x72]; unsigned char asked; };
 extern void front_manual_word_check(void);
-extern struct QZ g_manual_quiz[]; extern struct CFG *g_cfg; extern int g_draw_page, g_res_base_hud; extern char g_text_buf[]; extern unsigned char g_palette[];
+extern struct QZ g_manual_quiz[]; extern P32T(void) g_cfg; extern int g_draw_page, g_res_base_hud; extern char g_text_buf[]; extern unsigned char g_palette[];
 
 static unsigned long lcrc; static int nlog; static char first[200];
 static void L(const char *fmt, int a, int b, int c, int d) { char s[100]; sprintf(s, fmt, a, b, c, d); lcrc = t_crc(lcrc, s, strlen(s)); if (nlog++ < 3) strcat(first, s); }
@@ -79,7 +80,7 @@ int pf_key_wait(void)
     nkeys++;
     if (phase == 0) {                                   /* a new question: find it from the text shown */
         for (q = 0; q < 51; q++) {
-            sprintf(t, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[q].page, g_manual_quiz[q].heading, g_manual_quiz[q].ordinal);
+            sprintf(t, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[q].page, P32_GET(g_manual_quiz[q].heading), P32_GET(g_manual_quiz[q].ordinal));
             if (!strcmp(t, g_text_buf)) break;
         }
         t_prop("question text found", q < 51); cur = q < 51 ? q : 0; phase = 1; pos = 0;
@@ -95,10 +96,10 @@ int pf_key_wait(void)
     case 'e':
         if (pos < 5) return junk[pos++];
         if (pos < 10) { pos++; return KEY_BACKSPACE; }                                         /* five junk characters, then more backspaces than characters */
-        k = g_manual_quiz[cur].answer[pos - 9]; if (pos - 9 >= (int)strlen(g_manual_quiz[cur].answer)) { phase = 0; attempt++; return KEY_ENTER; }
+        k = P32_GET(g_manual_quiz[cur].answer)[pos - 9]; if (pos - 9 >= (int)strlen(P32_GET(g_manual_quiz[cur].answer))) { phase = 0; attempt++; return KEY_ENTER; }
         pos++; return k;
     default:
-        k = g_manual_quiz[cur].answer[pos + 1]; if (!k) { phase = 0; attempt++; return KEY_ENTER; }
+        k = P32_GET(g_manual_quiz[cur].answer)[pos + 1]; if (!k) { phase = 0; attempt++; return KEY_ENTER; }
         pos++; return k;
     }
 }
@@ -107,7 +108,7 @@ int main(void)
 {
     static const char *plans[] = { "r", "wr", "wwr", "www", "er", "wer", "wwe", "lr" };
     int p, s, k; unsigned long all = 0; unsigned char cfgbuf[0x80]; struct CFG *cfg = (struct CFG *)cfgbuf;
-    g_cfg = cfg;
+    P32_SET(g_cfg, cfg);
     for (p = 0; p < 8; p++) for (s = 0; s < 6; s++) {
         memset(cfgbuf, 0, sizeof cfgbuf); lcrc = 0; nlog = 0; first[0] = 0; exits = 0; exitcode = 0; boot_calls = 0; nkeys = 0;
         plan = plans[p]; attempt = 0; phase = 0; pos = 0; g_draw_page = s & 1; tk = 100 + s * 31;

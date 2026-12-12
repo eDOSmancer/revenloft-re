@@ -36,6 +36,7 @@
 #include "t.h"
 #include "vram.h"
 #include <stdlib.h>
+#include "p32.h"
 
 /* covers: stream_set_file sprite_set_size str_shift_chars text_set_pos text_get_row text_get_col text_set_colour */
 extern void stream_set_file(int);
@@ -141,7 +142,7 @@ static void part_mfile(void)
 extern char *snd_music_find_timbre(unsigned short a, unsigned short b);
 extern int snd_music_volume_scaled(void), snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void);
 extern void snd_music_set_res_type(int), snd_music_set_alt_offset(int), snd_sfx_set_res_type(int), snd_sfx_queue(int id, int vol, int ch, int prio), snd_sfx_queue_pan_stub(int, int, unsigned char);
-extern char *g_snd_timbre_bank, *g_cfg;
+extern P32T(char) g_snd_timbre_bank; extern P32T(char) g_cfg;
 extern int g_snd_music_res_type, g_snd_music_alt_offset, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_sfx_ready, g_snd_sfx_res_type;
 extern int g_snd_sfx_q0_id;
 
@@ -157,7 +158,7 @@ static void part_msnd(void)
     /* directory: entries {b, a, offset(4)}; terminator has a == 0xff */
     memset(dir, 0, sizeof dir);
     for (i = 0; i < 5; i++) { dir[i * 6] = ent[i][0]; dir[i * 6 + 1] = ent[i][1]; *(int *)(dir + i * 6 + 2) = 100 + i * 7; }
-    dir[30 + 1] = 0xff; g_snd_timbre_bank = (char *)dir;
+    dir[30 + 1] = 0xff; P32_SET(g_snd_timbre_bank, (char *)dir);
     for (i = 0; i < 10; i++) for (j = 0; j < 10; j++) {
         r = snd_music_find_timbre((unsigned short)qa[i], (unsigned short)qa[j]);
         t_line("find.a%u.b%u off=%d", qa[i], qa[j], r ? (int)(r - (char *)dir) : -1);
@@ -166,7 +167,7 @@ static void part_msnd(void)
     dir[0 * 6 + 1] = 0x80; t_line("find a=0x80 entry: a=128 -> %d, a=-128 -> %d", snd_music_find_timbre(128, 1) != 0, snd_music_find_timbre(0xff80, 1) != 0);
     dir[0 * 6 + 1] = 0xfe; t_line("find a=0xfe entry: a=254 -> %d, a=0xfffe -> %d", snd_music_find_timbre(254, 1) != 0, snd_music_find_timbre(0xfffe, 1) != 0);
     /* volume */
-    g_cfg = (char *)cfg; memset(cfg, 0, sizeof cfg);
+    P32_SET(g_cfg, (char *)cfg); memset(cfg, 0, sizeof cfg);
     for (i = 0; i < 9; i++) for (k = 0; k < 3; k++) {
         g_snd_music_volume = vals[i]; *(short *)(cfg + 0x32) = (short)(k == 0 ? 0 : k == 1 ? 3 : 4);
         t_line("volume.v%d.t%d got=%d", i, k, snd_music_volume_scaled());

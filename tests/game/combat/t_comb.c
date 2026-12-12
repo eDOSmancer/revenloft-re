@@ -235,7 +235,7 @@ extern int combat_member_untargetable(int, unsigned char *), combat_find_target_
 extern struct party_member g_party[4];
 extern unsigned char g_monsters[2200], g_view_draw_list[17600], g_fixtures[1];
 extern unsigned short g_level_map[16384];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 extern int g_party_x, g_party_y;
 extern char g_text_buf[177];
 
@@ -304,7 +304,7 @@ static void fixture(unsigned long seed)
         it = (struct item_type *)(TAB + k * 0x41);
         it->cls = (unsigned char)(t_rand_n(4) ? t_rand_n(17) : 9 + t_rand_n(7)); it->weight = (unsigned char)t_rand_n(4); it->grip = t_rand_n(4);
     }
-    g_item_types = (struct IT *)TAB; tab0 = t_crc(0, tab_, sizeof tab_);
+    P32_SET(g_item_types, (struct item_type *)TAB); tab0 = t_crc(0, tab_, sizeof tab_);
     g_level_header.sky_set = (unsigned char)(t_rand_n(2) ? 0xff : t_rand_n(3));
     for (i = 0; i < 4; i++) {
         struct party_member *p = &g_party[i];
@@ -598,7 +598,7 @@ int main(void)
     {
         static unsigned char mt[0x45 * 8]; unsigned long cc = 0; int placed = 0; ex = 0; fixture(21);
         for (k = 0; k < (int)sizeof mt; k++) mt[k] = (unsigned char)t_rand();
-        g_monster_types = (char *)mt;
+        P32_SET(g_monster_types, (char *)mt);
         for (n = 0; n < 300; n++) {
             int mi = t_rand_n(12), r, ne = 1 + t_rand_n(12); unsigned char *mr; unsigned long outside_before, outside_after; t_span sp[1];
             g_level_header.width = (short)(8 + t_rand_n(40)); g_level_header.height = (short)(8 + t_rand_n(40)); g_level_header.n_monsters = (short)ne;

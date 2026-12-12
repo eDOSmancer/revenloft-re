@@ -41,7 +41,7 @@ extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light
 extern int g_draw_page, g_ray_max_depth, g_plane_row_count, g_plane_direction, g_plane_row_step, g_plane_start_offset, g_ambient_level,
            g_res_base_textures, g_sky_last_facing, g_party_facing, g_view_scale_table[256], g_view_page_base, g_view_subcell_row,
            g_view_subcell_col, g_party_x, g_party_y;
-extern void *g_view_side_image;
+extern P32T(void) g_view_side_image;
 
 static char L[600]; static int ln;
 static unsigned char img[64];
@@ -58,7 +58,7 @@ void view_draw_textured_plane(void)
 {
     char t[80];
     sprintf(t, "plane(dir=%d,step=%d,start=%d,rows=%d,img=%d)", g_plane_direction, g_plane_row_step, g_plane_start_offset, g_plane_row_count,
-            (int)((unsigned char *)g_view_side_image - img));
+            (int)((unsigned char *)P32_GET(g_view_side_image) - img));
     R(t);
 }
 void decal_draw_all(void) { R("decals"); }
@@ -83,7 +83,7 @@ int main(void)
         g_party_facing = 90 + cs % 4; g_sky_last_facing = turned ? g_party_facing + 1 : g_party_facing;
         g_ambient_level = cs % 12; g_draw_page = cs & 1;
         g_party_x = (int)((unsigned long)(3 + cs % 29) << 16 | fr[cs % 6]); g_party_y = (int)((unsigned long)(0x7ffe + cs) << 16 | fr[(cs / 6) % 6]);
-        g_plane_row_count = 0x1234; g_plane_direction = 0x55; g_plane_row_step = 0x66; g_plane_start_offset = 0x77; g_view_side_image = 0;
+        g_plane_row_count = 0x1234; g_plane_direction = 0x55; g_plane_row_step = 0x66; g_plane_start_offset = 0x77; P32_SET(g_view_side_image, 0);
         g_view_page_base = 0x11111111; g_view_subcell_row = g_view_subcell_col = 0x22222222;
         L[0] = 0; ln = 0;
         view_render_scene();

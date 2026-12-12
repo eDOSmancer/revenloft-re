@@ -69,9 +69,9 @@ extern void options_save(void), options_load(void), options_draw(void), options_
             options_drag_palette(void), options_drag_distancing(void), options_screen(void);
 extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music,
                      g_opt_palette_intensity, g_opt_step_movement, g_view_fog_limit;
-extern int g_draw_page, g_palette_set; extern char *g_res_base_hud; extern char *g_cfg; extern void *g_ui_saved_strips[10];
+extern int g_draw_page, g_palette_set; extern int g_res_base_hud; extern P32T(char) g_cfg; extern P32T(void) g_ui_saved_strips[10];
 extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2];
-extern char *g_game_opt_name;
+extern P32T(char) g_game_opt_name;
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
 extern int (*fk_fn_pf_file_delete)(int, int, int, int, int, int), (*fk_fn_pf_file_open_rw)(int, int, int, int, int, int), (*fk_fn_pf_file_open_read)(int, int, int, int, int, int),
@@ -135,14 +135,14 @@ int main(void)
     t_check("region m13a78.data known", t_region("m13a78.data", &dlo, &dhi), 1);
     t_check("region m13a78.bss known", t_region("m13a78.bss", &blo, &bhi), 1);
     t_stub_counting = 1;
-    g_cfg = cfg; g_res_base_hud = (char *)1000;
+    P32_SET(g_cfg, cfg); g_res_base_hud = 1000;
     fk_fn_pf_file_delete = h_delete; fk_fn_pf_file_open_rw = h_open; fk_fn_pf_file_open_read = h_open_r; fk_fn_pf_file_write = h_write; fk_fn_pf_file_read = h_read;
     fk_fn_ui_msgbox = h_msgbox; fk_fn_mouse_poll_buttons = h_poll; fk_fn_gfx_grab_sprite = h_grab; fk_fn_res_sprite_free = h_free; fk_fn_interact_toggle_step_mode = h_toggle;
     ex[0].p = &g_opt_double_click_speed; ex[0].n = 1; ex[1].p = &g_opt_floors; ex[1].n = 1; ex[2].p = &g_opt_ceiling; ex[2].n = 1; ex[3].p = &g_opt_sky; ex[3].n = 1;
     ex[4].p = &g_opt_sprite_dither; ex[4].n = 1; ex[5].p = &g_opt_distancing; ex[5].n = 1; ex[6].p = &g_opt_sound; ex[6].n = 1; ex[7].p = &g_opt_music; ex[7].n = 1;
     ex[8].p = &g_opt_palette_intensity; ex[8].n = 1; ex[9].p = &g_opt_step_movement; ex[9].n = 1; ex[10].p = &g_view_fog_limit; ex[10].n = 1;
     ex[16].p = &g_opt_double_click_speed; ex[16].n = 14;   /* options_load reads the 14 bytes of the option block */
-    ex[11].p = &g_draw_page; ex[11].n = 4; ex[12].p = g_ui_saved_strips; ex[12].n = sizeof(void *) * 10; ex[13].p = g_mouse_col; ex[13].n = 2; ex[14].p = g_mouse; ex[14].n = 2; ex[15].p = g_mouse_buttons; ex[15].n = 2;
+    ex[11].p = &g_draw_page; ex[11].n = 4; ex[12].p = g_ui_saved_strips; ex[12].n = sizeof g_ui_saved_strips; ex[13].p = g_mouse_col; ex[13].n = 2; ex[14].p = g_mouse; ex[14].n = 2; ex[15].p = g_mouse_buttons; ex[15].n = 2;
     g_palette_set = 3; opts(2, 1, 0, 1, 0, 40, 1, 1, 7, 0);
 
     /* ---- options_save */
@@ -167,7 +167,7 @@ int main(void)
     /* ---- options_draw_background */
     srand(4711); g_draw_page = 0; gcount = 0; fk_reset(); before = snap(ex, 17); options_draw_background(); after = snap(ex, 17);
     if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
-    rep("background"); show(); { char s[120]; s[0] = 0; for (i = 0; i < 10; i++) sprintf(s + strlen(s), " %x", (unsigned)g_ui_saved_strips[i]); t_line("  strips%s", s); }
+    rep("background"); show(); { char s[120]; s[0] = 0; for (i = 0; i < 10; i++) sprintf(s + strlen(s), " %x", (unsigned)P32_GET(g_ui_saved_strips[i])); t_line("  strips%s", s); }
     /* ---- the sliders */
     {
         static const int cols[] = { 0x80, 0x90, 0x95, 0x9a, 0xa0, 0xc0, 0xe0, 0x120, 0x10 };

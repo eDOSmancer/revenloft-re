@@ -87,7 +87,7 @@ extern int g_draw_page, g_palette_set, g_res_base_hud, g_text_fd, g_clock_runnin
 extern unsigned g_time_of_day, g_pending_story_event;
 extern short g_move_intent_a, g_move_intent_b, g_menu_request, g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5, g_pause_requested, g_move_vel[6], g_move_accel[6], g_move_decel[6];
 extern unsigned char g_cursor_page, g_mouse_toggle_request, g_opt_step_movement, g_world_active, g_msg_pending, g_palette[768];
-extern char *g_cfg, g_msg_text[2048], *g_fmt_time_of_day, *g_msg_game_paused; extern unsigned char g_text_buf[177];
+extern char g_msg_text[2048]; extern P32T(char) g_cfg; extern P32T(char) g_fmt_time_of_day; extern P32T(char) g_msg_game_paused; extern unsigned char g_text_buf[177];
 extern int g_timed_script_mark, g_timed_script_phase;
 
 static char L[6000]; static unsigned long lcrc; static int ln;
@@ -179,7 +179,7 @@ static void clear_state(void)
 int main(void)
 {
     int i, k; static char cfg[256]; static char dummy[1];
-    t_stub_counting = 1; g_res_base_hud = 1000; g_cfg = cfg; g_msg_game_paused = "PAUSED"; g_fmt_time_of_day = "TIME %d-%d";
+    t_stub_counting = 1; g_res_base_hud = 1000; P32_SET(g_cfg, cfg); P32_SET(g_msg_game_paused, "PAUSED"); P32_SET(g_fmt_time_of_day, "TIME %d-%d");
     /* ---- game_init */
     for (k = 0; k < 4; k++) {
         files_chars = k & 1; cfg[0x72] = (char)(k >> 1); g_draw_page = 0; g_palette_set = 2; g_cursor_page = 99; g_clock_running = 0; g_time_of_day = 0; g_text_fd = 0; L[0] = 0; ln = 0; lcrc = 0;

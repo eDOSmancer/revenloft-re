@@ -58,7 +58,7 @@ int main(void)
     t_seed(4022);
     for (k = 0; k < (int)sizeof ittab; k++) ittab[k] = (unsigned char)t_rand();
     for (k = 0; k < 0x150; k++) ittab[k * 0x41 + 0x31] = (unsigned char)(k % 14);
-    g_item_types = (struct IT *)ittab;
+    P32_SET(g_item_types, (struct item_type *)ittab);
 
     for (n = 0, cc = 0; n < 120; n++) {                  /* charges: left, spent, the wand's missile */
         int id = ids[n % 12], left, last = -1; reset();

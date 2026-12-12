@@ -11,6 +11,8 @@
                      (an array of P32S(tag): each element read with P32_GET, written with P32_SET; lane 5.X)
      P32_FN(name, ret, params, sig)  the declarator of a stored function pointer `ret (*name) params`; sig names the
                      function type in the list (void: void (void); void_int_int: void (int, int))
+     P32_IRQ(name)   (lane 6.I) a saved interrupt vector `void (__interrupt __far *name)()` of the DOS backend (its
+                     objects are compiled natively by the host test programs, tools/port/hosttest.py --m64)
    In the 64-bit build each slot type is a named union (the same type in every declaration of an object); using it as
    a pointer is an error, so the compiler finds every access that is not converted.  A new pointed-to type is added to
    both lists. */
@@ -30,6 +32,8 @@ P32_UNION(p32_s_SKY, struct SKY); P32_UNION(p32_sp_SKY, union p32_s_SKY);   /* l
 P32_UNION(p32_s_sprite_set, struct sprite_set);    /* lane 5.X: the font block's glyph sprite set (rescodes.h) */
 union __attribute__((packed)) p32_f_void { unsigned int p32_v; void (*p32_t[0])(void); };
 union __attribute__((packed)) p32_f_void_int_int { unsigned int p32_v; void (*p32_t[0])(int, int); };
+union __attribute__((packed)) p32_f_irq { unsigned int p32_v; void (*p32_t[0])(); };   /* lane 6.I: a saved interrupt vector */
+#define P32_IRQ(name)       union p32_f_irq name
 #define P32T(T)              union p32_##T
 #define P32S(tag)           union p32_s_##tag
 #define P32SP(tag)          union p32_sp_##tag
@@ -63,6 +67,7 @@ static __inline__ unsigned int p32_narrow(const void *p)
 #define P32S(tag)           struct tag *
 #define P32SP(tag)          struct tag **
 #define P32_FN(name, ret, params, sig) ret (*name) params
+#define P32_IRQ(name)       void (__interrupt __far *name)()
 #define P32_GET(x)          (x)
 #define P32_SET(x, v)       ((x) = (v))
 #define P32_POSTINC(x)      ((x)++)

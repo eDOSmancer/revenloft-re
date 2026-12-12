@@ -49,7 +49,7 @@ extern unsigned char cine_read_u8(void); extern unsigned short cine_read_u16(voi
 
 extern struct party_member g_party[4];
 extern unsigned char g_fixtures[450 * 0x16], g_palette_backup[771], g_palette[769], g_res_install_path[80];
-extern unsigned char g_cine_timed, g_cine_palette_dirty, *g_cine_buf;
+extern unsigned char g_cine_timed, g_cine_palette_dirty; extern P32T(uchar) g_cine_buf;
 extern int g_cine_pos, g_cine_handle, g_cine_scene, g_cine_frame_delay, g_cine_flag_f94, g_cine_seq_next, g_cine_caption_on, g_cine_caption_font, g_cine_data_start,
     g_cine_resume_pos, g_cine_timed_delay, g_draw_page, g_palette_set, g_party_x, g_party_y, g_party_facing, g_snd_base_ui;
 extern struct { int on, left; } g_cine_seq;
@@ -97,7 +97,7 @@ static void reset(void)
     memset(fk_file, 0, sizeof fk_file); fp = 0; fk_fpos = 0; fk_fsize = 70000; fk_open_ret = 5; memset(fk_flags_set, 0, sizeof fk_flags_set);
     fk_group = 3; fk_song = 4; fk_tempo = 5; fk_volume = 6; fk_nkeys = 0; fk_ikey = 0; fk_seek_extra = 0; fk_ticks = 100; fk_log = 1; fk_maxlines = 60;
     memset(fk_alloc, 0, 8192); bp = 0; memset(g_text_buf, 0, sizeof g_text_buf);
-    g_cine_buf = fk_alloc; g_cine_pos = 0x1f400; g_cine_handle = 7; g_cine_scene = 0; g_cine_timed = 0; g_cine_palette_dirty = 0; g_cine_frame_delay = 0; g_cine_flag_f94 = 1;
+    P32_SET(g_cine_buf, fk_alloc); g_cine_pos = 0x1f400; g_cine_handle = 7; g_cine_scene = 0; g_cine_timed = 0; g_cine_palette_dirty = 0; g_cine_frame_delay = 0; g_cine_flag_f94 = 1;
     g_cine_seq.on = 0; g_cine_seq.left = 0; g_cine_seq_next = 0; g_cine_caption_on = 0; g_cine_caption_font = 0; g_cine_data_start = 0; g_cine_resume_pos = 0; g_cine_timed_delay = 6;
     g_draw_page = 0; g_palette_set = 3; g_party_x = 0x12345678; g_party_y = 0x23456789; g_party_facing = 99; g_snd_base_ui = 1000;
     memset(g_party, 0, sizeof g_party); memset(g_fixtures, 0, 22 * 8); g_level_header.n_fixtures = 0; memset(g_palette_backup, 0, 771); memset(g_palette, 0x55, 769);
@@ -293,7 +293,7 @@ int main(void)
         fk_fpos = 0x40; fk_seek_extra = 2; fk_open_ret = 21 + i; fk_song = 40 + i; fk_group = 50 + i; fk_tempo = 60 + i; fk_volume = 70 + i;
         mode = MD[i]; o1 = o2 = o3 = o4 = -77; nex = 0; ex_cine(); EX(g_text_buf, 1024); EX(&mode, 4); EX(&o1, 4); EX(&o2, 4); EX(&o3, 4); EX(&o4, 4); logreset();
         t_line("begin.%d mode %d status %04x %04x %04x %04x", i, mode, ST[i][0], ST[i][1], ST[i][2], ST[i][3]); RUN("cine_begin", cine_begin(&mode, &o1, &o2, &o3, &o4));
-        t_line("  mode=%d buf=%s", mode, g_cine_buf == fk_alloc ? "alloc" : "?");
+        t_line("  mode=%d buf=%s", mode, P32_GET(g_cine_buf) == fk_alloc ? "alloc" : "?");
         if (MD[i] != 12) t_line("  outputs a=%d b=%d c=%d d=%d", o1, o2, o3, o4); else t_line("  outputs not set (scene 12)");
         state(); calls();
     }
@@ -304,7 +304,7 @@ int main(void)
         static const int SC[24] = { 0, 0, 12, 12, 1, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 8, 8, 8, 6, 2, 7, 9, 3, 10 };
         static const int SS[24] = { 5, 5, 5, 5, 5, -1, 5, -2, 5, 5, 5, 5, 5, 6, 7, 5, -1, -2, -1, 9, 4, 3, 8, -1 };
         static const int GR[24] = { 1, -1, 1, -1, 1, 1, 1, 1, -1, 1, 1, -1, 1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1, 1 };
-        reset(); fk_group = GR[i]; g_cine_buf = fk_alloc; g_cine_handle = 12; g_cine_scene = SC[i];
+        reset(); fk_group = GR[i]; P32_SET(g_cine_buf, fk_alloc); g_cine_handle = 12; g_cine_scene = SC[i];
         if (SC[i] == 7) { g_level_header.n_fixtures = 3; memset(g_fixtures, 0, 22 * 3); for (j = 0; j < 3; j++) { *(short *)(g_fixtures + j * 22) = (short)(j + 1); }
             *(short *)(g_fixtures + 22 + 2) = 0x1f; *(short *)(g_fixtures + 22 + 6) = 0xd; *(short *)(g_fixtures + 22 + 0xe) = 0x3c; }
         nex = 0; EX(&g_party_x, 4); EX(&g_party_y, 4); EX(&g_party_facing, 4); EX(g_palette, 768); EX(g_fixtures, 22 * 6); EX(&g_level_header.n_fixtures, 2); EX(&g_cine_pos, 4);

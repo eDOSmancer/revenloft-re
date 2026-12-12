@@ -2,7 +2,7 @@
  "base": "902dec26f210c43b2c936320e69d12a1b4669fc9",
  "code": "09e87033e12265d34f47e9b756e1ce38a4eeb8cd",
  "config": "modular",
- "files": "f489e9eae0e47179816b669364c460aad998b737",
+ "files": "8a4ed6739b98a42462a8c38039c9865db27fd8ac",
  "function": "combat_monster_slays",
  "killed": 2,
  "object": "COMBRULE.OBJ",

@@ -2,7 +2,7 @@
  "base": "151256aac0519625add547ce09fe34c1eb7842a9",
  "code": "df8d7ef4660e6199679273c7dc2deb973bdb0dd8",
  "config": "modular",
- "files": "07199849634fa5799e81eed5f56ce3f7741a5859",
+ "files": "4eef295bb6032ff96d70d3dae8424dd20b029059",
  "function": "door_play_sound",
  "killed": 7,
  "object": "INTERACT.OBJ",

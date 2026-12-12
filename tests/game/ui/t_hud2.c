@@ -136,10 +136,10 @@ extern unsigned char g_party[4 * 0x248], g_status_tint_0_2[768], g_sky_fill_by_l
 extern int g_hand_glyph_mask[2], g_spellpanel_member[2], g_res_base_portraits, g_game_clock_dummy, g_view_overlay_mode, g_res_base_view_pics, g_msgline_saved_rect, g_compass_last_angle, g_compass_last_angle_page1,
            g_ray_max_depth, g_plane_row_count, g_plane_direction, g_plane_row_step, g_plane_start_offset, g_ambient_level, g_res_base_textures, g_sky_last_facing, g_party_facing, g_view_scale_table[256], g_view_page_base,
            g_view_subcell_row, g_view_subcell_col, g_msg_expire_tick;
-extern short g_held_item, g_gfx_rows, g_pause_requested; extern unsigned char g_held_item_flag; extern char *g_item_types_dummy; extern char g_msg_text[2048], *g_msg_game_paused;
-extern char *g_msg_disk_low_1, *g_msg_disk_low_2, *g_msg_disk_low_3, *g_msg_disk_warn_1, *g_msg_disk_warn_2, *g_msg_disk_warn_3, *g_msg_disk_warn_4, *g_msg_disk_warn_5, *g_msg_disk_warn_6, *g_msg_press_any_key,
-           *g_msg_disk_unknown_1, *g_msg_disk_unknown_2, *g_msg_disk_unknown_3, *g_msg_disk_unknown_4, *g_msg_disk_unknown_5, *g_msg_disk_unknown_6, *g_msg_disk_unknown_7;
-extern struct item_type *g_item_types;
+extern short g_held_item, g_gfx_rows, g_pause_requested; extern unsigned char g_held_item_flag; extern char *g_item_types_dummy; extern char g_msg_text[2048]; extern P32T(char) g_msg_game_paused;
+extern P32T(char) g_msg_disk_low_1; extern P32T(char) g_msg_disk_low_2; extern P32T(char) g_msg_disk_low_3; extern P32T(char) g_msg_disk_warn_1; extern P32T(char) g_msg_disk_warn_2; extern P32T(char) g_msg_disk_warn_3; extern P32T(char) g_msg_disk_warn_4; extern P32T(char) g_msg_disk_warn_5; extern P32T(char) g_msg_disk_warn_6; extern P32T(char) g_msg_press_any_key;
+           extern P32T(char) g_msg_disk_unknown_1; extern P32T(char) g_msg_disk_unknown_2; extern P32T(char) g_msg_disk_unknown_3; extern P32T(char) g_msg_disk_unknown_4; extern P32T(char) g_msg_disk_unknown_5; extern P32T(char) g_msg_disk_unknown_6; extern P32T(char) g_msg_disk_unknown_7;
+extern P32S(item_type) g_item_types;
 
 static char L[5000]; static unsigned long lcrc; static int ln, ticks, clk, songs[8], nsong, si, hostile, keys[16], nkeys, ki, usable, rets;
 static void R(const char *fmt, ...)
@@ -238,7 +238,7 @@ int main(void)
 #ifdef TEST_MODULAR
     scene_ops_register();   /* the game registers its scene with the engine at start-up (lane 4.G4: also the scene description view_render_scene reads) */
 #endif
-    t_stub_counting = 1; g_res_base_hud = 1000; g_item_types = (struct item_type *)itab; g_res_base_portraits = 3000;
+    t_stub_counting = 1; g_res_base_hud = 1000; P32_SET(g_item_types, (struct item_type *)itab); g_res_base_portraits = 3000;
     for (i = 0; i < (int)sizeof itab; i++) itab[i] = 0;
     for (i = 0; i < 0x90; i++) { *(short *)(itab + i * 0x41 + 0x2d) = (short)(200 + i); *(short *)(itab + i * 0x41 + 0x32) = 0; }
 
@@ -320,7 +320,7 @@ int main(void)
     /* ---- pause */
     for (k = 0; k < 3; k++) {
         static const int sc[3][4] = { { 0x50, 0x50, 0, 0x50 }, { 0, 0, 0x50, 0 }, { 0x11, 0x50, 0x50, 0x50 } };
-        for (i = 0; i < 4; i++) keys[i] = sc[k][i]; nkeys = 4; ki = 0; ticks = 1000 + k; g_msg_game_paused = "GAME PAUSED"; g_world_active = 1; g_pause_requested = 1; g_msg_pending = 0; g_msg_expire_tick = 0;
+        for (i = 0; i < 4; i++) keys[i] = sc[k][i]; nkeys = 4; ki = 0; ticks = 1000 + k; P32_SET(g_msg_game_paused, "GAME PAUSED"); g_world_active = 1; g_pause_requested = 1; g_msg_pending = 0; g_msg_expire_tick = 0;
         game_pause(); { char t[100]; sprintf(t, "pause k=%d world=%d requested=%d pending=%d expire=%d text=[%.14s]", k, g_world_active, g_pause_requested, g_msg_pending, g_msg_expire_tick, g_msg_text); emit(t, 400); }
     }
     g_gfx_rows = 400; gfx_clear_both_pages(); emit("clear both pages", 300);
@@ -329,8 +329,8 @@ int main(void)
         static const struct { unsigned rc, total, avail, spc, bps; const char *tag; } d[] = {
             { 1, 0, 0, 0, 0, "dos call fails" }, { 0, 1000, 100, 8, 1024, "below 2 MB" }, { 0, 1000, 256, 8, 1024, "exactly 2 MB (0x200000)" }, { 0, 1000, 386, 8, 1024, "0x304000, under 0x306000" },
             { 0, 1000, 387, 8, 1024, "exactly 0x306000" }, { 0, 1000, 5000, 8, 1024, "plenty" }, { 0, 1000, 255, 8, 1024, "0x1fe000, just under 2 MB" } };
-        g_msg_disk_low_1 = "LOW1"; g_msg_disk_low_2 = "LOW2"; g_msg_disk_low_3 = "LOW3"; g_msg_disk_warn_1 = "W1"; g_msg_disk_warn_2 = "W2"; g_msg_disk_warn_3 = "W3"; g_msg_disk_warn_4 = "W4"; g_msg_disk_warn_5 = "W5"; g_msg_disk_warn_6 = "W6";
-        g_msg_press_any_key = "ANYKEY"; g_msg_disk_unknown_1 = "U1"; g_msg_disk_unknown_2 = "U2"; g_msg_disk_unknown_3 = "U3"; g_msg_disk_unknown_4 = "U4"; g_msg_disk_unknown_5 = "U5"; g_msg_disk_unknown_6 = "U6"; g_msg_disk_unknown_7 = "U7";
+        P32_SET(g_msg_disk_low_1, "LOW1"); P32_SET(g_msg_disk_low_2, "LOW2"); P32_SET(g_msg_disk_low_3, "LOW3"); P32_SET(g_msg_disk_warn_1, "W1"); P32_SET(g_msg_disk_warn_2, "W2"); P32_SET(g_msg_disk_warn_3, "W3"); P32_SET(g_msg_disk_warn_4, "W4"); P32_SET(g_msg_disk_warn_5, "W5"); P32_SET(g_msg_disk_warn_6, "W6");
+        P32_SET(g_msg_press_any_key, "ANYKEY"); P32_SET(g_msg_disk_unknown_1, "U1"); P32_SET(g_msg_disk_unknown_2, "U2"); P32_SET(g_msg_disk_unknown_3, "U3"); P32_SET(g_msg_disk_unknown_4, "U4"); P32_SET(g_msg_disk_unknown_5, "U5"); P32_SET(g_msg_disk_unknown_6, "U6"); P32_SET(g_msg_disk_unknown_7, "U7");
         for (i = 0; i < (int)(sizeof d / sizeof d[0]); i++) {
             dfree_rc = d[i].rc; dfree_total = d[i].total; dfree_avail = d[i].avail; dfree_spc = d[i].spc; dfree_bps = d[i].bps; exit_code = -999;
             armed = 1; if (!setjmp(jb)) sys_check_disk_space(); armed = 0;

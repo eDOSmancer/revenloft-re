@@ -168,8 +168,43 @@ void mouse_yrange(int lo, int hi) { (void)lo; (void)hi; shim_calls[8]++; }
 #undef memcpy
 #undef memmove
 #undef strlen
+#undef strcmp
 void *port_memset(void *d, int c, unsigned n) { return memset(d, c, n); }
 void *port_memcpy(void *d, const void *s, unsigned n) { return memcpy(d, s, n); }
 void *port_memmove(void *d, const void *s, unsigned n) { return memmove(d, s, n); }
 unsigned port_strlen(const char *s) { return (unsigned)strlen(s); }
+int port_strcmp(const char *a, const char *b) { int r = strcmp(a, b); return (r > 0) - (r < 0); }
+
+/* lane 6.I: the formatted I/O of the units compiled with PORT_LONG32 (compat.h: `long` is int there - the game's 32-bit
+   data model in the 64-bit builds, the test framework, the drivers and the fakes of the 64-bit test programs): their
+   formats name a long ("%ld", "%lx") for what is an int, so the format is handed on with that one `l` taken out (not
+   "ll", not a conversion other than d i o u x X n) - the conversions the 32-bit builds make */
+static const char *l32_fmt(const char *f, char *buf, size_t n)
+{
+    size_t k = 0; const char *p = f;
+    while (*p && k + 1 < n) {
+        if (*p != '%') { buf[k++] = *p++; continue; }
+        buf[k++] = *p++;
+        if (*p == '%') { if (k + 1 < n) buf[k++] = *p++; continue; }
+        while (*p && strchr("-+ #0'*.0123456789[]^", *p) && k + 1 < n) {
+            if (*p == '[') { while (*p && *p != ']' && k + 1 < n) buf[k++] = *p++; if (*p && k + 1 < n) buf[k++] = *p++; goto next; }
+            buf[k++] = *p++;
+        }
+        if (p[0] == 'l' && p[1] != 'l' && p[1] && strchr("diouxXn", p[1])) p++;    /* the long that is an int */
+        next: ;
+    }
+    if (*p) return f;                                    /* too long to rewrite: as it is */
+    buf[k] = 0; return buf;
+}
+#define L32_V(call) char fb[1024]; const char *ff = l32_fmt(fmt, fb, sizeof fb)
+int port_l32_vprintf(const char *fmt, va_list a) { L32_V(); return vprintf(ff, a); }
+int port_l32_vfprintf(FILE *f, const char *fmt, va_list a) { L32_V(); return vfprintf(f, ff, a); }
+int port_l32_vsprintf(char *s, const char *fmt, va_list a) { L32_V(); return vsprintf(s, ff, a); }
+int port_l32_vsnprintf(char *s, unsigned n, const char *fmt, va_list a) { L32_V(); return vsnprintf(s, n, ff, a); }
+int port_l32_printf(const char *fmt, ...) { va_list a; int r; va_start(a, fmt); r = port_l32_vprintf(fmt, a); va_end(a); return r; }
+int port_l32_fprintf(FILE *f, const char *fmt, ...) { va_list a; int r; va_start(a, fmt); r = port_l32_vfprintf(f, fmt, a); va_end(a); return r; }
+int port_l32_sprintf(char *s, const char *fmt, ...) { va_list a; int r; va_start(a, fmt); r = port_l32_vsprintf(s, fmt, a); va_end(a); return r; }
+int port_l32_snprintf(char *s, unsigned n, const char *fmt, ...) { va_list a; int r; va_start(a, fmt); r = port_l32_vsnprintf(s, n, fmt, a); va_end(a); return r; }
+int port_l32_sscanf(const char *s, const char *fmt, ...) { va_list a; int r; L32_V(); va_start(a, fmt); r = vsscanf(s, ff, a); va_end(a); return r; }
+int port_l32_fscanf(FILE *f, const char *fmt, ...) { va_list a; int r; L32_V(); va_start(a, fmt); r = vfscanf(f, ff, a); va_end(a); return r; }
 #endif

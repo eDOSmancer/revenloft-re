@@ -200,7 +200,7 @@ static void map_to(FILE *fp) { struct eng_out o; out_to(&o, fp); automap_print(&
 extern int automap_load_level(int l);
 extern char *automap_notes_tail(void);
 extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live; extern unsigned char g_automap_show_notes, g_automap_scroll_cmd, g_crlf[], g_text_buf[], g_ui_screen;
-extern char g_automap_file_name[], g_level_work_path[], *g_automap_saved_fixtures; extern unsigned char g_automap_title[52];
+extern char g_automap_file_name[], g_level_work_path[]; extern P32T(char) g_automap_saved_fixtures; extern unsigned char g_automap_title[52];
 extern short g_automap_width, g_automap_height, g_automap_saved_fixture_count, g_mouse, g_mouse_col, g_mouse_buttons, g_held_item, g_automap_buttons[], g_automap_note_btn_x0, g_automap_note_btn_y0, g_automap_del_btn_x0, g_automap_del_btn_y0;
 extern int g_automap_level, g_level, g_draw_page, g_automap_origin_col, g_automap_origin_row, g_res_base_hud, g_party_x, g_party_y;
 extern unsigned char g_fixtures[450 * 0x16], g_held_item_flag; extern struct automap_notes g_automap_saved_notes;
@@ -335,17 +335,17 @@ int main(void)
             memset(g_automap_title, 'x', 4); g_automap_title[4] = 0;
             *fx = (short)(k == 1 ? 0 : 2); memset(fimg + 102, 0x5a, 44);
             *(short *)(fimg + mapoff) = 4; *(short *)(fimg + mapoff + 2) = 2; memset(fimg + mapoff + 4, 0x11, 8); *(int *)(fimg + mapoff + 12) = k == 6 ? 0x7ff : k == 7 ? 0x7fe : 10; memcpy(fimg + mapoff + 16, "\x01\x00\x02\x00\x04\x00" "zzzz", 10);
-            if (k == 3) { g_automap_saved_fixtures = (char *)malloc(10); g_automap_saved_fixture_count = 5; }
-            else { g_automap_saved_fixtures = 0; g_automap_saved_fixture_count = 0; }
-            if (k == 5) { g_automap_saved_notes.data = malloc(8); memcpy(g_automap_saved_notes.data, "SAVEDSV", 8); g_automap_saved_notes.size = 8; }
-            else { g_automap_saved_notes.data = 0; g_automap_saved_notes.size = 0; }
+            if (k == 3) { P32_SET(g_automap_saved_fixtures, (char *)malloc(10)); g_automap_saved_fixture_count = 5; }
+            else { P32_SET(g_automap_saved_fixtures, 0); g_automap_saved_fixture_count = 0; }
+            if (k == 5) { P32_SET(g_automap_saved_notes.data, malloc(8)); memcpy(P32_GET(g_automap_saved_notes.data), "SAVEDSV", 8); g_automap_saved_notes.size = 8; }
+            else { P32_SET(g_automap_saved_notes.data, 0); g_automap_saved_notes.size = 0; }
             lastname[0] = 0; fk_reset(); n = automap_load_level(lv[k]);
             sprintf(s, "load.%d level=%d ret=%d name=[%s]", k, lv[k], n, lastname);
             t_line("%s calls=%d log:%.260s", s, fk_calls, fk_lg);
             t_line("  size=%dx%d cells crc=%08lx notes crc=%08lx fixtures=%s/%d savednotes=%s/%d title=[%s]", g_automap_width, g_automap_height, t_crc(0, g_automap_cells, 16384), t_crc(0, g_automap_notes, 2048),
-                   g_automap_saved_fixtures ? "set" : "null", g_automap_saved_fixture_count, g_automap_saved_notes.data ? "set" : "null", g_automap_saved_notes.size, (char *)g_automap_title);
+                   P32_GET(g_automap_saved_fixtures) ? "set" : "null", g_automap_saved_fixture_count, P32_GET(g_automap_saved_notes.data) ? "set" : "null", g_automap_saved_notes.size, (char *)g_automap_title);
         }
-        g_automap_saved_notes.data = 0; g_automap_saved_notes.size = 0; g_automap_saved_fixtures = 0; g_automap_saved_fixture_count = 0;
+        P32_SET(g_automap_saved_notes.data, 0); g_automap_saved_notes.size = 0; P32_SET(g_automap_saved_fixtures, 0); g_automap_saved_fixture_count = 0;
     }
     /* ---- the buttons */
     t_line("buttons:"); for (i = 0; g_automap_buttons[i * 4] != -1 && i < 20; i++) t_line("  %d: %d,%d - %d,%d", i, g_automap_buttons[i * 4], g_automap_buttons[i * 4 + 1], g_automap_buttons[i * 4 + 2], g_automap_buttons[i * 4 + 3]);
@@ -388,15 +388,15 @@ int main(void)
     for (k = 0; k < 4; k++) {
         clearnotes(); note(5, 5, "live"); map(2, 2, 3); g_level = 2; g_level_header.width = 4; g_level_header.height = 3; g_party_x = (6 << 16); g_party_y = (50 << 16); g_held_item = (short)(k - 1); g_held_item_flag = (unsigned char)k;
         memset(g_text_buf, 0xee, 256); g_automap_scroll_cmd = 0; g_draw_page = (k & 1);
-        g_automap_saved_notes.data = 0; g_automap_saved_notes.size = 0; g_automap_saved_fixtures = 0; g_automap_saved_fixture_count = 0;
-        if (k & 1) { g_automap_saved_notes.data = malloc(20); memset(g_automap_saved_notes.data, 0, 20); *(short *)((char *)g_automap_saved_notes.data + 4) = 3; memcpy((char *)g_automap_saved_notes.data + 6, "old", 3); g_automap_saved_notes.size = 20; }
-        if (k & 2) { g_automap_saved_fixtures = (char *)malloc(10); g_automap_saved_fixture_count = 4; }
+        P32_SET(g_automap_saved_notes.data, 0); g_automap_saved_notes.size = 0; P32_SET(g_automap_saved_fixtures, 0); g_automap_saved_fixture_count = 0;
+        if (k & 1) { P32_SET(g_automap_saved_notes.data, malloc(20)); memset(P32_GET(g_automap_saved_notes.data), 0, 20); *(short *)((char *)P32_GET(g_automap_saved_notes.data) + 4) = 3; memcpy((char *)P32_GET(g_automap_saved_notes.data) + 6, "old", 3); g_automap_saved_notes.size = 20; }
+        if (k & 2) { P32_SET(g_automap_saved_fixtures, (char *)malloc(10)); g_automap_saved_fixture_count = 4; }
         ndisp = 3; dpos = 0; disp[0][0] = 2; disp[0][1] = 1; disp[0][2] = 4; disp[1][0] = 4; disp[1][1] = 0; disp[1][2] = 4; disp[2][0] = 8; disp[2][1] = 1; disp[2][2] = 5;
         if (k == 3) { ndisp = 0; }
         fk_reset(); automap_screen(k);
         sprintf(s, "screen.%d", k); rep(s);
         t_line("  size=%dx%d level=%d live=%d scroll=%d text_buf crc=%08lx title0=%d saved notes=%s fixtures=%s/%d dispatches=%d screen=%d", g_automap_width, g_automap_height, g_automap_level, g_automap_live, g_automap_scroll_cmd,
-               t_crc(0, g_text_buf, 256), g_automap_title[0], g_automap_saved_notes.data ? "set" : "null", g_automap_saved_fixtures ? "set" : "null", g_automap_saved_fixture_count, dpos, g_ui_screen);
+               t_crc(0, g_text_buf, 256), g_automap_title[0], P32_GET(g_automap_saved_notes.data) ? "set" : "null", P32_GET(g_automap_saved_fixtures) ? "set" : "null", g_automap_saved_fixture_count, dpos, g_ui_screen);
     }
     /* cases added in lane 4.S8: a note list whose last note ends with a carriage return (no text after the last line
        break), to the printer with one note and to the file with 56 notes (the second letter's second wrap, note 53) */
@@ -413,7 +413,7 @@ int main(void)
        scrolled twice while held and on the release pass, not after it */
     clearnotes(); note(5, 5, "live"); map(2, 2, 3); g_level = 2; g_level_header.width = 4; g_level_header.height = 3; g_party_x = (6 << 16); g_party_y = (50 << 16); g_held_item = -1; g_held_item_flag = 0;
     memset(g_text_buf, 0xee, 256); g_automap_scroll_cmd = 2; g_draw_page = 0;
-    g_automap_saved_notes.data = 0; g_automap_saved_notes.size = 0; g_automap_saved_fixtures = 0; g_automap_saved_fixture_count = 0;
+    P32_SET(g_automap_saved_notes.data, 0); g_automap_saved_notes.size = 0; P32_SET(g_automap_saved_fixtures, 0); g_automap_saved_fixture_count = 0;
     ndisp = 4; dpos = 0; disp[0][0] = -1; disp[0][1] = 1; disp[0][2] = 4; disp[1][0] = -1; disp[1][1] = 0; disp[1][2] = 4; disp[2][0] = -1; disp[2][1] = 0; disp[2][2] = 4; disp[3][0] = -1; disp[3][1] = 0; disp[3][2] = 5;
     fk_reset(); automap_screen(4); rep("screen.4");
     t_line("  size=%dx%d level=%d live=%d scroll=%d dispatches=%d screen=%d", g_automap_width, g_automap_height, g_automap_level, g_automap_live, g_automap_scroll_cmd, dpos, g_ui_screen);

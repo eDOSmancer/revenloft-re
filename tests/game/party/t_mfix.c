@@ -45,7 +45,7 @@ T_STATEDEF4 struct level_header g_level_header;
 T_STATEDEF4 unsigned char g_fixtures[8 * 22];   /* members of g_world in the modular configuration (lane 4.G3) */
 T_STATEDEF unsigned char g_monsters[6 * 22];
 unsigned char g_monster_types_data[4 * 0x45], g_fixture_types_data[0xb0 * 7];
-T_STATEDEF4 unsigned char *g_fixture_types, *g_monster_types;
+T_STATEDEF4 P32T(uchar) g_fixture_types; T_STATEDEF4 P32T(uchar) g_monster_types;
 T_STATEDEF4 unsigned g_party_x, g_party_y; T_STATEDEF4 int g_party_facing; int g_level, g_pending_story_event;
 T_STATEDEF unsigned char g_party[0x920];
 T_STATEDEF4 unsigned char g_portrait_dirty[4];
@@ -73,7 +73,7 @@ int main(void)
 {
     int i, j, k, who, lv, st, r; unsigned long crc; char w[200];
     static const int whos[] = { -1, -2, 0, 1, 2, 399, 400 };
-    t_stub_counting = 1; g_fixture_types = g_fixture_types_data; g_monster_types = g_monster_types_data;
+    t_stub_counting = 1; P32_SET(g_fixture_types, g_fixture_types_data); P32_SET(g_monster_types, g_monster_types_data);
 
     /* radius table: type 0 / 1: no hit box (radius <= 1), 2: radius 3, 0x54 and 0x7a: radius 4, 0xad: 2 */
     memset(g_fixture_types_data, 0, sizeof g_fixture_types_data);

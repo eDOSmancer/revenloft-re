@@ -124,11 +124,11 @@ extern int automap_find_fixture_at(int x, int y, int i), automap_find_floor_item
 extern unsigned automap_pick_wall_tile(int p, int x, int y);
 extern char *automap_notes_tail(void);
 /* module data */
-extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live; extern char *g_automap_saved_fixtures;
+extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live; extern P32T(char) g_automap_saved_fixtures;
 extern short g_automap_saved_fixture_count, g_automap_width, g_automap_height; extern int g_automap_origin_col, g_automap_origin_row; extern unsigned g_automap_wall_tiles[8];
 /* stubs */
 extern unsigned char g_fixtures[450 * 0x16], g_floor_items[300 * 0x16], g_monsters[100 * 0x16]; extern unsigned short g_level_map[128 * 128];
-extern int g_party_x, g_party_y, g_res_base_hud; extern char *g_monster_types; extern short g_detect_enemies_count, g_detect_undead_count;
+extern int g_party_x, g_party_y, g_res_base_hud; extern P32T(char) g_monster_types; extern short g_detect_enemies_count, g_detect_undead_count;
 extern unsigned char g_sprite_colour_a, g_sprite_colour_b;
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 /* fakes (t_fk106c0.c) */
@@ -186,7 +186,7 @@ int main(void)
         for (i = 0; i < nf; i++) { int ty = t_rand_n(3) ? 0x54 : t_rand_n(0x60), b = (int)t_rand_n(4), a = (int)t_rand_n(4); set_rec(FIX(i), a, b, ty); }
         for (i = 0; i < ns; i++) { int b = (int)t_rand_n(4), a = (int)t_rand_n(4); set_rec(saved + i * 0x16, a, b, 0); }
         for (i = 0; i < nl; i++) { int b = (int)t_rand_n(4), a = (int)t_rand_n(4); set_rec(g_floor_items + i * 0x16, a, b, 0); }
-        g_level_header.n_fixtures = (short)nf; g_level_header.n_floor_items = (short)nl; g_automap_saved_fixtures = (char *)saved; g_automap_saved_fixture_count = (short)ns;
+        g_level_header.n_fixtures = (short)nf; g_level_header.n_floor_items = (short)nl; P32_SET(g_automap_saved_fixtures, (char *)saved); g_automap_saved_fixture_count = (short)ns;
         for (c = 0; c < 2; c++) {
             g_automap_live = (unsigned char)c;
             for (x = 0; x < 4; x++) for (y = 0; y < 4; y++) for (i = -1; i <= 8 * seed + 2; i++) {
@@ -213,7 +213,7 @@ int main(void)
         static unsigned char mtypes[0x60 * 0x45];
         t_seed(seed * 17 + 5); memset(g_monsters, 0, sizeof g_monsters); memset(g_level_map, 0, 64 * 2); memset(mtypes, 0, sizeof mtypes);
         for (i = 0; i < 0x60; i++) *(int *)(mtypes + i * 0x45 + 0x3a) = t_rand_n(2) ? 0x20 : 0x10;
-        g_monster_types = (char *)mtypes; g_level_header.n_monsters = (short)nm;
+        P32_SET(g_monster_types, (char *)mtypes); g_level_header.n_monsters = (short)nm;
         for (i = 0; i < nm; i++) {
             unsigned char *m = g_monsters + i * 0x16;
             *(short *)(m + 6) = (short)(10 + t_rand_n(4)); *(short *)(m + 2) = (short)(10 + t_rand_n(4));
@@ -232,7 +232,7 @@ int main(void)
         }
     }
     {   /* distance limit 10 (inclusive) in both axes, the party cell is the high half of the 16.16 position */
-        char w[300]; static unsigned char mtypes[0x60 * 0x45]; w[0] = 0; memset(g_monsters, 0, sizeof g_monsters); g_monster_types = (char *)mtypes;
+        char w[300]; static unsigned char mtypes[0x60 * 0x45]; w[0] = 0; memset(g_monsters, 0, sizeof g_monsters); P32_SET(g_monster_types, (char *)mtypes);
         g_detect_enemies_count = 0; g_detect_undead_count = 0; g_level_header.n_monsters = 1; g_party_x = 20 << 16; g_party_y = 20 << 16; g_level_map[3] = 0x40;
         *(unsigned short *)(g_monsters + 12) = 3; *(unsigned short *)(g_monsters + 14) = 0; g_monsters[11] = 0;
         for (i = -12; i <= 12; i += 2) { for (j = 9; j <= 11; j++) { *(short *)(g_monsters + 6) = (short)(20 + i); *(short *)(g_monsters + 2) = (short)(20 + (i % 4 ? j : -j));

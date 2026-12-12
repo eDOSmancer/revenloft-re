@@ -41,10 +41,11 @@
 #include <conio.h>
 #include "t.h"
 #include "vgat.h"
+#include "p32.h"
 /* covers: gfx_put_linear_row cine_copy_planar_picture cine_apply_column_delta cine_unpack_rle_frame view_draw_compass */
 extern void gfx_put_linear_row(unsigned char *src, int row, int col4, int count, int page);
 extern void cine_copy_planar_picture(int page), cine_apply_column_delta(int page), cine_unpack_rle_frame(int page), view_draw_compass(void);
-extern unsigned char *g_cine_buf; extern int g_cine_pos;
+extern P32T(uchar) g_cine_buf; extern int g_cine_pos;
 extern long g_party_facing, g_view_page_base, g_res_base_hud; extern unsigned char g_gfx_draw_page;
 extern long g_compass_last_angle[2];
 unsigned char g_text_buf[1024];
@@ -93,7 +94,7 @@ static void part_planar(void)
     t_seed(31);
     for (k = 0; k < (long)sizeof stream; k++) stream[k] = (unsigned char)t_rand();
     for (pg = 0; pg < 2; pg++) {
-        reset(); g_cine_buf = stream; g_cine_pos = 1234;
+        reset(); P32_SET(g_cine_buf, stream); g_cine_pos = 1234;
         cine_copy_planar_picture(pg); AFTER();
         sprintf(id, "planar.p%d", pg);
         report(id, 51, 51 + 256, 0, 80, pg * 0x8000u, 1);
@@ -106,7 +107,7 @@ static void w16(unsigned v) { stream[slen++] = (unsigned char)v; stream[slen++] 
 static void delta(const char *id, int pg, unsigned pre, long expect_bytes)
 {
     vt_diff d;
-    reset(); g_cine_buf = stream; g_cine_pos = (int)pre;
+    reset(); P32_SET(g_cine_buf, stream); g_cine_pos = (int)pre;
     cine_apply_column_delta(pg); AFTER();
     vt_compare(seed, &d, 0, 0, 0, 0, 0);
     if (expect_bytes >= 0 && d.changed > expect_bytes) bad++;
@@ -140,7 +141,7 @@ static void part_delta(void)
 static void rle(const char *id, int pg)
 {
     vt_diff d; int k, over177 = 0, over320 = 0;
-    reset(); g_cine_buf = stream; g_cine_pos = 3;
+    reset(); P32_SET(g_cine_buf, stream); g_cine_pos = 3;
     memset(g_text_buf, 0xcc, sizeof g_text_buf);
     cine_unpack_rle_frame(pg); AFTER();
     for (k = 177; k < (int)sizeof g_text_buf; k++) if (g_text_buf[k] != 0xcc) { over177++; if (k >= 320) over320++; }

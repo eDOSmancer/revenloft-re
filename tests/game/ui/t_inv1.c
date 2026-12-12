@@ -179,13 +179,13 @@ extern void inventory_draw_item_icon(int, int, int, int), inventory_draw_title_b
     inventory_close_container_anim(int), inventory_draw_pack_grid(int), inventory_redraw_member(int), inventory_enter(void);
 
 extern struct party_member g_party[4];
-extern unsigned char *g_item_types;
+extern P32T(uchar) g_item_types;
 extern char g_text_buf[256];
 extern unsigned char g_desc_msg_active, g_item_charges[14], g_held_item_flag, g_ui_screen;
 extern short g_detect_magic_count[1], g_held_item;
 extern int g_panel_y, g_panel_selected, g_member_sheet_mode[4], g_draw_page, g_pending_story_event, g_res_base_item_icons[1], g_res_base_portraits;
 extern signed char g_open_container[16];
-extern void *g_desc_bar_save;
+extern P32T(void) g_desc_bar_save;
 extern unsigned char t_stubdata_lo, t_stubdata_hi;
 extern int fk_log, fk_maxlines, fk_ncalls, fk_usable[4][2], fk_icon[4], fk_ticks;
 extern unsigned long fk_crc; extern unsigned char fk_alloc[];
@@ -256,11 +256,11 @@ static void reset(void)
 {
     int i;
     fk_log = 1; fk_maxlines = 30; fk_ticks = 1000; g_draw_page = 0; g_pending_story_event = 0; g_desc_msg_active = 0; g_detect_magic_count[0] = 0; g_held_item = -1; g_held_item_flag = 0;
-    g_panel_y = 80; g_panel_selected = 2; g_res_base_item_icons[0] = 1000; g_res_base_portraits = 2000; g_ui_screen = 0; g_desc_bar_save = 0;
+    g_panel_y = 80; g_panel_selected = 2; g_res_base_item_icons[0] = 1000; g_res_base_portraits = 2000; g_ui_screen = 0; P32_SET(g_desc_bar_save, 0);
     for (i = 0; i < 4; i++) { g_member_sheet_mode[i] = 0; fk_usable[i][0] = i & 1; fk_usable[i][1] = 1; fk_icon[i] = i % 3; }
     memset(g_open_container, 0xff, 16);
     for (i = 0; i < 14; i++) g_item_charges[i] = (unsigned char)(i * 3);
-    g_item_types = itemtab; memset(g_text_buf, 0, 177);
+    P32_SET(g_item_types, itemtab); memset(g_text_buf, 0, 177);
 }
 
 int main(void)
@@ -286,10 +286,10 @@ int main(void)
     }
 
     /* ================= inventory_describe_item: every item, identified or not; the message-active and no-item cases ================= */
-    reset(); g_desc_bar_save = fk_ncalls ? 0 : (void *)itemtab;
+    reset(); P32_SET(g_desc_bar_save, fk_ncalls ? 0 : (void *)itemtab);
     for (i = -2; i < NITEMS + 1; i++) {
         int it = i == -2 ? -1 : i == NITEMS ? 0x4a : i;
-        reset(); g_desc_bar_save = fk_alloc; ex_draw(); logreset(); fk_maxlines = i == 5 || i == 10 ? 30 : 0;
+        reset(); P32_SET(g_desc_bar_save, fk_alloc); ex_draw(); logreset(); fk_maxlines = i == 5 || i == 10 ? 30 : 0;
         if (i == -1) { g_desc_msg_active = 1; strcpy(g_text_buf, "message active"); }
         srand(3);
         RUN("inventory_describe_item", inventory_describe_item(i == -1 ? 4 : it, (it & 1) || it == 0x4a));
@@ -364,7 +364,7 @@ int main(void)
         make_party(90 + k); reset(); g_held_item = (short)(k == 0 ? -1 : k == 1 ? 12 : 0xb0); g_held_item_flag = (unsigned char)k; g_ui_screen = 7; g_member_sheet_mode[1] = 1; g_panel_selected = 1;
         ex_draw(); EX(&g_panel_y, 4); EX(&g_desc_bar_save, 4); EX(&g_ui_screen, 1); logreset(); fk_maxlines = k == 0 ? 120 : 0; srand(2);
         t_line("enter.%d held %d flag %d", k, g_held_item, g_held_item_flag); RUN("inventory_enter", inventory_enter());
-        t_line("  ui=%d panel_y=%d event=%d page=%d bar=%s", g_ui_screen, g_panel_y, g_pending_story_event, g_draw_page, g_desc_bar_save ? "set" : "null"); calls();
+        t_line("  ui=%d panel_y=%d event=%d page=%d bar=%s", g_ui_screen, g_panel_y, g_pending_story_event, g_draw_page, P32_GET(g_desc_bar_save) ? "set" : "null"); calls();
     }
     t_check("writes outside the declared sets", bad, 0);
     return t_done();

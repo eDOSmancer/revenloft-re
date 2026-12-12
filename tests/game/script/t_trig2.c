@@ -10,10 +10,11 @@
 #include "t.h"
 #include "story.h"
 #include "c2rules.h"
+#include "p32.h"
 /* covers: script_trigger_op */
 extern void story_strahd_returns(void), story_possess_member(void);
 extern void *level_find_cell_object(int, int);
-extern unsigned char *g_level_trigger_scripts;
+extern P32T(uchar) g_level_trigger_scripts;
 /* the cases of trig1 / trig2: tests/game/script/trigcase.c */
 #define CASES 3000
 int trig_case(void); unsigned long trig_state_crc(void); extern char trig_log[1200];
@@ -28,7 +29,7 @@ int main(void)
     for (n = 0; n < CASES; n++) {
         id = trig_case();
         if (id != -1) {
-            script = g_level_trigger_scripts + id * TRIGGER_SCRIPT_SIZE;
+            script = P32_GET(g_level_trigger_scripts) + id * TRIGGER_SCRIPT_SIZE;
             for (k = 0, op = script; k < script[0]; k++, op += TRIGGER_OP_SIZE) {
                 if (script_trigger_op(op, (struct OBJ *)level_find_cell_object(op[3], op[2])) != TRIG_STORY) continue;
                 if (op[4] == STORY_STRAHD_RETURNS) story_strahd_returns();

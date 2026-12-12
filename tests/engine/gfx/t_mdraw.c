@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* branch-review: clock_wait_ticks CODE2 (4.V2)
  *   source: src/engine/core/sys.c at phase3; case ids of tests/expected/code2/mdraw.txt (`wait` rows named by their
  *           f= / t= / key@ / mouse columns; mouse0 = no mouse, mouse1 = button 2 down on the first three reads)
@@ -58,7 +59,7 @@ extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsign
 extern void gfx_draw_picture_clip(int a, int b, int c), gfx_draw_picture(int a, int b, int c);
 extern int clock_wait_ticks(unsigned t, int flags);
 extern void sys_beep(void), sys_set_idle_hook(void (*)(void));
-extern short *g_mouse_state; extern unsigned g_frame_mark_tick; extern unsigned char g_sys_flags;
+extern P32T(short) g_mouse_state; extern unsigned g_frame_mark_tick; extern unsigned char g_sys_flags;
 
 static char lg[1500]; static int ln;
 void gfx_vline(int x, int y, int h, int c) { ln += sprintf(lg + ln, "V%d,%d,%d,%d;", x, y, h, c & 255); }
@@ -108,7 +109,7 @@ int main(void)
     ln = 0; lg[0] = 0; snd_calls = 0; tick = 0; tick_step = 3; nticks = 0; sys_beep(); t_line("beep %s calls=%d hz=%u ticks=%d", lg, snd_calls, snd_hz, nticks);
 
     /* clock_wait_ticks: flags x frame mark x length x key script x mouse script */
-    g_mouse_state = rec; sys_set_idle_hook(hook); crc = 0; calls = 0;
+    P32_SET(g_mouse_state, rec); sys_set_idle_hook(hook); crc = 0; calls = 0;
     for (f = 0; f < 8; f++) for (mk = 0; mk < 2; mk++) for (tt = 0; tt < 3; tt++) for (kk = 0; kk < 3; kk++) for (mm = 0; mm < 4; mm++) {
         static const unsigned lens[] = { 0, 5, 40 }; static const int kat[] = { 0, 1, 3 };
         rec[0] = (short)(mm == 0 ? 0 : 1);               /* the mouse is present unless the scenario is mm 0 */

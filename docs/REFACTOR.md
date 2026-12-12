@@ -5882,6 +5882,51 @@ cycling items).  Not in the release set (docs/fixes.md "The release set").  Defa
   before the merges its DOS rows passed (b4, the five DOS suites 251 ok, test-slow 6 ok).
 
 
+**Status: 6.I (branch `refactor-6i` from refactor-rel 5dd321a0, merged with enhancements ccab7612; 2026-12-11): the game's
+suite at 64 bits and the lean gate (the owner's decisions of 2026-12-11).**  Default DOS programs unchanged (gate b4 CODE1
+397 / CODE2 722 equivalent, 0 different).
+- *The lean gate* (6.8 "The routine gate since lane 6.I"): `make gates` runs tools/refactor/gates.py LEAN - gcc, 64 bits, the
+  SDL direct backend, no DOS test run, stages one after the other and the lanes of a stage side by side (directories apart:
+  hosttest.ROOT_TAG for sdltest.py's and the sanitizer build's hosts); the complete matrix is `make gates FULL=1`, unchanged;
+  `ONLY=` names rows of either list.  The e2e steps tests/fix-expect.txt lists for a FIX set (ldmenu with B1122) compare in
+  the lean rows with a saved DOS run of that FIX build (`make fix-goldens FIX=...`, tests/expected-local-fix/, local as the
+  goldens; `sdltest.py --fix-dos=saved`).  gates-quick follows it (static checks, the 64-bit SDL build, its layout audit and
+  unit tests, the facts, the tests affected run natively at 64 bits).  `make test HOST=1 J=N` runs N tests at once (forked
+  workers, waves for setup= producers; the same verdicts as the serial run).
+- *The suite at 64 bits* (`make [test] HOST=1 BITS=64`, hosttest.py --m64): the game's objects and the test-side files with
+  the 32-bit data model of the 64-bit SDL program (PORT_LONG32, PF_P32_SLOTS, initialised slots from the 32-bit compile -
+  sdlprog.bits64_twin -, the refactor's native objects behind the ordered data), memory below 2 GB (tools/port/host/low64.c:
+  main on a low stack, argv copied, malloc from the break; the maps at 1.75 GB because the kernel randomises the break up to
+  1 GB), heap.c's links 4-byte addresses, Watcom's formatted I/O for `long`-as-int units and its strcmp (compat.h / dosshim.c).
+- *First 64-bit run* (build/6i/m64-first-measure.log): 96 ok, 100 BUILD-FAIL, 27 DIFF, 12 FAIL, 16 SKIP-HOST.  Classes and
+  what was done:
+  | class | tests | done |
+  |---|---|---|
+  | program code the 64-bit SDL program does not link, not converted (DOS backend: mouse, mousedrv, irq vectors, g_mouse_rm_buf) | ~60 build failures (every integration run, the mouse / irq unit tests) | slots (P32_IRQ added), DOS text unchanged (b4) |
+  | test-side files: stored pointers declared or written as native pointers (header-declared: compile errors; driver-local declarations and mirror records: silent 8-byte accesses) | ~40 build failures, ~25 DIFF / FAIL (sintab, lev1, shade, cast, floor, fmw, cred1, chgen4-6, dlg1, mres, opts1, strm, snd, inv1, ldr1, mapq, view, mon1, text1, ...) | 96 test-side files on the slot macros (same 32-bit code: mutation records re-keyed by `mutrec.py rekey-equiv`) |
+  | test machinery: `%ld` of `long`-as-int, x86-64 strcmp's magnitude, STUBS.c tables unpacked against tests/t.c's packed reads, the low maps above the randomised break | pfile, hooks2, misc2c, spanel, 12 stub-region CRCs, intermittent "no memory for the heap model" | compat.h / dosshim.c wrappers, STUBS.c -fpack-struct=1, low64.c at 1.75 GB |
+  | layout only | fmt1 (the two native buffer pointers at the end of struct save_image made `fill(&a, sizeof a)` draw 8 more generator bytes: every later random byte shifted) | the fill over the 32-bit size; one expected file |
+  | real 64-bit defect of the program | items2, items3 | ui_magnifier_run's 400 column sprite pointers: a heap block of 3200 bytes for the original's 1600 (the heap layout then gave items3 other pictures) - slots |
+  | cannot run at 64 bits | mlib1 (ints that are no addresses stored into a pointer slot: p32_fault), lx1 (the AIL LX loader's native pointer fixups; not linked by the 64-bit program) | tests/host-skip.txt class P64, prefix `64:` |
+  After the merge of 6.H: the pad fake on slots, and the native-only data stubs at least 8 bytes at 64 bits (pf_pad_read, a
+  function pointer, read its high half from the next object: 17 integration runs ended by SIGSEGV with FIX=all).
+- *Results* (logs build/6i/ of the worktree): 64-bit suite 221 ok, 30 SKIP-HOST (27 DOS, 3 P64); with FIX=all (B1131 included)
+  216 ok, 41 FIX-DIFF, 2 FIX-FAIL (mem1, as at 32 bits), 27 SKIP-HOST; the 32-bit suite unchanged (224 ok, 27 SKIP-HOST).
+  `make gates` (lean, J=3, the 64-bit suite): every row PASS, wall time 2193 s (rows 3929 s); the three e2e rows (`sdl-test
+  direct 64` default / release / all, 8 - 10 minutes each, the scenarios one after the other) set each stage's length; the
+  native suite (J=3: 467 / 518 s) and the sanitizer build's tests run beside them.  `mutrec.py stale` 0 of 403.
+- *Not run*: `make gates FULL=1` (the owner's decision: the lean gate alone).  The FULL-only rows that this lane's tool
+  changes could affect: test HOST, test HOST clang, test HOST linear, test HOST FIX (32-bit; hosttest.py -j, the STUBS.c
+  packing, the skip-line format, heap.c's links - the 32-bit suite was run here by hand, unchanged), host-test (hosttest.py),
+  build HOST / layout-audit HOST and the clang / 32-bit SDL rows (hostprog.py, compat.h's strcmp / formatted I/O renames
+  hold on 64-bit hosts only), sdl-test / sdl-rt of the machine backend and the 32-bit direct rows (sdltest.py's ROOT_TAG),
+  the clang 64-bit rows (compat.h, dosshim.c), every DOS test row, test-slow and phase4-check (the 95 test-side files now
+  use the P32 macros: their DOS compiles are untested here; phase4-check RUN=1 would rerun the entries' tests on DOS),
+  build OW2 (built here by hand, the DOS backend's P32 text) and test OW2.
+- *Interrupt level at 64 bits*: natively (the logic functions, ring and hooks, called by the tests): onkey, onmse1, onmse2,
+  isrhk, isrhm, hooks3, kbd2, swift2, ring1; DOS only (host-skip class DOS or slow, FULL=1 only): irq, irqint, mcb, kbdev,
+  kbdev2, mwait, mouse3, mouse4, mstart1, mstart2, herr and the hardware-timed irqauto, irqhw, keych.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
@@ -5900,6 +5945,31 @@ cycling items).  Not in the release set (docs/fixes.md "The release set").  Defa
 | 4 stand-ins | | | | x | x | |
 | 5 compilers, backends | | | | x | x | x |
 | 6 improvements | | | | x (default off) | x (default off) | |
+
+**The routine gate since lane 6.I** (the owner's decisions of 2026-12-11: enhancements for the SDL program only; one
+compiler, 64 bits, one video backend, no DOS test runs; the all-switches run stays; the sanitizer build stays, beside the
+plain rows; only the direct backend).  `make gates` runs the lean set of tools/refactor/gates.py (LEAN), stages one after
+the other, the lanes of a stage side by side in directories of their own:
+1. the static checks - `build` (the default DOS build with gate b and b4: the faithful DOS programs unchanged, about 5 s),
+   names-check, fix-check, layers, `build IMPL=c` (the objects the native builds follow);
+2. the 64-bit SDL direct program (build, layout audit, `sdl-test` - unit, contract, e2e -, `sdl-rt`, facts, standalone build,
+   sdl-compare, ci-test, hardened standalone build and ci-test) | the 64-bit sanitizer build and its `sdl-test` | the native
+   game suite (`build HOST`, `test HOST`; 64-bit, `BITS=64`, since the end of lane 6.I);
+3. the DOS FIX build of the release set (a compile); 4. the release set's 64-bit SDL direct program (build, `sdl-test`, `sdl-rt`)
+   | its hardened standalone build and ci-test;
+5. the DOS FIX build of FIX=all; 6. FIX=all's 64-bit SDL direct program (build, `sdl-test`, `sdl-rt`) | the native suite with
+   FIX=all.
+`make gates FULL=1` is the complete matrix as before (every row of GATES, unchanged); `ONLY=` names rows of either list.
+What the lean set compares: the SDL program's e2e scenarios against the fake runs of the same input (exit codes, files,
+screens) and every program run against the DOS integration run's expected file (the reference build's, made by `make
+goldens` under DOSBox-X - the original's behaviour); a FIX set's steps that tests/fix-expect.txt lists against the saved DOS
+run of that FIX build (`make fix-goldens`).  What only FULL=1 runs: every DOS test run (the suite on the modular, reference,
+PERTURB and IMPL=c builds, test-slow - the hardware-timed interrupt tests -, Open Watcom 2's build and suite, the FIX sets'
+DOS suites), coverage-gate, phase4-check, cref, warn, host-test, the layout audits of the DOS, OW2 and 32-bit host builds,
+the 32-bit host builds and suites (gcc, clang, the linear video), the audio-test row (ci-test runs the audio tests), the SDL
+machine backend's rows, the 32-bit SDL direct rows (gcc, clang, FIX), the 64-bit clang rows, and the comparison of a FIX
+set's e2e steps with a fresh DOS run.  `make gates-quick` follows the lean set: the static checks, the 64-bit SDL build with
+its layout audit and unit tests, the facts, and the tests the changes reach run natively (`make test HOST=1`), no DOS run.
 
 ## 7. Decisions for the owner
 

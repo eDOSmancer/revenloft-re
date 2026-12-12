@@ -57,10 +57,10 @@ static void make_world(void)
         items[i].sub = (signed char)t_rand_n(62); items[i].grip = t_rand_n(4);
         thief_armour[i] = t_rand_n(3) == 0;
     }
-    g_item_types = items;
+    P32_SET(g_item_types, items);
     for (i = 0; i < 62; i++) {
         g_container_types[i].capacity = (unsigned char)(1 + t_rand_n(16)); g_container_types[i].kind = (unsigned char)t_rand_n(8);
-        g_container_types[i].max_weight = (unsigned char)t_rand_n(80); g_container_types[i].slots = slots[i];
+        g_container_types[i].max_weight = (unsigned char)t_rand_n(80); P32_SET(g_container_types[i].slots, slots[i]);
         for (k = 0; k < 16; k++) slots[i][k] = (short)(t_rand_n(3) ? -1 : (int)t_rand_n(NT));
         weights[i] = (int)t_rand_n(200);
     }

@@ -2,7 +2,7 @@
  "base": "7db2049db4b18daf13473ca82f8319e24b2cbc01",
  "code": "ca0754795f4f16e9f879447db62f2dfe2a24f9cd",
  "config": "reference",
- "files": "028d13f7a07d888a68a71e6e9438bdd62174d261",
+ "files": "6c61bd7c1c6f2d015497c7c6e285125010f89a80",
  "function": "party_set_slot_identified",
  "killed": 1,
  "object": "M1EEE0.OBJ",

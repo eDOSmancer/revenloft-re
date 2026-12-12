@@ -2,7 +2,7 @@
  "base": "151256aac0519625add547ce09fe34c1eb7842a9",
  "code": "cbf7dabc4c43f0526ac973d4e155ff19c282844d",
  "config": "modular",
- "files": "f2befbdb1df976fb3bae67ade47e749b9934255c",
+ "files": "3489e267880e1eadcc372f7847ef3c4915a86b79",
  "function": "front_play_title_animation",
  "killed": 6,
  "object": "FRONTEND.OBJ",

@@ -49,7 +49,7 @@
 
 extern void decal_draw_all(void), decal_draw_square(int *, int *, void *);
 extern int g_party_x, g_party_y, g_sintab_tile_count, g_view_scale_table[], g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max;
-extern char *g_quad_texture;
+extern P32T(char) g_quad_texture;
 extern unsigned char g_opt_floors, g_opt_ceiling;
 extern unsigned char g_decal_near_corner[], g_decal_far_corner[], g_decal_near_valid[], g_decal_far_valid[];
 
@@ -79,11 +79,11 @@ void view_draw_decal_quad(int *pts)
     int k;
     n_quad++;
     for (k = 0; k < 8; k++) c_quad = t_crc_long(c_quad, pts[k]);
-    c_quad = t_crc_long(t_crc_long(t_crc_long(c_quad, g_quad_clip_row_min), g_quad_clip_row_max), (long)(g_quad_texture - (char *)texbuf));
+    c_quad = t_crc_long(t_crc_long(t_crc_long(c_quad, g_quad_clip_row_min), g_quad_clip_row_max), (long)(P32_GET(g_quad_texture) - (char *)texbuf));
     if (shown < maxshow) {
         shown++;
         t_line("    quad (%d,%d) (%d,%d) (%d,%d) (%d,%d) rows %d..%d tex +%ld", pts[0], pts[1], pts[2], pts[3], pts[4], pts[5], pts[6], pts[7],
-               g_quad_clip_row_min, g_quad_clip_row_max, (long)(g_quad_texture - (char *)texbuf));
+               g_quad_clip_row_min, g_quad_clip_row_max, (long)(P32_GET(g_quad_texture) - (char *)texbuf));
     }
 }
 
@@ -108,7 +108,7 @@ static void run_all(const char *label, int w, int h, int px, int py, int floors,
     g_party_x = (px << 16) | 0x8000; g_party_y = (py << 16) | 0x4000;
     g_opt_floors = (unsigned char)floors; g_opt_ceiling = (unsigned char)ceiling; g_sintab_tile_count = tiles; zero_mod = zm;
     n_look = n_proj = n_quad = n_res = 0; c_look = c_proj = c_quad = 0; shown = 0; maxshow = show;
-    g_quad_clip_row_min = g_quad_clip_row_max = -1; g_quad_texture = 0;
+    g_quad_clip_row_min = g_quad_clip_row_max = -1; P32_SET(g_quad_texture, 0);
     memset(g_decal_near_corner, 0x5a, 0x80); memset(g_decal_far_valid, 0xa5, 0x20);
     t_line("%s: map %dx%d party %d,%d floors %d ceiling %d tiles %d zero %d", label, w, h, px, py, floors, ceiling, tiles, zm);
     decal_draw_all();
@@ -163,7 +163,7 @@ int main(void)
         if (k < 4) dists[k] = 3;                                      /* < 8: becomes 0 -> nothing drawn */
         marker[1] = (unsigned char)(k & 1 ? 0x20 : 0); marker[9] = (unsigned char)k;
         g_opt_floors = (unsigned char)(k != 6); g_opt_ceiling = (unsigned char)(k != 7); g_sintab_tile_count = k == 8 ? 0x30 : 0x100;
-        n_quad = 0; c_quad = 0; shown = 0; maxshow = 1; g_quad_clip_row_min = g_quad_clip_row_max = -1; g_quad_texture = 0;
+        n_quad = 0; c_quad = 0; shown = 0; maxshow = 1; g_quad_clip_row_min = g_quad_clip_row_max = -1; P32_SET(g_quad_texture, 0);
         t_line("square.%d floors %d ceiling %d back %d", k, g_opt_floors, g_opt_ceiling, (marker[1] >> 5) & 1);
         decal_draw_square(rows, dists, marker);
         t_line("  dists %d %d %d %d  quads %d crc %08lx", dists[0], dists[1], dists[2], dists[3], n_quad, c_quad);

@@ -92,7 +92,7 @@ extern void pf_host_sfx_shutdown(void), pf_host_music_shutdown(void);
 
 /* Sound configuration block (SOUND.CFG, see g_cfg); only these two device words are used here. */
 #include "records.h"
-extern struct game_config *g_cfg;
+extern P32S(game_config) g_cfg;
 extern void pf_dos_print(char *);
 /* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0 (reset); returns the installed
    flag (ax) and stores the button count (bx) in *buttons (mov [esi], ebx) */
@@ -125,13 +125,13 @@ short *pf_mouse_reset(void)
     g_mouse_driver.button_count = buttons;
     g_mouse_driver.swift = 0;
     if (g_mouse_driver.present) {
-        if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
-            if (pf_mouse_query_swift()) g_mouse_driver.swift = *g_mouse_rm_buf;
+        if (P32_SET(g_mouse_rm_buf, pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
+            if (pf_mouse_query_swift()) g_mouse_driver.swift = *P32_GET(g_mouse_rm_buf);
             if (!g_mouse_driver.swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
-        cfg = g_cfg;
+        cfg = P32_GET(g_cfg);
         sound_ready = g_snd_music_ready | g_snd_sfx_ready;
         if (cfg->device != 0x71) {
             if (cfg->sfx_present) pf_host_sfx_shutdown();
@@ -150,7 +150,7 @@ short *pf_mouse_reset(void)
    call leaves alone (lane 4.X5: the original moved them to frame slots by byte-coded instructions). */
 
 #include "records.h"
-extern struct game_config *g_cfg;
+extern P32S(game_config) g_cfg;
 
 
 /* inline-pragma (machine code by nature; phase 5 replaces it per backend): int 33h fn 0 (reset); returns the installed
@@ -171,14 +171,14 @@ short *pf_mouse_reset(void)
     g_mouse_driver.button_count = button_count;
     g_mouse_driver.swift = 0;
     if (g_mouse_driver.present) {
-        if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
-            if (pf_mouse_query_swift()) g_mouse_driver.swift = *g_mouse_rm_buf;
+        if (P32_SET(g_mouse_rm_buf, pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
+            if (pf_mouse_query_swift()) g_mouse_driver.swift = *P32_GET(g_mouse_rm_buf);
             if (!g_mouse_driver.swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
         struct game_config *config; int sound_ready;
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
-        config = g_cfg;
+        config = P32_GET(g_cfg);
         sound_ready = g_snd_music_ready | g_snd_sfx_ready;
         if (config->device != 0x71) {
             if (config->sfx_present) pf_host_sfx_shutdown();

@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "24eaa449c2b3a8ebdae6e9b8f56f5300264ef501",
  "config": "modular",
- "files": "6c2279fbaa8fe340c2a96f20730ecaf83e7d676d",
+ "files": "77fc498f3ee96209ad4b0198f454d011df1cc80f",
  "function": "world_step",
  "killed": 30,
  "object": "MONSTER.OBJ",

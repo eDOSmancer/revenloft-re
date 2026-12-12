@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "2175f5fb5de08fc8cdf7f309c876d7bebb097dbd",
  "config": "modular",
- "files": "d9a6fd06ec9f35bc4f0711b30d08619e1f2177d3",
+ "files": "34a74fcd9c67ac69d18b9c9fe039b5cb67f60e71",
  "function": "chargen_step_portrait",
  "killed": 26,
  "object": "CHARGEN.OBJ",

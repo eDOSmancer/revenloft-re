@@ -6,13 +6,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
+#include "p32.h"
 /* covers: pal_apply_brightness pal_copy pal_fill pal_blend_toward pal_rotate */
 extern void pal_apply_brightness(unsigned char *pal);
 extern void pal_copy(char *dst, int di, char *src, int si, int n);
 extern void pal_fill(char *pal, int start, char r, char g, char b, int n);
 extern void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int sh, unsigned char *target);
 extern void pal_rotate(unsigned char *pal, int a, int b, int n);
-extern char *g_cfg;
+extern P32T(char) g_cfg;
 
 static unsigned char pal[768], ref[768], blk[256];
 static void fill(unsigned long seed) { int k; t_seed(seed); for (k = 0; k < 768; k++) pal[k] = (unsigned char)t_rand_n(64); memcpy(ref, pal, 768); }
@@ -20,7 +21,7 @@ static void fill(unsigned long seed) { int k; t_seed(seed); for (k = 0; k < 768;
 int main(void)
 {
     int lvl, k, ok; static unsigned char tgt[3] = { 63, 0, 32 };
-    t_stub_counting = 1; g_cfg = (char *)blk;
+    t_stub_counting = 1; P32_SET(g_cfg, (char *)blk);
     for (lvl = 0; lvl <= 70; lvl += 10) { fill(lvl); blk[0x6c] = (unsigned char)lvl; pal_apply_brightness(pal); t_line("brighten.l%d crc=%08lx", lvl, t_crc(0, pal, 768)); }
     t_check("brighten at level 0 changes nothing", (fill(1), blk[0x6c] = 0, pal_apply_brightness(pal), memcmp(pal, ref, 768)), 0);
     fill(2); pal_copy((char *)pal, 10, (char *)ref, 100, 5);

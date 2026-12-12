@@ -33,6 +33,7 @@
 #include <string.h>
 #include "t.h"
 #include "lg.h"
+#include "p32.h"
 extern void snd_sfx_init(char *, int, int, int, int), snd_sfx_shutdown(void), snd_sfx_play(int), snd_sfx_stop(void);
 extern void *snd_sfx_read_block(int, int); extern void snd_sfx_free_block(void *), snd_sfx_set_enabled(unsigned char), snd_sfx_set_res_type(int);
 extern int snd_sfx_is_playing(void); extern void snd_sfx_queue(int, int, int, int), snd_sfx_flush_queue(void);
@@ -48,14 +49,14 @@ extern int g_snd_sfx_ready, g_snd_sfx_res_type;
 #ifdef TEST_CODE1
 /* twins.csv does not pair these five data objects of the digital effects (the layouts differ: CODE.1 has a 12-byte queue array
    and CODE.2 six objects in front of them), so the CODE.1 ones are named by their original addresses */
-extern int DAT_00032f6c, DAT_00032f74; extern void *DAT_00032f68; extern unsigned short DAT_00032f70; extern char DAT_00032f78;
+extern int DAT_00032f6c, DAT_00032f74; extern P32T(void) DAT_00032f68; extern unsigned short DAT_00032f70; extern char DAT_00032f78;
 #define SFX_BUF DAT_00032f68
 #define SFX_BUF_SEG DAT_00032f6c
 #define SFX_BUF_SEL DAT_00032f70
 #define SFX_DRIVER DAT_00032f74
 #define SFX_ENABLED DAT_00032f78
 #else
-extern int g_snd_sfx_buf_seg, g_snd_sfx_driver; extern void *g_snd_sfx_buf; extern unsigned short g_snd_sfx_buf_sel; extern unsigned char g_snd_sfx_enabled;
+extern int g_snd_sfx_buf_seg, g_snd_sfx_driver; extern P32T(void) g_snd_sfx_buf; extern unsigned short g_snd_sfx_buf_sel; extern unsigned char g_snd_sfx_enabled;
 #define SFX_BUF g_snd_sfx_buf
 #define SFX_BUF_SEG g_snd_sfx_buf_seg
 #define SFX_BUF_SEL g_snd_sfx_buf_sel
@@ -84,9 +85,9 @@ extern unsigned char g_snd_sfx_q0_vol[4], g_snd_sfx_q1_vol[4];
 #endif
 extern int g_snd_music_res_type, g_snd_music_ready, g_snd_music_alt_offset, g_snd_timbre_cache_size, g_snd_music_driver, g_snd_seq_buf_seg, g_snd_state_buf_seg[8];
 extern unsigned char g_snd_timbres_loaded, g_snd_song_loaded[8], g_snd_music_enabled;
-extern void *g_snd_timbre_bank, *g_snd_seq_buf, *g_snd_state_buf[8], *g_snd_timbre_cache; extern unsigned short g_snd_seq_buf_sel, g_snd_state_buf_sel[8], g_snd_timbre_cache_sel;
+extern P32T(void) g_snd_timbre_bank; extern P32T(void) g_snd_seq_buf; extern P32T(void) g_snd_state_buf[8]; extern P32T(void) g_snd_timbre_cache; extern unsigned short g_snd_seq_buf_sel, g_snd_state_buf_sel[8], g_snd_timbre_cache_sel;
 extern int g_snd_timbre_cache_seg, g_snd_state_size, g_snd_song_handle[8], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo;
-extern char *g_snd_cfg, *g_cfg;
+extern P32T(char) g_snd_cfg; extern P32T(char) g_cfg;
 
 /* ---- scripted values */
 struct sc { int n, i, v[10]; };
@@ -178,7 +179,7 @@ static void reset(void)
 {
     memcpy(r1lo, snap1, n1); memcpy(r2lo, snap2, n2); memcpy(r3lo, snap3, n3);
     lg_reset(); n_alloc = n_mem = 0; f_alloc_fail_at = -1; f_mem_fail = 0; f_size = 1000; f_open = 7; f_blk_len = 6; f_lx = 0x4000; f_reg = 3; f_type = 2; f_detect = 1; f_state_size = 0; f_cache_size = 0; f_seq_fail = 0;
-    res_none = 0; memset(cfg, 0, sizeof cfg); g_cfg = cfg;
+    res_none = 0; memset(cfg, 0, sizeof cfg); P32_SET(g_cfg, cfg);
     setsc(&s_seq_status, 0, 0, 0, 0, 0, 0, 0); setsc(&s_seq_volume, 0, 0, 0, 0, 0, 0, 0); setsc(&s_timbre_req, 1, 0xffff, 0, 0, 0, 0, 0); setsc(&s_dig_status, 0, 0, 0, 0, 0, 0, 0);
     memset(pool, 0, sizeof pool);
 }
@@ -188,13 +189,13 @@ static void show(const char *id)
     for (k = 0, sg[0] = 0; k < 8; k++) sprintf(sg + strlen(sg), "%d,", g_snd_song_handle[k]);
     for (k = 0; k < 8; k++) sl[k] = (char)('0' + g_snd_song_loaded[k]); sl[8] = 0;
     t_line("%s: sfx ready=%d res=%d en=%d drv=%d q0=%d/%d q1=%d/%d buf=%d seg=%d sel=%d v=%02x%02x%02x%02x,%02x%02x%02x%02x | mus ready=%d en=%d drv=%d res=%d alt=%d cache=%d,%d,%d,%d tl=%d bank=%d seq=%d,%d,%d st=%d cur=%d/%d grp=%d vol=%d tmp=%d songs=%s loaded=%s",
-           id, g_snd_sfx_ready, g_snd_sfx_res_type, SFX_ENABLED, SFX_DRIVER, SFX_Q0_ID, SFX_Q0_PRIO, SFX_Q1_ID, SFX_Q1_PRIO, SFX_BUF != 0, SFX_BUF_SEG, SFX_BUF_SEL,
+           id, g_snd_sfx_ready, g_snd_sfx_res_type, SFX_ENABLED, SFX_DRIVER, SFX_Q0_ID, SFX_Q0_PRIO, SFX_Q1_ID, SFX_Q1_PRIO, P32_GET(SFX_BUF) != 0, SFX_BUF_SEG, SFX_BUF_SEL,
            SFX_Q0_VOL[0], SFX_Q0_VOL[1], SFX_Q0_VOL[2], SFX_Q0_VOL[3], SFX_Q1_VOL[0], SFX_Q1_VOL[1], SFX_Q1_VOL[2], SFX_Q1_VOL[3],
-           g_snd_music_ready, g_snd_music_enabled, g_snd_music_driver, g_snd_music_res_type, g_snd_music_alt_offset, g_snd_timbre_cache_size, g_snd_timbre_cache != 0, g_snd_timbre_cache_seg, g_snd_timbre_cache_sel,
-           g_snd_timbres_loaded, g_snd_timbre_bank != 0, g_snd_seq_buf != 0, g_snd_seq_buf_seg, g_snd_seq_buf_sel, g_snd_state_size, g_snd_cur_song, g_snd_cur_handle, g_snd_cur_group, g_snd_music_volume, g_snd_music_tempo, sg, sl);
-    for (k = 0, sg[0] = 0; k < 8; k++) sprintf(sg + strlen(sg), "%d/%d/%d ", g_snd_state_buf[k] != 0, g_snd_state_buf_seg[k], g_snd_state_buf_sel[k]);
-    if (g_snd_state_buf[0] || g_snd_state_size) t_line("   state buffers %s cfg=%d", sg, g_snd_cfg == cfg);
-    else t_line("   cfg=%d", g_snd_cfg == cfg);
+           g_snd_music_ready, g_snd_music_enabled, g_snd_music_driver, g_snd_music_res_type, g_snd_music_alt_offset, g_snd_timbre_cache_size, P32_GET(g_snd_timbre_cache) != 0, g_snd_timbre_cache_seg, g_snd_timbre_cache_sel,
+           g_snd_timbres_loaded, P32_GET(g_snd_timbre_bank) != 0, P32_GET(g_snd_seq_buf) != 0, g_snd_seq_buf_seg, g_snd_seq_buf_sel, g_snd_state_size, g_snd_cur_song, g_snd_cur_handle, g_snd_cur_group, g_snd_music_volume, g_snd_music_tempo, sg, sl);
+    for (k = 0, sg[0] = 0; k < 8; k++) sprintf(sg + strlen(sg), "%d/%d/%d ", P32_GET(g_snd_state_buf[k]) != 0, g_snd_state_buf_seg[k], g_snd_state_buf_sel[k]);
+    if (P32_GET(g_snd_state_buf[0]) || g_snd_state_size) t_line("   state buffers %s cfg=%d", sg, P32_GET(g_snd_cfg) == cfg);
+    else t_line("   cfg=%d", P32_GET(g_snd_cfg) == cfg);
     lg_dump("   log");
 }
 
@@ -222,7 +223,7 @@ int main(void)
     }
     /* play / stop / enabled / playing / shutdown / blocks */
     for (i = 0; i < 4; i++) for (m = 0; m < 3; m++) {
-        reset(); g_snd_sfx_ready = i & 1; SFX_ENABLED = (unsigned char)(i >> 1); g_snd_sfx_res_type = 5; SFX_DRIVER = 9; SFX_BUF = pool[0]; SFX_BUF_SEG = 77; SFX_BUF_SEL = 78;
+        reset(); g_snd_sfx_ready = i & 1; SFX_ENABLED = (unsigned char)(i >> 1); g_snd_sfx_res_type = 5; SFX_DRIVER = 9; P32_SET(SFX_BUF, pool[0]); SFX_BUF_SEG = 77; SFX_BUF_SEL = 78;
         setsc(&s_dig_status, 1, m == 1 ? 2 : 0, 0, 0, 0, 0, 0); snd_sfx_play(2 + m); show("sfx_play");
         t_line("   copied=%08lx", t_crc(0, pool[0], 64));
     }
@@ -248,7 +249,7 @@ int main(void)
       for (a = 0; a < 3; a++) for (b = 0; b < 3; b++) for (c = 0; c < 2; c++) for (d = 0; d < 3; d++) for (rd = 0; rd < 2; rd++) { char id[60];
         if (rd == 0 && (a || b || c || d)) continue;
         reset(); g_snd_sfx_ready = rd; SFX_ENABLED = 1; SFX_Q0_ID = idv[a]; SFX_Q1_ID = idv[b]; SFX_Q0_PRIO = pv[c ? 2 : 0] + d; SFX_Q1_PRIO = pv[d % 3] + (c ? 1 : 0);
-        g_snd_sfx_res_type = 2; SFX_DRIVER = 9; SFX_BUF = pool[0]; setsc(&s_dig_status, 1, 0, 0, 0, 0, 0, 0);
+        g_snd_sfx_res_type = 2; SFX_DRIVER = 9; P32_SET(SFX_BUF, pool[0]); setsc(&s_dig_status, 1, 0, 0, 0, 0, 0, 0);
         snd_sfx_flush_queue(); sprintf(id, "flush q0=%d q1=%d c%d d%d rd%d", idv[a], idv[b], c, d, rd); show(id); } }
 
     /* ================= music ================= */
@@ -271,35 +272,35 @@ int main(void)
     for (m = 0; m < 5; m++) { reset(); f_state_size = 0; f_cache_size = 0; mode(m); f_size = 300; snd_music_init("M2.DRV", 5, 6, 7, 8); { char id[40]; sprintf(id, "music_init cfg mode %d", m); show(id); } }
     /* shutdown */
     for (i = 0; i < 16; i++) { reset(); g_snd_music_ready = i & 1; g_snd_music_driver = 4; g_snd_timbre_cache_size = (i >> 1) & 1 ? 8 : 0; g_snd_timbre_cache_sel = 31; g_snd_state_size = (i >> 2) & 1 ? 8 : 0;
-        for (k = 0; k < 8; k++) g_snd_state_buf_sel[k] = (unsigned short)(60 + k); g_snd_seq_buf_sel = 70; g_snd_timbres_loaded = (unsigned char)((i >> 3) & 1); g_snd_timbre_bank = mpool[5]; g_snd_cur_song = -1;
+        for (k = 0; k < 8; k++) g_snd_state_buf_sel[k] = (unsigned short)(60 + k); g_snd_seq_buf_sel = 70; g_snd_timbres_loaded = (unsigned char)((i >> 3) & 1); P32_SET(g_snd_timbre_bank, mpool[5]); g_snd_cur_song = -1;
         snd_music_shutdown(); { char id[40]; sprintf(id, "music_shutdown %d", i); show(id); } }
     reset(); g_snd_music_ready = 1; g_snd_cur_song = 2; g_snd_cur_handle = 42; setsc(&s_seq_status, 2, 1, 2, 2, 2, 2, 2); g_snd_song_loaded[1] = g_snd_song_loaded[5] = 1; g_snd_song_handle[1] = 41; g_snd_song_handle[5] = 45;
     snd_music_shutdown(); show("music_shutdown while playing");
     /* find_timbre: a table of six-byte entries (bank, patch, offset) ended by patch -1 */
     { static unsigned char tbl[40]; int a, b; crc = 0;
       memset(tbl, 0, sizeof tbl); tbl[0] = 3; tbl[1] = 1; *(int *)(tbl + 2) = 0x100; tbl[6] = 4; tbl[7] = 1; *(int *)(tbl + 8) = 0x200; tbl[12] = 4; tbl[13] = 2; *(int *)(tbl + 14) = 0x300; tbl[18] = 9; tbl[19] = (unsigned char)-1;
-      reset(); g_snd_timbre_bank = tbl;
+      reset(); P32_SET(g_snd_timbre_bank, tbl);
       for (a = 0; a < 5; a++) for (b = 0; b < 10; b++) { char *q = snd_music_find_timbre((unsigned short)a, (unsigned short)b); if (q) t_line("find_timbre a=%d b=%d -> offset %d", a, b, (int)(q - (char *)tbl)); crc = t_crc_long(crc, q ? q - (char *)tbl : -1); }
       t_line("find_timbre sweep crc=%08lx", crc); show("find_timbre"); }
     for (i = 0; i < 2; i++) { reset(); g_snd_music_ready = i; f_blk_len = 24; p = snd_music_read_block(1, 8); t_line("  read_block -> %d len=%d data=%02x", idx_pool(p), p ? *(int *)p : -1, p ? ((unsigned char *)p)[27] : 0); show("music_read_block"); }
     for (i = 0; i < 4; i++) { reset(); g_snd_music_ready = i & 1; snd_music_free_block((i >> 1) ? mpool[2] : 0); show("music_free_block"); }
     /* volume_scaled: driver type 3 scales by 90% (rounded) */
     { static const int vols[] = { 0, 1, 10, 55, 100, 127, -4 };
-      for (i = 0; i < 7; i++) for (m = 2; m <= 4; m += 1) { reset(); mode(m); g_snd_music_volume = vols[i]; r = snd_music_volume_scaled(); t_line("volume_scaled vol=%d mode=%d -> %d cfg=%d", vols[i], m, r, g_snd_cfg == cfg); } }
+      for (i = 0; i < 7; i++) for (m = 2; m <= 4; m += 1) { reset(); mode(m); g_snd_music_volume = vols[i]; r = snd_music_volume_scaled(); t_line("volume_scaled vol=%d mode=%d -> %d cfg=%d", vols[i], m, r, P32_GET(g_snd_cfg) == cfg); } }
     /* load_song: ready, loaded, handle result, timbre requests; with the timbres loaded, a bank whose directory is empty (lane 5.E:
        before, the bank pointer stayed 0 and snd_music_find_timbre scanned the directory at address 0 - what lay there under
        DOS/4GW, the real-mode interrupt table) */
     for (i = 0; i < 12; i++) { char id[60]; static signed char nodir[6] = { 0, -1 };
-        reset(); g_snd_music_ready = i != 0; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[3] = pool[2]; g_snd_timbres_loaded = (unsigned char)(i >= 3); g_snd_song_loaded[3] = (unsigned char)(i == 1);
-        if (i >= 3) g_snd_timbre_bank = nodir;
+        reset(); g_snd_music_ready = i != 0; g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); P32_SET(g_snd_state_buf[3], pool[2]); g_snd_timbres_loaded = (unsigned char)(i >= 3); g_snd_song_loaded[3] = (unsigned char)(i == 1);
+        if (i >= 3) P32_SET(g_snd_timbre_bank, nodir);
         if (i >= 4) setsc(&s_timbre_req, 3, 0x0102, 0x0304, 0xffff, 0, 0, 0); if (i == 5) setsc(&s_timbre_req, 2, 0x0102, 0xffff, 0, 0, 0, 0);
         if (i == 2) { /* status unused: handle -1 impossible via the fake: set below */ }
         snd_music_load_song(3); sprintf(id, "load_song case %d", i); show(id); }
     { static unsigned char tbl[40]; memset(tbl, 0, sizeof tbl); tbl[0] = 2; tbl[1] = 1; *(int *)(tbl + 2) = 0x10; tbl[6] = 4; tbl[7] = 3; *(int *)(tbl + 8) = 0x20; tbl[12] = 0; tbl[13] = (unsigned char)-1;
-      for (i = 0; i < 3; i++) { char id[60]; reset(); g_snd_music_ready = 1; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[0] = pool[2]; g_snd_timbres_loaded = 1; g_snd_timbre_bank = tbl;
+      for (i = 0; i < 3; i++) { char id[60]; reset(); g_snd_music_ready = 1; g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); P32_SET(g_snd_state_buf[0], pool[2]); g_snd_timbres_loaded = 1; P32_SET(g_snd_timbre_bank, tbl);
         setsc(&s_timbre_req, 4, 0x0201, i == 2 ? 0x0305 : 0x0403, 0xffff, 0, 0, 0); snd_music_load_song(0); sprintf(id, "load_song with a real timbre table case %d", i); show(id); } }
     /* load_song: the driver refuses the sequence (handle -1): the slot stays unloaded, no timbre is asked for (4.S16) */
-    reset(); g_snd_music_ready = 1; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[3] = pool[2]; g_snd_timbres_loaded = 1; f_seq_fail = 1;
+    reset(); g_snd_music_ready = 1; g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); P32_SET(g_snd_state_buf[3], pool[2]); g_snd_timbres_loaded = 1; f_seq_fail = 1;
     snd_music_load_song(3); show("load_song_refused");
     for (i = 0; i < 2; i++) { reset(); g_snd_music_ready = i; g_snd_music_driver = 4; g_snd_song_handle[2] = 42; snd_music_release_song(2); show("release_song"); }
     for (i = 0; i < 6; i++) { reset(); g_snd_music_ready = i != 0; g_snd_music_driver = 4; for (k = 0; k < 8; k++) { g_snd_song_handle[k] = 30 + k; g_snd_song_loaded[k] = (unsigned char)(k & 1 || i == 5); }
@@ -310,31 +311,31 @@ int main(void)
     /* start / start_fade_in / switch: ready, enabled, same song, the handle, the config mode */
     for (i = 0; i < 40; i++) { char id[60]; int k2 = (i & 8) ? -1 : 2;
         reset(); g_snd_music_ready = (i & 1) == 0 || i > 3; g_snd_music_enabled = (unsigned char)((i & 2) ? 0 : 1); if (i < 4) { g_snd_music_ready = (i & 1) == 0; }
-        g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; for (k = 0; k < 8; k++) g_snd_state_buf[k] = pool[3]; g_snd_music_ready = i > 1 ? 1 : (i & 1) == 0; g_snd_music_enabled = (unsigned char)(i == 1 ? 0 : 1);
+        g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); for (k = 0; k < 8; k++) P32_SET(g_snd_state_buf[k], pool[3]); g_snd_music_ready = i > 1 ? 1 : (i & 1) == 0; g_snd_music_enabled = (unsigned char)(i == 1 ? 0 : 1);
         g_snd_cur_song = (i & 4) ? 2 : -1; g_snd_cur_handle = 42; mode((i >> 4) ? 3 : 2 + (i & 1)); g_snd_music_volume = 77 + (i & 3); g_snd_music_tempo = 91; g_snd_timbres_loaded = 0;
         setsc(&s_seq_status, 3, 1, 2, 2, 2, 2, 2); g_snd_song_loaded[2] = (unsigned char)((i >> 2) & 1);
         snd_music_start(k2); sprintf(id, "music_start case %d song %d", i, k2); show(id); }
     for (i = 0; i < 16; i++) { char id[60]; int k2 = (i & 8) ? -1 : 3;
-        reset(); g_snd_music_ready = i & 1 || i > 5; g_snd_music_enabled = (unsigned char)(i != 2); g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; for (k = 0; k < 8; k++) g_snd_state_buf[k] = pool[3];
+        reset(); g_snd_music_ready = i & 1 || i > 5; g_snd_music_enabled = (unsigned char)(i != 2); g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); for (k = 0; k < 8; k++) P32_SET(g_snd_state_buf[k], pool[3]);
         g_snd_cur_song = (i & 4) ? 3 : 1; g_snd_cur_handle = 42; mode(i & 3); g_snd_music_volume = 70; g_snd_music_tempo = 92; setsc(&s_seq_status, 2, 0, 2, 0, 0, 0, 0);
         snd_music_start_fade_in(k2, 25); sprintf(id, "start_fade_in case %d song %d", i, k2); show(id); }
     for (i = 0; i < 32; i++) { char id[60]; int k2 = (i & 16) ? 4 : -1; int t = (i & 2) ? 13 : 0;
-        reset(); g_snd_music_ready = i != 0 && i != 1; g_snd_music_enabled = (unsigned char)(i != 2 && i != 3); g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; for (k = 0; k < 8; k++) g_snd_state_buf[k] = pool[3];
+        reset(); g_snd_music_ready = i != 0 && i != 1; g_snd_music_enabled = (unsigned char)(i != 2 && i != 3); g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); for (k = 0; k < 8; k++) P32_SET(g_snd_state_buf[k], pool[3]);
         g_snd_cur_song = (i & 4) ? 4 : 1; g_snd_cur_handle = 42; g_snd_song_handle[4] = (i & 8) ? -1 : 44; mode((i & 1) ? 3 : 2); g_snd_song_loaded[4] = (unsigned char)(i & 1 ? 1 : (i >> 1) & 1); g_snd_music_volume = 66; g_snd_music_tempo = 93;
         setsc(&s_seq_status, 2, 1, 2, 2, 2, 2, 2); snd_music_switch(k2, t); sprintf(id, "music_switch case %d song %d t %d", i, k2, t); show(id); }
     /* play / play_fade: group change, driver types, resource missing not handled */
     for (i = 0; i < 16; i++) { char id[60];
-        reset(); g_snd_music_ready = i != 0; g_snd_music_enabled = (unsigned char)(i != 1); g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; for (k = 0; k < 8; k++) g_snd_state_buf[k] = pool[3];
+        reset(); g_snd_music_ready = i != 0; g_snd_music_enabled = (unsigned char)(i != 1); g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); for (k = 0; k < 8; k++) P32_SET(g_snd_state_buf[k], pool[3]);
         g_snd_cur_group = (i & 2) ? 2 : 1; g_snd_music_alt_offset = 10; g_snd_music_res_type = 7; mode((i >> 2) % 5); g_snd_cur_song = -1; g_snd_song_handle[5] = 45; setsc(&s_seq_status, 2, 1, 2, 2, 2, 2, 2);
         for (k = 0; k < 8; k++) g_snd_song_loaded[k] = (unsigned char)(k == 5);
         snd_music_play(2, 5); sprintf(id, "music_play case %d", i); show(id); t_line("   seq buffer %08lx", t_crc(0, pool[1], 64)); }
     for (i = 0; i < 16; i++) { char id[60];
-        reset(); g_snd_music_ready = i != 0; g_snd_music_enabled = (unsigned char)(i != 1); g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; for (k = 0; k < 8; k++) g_snd_state_buf[k] = pool[3];
+        reset(); g_snd_music_ready = i != 0; g_snd_music_enabled = (unsigned char)(i != 1); g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); for (k = 0; k < 8; k++) P32_SET(g_snd_state_buf[k], pool[3]);
         g_snd_cur_group = (i & 2) ? 2 : 1; g_snd_music_alt_offset = 10; g_snd_music_res_type = 7; mode((i >> 2) % 5); g_snd_cur_song = -1; g_snd_song_handle[5] = 45; setsc(&s_seq_status, 2, 1, 2, 2, 2, 2, 2);
         snd_music_play_fade(2, 5, 17); sprintf(id, "play_fade case %d", i); show(id); t_line("   seq buffer %08lx", t_crc(0, pool[1], 64)); }
     /* stop: the paths of the status, the silent sequence detour and the wait for it */
     for (i = 0; i < 14; i++) { char id[60];
-        reset(); g_snd_music_ready = i != 0; g_snd_cur_song = i == 1 ? -1 : 6; g_snd_cur_handle = 46; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[0] = pool[2]; g_snd_music_tempo = 88;
+        reset(); g_snd_music_ready = i != 0; g_snd_cur_song = i == 1 ? -1 : 6; g_snd_cur_handle = 46; g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); P32_SET(g_snd_state_buf[0], pool[2]); g_snd_music_tempo = 88;
         g_snd_song_handle[0] = i == 5 ? -1 : 40; g_snd_song_loaded[0] = (unsigned char)(i == 6 || i == 5 ? 1 : 0);
         if (i == 5) g_snd_song_loaded[0] = 1;
         setsc(&s_seq_status, 4, i % 4, 1, 1 + (i & 1), 2, 2, 2);
@@ -342,9 +343,9 @@ int main(void)
         snd_music_stop(); sprintf(id, "music_stop case %d", i); show(id); }
     /* fade_out / fade_to_song / wait_fade */
     for (i = 0; i < 8; i++) { char id[60]; reset(); g_snd_music_ready = i != 0; g_snd_cur_song = i == 1 ? -1 : 3; g_snd_cur_handle = 43; g_snd_music_driver = 4; setsc(&s_seq_status, 1, i & 3, 0, 0, 0, 0, 0); snd_music_fade_out(30 + i); sprintf(id, "fade_out case %d", i); show(id); }
-    for (i = 0; i < 4; i++) { char id[60]; reset(); g_snd_music_ready = i & 1; g_snd_music_enabled = (unsigned char)(i >> 1); g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[0] = pool[2]; g_snd_state_buf[3] = pool[2]; g_snd_cur_song = 1; g_snd_cur_handle = 41; g_snd_song_handle[1] = 41; g_snd_song_loaded[1] = 1;
+    for (i = 0; i < 4; i++) { char id[60]; reset(); g_snd_music_ready = i & 1; g_snd_music_enabled = (unsigned char)(i >> 1); g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); P32_SET(g_snd_state_buf[0], pool[2]); P32_SET(g_snd_state_buf[3], pool[2]); g_snd_cur_song = 1; g_snd_cur_handle = 41; g_snd_song_handle[1] = 41; g_snd_song_loaded[1] = 1;
         setsc(&s_seq_status, 2, 1, 2, 2, 2, 2, 2); snd_music_fade_to_song(3, 9); sprintf(id, "fade_to_song case %d", i); show(id); }
-    for (i = 0; i < 6; i++) { char id[60]; reset(); g_snd_music_ready = i != 0; g_snd_cur_song = i == 1 ? -1 : 3; g_snd_cur_handle = 43; g_snd_music_driver = 4; g_snd_seq_buf = pool[1]; g_snd_state_buf[0] = pool[2];
+    for (i = 0; i < 6; i++) { char id[60]; reset(); g_snd_music_ready = i != 0; g_snd_cur_song = i == 1 ? -1 : 3; g_snd_cur_handle = 43; g_snd_music_driver = 4; P32_SET(g_snd_seq_buf, pool[1]); P32_SET(g_snd_state_buf[0], pool[2]);
         setsc(&s_seq_status, 3, i >= 4 ? 0 : 1, 1, 2, 2, 2, 2); if (i == 3) setsc(&s_seq_status, 1, 2, 0, 0, 0, 0, 0); setsc(&s_seq_volume, 3, 6, 3, 0, 0, 0, 0);
         if (i == 2) { setsc(&s_seq_status, 5, 1, 1, 2, 2, 2, 2); }
         snd_music_wait_fade(); sprintf(id, "wait_fade case %d", i); show(id); }

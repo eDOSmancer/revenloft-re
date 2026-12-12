@@ -74,6 +74,7 @@ static void cast(void) { view_cast(); }
 #define W 16
 #define H 12
 #include "state.h"
+#include "p32.h"
 T_STATEDEF unsigned short g_level_map[128 * 128];
 T_STATEDEF4 unsigned char g_level_header[0x2a4];
 T_STATEDEF4 int g_party_x, g_party_y; T_STATEDEF4 int g_party_facing;   /* the position: members of g_world in modular (lane 4.G3) */
@@ -91,9 +92,9 @@ T_STATEDEF int g_view_columns[256 * 7];
 int g_sintab_param1, g_sintab_param3, g_sintab_param5, g_sintab_param7, g_sintab_tile_count, g_sintab_shade_max;
 int g_sintab_table_400[256];
 T_STATEDEF int g_view_scale_table[256];
-T_STATEDEF unsigned char *g_tile_data_ptr[256];
-int *g_sintab_block_a, *g_sintab_block_b;
-T_STATEDEF4 unsigned short *g_shade_table;
+T_STATEDEF P32T(uchar) g_tile_data_ptr[256];
+P32T(int) g_sintab_block_a; P32T(int) g_sintab_block_b;
+T_STATEDEF4 P32T(ushort) g_shade_table;
 extern unsigned char g_sintab_block_a_part[100]; /* tests/fix/planemask.asm: +4.. the plane mask tables, and the bytes behind them */
 unsigned char g_opt_sprite_dither;
 
@@ -118,9 +119,9 @@ static void tables(void)
 {
     int a;
     for (a = 0; a < 460; a++) sintab[a] = sgame(a - 4);
-    g_sintab_block_a = sintab + 4;                /* four entries in front: facing -1 reads one */
+    P32_SET(g_sintab_block_a, sintab + 4);                /* four entries in front: facing -1 reads one */
     for (a = 0; a < 900; a++) { unsigned long sn = isin10(a), cs = isin10(900 - a); tantab[a] = (int)(((sn << 15) / cs) * 2); }
-    g_sintab_block_b = tantab;
+    P32_SET(g_sintab_block_b, tantab);
     g_sintab_param1 = 256;
     for (a = 0; a < 256; a++) g_sintab_table_400[a] = ((127 - a) * 281) / 100;   /* ray angle per column, tenths of a degree */
     g_view_scale = 0x5000; g_view_param_a = 0x28000; g_sintab_param5 = 0x148;
@@ -152,13 +153,13 @@ static void tile_build(void)
         }
         offs[128] = (unsigned short)(c - p); rows[128] = 0;
         *c++ = 0xc3;
-        g_tile_data_ptr[s] = p + 0x204; g_view_scale_table[s] = 4 * s;
+        P32_SET(g_tile_data_ptr[s], p + 0x204); g_view_scale_table[s] = 4 * s;
         p = c + 3 - ((c - tilemem + 3) & 3);
         if (p > tilemem + sizeof tilemem - 4200) { t_line("tile memory too small"); break; }
     }
     g_tile_data_ptr[0] = g_tile_data_ptr[1]; g_view_scale_table[0] = 0;
     for (s = 0; s <= 4 * NT; s++) { int v = (4 * NT - s) / 40; shades[s] = (unsigned short)(v | ((v + (s & 4 ? 1 : 0)) << 8)); }
-    shades[0] = 0x0909; g_shade_table = shades; g_view_far_shade = 0x0a0a;
+    shades[0] = 0x0909; P32_SET(g_shade_table, shades); g_view_far_shade = 0x0a0a;
 }
 
 /* ---- fakes */

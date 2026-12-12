@@ -64,7 +64,7 @@ extern int mouse_poll_buttons(void);
 extern unsigned char g_cursor[], g_mouse[], g_cursor_save_under[2][0x400], g_cursor_shapes[], g_cursor_item_image[], g_cursor_save_rects[], g_gfx_show_page, g_ui_screen, g_cursor_shapes_enabled;
 extern short g_cursor_busy, g_mouse_pointer_mode, g_view_zone_active, g_move_panel_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
 extern int g_mouse_saved_row, g_mouse_saved_col, g_mouse_turn_accum, g_move_forward, g_move_turn, g_move_strafe;
-extern char *g_item_types;
+extern P32T(char) g_item_types;
 #define CUR (*(struct cursor_state *)g_cursor)
 #define MOU (*(struct mouse_state *)g_mouse)
 
@@ -122,7 +122,7 @@ int main(void)
 #endif
     for (i = 0; i < (int)sizeof shapes_src; i++) shapes_src[i] = (unsigned char)(i * 7 + 3);
     for (i = 0; i < (int)sizeof img_src; i++) img_src[i] = (unsigned char)(i * 5 + 1);
-    for (i = 0; i < (int)sizeof items; i++) items[i] = 0; for (i = 0; i < 8; i++) *(short *)(items + i * 0x41 + 0x2d) = (short)(300 + i); g_item_types = (char *)items;
+    for (i = 0; i < (int)sizeof items; i++) items[i] = 0; for (i = 0; i < 8; i++) *(short *)(items + i * 0x41 + 0x2d) = (short)(300 + i); P32_SET(g_item_types, (char *)items);
     t_stub_counting = 1;
     mouse_install_handler(0xffff); state("install ffff"); mouse_install_handler(0x0a); state("install 0a");
     status[0] = 3; status[1] = 0; status[2] = 77; status[3] = 55;

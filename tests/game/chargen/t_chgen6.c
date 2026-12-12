@@ -260,9 +260,9 @@ extern void chargen_draw_title_sign(int a, int b), chargen_edit_attributes(void)
 extern int chargen_main_loop(void);
 extern int g_chargen_text_fd; extern volatile int g_chargen_step; extern int g_chargen_slot;
 extern struct party_member g_chargen_party[4]; extern unsigned char g_chargen_made[], g_chargen_made_1;
-extern int g_face_res_base, g_cursor_res_base, g_sfx_base, g_item_type_count; extern void *g_chargen_item_types, *g_title_sprite;
+extern int g_face_res_base, g_cursor_res_base, g_sfx_base, g_item_type_count; extern P32T(void) g_chargen_item_types; extern P32T(void) g_title_sprite;
 extern int g_card_state[]; extern unsigned char g_draw_page; extern char g_chargen_text_buf[];
-extern void *g_member_card_0, *g_member_card_1, *g_card_sprite_name; extern int g_card_sprites[];
+extern P32T(void) g_member_card_0; extern P32T(void) g_member_card_1; extern P32T(void) g_card_sprite_name; extern int g_card_sprites[];
 extern int g_card_pos[]; extern int g_stat_selected, g_chargen_buttons, g_hp_min, g_hp_max; extern unsigned char g_text_colour_map_hi[];
 extern unsigned char g_palette[768], g_grey_tables[1280], g_fade_tables[1024]; extern char g_text_colour_map[8]; extern unsigned char g_cursor_save;
 extern char g_chargen_msg[]; extern unsigned char g_card_edge_colour[256];
@@ -338,7 +338,7 @@ static void fixture(int step, int slot, int seed)
     g_chargen_made[0] = 0; g_chargen_made[1] = 0; g_chargen_made_1 = 0;
     g_face_res_base = 0x60; g_sfx_base = 0x80; memset(g_card_state, 0, 12 * 8);
     for (k = 0; k < 9; k++) { g_card_state[2 * k] = 0x15; g_card_state[2 * k + 1] = -1; }
-    g_stat_selected = -1; g_member_card_0 = 0; g_member_card_1 = 0; g_card_sprite_name = 0; g_card_sprites[0] = 0; g_title_sprite = 0;
+    g_stat_selected = -1; P32_SET(g_member_card_0, 0); P32_SET(g_member_card_1, 0); P32_SET(g_card_sprite_name, 0); g_card_sprites[0] = 0; P32_SET(g_title_sprite, 0);
     files(); g_chargen_text_fd = 9; fset_res(0x30, 5); fpool_reset(); nev = 0; nkeys = 0; nearest_calls = 0; t_seed(seed);
 }
 static void report(const char *nm, unsigned long before)
@@ -349,8 +349,8 @@ static void report(const char *nm, unsigned long before)
             g_chargen_step, g_chargen_slot, g_stat_selected, g_chargen_buttons, g_hp_min, g_hp_max, g_chargen_made[0], g_chargen_made[1], g_chargen_made_1,
             p->cls[0], p->cls[1], p->cls[2], p->ability[0][0], p->ability[0][1], p->ability[6][0], p->hp, p->hp_max, p->age,
             t_crc(0, g_chargen_party, sizeof g_chargen_party), t_crc(0, g_card_state, 12 * 8), t_crc(0, g_palette, 768), t_crc(0, g_grey_tables, 1280), t_crc(0, g_fade_tables, 1024), t_crc(0, g_text_colour_map, 256) ^ t_crc(0, g_card_edge_colour, 256),
-            g_item_type_count, g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_item_types != 0, g_chargen_text_fd, nearest_calls,
-            g_card_sprite_name != 0, g_card_sprites[0] != 0, g_title_sprite != 0, fout_n, t_crc(0, fout, fout_n), after == before ? "same" : "CHANGED");
+            g_item_type_count, g_cursor_res_base, g_face_res_base, g_sfx_base, P32_GET(g_chargen_item_types) != 0, g_chargen_text_fd, nearest_calls,
+            P32_GET(g_card_sprite_name) != 0, g_card_sprites[0] != 0, P32_GET(g_title_sprite) != 0, fout_n, t_crc(0, fout, fout_n), after == before ? "same" : "CHANGED");
     t_line("%s", b); if (after != before) bad++;
 }
 #define RUN(call, fmt, a, b) do { sprintf(nm, fmt, a, b); play(); before = snap(); flog_reset(); call; report(nm, before); } while (0)
@@ -370,7 +370,7 @@ int main(void)
         RUN(chargen_load_init(), "load_init.s%d.%d", seed, 0);
     }
     /* the item type file: a count, none */
-    for (seed = 0; seed < 2; seed++) { fixture(0, 0, seed); if (seed == 1) { oimg[0] = 0; fscript_file("OBJECTS.DAT", oimg, sizeof oimg); } RUN(chargen_load_item_types(), "items.s%d.%d", seed, 0); t_line("items.s%d.copy=%08lx", seed, g_item_type_count ? t_crc(0, g_chargen_item_types, g_item_type_count * 0x41) : 0); oimg[0] = 3; }
+    for (seed = 0; seed < 2; seed++) { fixture(0, 0, seed); if (seed == 1) { oimg[0] = 0; fscript_file("OBJECTS.DAT", oimg, sizeof oimg); } RUN(chargen_load_item_types(), "items.s%d.%d", seed, 0); t_line("items.s%d.copy=%08lx", seed, g_item_type_count ? t_crc(0, P32_GET(g_chargen_item_types), g_item_type_count * 0x41) : 0); oimg[0] = 3; }
     /* whole initialisation: loaders, mode, palette, tables, party */
     for (seed = 0; seed < 2; seed++) { fixture(0, 0, seed); RUN(chargen_init(), "init.s%d.%d", seed, 0); t_line("init.s%d.party0=%08lx %04x", seed, t_crc(0, &g_chargen_party[1], 0x248), g_chargen_party[2].status); }
     /* the CHARS writer: two members with class combinations (priest / mage bits), hit points copied, runtime part cleared */

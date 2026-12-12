@@ -92,8 +92,8 @@ extern void spellbook_leave_palette(void), spellbook_palette_peek(int a, int b),
             spellbook_adjust_count(int who, int x, int y, int font, struct spell_cell *base, unsigned char *pts, int names);
 extern int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e), spellbook_screen_priest(void), spellbook_screen_mage(void);
 struct LBOX { int x, y; }; struct LSP { signed char id, cnt; };
-extern struct LSP *g_spellbook_rows[6]; extern struct LBOX g_spellbook_list_pos[6]; extern unsigned char g_ui_colour_map[256], g_spellbook_palette_bright, g_spell_slots[2], g_spell_slots_l3;
-extern unsigned char g_palette[769], g_held_item_flag, g_cursor_shapes[]; extern int g_draw_page, g_palette_set; extern short g_held_item; extern char g_text_buf[177]; extern char *g_res_base_hud;
+extern P32S(LSP) g_spellbook_rows[6]; extern struct LBOX g_spellbook_list_pos[6]; extern unsigned char g_ui_colour_map[256], g_spellbook_palette_bright, g_spell_slots[2], g_spell_slots_l3;
+extern unsigned char g_palette[769], g_held_item_flag, g_cursor_shapes[]; extern int g_draw_page, g_palette_set; extern short g_held_item; extern char g_text_buf[177]; extern int g_res_base_hud;
 extern unsigned char g_mouse_col[2], g_mouse[2], g_mouse_buttons[2];
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
@@ -147,7 +147,7 @@ static void rep(const char *tag)
 static unsigned long rowscrc(void)
 {
     unsigned long c = 0; int l;
-    for (l = 0; l < 6; l++) c = t_crc(c, g_spellbook_rows[l], 20);
+    for (l = 0; l < 6; l++) c = t_crc(c, P32_GET(g_spellbook_rows[l]), 20);
     return c;
 }
 static void party(int variant)
@@ -170,7 +170,7 @@ int main(void)
     t_check("region m13a78.data known", t_region("m13a78.data", &dlo, &dhi), 1);
     t_check("region m13a78.bss known", t_region("m13a78.bss", &blo, &bhi), 1);
     t_stub_counting = 1;
-    g_res_base_hud = (char *)1000; g_palette_set = 3;
+    g_res_base_hud = 1000; g_palette_set = 3;
     fk_fn_res_string_get = h_names; fk_fn_str_int_to_dec = h_dec; fk_fn_mem_alloc = h_alloc; fk_fn_mem_free = h_free; fk_fn_mouse_poll_buttons = h_poll; fk_fn_gfx_remap_sprite = h_remap;
     fk_fn_party_wears_ring = h_ring; fk_fn_res_get = h_res;
     ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = g_ui_colour_map; ex[1].n = 256; ex[2].p = g_spellbook_rows; ex[2].n = sizeof g_spellbook_rows; ex[3].p = g_palette; ex[3].n = 769;
@@ -199,7 +199,7 @@ int main(void)
         party(v); t_seed(v + 5); for (i = 0; i < 80; i++) { sk[i].memorised = (unsigned char)(t_rand_n(7) == 0 ? 0xf : t_rand_n(4)); sk[i].left = 0; } for (i = 0; i < 8; i++) mx[i] = (unsigned char)t_rand_n(5);
         for (ch = 0; ch < 2; ch++) {
             for (i = 0; i < 6; i++) memset(pool[i], 0x55, 32);
-            ms_reset(); for (i = 0; i < 6; i++) g_spellbook_rows[i] = (struct LSP *)pool[i]; g_draw_page = v & 1; g_held_item = (short)v;
+            ms_reset(); for (i = 0; i < 6; i++) P32_SET(g_spellbook_rows[i], (struct LSP *)pool[i]); g_draw_page = v & 1; g_held_item = (short)v;
             fk_reset(); before = snap(ex, 10); spellbook_draw_list(ch, v + ch, 4 + 8 * v, 20 + v, sk, mx, 0x42 + 0x50 * ch); after = snap(ex, 10); if (before != after) { bad++; t_line("STATE CHANGED line %d", __LINE__); }
             sprintf(s, "drawlist.v%d.ch%d", v, ch); rep(s); t_line("  rows crc=%08lx page=%d slot=%d,%d", rowscrc(), g_draw_page, g_spell_slots[0], g_spell_slots[1]);
         }
@@ -210,7 +210,7 @@ int main(void)
         party(v); t_seed(v + 5); for (i = 0; i < 80; i++) { sk[i].memorised = (unsigned char)(t_rand_n(7) == 0 ? 0xf : t_rand_n(4)); sk[i].left = 0; } for (i = 0; i < 8; i++) mx[i] = (unsigned char)t_rand_n(5);
         for (ch = 0; ch < 2; ch++) {
             for (i = 0; i < 6; i++) memset(pool[i], 0x55, 32);
-            ms_reset(); for (i = 0; i < 6; i++) g_spellbook_rows[i] = (struct LSP *)pool[i]; g_draw_page = v & 1; g_held_item = (short)v;
+            ms_reset(); for (i = 0; i < 6; i++) P32_SET(g_spellbook_rows[i], (struct LSP *)pool[i]); g_draw_page = v & 1; g_held_item = (short)v;
             for (i = 0; i < 256; i++) g_ui_colour_map[i] = (unsigned char)(i * 5 + 3);
             fk_reset(); txcrc = mapcrc = 0; txbuf[0] = 0; fk_fn_text_draw_centred = h_centred; fk_fn_text_set_colour = h_colour;
             spellbook_draw_list(ch, v + ch, 4 + 8 * v, 20 + v, sk, mx, 0x42 + 0x50 * ch);
@@ -223,7 +223,7 @@ int main(void)
         static const int dx[] = { 0x2d, 0x2e, 0x30, 0x3a, 0x3b, 0x47, 0x80, 0xa4, 0xa5 }, dy[] = { 0, 1, 2, 9, 10, 12, 13, 21, 22, 40 }; unsigned long cl = 0, cs = 0; int nl = 0, shown = 0;
         party(0); t_seed(33 + ch); for (i = 0; i < 80; i++) { sk[i].memorised = (unsigned char)(t_rand_n(5) == 0 ? 0xf : t_rand_n(3)); sk[i].left = 0; } for (i = 0; i < 8; i++) mx[i] = (unsigned char)(1 + t_rand_n(4));
         for (i = 0; i < 6; i++) memset(pool[i], 0x55, 32);
-        ms_reset(); for (i = 0; i < 6; i++) g_spellbook_rows[i] = (struct LSP *)pool[i]; fk_reset(); spellbook_draw_list(ch, 0, 0, 20, sk, mx, 0x42);
+        ms_reset(); for (i = 0; i < 6; i++) P32_SET(g_spellbook_rows[i], (struct LSP *)pool[i]); fk_reset(); spellbook_draw_list(ch, 0, 0, 20, sk, mx, 0x42);
         for (lev = 0; lev < 6; lev++) for (k = 0; k < 2; k++) for (x = 0; x < 9; x++) for (y = 0; y < 10; y++) {
             int xx = g_spellbook_list_pos[lev].x + dx[x] + (k ? 12 * (x % 3) : 0), yy = g_spellbook_list_pos[lev].y + dy[y];
             fk_reset(); g_draw_page = (x + y) & 1; before = snap(ex, 10); spellbook_adjust_count(ch, xx, yy, 0x32, sk, mx, 0x42); after = snap(ex, 10);

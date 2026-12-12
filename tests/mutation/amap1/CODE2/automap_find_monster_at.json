@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "7c880b08964bdfbdfb57ffcde34541636d02b39d",
  "config": "modular",
- "files": "1b24cedc54ca6cdf927730d45e82071829fceb2c",
+ "files": "753dbc4f1af7c0aa5304f0bbb937828a6a7348e5",
  "function": "automap_find_monster_at",
  "killed": 11,
  "object": "AUTOMAP.OBJ",

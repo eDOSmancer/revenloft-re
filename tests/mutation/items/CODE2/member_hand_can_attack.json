@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "5c7150129d5cafacaaf8253308b526cb8acde507",
  "config": "modular",
- "files": "e1ea23b3dc55eb92246a53aff2e7690d0b1b0e03",
+ "files": "01a2a1f5cf776500c8987480837a15fbc8b35d9d",
  "function": "member_hand_can_attack",
  "killed": 7,
  "object": "USE.OBJ",

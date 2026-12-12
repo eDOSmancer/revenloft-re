@@ -34,7 +34,7 @@ extern unsigned g_time_of_day, g_pending_story_event;
 extern short g_move_intent_a, g_move_intent_b, g_menu_request, g_pause_requested, g_move_vel[6], g_move_accel[6], g_move_decel[6];
 extern unsigned char g_mouse_toggle_request, g_opt_step_movement, g_msg_pending, g_sys_flags;
 extern volatile unsigned char g_kbd_key, g_kbd_held_count; extern unsigned char g_kbd_shift, g_kbd_last_move_key;
-extern char *g_cfg, g_msg_text[2048], *g_fmt_time_of_day, *g_msg_game_paused; extern unsigned char g_text_buf[177];
+extern char g_msg_text[2048]; extern P32T(char) g_cfg; extern P32T(char) g_fmt_time_of_day; extern P32T(char) g_msg_game_paused; extern unsigned char g_text_buf[177];
 
 static char L[700];
 static void R(const char *fmt, ...)
@@ -169,7 +169,7 @@ int main(void)
     { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_key = kbd_on_key; h.poll = sys_poll_quit; h.sync = input_drain; pf_set_host_ops(&h); }
 #endif
 #endif
-    t_stub_counting = 1; g_cfg = cfg; g_msg_game_paused = "PAUSED"; g_fmt_time_of_day = "TIME %d-%d";
+    t_stub_counting = 1; P32_SET(g_cfg, cfg); P32_SET(g_msg_game_paused, "PAUSED"); P32_SET(g_fmt_time_of_day, "TIME %d-%d");
     mask = hw_pic_get(); hw_pic_mask(mask | 3);
     RUN("tap 8 inside one iteration", tap_up, 4);
     RUN("taps of 7 9 4 6 2 5 1 3", tap_all, 10);

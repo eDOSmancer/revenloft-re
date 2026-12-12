@@ -49,3 +49,12 @@ svgame4  2  FAIL MEM: the case read.classes saves a container type without a slo
 # UNINIT
 spl2     2  DIFF UNINIT: cast.crc only: spell_play_fx copies the panel strip at the unassigned row panel_y when no member is alive
             (B1084: spell 0x1b, repetition 8 of the cast case; 392 under DOS/4GW, the leftover of other frames)
+# P64 (lane 6.I; prefix 64:, the 64-bit suite only, make test HOST=1 BITS=64): the test cannot run on the 64-bit build's data
+#     model as it is written (docs/REFACTOR.md 6.7 "Status: 6.I")
+mlib1    1  64:FAIL P64: part mtxt hands text_set_colour ten int values (-1, -32768, -0x12345678, ...) as the colour map pointer and
+            reads them back from g_text_colour: in the 64-bit build that is a stored pointer, a 4-byte slot that holds an address
+            below 2 GB (include/p32.h), and p32_narrow stops the store of 0xffffffff (p32_fault) - the values are no addresses
+mlib1    2  64:FAIL P64: the same
+lx1      1  64:DIFF P64: the AIL run-time's LX loader (src/thirdparty/ail/lx.c) relocates a 32-bit protected-mode sound driver: its fixups
+            store native pointers (8 bytes here, the high half over the next fixup's bytes); the 64-bit program does not link
+            the AIL run-time (tools/port/sdlprog.py AIL_DIR: its sound is src/platform/audio)

@@ -31,9 +31,9 @@
    come first, the two bytes behind them and the count last - 24 bytes, no gap; the exact build keeps the original
    order (the fragments' numbers). */
 /* @fragment CODE1:m17f50:29 CODE2:m40700:30 */
-void (__interrupt __far *g_irq_old_kbd)() = 0;
-void (__interrupt __far *g_irq_old_div)() = 0;
-void (__interrupt __far *g_irq_old_timer)() = 0;
+P32_IRQ(g_irq_old_kbd) = P32_INIT(0);
+P32_IRQ(g_irq_old_div) = P32_INIT(0);
+P32_IRQ(g_irq_old_timer) = P32_INIT(0);
 /* @fragment CODE1:m17f50:24 */
 
 /* Keyboard and timer state. */

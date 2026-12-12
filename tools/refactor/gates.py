@@ -14,7 +14,7 @@ usage: tools/refactor/gates.py [-j N] [--from ROW] [--list]         lane 6.I (th
        tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
                                                                    (and b4), names-check, fix-check, layers, the IMPL=c build, the 64-bit SDL direct
                                                                    build with its layout audit and unit tests, the committed facts (lane 6.I: no DOS
-                                                                   test run) and, natively (make test HOST=1), the tests affected by the files changed since
+                                                                   test run) and, natively at 64 bits (make test HOST=1 BITS=64), the tests affected by the files changed since
                                                                    commit SINCE (default: the merge-base of HEAD with the branch's
                                                                    upstream, else with refactor-int - every change of the lane, committed
                                                                    or not, also after a merge; `make gates-quick SINCE=HEAD`: the
@@ -182,6 +182,12 @@ LEAN_ROWS = [
     ('sdl-test direct 64 FIX release', ['sdl-test', 'T=--unit --e2e --fix-dos=saved', 'BACKEND=direct', 'BITS=64', 'FIX=release'], True, r'^(?:unit|e2e|contract|sdl tests):?'),
     ('sdl-rt direct 64 FIX release', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'FIX=release'], False, r'^(?:rt|sdl tests):'),
     ('build SDL direct 64 FIX', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'FIX=all'], False, r'^SDL program|^direct backend|^64-bit CODE'),
+    # lane 6.I: the game's suite as 64-bit programs (make test HOST=1 BITS=64; the game's 32-bit data model as the 64-bit SDL
+    # program has it; tests/host-skip.txt's 64: lines)
+    ('build HOST 64',   ['all', 'HOST=1', 'BITS=64'],                False, r'^host program CODE\.\d'),
+    ('test HOST 64',    ['test', 'HOST=1', 'BITS=64'],               True,  r'^tests \('),
+    ('build HOST 64 FIX', ['all', 'HOST=1', 'BITS=64', 'FIX=all'],   False, r'^host program CODE\.\d'),
+    ('test HOST 64 FIX', ['test', 'HOST=1', 'BITS=64', 'FIX=all'],   True,  r'^tests \('),
     ('sdl-test direct 64 FIX', ['sdl-test', 'T=--unit --e2e --fix-dos=saved', 'BACKEND=direct', 'BITS=64', 'FIX=all'], True, r'^(?:unit|e2e|contract|sdl tests):?'),
     ('sdl-rt direct 64 FIX', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'FIX=all'], False, r'^(?:rt|sdl tests):'),
 ]
@@ -195,15 +201,15 @@ LEAN = [
     [['build SDL direct 64', 'layout-audit SDL direct 64', 'sdl-test direct 64', 'sdl-rt direct 64', 'sdl-facts', 'build SDL standalone 64',
       'sdl-compare standalone 64', 'ci-test', 'build SDL standalone 64 hardened', 'ci-test hardened'],
      ['build SDL direct 64 san', 'sdl-test direct 64 san'],
-     ['build HOST', 'test HOST']],
+     ['build HOST 64', 'test HOST 64']],
     [['build FIX release']],
     [['build SDL direct 64 FIX release', 'sdl-test direct 64 FIX release', 'sdl-rt direct 64 FIX release'],
      ['build SDL standalone 64 hardened release', 'ci-test hardened release']],
     [['build FIX']],
     [['build SDL direct 64 FIX', 'sdl-test direct 64 FIX', 'sdl-rt direct 64 FIX'],
-     ['build HOST FIX', 'test HOST FIX']],
+     ['build HOST 64 FIX', 'test HOST 64 FIX']],
 ]
-QUICK_SUITE = ['test', 'HOST=1']             # gates-quick's run of the tests affected: the native suite
+QUICK_SUITE = ['test', 'HOST=1', 'BITS=64']  # gates-quick's run of the tests affected: the native suite, 64-bit (lane 6.I)
 JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test', 'ci-test'}
 
 def game_data():

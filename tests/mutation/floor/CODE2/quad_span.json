@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "3c3996b85e0717411238d625d52ca1fc9457fbb9",
  "config": "modular IMPL=c",
- "files": "f5c134e8070961c25c76797d0fddf506b2f37ccf",
+ "files": "332a17e1cbe95a2a4305d9f59bb223d9424c864f",
  "function": "quad_span",
  "killed": 6,
  "object": "FLOORC.OBJ",

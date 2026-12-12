@@ -2,7 +2,7 @@
  "base": "e426855c43d826df6fc000c8abfaddd94eb1d0e3",
  "code": "5dbf527f11d2b30950350600a98071d472223203",
  "config": "modular",
- "files": "30e632b8d997140d51e7f288681c34a3858dee35",
+ "files": "ed3294b7db3e404dc42c56aa5cc680e52722fca4",
  "function": "chargen_flip_cards",
  "killed": 54,
  "object": "CHARGEN.OBJ",

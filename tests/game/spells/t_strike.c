@@ -16,7 +16,7 @@
 #include "t.h"
 /* covers: spell_ray_fan_begin spell_ray_fan_next spell_missiles_remove_kind spell_flame_strike_hit spell_death_spell_begin spell_death_spell_next */
 extern unsigned char g_monsters[2200];
-extern char *g_monster_types;
+extern P32T(char) g_monster_types;
 extern unsigned short g_level_map[16384];
 extern unsigned char g_missiles[150 * 0x16];
 extern int g_party_x, g_party_y, g_party_facing, g_missile_count;
@@ -50,7 +50,7 @@ static void world_fixture(void)
     int k;
     for (k = 0; k < (int)sizeof mtypes; k++) mtypes[k] = (unsigned char)t_rand();
     for (k = 0; k < 0x60; k++) { *(int *)(mtypes + k * 0x45 + 0x31) = (int)t_rand(); *(int *)(mtypes + k * 0x45 + 0x32) = (int)t_rand(); }
-    g_monster_types = (char *)mtypes;
+    P32_SET(g_monster_types, (char *)mtypes);
     memset(&g_level_header, 0, sizeof g_level_header);
     g_level_header.width = 30; g_level_header.height = 28; g_level_header.n_monsters = 6;
     memset(g_monsters, 0, sizeof g_monsters); memset(g_missiles, 0, sizeof g_missiles);

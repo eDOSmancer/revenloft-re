@@ -9,8 +9,9 @@
 #include "fixes.h"
 #include "c2rest.h"
 #include "t.h"
+#include "p32.h"
 extern void rest_party(void);
-extern char *g_rest_minutes_fmt, *g_rest_hours_fmt;
+extern P32T(char) g_rest_minutes_fmt; extern P32T(char) g_rest_hours_fmt;
 static int finished_calls, heal_next_calls, steps, msgs;
 int rest_blocked(void) { return 0; }
 void rest_begin(struct rest_state *rs)          /* every member but heal_wanted, as the rule leaves it */
@@ -43,7 +44,7 @@ int main(void)
 {
     static char mfmt[] = "rested %d minutes", hfmt[] = "rested %d hours %d minutes";
     t_check("fix.B035 switch on", FIX_B035, 1);
-    g_rest_minutes_fmt = mfmt; g_rest_hours_fmt = hfmt;
+    P32_SET(g_rest_minutes_fmt, mfmt); P32_SET(g_rest_hours_fmt, hfmt);
     dirty(1);
     rest_party();
     t_check("steps", steps, 1);

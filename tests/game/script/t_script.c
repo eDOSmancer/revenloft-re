@@ -35,7 +35,7 @@ T_STATEDEF4 unsigned char g_portrait_dirty[6];   /* (lane 4.A1: six bytes, the s
    whatever stub follows it - step 3.10) */
 extern unsigned short g_level_map[128 * 128];
 extern struct party_member g_party[4];
-extern unsigned char *g_level_trigger_scripts;
+extern P32T(uchar) g_level_trigger_scripts;
 extern int g_pending_story_event, g_draw_page;
 extern short g_held_item; extern unsigned char g_held_item_flag;
 extern unsigned char t_stubdata_lo[], t_stubdata_hi[];
@@ -211,7 +211,7 @@ int main(void)
     }
 
     /* ---- script_run_trigger */
-    g_level_trigger_scripts = scr; g_level_header.width = 10; g_level_header.height = 10; g_draw_page = 0; g_held_item = 0x55; g_held_item_flag = 7;
+    P32_SET(g_level_trigger_scripts, scr); g_level_header.width = 10; g_level_header.height = 10; g_draw_page = 0; g_held_item = 0x55; g_held_item_flag = 7;
     ex[0].p = g_fixtures; ex[0].n = sizeof g_fixtures; ex[1].p = g_monsters; ex[1].n = sizeof g_monsters; ex[2].p = g_level_map; ex[2].n = 128 * 8 * 2;
     ex[3].p = g_party; ex[3].n = sizeof g_party; ex[4].p = g_portrait_dirty; ex[4].n = 4; ex[5].p = &g_pending_story_event; ex[5].n = 4;
     ex[6].p = &g_draw_page; ex[6].n = 4; ex[7].p = &g_level_trigger_scripts; ex[7].n = 4; ex[8].p = (char *)g_party + sizeof g_party + 0x10; ex[8].n = 2; ex[9].p = g_portrait_dirty + 4; ex[9].n = 1; ex[10].p = g_text_buf; ex[10].n = sizeof g_text_buf;

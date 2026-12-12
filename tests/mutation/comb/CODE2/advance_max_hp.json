@@ -2,7 +2,7 @@
  "base": "bcb828e5b1e24ce0e3f091946c4b92c195b665d8",
  "code": "783c0c7b90ec45d3dc5cebe0e54753141776d5a6",
  "config": "reference",
- "files": "dd365dcfbb57d19720b697576ce4d30e0543ae91",
+ "files": "57d56dfe11f17dfb087663f485c215ff3fc7d095",
  "function": "advance_max_hp",
  "killed": 7,
  "object": "M1C704.OBJ",

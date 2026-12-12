@@ -2,7 +2,7 @@
  "base": "151256aac0519625add547ce09fe34c1eb7842a9",
  "code": "12ffb1b755e254efba81f9d4df51aac5075e2266",
  "config": "modular",
- "files": "01c033da1d5d076d9cd4be3cc2945096e2056cf1",
+ "files": "cf8a70a9af9931ca6f5698f594ec9d9dabb2ee40",
  "function": "item_use_hand",
  "killed": 75,
  "object": "USE.OBJ",
