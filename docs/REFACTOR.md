@@ -6473,8 +6473,8 @@ native-only; gate b4 below).
 - *Mutants* (build/6q/mutants.sh, mutants.log): 7, 7 killed - drawn despite 0 (fx1131i and SDL pad2), the setting
   ignored, A dead without the marker, the focus made only with the marker, RAVENLOFT.INI's value not handed to the game,
   the default 1.
-- *Open for the owner:* (1) whether A should skip switches that are secret (a flag of the level data would be needed; the
-  code does not show one that tells a hidden switch from a visible one) or skip switches altogether unless the marker is
+- *Open for the owner:* (1) whether A should skip switches that are secret (no field of the switch object tells a hidden
+  one from a visible one - include/world.h struct cell_object; the difference is in the wall's picture) or skip switches altogether unless the marker is
   on; (2) whether LB / RB should do anything with the marker off.
 
 ### 6.8 Summary of gates per step
