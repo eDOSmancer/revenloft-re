@@ -6415,8 +6415,14 @@ docs/RUNNING.md "Controls").  Every other screen on the pad.  Default builds unc
   holds a button across a screen's end into the 3D view).  The first run of the e2e mutants was stopped (their hung
   scenarios took the full time limit) and rerun with 45 s limits.
 - *tools/ edits*: tools/fixes.py NATIVE_ONLY (the new native-only functions and data), tools/port/sdltest.py (pad6_e2e).
-  gates.py and the host runner untouched.
-GATE_HERE
+  gates.py and the host runner untouched.  Test edits of earlier lanes: tests/fake/pad/pad_fk.c sets g_epad_off,
+  tests/fixes/t_fxpad5.c leaves the icons out of its moves (fx1131q's expected file has the icons), tests/sdl/pad5.txt padby.
+- *Gates* (`make gates J=3`, the lean set; log build/6o/gates.log): every row PASS, wall time 2163 s (36 minutes; 3981 s of
+  rows) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different (the DOS programs unchanged); test HOST 64 221 ok, 30
+  SKIP-HOST; test HOST 64 FIX 225 ok, 41 FIX-DIFF, 2 FIX-FAIL (mem1, listed), 27 SKIP-HOST (fx1131s new); sdl-test direct 64
+  FIX with pad1 .. pad6.  `mutrec.py stale` 0 of 403.  The first run (build/6o/gates1.log) failed one row: sdl-test direct 64
+  FIX - lane 6.N's pad5 counted its pad reads from the run's start (padto), which now include the start-up messages'
+  waits; pad5 counts from its own lines (padby); run again from the start.
 - *Pad-only play, title to end.*  Yes, as far as the code shows: every screen and wait of both programs reachable in
   play and before it answers the pad (the inventory above).  Not verified end to end: no run played the whole game; the
   quit prompt (only on closing the window or Alt-Q), the manual's word check (only before the first intro), the
@@ -6426,7 +6432,15 @@ GATE_HERE
   press made while a screen that takes the click ring (the automap) draws after its own click is read by it and lost
   (the tests wait for the main loop there).  A held direction repeats by the clock and the count of the wait's polls.
   CODE.1's cursor stays visible.  The letter grid offers only the unshifted punctuation of the game's key table.
-- *Open for the owner:* see the lane's report (decisions).
+- *Open for the owner:* (1) the screens' engine-level design (the pad as the mouse and keys of the waits; the game only
+  describes its targets); (2) the confirmation's highlight on "yes", B "no"; (3) step mode stays the options' own row (no
+  menu bar entry); (4) the built-in letter grid always, no platform keyboard; (5) the answer menu's B is its right click
+  (the dialogue then runs to its end, as with the mouse); (6) Start also closes the menu bar, skips films and the rest and
+  is Enter on the grid; (7) RT shows the time while held (the T key), LT opens the automap - only with no wheel open;
+  (8) the grid's keys (X Backspace, Y space, Start Enter, B Esc; Backspace in character creation); (9) the items that open
+  a screen on the Items wheel but not on Use's tap; (10) CODE.1's visible cursor; (11) the quit prompt A yes / B no;
+  (12) new strings: the grid's help line "A TYPE X DEL Y SPACE START OK B ESC" and cells "SPACE", "DEL", "OK", "ESC", the
+  inventory line's "LOAD", "AILMENTS", "EFFECTS".
 
 ### 6.8 Summary of gates per step
 
