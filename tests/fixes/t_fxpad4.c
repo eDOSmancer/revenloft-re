@@ -95,6 +95,7 @@ int main(void)
     t_line("parse no header: %d, set kept %d", pad_fav_spell_parse(text, n, back), back[0]);
     sprintf(b, "RAVENLOFT PAD FAVOURITES 1\n%s", text);
     set_line("round trip", back, 160, pad_fav_spell_parse(b, (int)strlen(b), back));
+    memset(back, 0, sizeof back);           /* a spell number past the set (160) would show in the count */
     set_line("lines", back, 160, pad_fav_spell_parse(in1, (int)strlen(in1), back));
     set_line("items of it", back, 512, pad_fav_parse(in1, (int)strlen(in1), back));
     set_line("6.K file", back, 160, pad_fav_spell_parse("RAVENLOFT PAD FAVOURITES 1\nitem 43 DAGGER\n", 42, back));

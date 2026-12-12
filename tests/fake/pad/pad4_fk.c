@@ -230,7 +230,7 @@ static const struct pscase cases[] = {
     /* 22 */ { "conjure.attack",     1, "U r p15 p15a . . x . ." },
     /* 23 */ { "member.run",         0, "U r p05 p05a . . . L ." },
     /* 24 */ { "panel.restored",     1, "U r p25 p25a . ." },
-    /* 25 */ { "chooser.b",          1, "a a a a a a a a aB a . . ." },
+    /* 25 */ { "chooser.b",          1, "a a a a a a a a aB B . . ." },
     /* 26 */ { "wheel.b",            1, "U . B . . . ." },
     /* 27 */ { "dead.caster",        1, "U r p25 p25a . B ." },
     /* 28 */ { "armour.mage",        1, "U r . B ." },
