@@ -726,3 +726,90 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     wheel's overlay through the platform with its two 16 x 32 pictures, the world standing, a sword into the right hand,
     a potion used from the pack).  fx1131i resets the pad's state at each case (the D-pad of its cursor case now opens a
     wheel).
+- Fourth slice (lane 6.L; docs/gamepad.md 5.3, 5.4, 8, docs/REFACTOR.md 6.7 "Status: 6.L"): the Spells wheel, Cast (B),
+  the targets of spells and items, the spell favourites.  Every site native-only as before; the game's sites besides the
+  pad's own blocks: spell_pick_monster and spell_cast_on_member answer the target the pad picked before the cast
+  (src/game/spells/cast.c, g_pad_pick_monster / g_pad_pick_member - index + 1, 0: the picker waits for the mouse as
+  before), spellpanel_click records the last cast of a memorised spell (src/game/ui/spellpanel.c, g_pad_last_caster /
+  g_pad_last_spell - the mouse's casts too).
+  - A member's spells (spellpanel.c pad_spell_left, pad_spell_build): the spell cells of struct party_member
+    mage_spell / priest_spell [level][index] - memorised (SPELL_NOT_KNOWN: not in the book) and the copies left; the mage
+    spells only when spellpanel_build_list shows them (no body armour, or an elf in elven chain).  The Spells wheel: the
+    spells with copies left, level by level, in a level the panel's order (mage spell k, priest spell k); a member
+    without caster bits (struct party_member caster, CASTER_*) has none, so LB / RB pass it by.  Spell number = (level -
+    1) * 10 + index, + 0x50 for a priest spell (spellpanel_click's).
+  - Who can cast (pad_caster_ready): the panel's own tests - caster bits, status below MEMBER_DEAD (spellpanel_toggle's
+    and spellpanel_click's: a paralysed member casts, as with the mouse) - and his pair's panel not busy
+    (pnl->spellpanel_busy_until[member / 2]: one panel for members 1 / 2, one for 3 / 4; set to the game clock +
+    SPELLPANEL_BUSY_TICKS 0x40 by spellpanel_click after every cast; the mouse clears it by opening the panel for a member,
+    spellpanel_toggle - the pad keeps the pair busy).  Measured (fx1131y tap.repeat, member.run): with the world running
+    the busy time ends in the world step after the cast (the game clock went about 0x11a a step there); it lasts while
+    the world is held (pad-pause), so a Spells wheel opened then shows the caster dimmed.
+  - The cast (pad_spell_cast): what the mouse does on the panel - the caster's icon (spellpanel_toggle, when the panel
+    is not open on him), the spell's level tab, the strip that scrolls the list (down / up), the spell's line, each by
+    spellpanel_click at the point the mouse would click; so spell_cast, the copy spent ("CASTS", "THE INCANTATION
+    FAILS"), the message and the busy time are the original's.  Then the panel as it was: closed again (the portraits
+    redrawn), or open on the member it showed with his level and first line (the member's spell_level_shown /
+    spell_first_shown, which the save holds, as before).  A direction is straight ahead (g_pad_aim_ahead, as lane 6.K's
+    items: spell_pick_direction's step-movement answer - mode 1 the party's facing, mode 0 the view's middle column for
+    Knock and Wizard Lock).
+  - The targets (pad_spell_target, pad_item_target): nothing - at once; a direction - straight ahead; a member
+    (spell_cast_on_member's spells) - the member pick: the portraits framed, those the spell may reach
+    (spell_member_targetable with what spell_cast passes: Raise Dead any member not gone, Remove Paralysis a paralysed
+    one, Neutralize Poison a poisoned one, Cure Disease a diseased one, Slow Poison - passed as effect 0x10 - and the rest
+    a living one) lit with the mark of their D-pad direction, the others dim; a direction picks, A or B cancels; a monster
+    (spell_pick_monster's spells, the staff) - the monster pick: the hostile monsters of the draw list on screen at a
+    point of whose screen box the mouse's click (spell_monster_at_click) answers that monster, each framed in the 3D view
+    (PADOVL_MARK); the one party_target_ahead finds (Attack's "ahead") is marked first, else the one nearest the view's
+    centre (pad_focus_pick); D-pad left / right (members 1 / 4) or LB / RB step (column order, wrap), B confirms, A
+    cancels; no such monster: the game's "no visible creatures upon which to cast this spell." and nothing cast (with the
+    mouse Flame Strike and Ice Storm spend the copy then; the pad casts nothing - "a cancelled pick spends nothing").  The
+    pick is open across steps; pad-pause holds the world during it; with the world running the list is made again each
+    step (a monster that leaves the view: the next one, none: the message).  Every named spell of the game falls into
+    one class (fx1131x: a direction 05 0a 0d 0e 0f 15 16 1c 28 35; a monster 18 19 1a 1f 29 5c 7a; a member 00 06 0b 17 20
+    37 50 51 54 57 5a 5d 64 66 68 6e 71 78 7b 82; the other 123 numbers nothing).  Wizard Eye (0x21) asks for nothing
+    (spell_wizard_eye moves the view ahead and back and returns; lane 6.K had it as a screen): its scroll joins the Items
+    wheel too.
+  - The Items wheel now holds the items that ask for a member or a monster: the scrolls of such spells (the reader's
+    class rule, member_can_use_item: a mage scroll needs a mage, a priest scroll a cleric) and the staff (0x4f).  A uses
+    one: its pick first (the item still in its slot), then pad_wheel_use as for every item - the hand borrowed, the hand
+    button, the items put back.  Use tapped counts them: the one usable item held may be one of them (its pick opens).
+  - Cast (B; setting pad-cast; src/game/world/interact.c pad_button_map - Use's machine): tapped, the last cast again
+    (g_pad_last_caster / g_pad_last_spell) when he can cast it now (a copy left, not busy, alive): its pick if it asks for
+    a target; else nothing.  Held `hold` steps: the Spells wheel of the last caster (none yet or gone: the first member
+    with caster bits); a D-pad direction switches member; its release casts the pointed spell if the right stick still
+    points (out of 640 of 1024), centred it cancels.  A D-pad wheel's Spells wheel casts with A and closes (a pick that
+    opens replaces it; a spell that cannot be cast now, or a monster spell with none in view: nothing, the wheel stays).
+    B keeps its meanings elsewhere: it closes a wheel and cancels the pick-up chooser and the member pick (and confirms
+    the monster pick); a B pressed there is used up - no tap, no hold until it is let go.
+  - The overlay: the Spells wheel's segments are text items (PADOVL_TEXT with mark spell + 1: the main loop asks
+    pad_overlay_text for the spell's short name, pad_spell_short - the initials of its words, at most three, a one-word
+    name its first three letters), dimmed while the spell cannot be cast; the line names the pointed spell and its
+    copies ("x2"), "BUSY" / "CANNOT CAST", or the member and "SPELLS n/m" / "NO SPELLS".  The member pick: a frame per
+    member present and the D-pad marks of those reachable, the line "SPELL: WHO? A: NO".  The monster pick: a PADOVL_MARK
+    per monster (include/pf_overlay.h PF_OVL_MARK: a frame cut to the 3D view - the one kind that may lie over it), the
+    marked one lit, the line "SPELL: B: CAST A: NO" ("B: USE" for an item).
+  - The spell favourites (docs/gamepad.md 8, by kind as the items): a spell number for the whole party (g_pad_fav_spell,
+    160 bits); a member who has memorised a favourite spell (with copies left) shows only the favourites on his Spells
+    wheel, else all (the fallback).  In PADFAV.TXT after the item lines: one line "spell N NAME" per favourite (header
+    unchanged, version 1: lane 6.K's reader skips these lines, and a file without them loads with no spell favourite).
+    Marking them from the pad is the spellbook's (slice 6); until then the file is the developer's way.
+  - The conjured weapons (Chill Touch 0x7e, Vampiric Touch, the Claws, the Cause Wounds, Harm, Flame Blade, Lich Touch,
+    Magical Stone): spell_conjure_hand_item puts the item into a hand; Attack (section 4's rules) then swings it at a
+    monster in reach - checked by fx1131y (conjure.attack), nothing new built.
+  - Settings: pad-cast (b); pad-pause and pad-hold also govern the picks / B's hold; machine.h PFM_PAD_SETTINGS 20.
+  - Tests: fx1131x (unit, hand-written: pad_button_map, pad_spell_short, every spell's pad_spell_target, pad_item_target /
+    pad_item_spell of the scrolls and the staff, pad_fav_spell_encode / pad_fav_spell_parse with pad_fav_parse of a
+    mixed file, pf_overlay_clip of the mark), fx1131y (integration, game data, level 0, the real main loop with
+    tests/fake/pad/pad4_fk.c's pad, at 64 bits: 32 cases - a cast asking for nothing, a direction, a member and a monster
+    each against its twin that clicks the spell panel with the mouse through interact_click's click boxes and answers the
+    picker with the fake's auto click: the same copies, hit points, effects, monster flags, missile, busy, panel and
+    message; the monster pick's step, the picks cancelled, no monster in view, Cast tapped three times, nothing left, Cast
+    held (the last caster's wheel, not the first caster's), released centred, busy and dead casters dimmed, favourites
+    and the fallback, the armour rule, a member the spell cannot reach, the scroll and the staff with their picks, Use
+    tapped with a scroll, the conjured item and Attack, a pick with the world running, the panel put back, the panel's
+    strip scrolled, B of the chooser and of a wheel casting nothing; the spell favourites through save_write / save_read
+    and a file of lane 6.K), the SDL scenario pad4 (tests/sdl/pad4.txt: B held, the Spells wheel's short names through the
+    platform, a Cure Light Wounds cast by B's release, its member pick holding the world, the member picked by the D-pad).
+    fx1131v's expectation of Wizard Eye's target (0, was 4) and fx1131u's bad overlay kind (one past the mark) changed
+    with the code.

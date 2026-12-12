@@ -2,7 +2,8 @@
 
 Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second
 (interact and pick up) lane 6.J, the third (the Weapons and Items wheels, Use, the favourites file, the pause option)
-lane 6.K; the rest is not built. This file is the reference for the later slices.
+lane 6.K, the fourth (the Spells wheel, Cast, targets, spell favourites) lane 6.L; the rest is not built. This file is
+the reference for the later slices.
 
 Scope: the SDL program only, behind a switch that is off by default. The DOS programs and the default builds do not
 change. Mouse and keyboard keep working next to the pad.
@@ -101,6 +102,9 @@ Each member has three radial wheels, drawn on the member's own portrait.
   that need nothing, the ending item); items that need a monster or a member picked (the staff, most scrolls) join it
   with slice 4, documents and the items that open a screen with slice 6.  The cleric's and the paladin's holy symbols
   do nothing from a hand in the original (item_use_hand has no case for them): they are no Items segment.
+- As built (lane 6.L): the items that need a monster or a member picked (the staff, the scrolls of such spells) are on
+  the Items wheel now, with the pick of section 5.4.  A Spells segment shows the spell's short name (the initials of
+  its words: there is no picture of a spell); a member who cannot cast has no Spells wheel (LB / RB pass it by).
 
 **Drawing**
 - The ring is an overlay at the window's resolution, centred on the member's portrait and hand slots, confined to
@@ -130,6 +134,11 @@ open. It is in the options menu and in `RAVENLOFT.INI`.
   busy.
 - After a cast the game keeps that pair's spell panel busy for a while; busy casters are dimmed.
 - Conjured weapon spells put an item in a hand; Attack then uses it under the rules of section 4.
+- As built (lane 6.L): the spell panel is one per pair (members 1 / 2, 3 / 4), so "busy" dims both members of the pair;
+  its busy time (0x40 game-clock ticks) ends within a world step while the world runs - it shows while the world is
+  held.  A cast is the mouse's clicks on the panel (icon, level tab, line), the panel put back as it was afterwards.
+  The last cast that tap B repeats includes a cast made with the mouse.  "Can cast" is the panel's own test: caster
+  bits and alive (a paralysed member casts, as with the mouse).
 
 ### 5.4 Targets
 | The spell or item needs | How it is chosen |
@@ -140,6 +149,13 @@ open. It is in the options menu and in `RAVENLOFT.INI`.
 | A party member | The four portraits are highlighted with their directions; a D-pad direction picks, A cancels |
 
 A cancelled pick spends nothing.
+
+As built (lane 6.L): the member pick also cancels with B; members the spell cannot reach (Cure Disease on a healthy
+member, ...) are framed dim, without a direction mark, and their direction does nothing.  The monster pick offers the
+hostile monsters a mouse click could pick, the one Attack's "ahead" finds marked first (else the one nearest the view's
+centre); its marks are frames in the 3D view (the one overlay kind allowed there).  With no monster in view the
+game's own message and nothing is cast (the mouse's Flame Strike and Ice Storm would spend the copy).  Pause or run
+governs the picks as it governs the wheels.
 
 ## 6. Interact and pick up (A)
 
@@ -196,6 +212,8 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
   the item between slots and members (and to the floor and back), and holds for every item of that number. The file is
   `PADFAV.TXT` beside `SAVE.DAT` in the work directory (the save slot copy takes it along), one line `item N NAME` per
   favourite under the header `RAVENLOFT PAD FAVOURITES 1`; slice 4 adds spell lines, which this version skips.
+- Lane 6.L: spell favourites by kind as well - a spell number for the whole party, one line `spell N NAME` each after
+  the item lines (the header unchanged: lane 6.K's files load as before, and lane 6.K's reader skips the spell lines).
 
 ## 9. Menus and other screens
 
@@ -226,7 +244,7 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 | 1 | Sticks, Attack | Lane 6.H |
 | 2 | Interact and pick up, focus marker, locks | Lane 6.J |
 | 3 | Wheels: Weapons, Items (Use), favourites file, overlay, pause-or-run option | Lane 6.K |
-| 4 | Spells wheel, Cast, targets | Not started |
+| 4 | Spells wheel, Cast, targets | Lane 6.L |
 | 5 | Inventory | Not started |
 | 6 | Menus, dialogue, spellbook, automap, text entry, title and character generation | Not started |
 

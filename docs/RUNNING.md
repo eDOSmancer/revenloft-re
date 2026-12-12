@@ -121,13 +121,13 @@ original; the environment wins over the option).
 Keyboard and mouse work as in the DOS game (the keypad walks and turns, the mouse clicks the movement panel, the hand
 buttons and the view, Space switches mouse look).
 
-**Game pad (slices 1 to 3; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
+**Game pad (slices 1 to 4; only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` -
 docs/fixes.md "B1131", docs/gamepad.md).**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the
 first one connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes
-over.  Keyboard and mouse keep working alongside.  B (but as the chooser's and the wheels' cancel), Start and Back have no
-meaning yet, nor the triggers outside the Weapons wheel (later slices: cast and the Spells wheel, the inventory, the
-menus).  The pad controls the party in the 3D view; menus, the inventory, spells, dialogues and the picture screens
-still need the mouse or the keyboard (later slices).
+over.  Keyboard and mouse keep working alongside.  Start and Back have no meaning yet, nor the triggers outside the
+Weapons wheel (later slices: the inventory, the menus).  The pad controls the party in the 3D view; menus, the
+inventory, the spellbook (memorising), dialogues and the picture screens still need the mouse or the keyboard (later
+slices).
 
 **The cursor.**  At the first pad input (a stick out of its dead zone or any button) the mouse cursor disappears, with
 a carried item drawn as the cursor (the item stays carried); moving the mouse or pressing a mouse button shows it
@@ -147,6 +147,8 @@ game's own "something to click" cursor shape.
 | D-pad left / up / down / right | open the wheels of member 1 / 2 / 3 / 4 (the portraits from left to right) on the Weapons wheel; another direction switches member, the same one (or B) closes |
 | Y (Use), tapped | the one usable item held in the whole party is used (a potion, a wand, a scroll that needs no target or only a direction, ...); with none or several held nothing happens |
 | Y held (0.44 s) | the Items wheel of the member who used an item last opens; a D-pad direction switches member; pointing the right stick at an item and letting Y go uses it, letting Y go with the right stick centred cancels |
+| B (Cast), tapped | the last spell cast is cast again - the same member, the same spell (also a cast made with the mouse on the spell panel) - when he has a copy left and can cast now; otherwise nothing.  In a wheel or in the pick-up chooser B closes / cancels instead |
+| B held (0.44 s) | the Spells wheel of the member who cast last (at first the first member who can cast) opens; a D-pad direction switches member; pointing the right stick at a spell and letting B go casts it, letting B go with the right stick centred cancels |
 
 **The wheels** (slice 3).  A ring of up to eight item pictures over the member's portrait, one line above it naming
 the pointed item (with its charges, the bow's arrows, "x2" for two of a kind), dots under it for the pages.  The right
@@ -162,9 +164,24 @@ to the other wheel.
   no ready hand can use is drawn dimmed ("NOT READY").  The item that ends the game asks first ("END THE GAME? A: YES"):
   A again uses it, any other button cancels.  Items that need a monster or a member picked, documents and the other
   items that open a screen are not on the wheel yet (later slices).
+- *Spells* (slice 4): the third wheel of a member who can cast - his memorised spells with copies left, each shown by
+  its short name (the initials of its words: "CLW" for Cure Light Wounds), the line naming the pointed spell with its
+  copies ("x2").  A casts the pointed spell - the pad does on the spell panel what the mouse does (the caster's icon,
+  the level's tab, the spell's line), so the copy spent, the message and the panel's short busy time are the game's;
+  the panel is left as it was.  While the member is dead or his pair's spell panel is busy after a cast (members 1 and
+  2 share one panel, 3 and 4 the other) his spells are dimmed ("CANNOT CAST", "BUSY") and A does nothing.  A member who
+  cannot cast has no Spells wheel; mage spells are missing in body armour (but elven chain on an elf), as on the panel.
+- *Targets* (slice 4): a spell or an item that needs nothing acts at once, one that needs a direction goes straight
+  ahead.  One that needs a party member (the cures, the protections, ...) opens the member pick: the portraits of the
+  members it can reach light up with their direction marks, the others are dimmed; a D-pad direction picks, A or B
+  cancels.  One that needs a monster (Slow, Hold Person, Flame Strike, the staff, ...) opens the monster pick: the
+  hostile monsters in view that a mouse click could pick are framed in the view, the one straight ahead (Attack's rule)
+  or else the one nearest the middle lit; D-pad left / right (or LB / RB) step to another, B casts, A cancels; with no
+  monster in view the game's "no visible creatures..." and nothing is cast.  A cancelled pick spends nothing.  The
+  Items wheel now also holds the scrolls of such spells and the staff; Use tapped counts them too.
 - With favourites (below) a wheel shows only the member's favourites of that wheel; a member with none shows
   everything.
-- While a wheel or the pick-up chooser is open the world stands still (setting `pad-pause`, also an eleventh line of the
+- While a wheel, the pick-up chooser or a target pick is open the world stands still (setting `pad-pause`, also an eleventh line of the
   game's options screen while a pad is connected); with `pad-pause 0` it runs on: the left stick still walks, the right
   stick points instead of turning.
 
@@ -173,7 +190,10 @@ to the other wheel.
 programs copy it along and ignore it): a text file, one line `item N NAME` per favourite after the line
 `RAVENLOFT PAD FAVOURITES 1`; it can be written by hand (N the item's number in OBJECTS.DAT; the name is not read).  A
 favourite is an item kind: every item of that number is one, whoever carries it (the save has no other identity for an
-item).
+item).  Slice 4 adds spell favourites, one line `spell N NAME` each (N the spell's number: mage spells 0 .. 79 as
+level - 1 times 10 plus the index in the level, priest spells 80 and up the same way); a spell favourite holds for every
+member who has memorised it; a file without spell lines (slice 3's) loads as before.  Marking spells from the pad comes
+with the spellbook slice.
 **The focus** is the thing nearest the middle of the view that a mouse click there would act on from where the party
 stands: an item on the floor (up to about two cells ahead: nearer, it lies below the view; farther, it is too small to
 click), a person to talk to, a picture fixture, a door that reacts to a click, a switch, a lock (its keyhole).  Hostile
@@ -199,15 +219,16 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-member1 B` .. `--pad-member4 B` | left, up, down, right | the buttons that choose members 1 .. 4 (the portraits from left to right) in the chooser |
 | `--pad-step-delay N` | 5 | step movement: the world steps a stick is held before it repeats (0 .. 100; 0: no repeat) |
 | `--pad-step-repeat N` | 1 | step movement: then one move every N world steps (1 .. 100) |
-| `--pad-hold N` | 4 | the world steps A is held for the chooser, Y for the Items wheel (1 .. 100; a step is 1 / 9.1 s) |
+| `--pad-hold N` | 4 | the world steps A is held for the chooser, Y for the Items wheel, B for the Spells wheel (1 .. 100; a step is 1 / 9.1 s) |
 | `--pad-use B` | y | the Use button (tap: the one usable item held; hold: the Items wheel) |
 | `--pad-left-hand B`, `--pad-right-hand B` | lt, rt | with the Weapons wheel open: the pointed weapon into the left / right hand |
-| `--pad-pause N` | 1 | 1: the world stands while a wheel or the chooser is open; 0: it runs on (the options screen changes it for the session) |
+| `--pad-pause N` | 1 | 1: the world stands while a wheel, the chooser or a target pick is open; 0: it runs on (the options screen changes it for the session) |
+| `--pad-cast B` | b | the Cast button (tap: the last cast again; hold: the Spells wheel); B stays the cancel of the chooser, the wheels and the member pick, and confirms the monster pick |
 
 The speeds and times are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks
-slower, as with the keypad.  Nobody has played the second and third slices with a real pad yet, nor looked at the
-wheels on a screen: the controls are tested with SDL's virtual pad and in the game's own code (docs/REFACTOR.md 6.7
-"Status: 6.H", "Status: 6.J", "Status: 6.K").
+slower, as with the keypad.  Nobody has played the second to fourth slices with a real pad yet, nor looked at the
+wheels and the picks on a screen: the controls are tested with SDL's virtual pad and in the game's own code
+(docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J", "Status: 6.K", "Status: 6.L").
 
 ## Without a display
 
