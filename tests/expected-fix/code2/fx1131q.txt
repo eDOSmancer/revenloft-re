@@ -57,6 +57,7 @@ layout sheet     : 1 targets
   name 2  0 rect   0 160 size  16  80 click   8 200
 nav pack3 right      14 (pack 0  3) -> 34 (pack 1  0)
 nav pack0 up         11 (pack 0  0) ->  7 (doll 0  6)
+nav pack1 up         12 (pack 0  1) ->  3 (doll 0  2)
 nav ring0 up          7 (doll 0  6) ->  9 (doll 0  8)
 nav hand0 right       9 (doll 0  8) ->  5 (doll 0  4)
 nav name up           0 (name 0  0) ->  0 (name 0  0)

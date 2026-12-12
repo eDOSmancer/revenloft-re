@@ -71,6 +71,7 @@ int main(void)
     two_members();
     nav("pack3 right", 14, 1, 0, 0);
     nav("pack0 up", 11, 0, -1, 0);
+    nav("pack1 up", 12, 0, -1, 0);
     nav("ring0 up", 7, 0, -1, 0);
     nav("hand0 right", 9, 1, 0, 0);
     nav("name up", 0, 0, -1, 0);

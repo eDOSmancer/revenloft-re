@@ -70,19 +70,20 @@ static int failed_pi, helm = -1, shield = -1;
 #define NP 24
 struct step { unsigned btn; int lx; char ref, hl; };
 static struct step prog[NP]; static int prog_n, prog_step, doll_order, hl2[3];
-static int rec_inv[NP][7], rec_screen[NP], rec_clock[NP], rec_held[NP], rec_novl[NP], rec_stars[NP], rec_scr[NP], rec_frames[NP], rec_marks[NP];
+static int rec_inv[NP][7], rec_screen[NP], rec_clock[NP], rec_held[NP], rec_novl[NP], rec_stars[NP], rec_scr[NP], rec_frames[NP], rec_marks[NP], rec_icons[NP];
 static int rec_fav[NP], rec_sheet[NP], rec_wheel[NP];
 static char rec_text[NP][PF_OVL_TEXT_MAX];
-static int ovl_n, ovl_stars, ovl_scr, ovl_frames, ovl_marks; static char ovl_text[PF_OVL_TEXT_MAX];
+static int ovl_n, ovl_stars, ovl_scr, ovl_frames, ovl_marks, ovl_icons; static char ovl_text[PF_OVL_TEXT_MAX];
 static void ovl_set(const struct pf_overlay_item *items, int n)
 {
     int k;
-    ovl_n = n; ovl_text[0] = 0; ovl_stars = ovl_frames = ovl_marks = 0; ovl_scr = n > 0 && items[0].screen;
+    ovl_n = n; ovl_text[0] = 0; ovl_stars = ovl_frames = ovl_marks = ovl_icons = 0; ovl_scr = n > 0 && items[0].screen;
     for (k = 0; k < n && k < PF_OVERLAY_MAX; k++) {
         if (items[k].kind == PF_OVL_TEXT && !ovl_text[0]) { memcpy(ovl_text, items[k].text, sizeof ovl_text); ovl_text[PF_OVL_TEXT_MAX - 1] = 0; }
         if (items[k].kind == PF_OVL_GLYPH && items[k].glyph == PF_OVL_STAR) ovl_stars++;
         else if (items[k].kind == PF_OVL_GLYPH) ovl_marks++;
         if (items[k].kind == PF_OVL_FRAME) ovl_frames++;
+        if (items[k].kind == PF_OVL_IMAGE) ovl_icons++;
     }
 }
 static void img_set(int slot, int w, int h, int key, const unsigned char *pixels) { (void)slot; (void)w; (void)h; (void)key; (void)pixels; }
@@ -121,7 +122,7 @@ static int pi_reader(struct pf_pad *p)
     else if (was_open && !out_taken[cur_case]) { take_snap(&out_pad[cur_case]); out_taken[cur_case] = 1; }
     if (s < NP) {
         pad_inv_get(rec_inv[s]); rec_screen[s] = g_ui_screen; rec_clock[s] = g_game_clock; rec_held[s] = pnt->cursor.held_item;
-        rec_novl[s] = ovl_n; rec_stars[s] = ovl_stars; rec_scr[s] = ovl_scr; rec_frames[s] = ovl_frames; rec_marks[s] = ovl_marks;
+        rec_novl[s] = ovl_n; rec_stars[s] = ovl_stars; rec_scr[s] = ovl_scr; rec_frames[s] = ovl_frames; rec_marks[s] = ovl_marks; rec_icons[s] = ovl_icons;
         memcpy(rec_text[s], ovl_text, sizeof ovl_text);
         rec_fav[s] = pad_fav_is(IT_DAGGER);
         for (rec_sheet[s] = k = 0; k < 4; k++) if (pnl->member_sheet_mode[k]) rec_sheet[s] |= 1 << k;
@@ -219,6 +220,7 @@ static const struct picase cases[] = {
     /* 31 */ { "stick.repeat",   "k . j j j j j j j j . B .",      0 },
     /* 32 */ { "back.toggle",    "k . k . . . .",                  0 },
     /* 33 */ { "lb.rb",          "k . r . r . l . B .",            0 },
+    /* 34 */ { "a.held.nav",     "k . a aR . . B .",               0 },
 };
 #define NCASES ((int)(sizeof cases / sizeof cases[0]))
 static short box_saved[64]; static int box_saved_mask, nfloor_before, nmiss_before;
@@ -360,7 +362,11 @@ int fk_pi_check(int k)
                 rec_inv[7][0], rec_inv[7][1], rec_inv[7][2], rec_inv[9][0], rec_inv[9][1], rec_inv[9][2], rec_inv[11][0], rec_inv[11][1], rec_inv[11][2]);
         ok = inv_is(3, I_PACK, 0, 1) && inv_is(5, I_PACK, 0, 2) && inv_is(7, I_PACK, 0, 3) && inv_is(9, I_PACK, 1, 0) && inv_is(11, I_DOLL, 1, 6) && rec_screen[13] == 0;
         break;
-    case 2: case 4: case 6: case 8: case 10: case 15: case 19: ok = out_taken[k]; break;   /* compared with the twin */
+    case 2: case 4: case 6: case 8: case 15: case 19: ok = out_taken[k]; break;   /* compared with the twin */
+    case 10:                                /* X unequips at once: nothing left carried */
+        sprintf(why, "held after X %x", rec_held[3]);
+        ok = out_taken[k] && rec_held[3] == -1;
+        break;
     case 12:                                /* held A: the chooser (the members' columns framed with their marks, the line) */
         sprintf(why, "chooser at 6 %d, frames %d marks %d, line '%s'", rec_inv[6][5], rec_frames[6], rec_marks[6], rec_text[6]);
         ok = out_taken[k] && rec_inv[6][5] == 1 && rec_frames[6] == 3 && rec_marks[6] == 3 && strstr(rec_text[6], "GIVE") && !rec_inv[9][5];
@@ -404,7 +410,7 @@ int fk_pi_check(int k)
     case 25:                                /* lifted from the third slot, moved, B: back into that slot (not the first free one), the
                                                screen stays; B again leaves */
         sprintf(why, "held %x at 8, %x at 11, screen %d %d, pack %x %x %x", rec_held[8], rec_held[11], rec_screen[11], rec_screen[14], PARTY[0].inv[0], PARTY[0].inv[1], PARTY[0].inv[2]);
-        ok = rec_held[8] == IT_DAGGER && rec_held[11] == -1 && rec_screen[11] == 1 && rec_screen[14] == 0 && PARTY[0].inv[2] == IT_DAGGER && PARTY[0].inv[0] == -1;
+        ok = rec_held[8] == IT_DAGGER && rec_icons[8] == 1 && rec_held[11] == -1 && rec_screen[11] == 1 && rec_screen[14] == 0 && PARTY[0].inv[2] == IT_DAGGER && PARTY[0].inv[0] == -1;
         break;
     case 26:                                /* the mouse's carried potion: B puts it into the first free pack slot */
         sprintf(why, "held %x at 3, screen %d %d, slot 1 %x", rec_held[3], rec_screen[3], rec_screen[6], PARTY[0].inv[1]);
@@ -438,6 +444,10 @@ int fk_pi_check(int k)
     case 33:                                /* RB: the next member's column (the same slot), again; LB: back */
         sprintf(why, "members %d %d %d (kinds %d %d %d)", rec_inv[3][1], rec_inv[5][1], rec_inv[7][1], rec_inv[3][0], rec_inv[5][0], rec_inv[7][0]);
         ok = inv_is(3, I_PACK, 1, 0) && inv_is(5, I_PACK, 2, 0) && inv_is(7, I_PACK, 1, 0);
+        break;
+    case 34:                                /* the D-pad while A is held moves nothing: the tap lifts the dagger where it was */
+        sprintf(why, "highlight %d/%d/%d, held %x", rec_inv[5][0], rec_inv[5][1], rec_inv[5][2], rec_held[5]);
+        ok = inv_is(5, I_PACK, 0, 0) && rec_held[5] == IT_DAGGER;
         break;
     case 32:                                /* Back leaves too; held on it does not open the screen again */
         sprintf(why, "screen %d %d %d %d", rec_screen[1], rec_screen[3], rec_screen[4], rec_screen[6]);
