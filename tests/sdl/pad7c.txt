@@ -1,0 +1,75 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7c: a button held when one of the game's screens ends does not
+# act in the 3D view (the main loop uses up the buttons a wait read: src/app/code2/main.c, pad_ui_after_screen).  CODE.2 with
+# chars1's CHARS on the start level; the first member made a priest caster with two spells (pad4's set-up), so that B held
+# in the view would open the Spells wheel.  c1: LT opens the automap, B closes it and stays held over twelve main-loop
+# steps - no Spells wheel (no overlay), none at its release either (a tap would be Cast's repeat).  c2: LT opens the
+# automap, Start pressed there (nothing on the automap) and held while B closes it - the menu bar does not open.  c3: Start
+# opens the menu bar, LT pressed there (nothing on the bar) and held while Start closes it - the automap does not open.
+# c4: the same with RT - the time of day is not shown while the RT held from the screen stays held (the message line
+# empty); RT pressed again in the view shows it.  `tap K [N]`: button K down for 3 pad reads, then N reads (default 8; pad7_e2e expands it).
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_party+0x131 01
+poke @g_party+0xbb 11
+poke @g_party+0xbf 11
+pad attach
+frameto 12
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+peek c1.automap @g_ui_screen 1
+pad button 1 1
+frameto 13
+padby 12
+peek c1.held @g_ui_screen 1
+overlay c1.held
+pad button 1 0
+padby 6
+overlay c1.after
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+peek c2.automap @g_ui_screen 1
+pad button 6 1
+padby 4
+pad button 1 1
+padby 4
+pad button 1 0
+frameto 31
+padby 12
+peek c2.held @g_ui_screen 1
+peek c2.req @g_menu_request 2
+pad button 6 0
+padby 8
+peek c2.after @g_ui_screen 1
+tap 6 20
+peek c3.bar @g_ui_screen 1
+pad axis 4 32767
+padby 4
+tap 6 0
+frameto 52
+padby 12
+peek c3.held @g_ui_screen 1
+pad axis 4 0
+padby 8
+peek c3.after @g_ui_screen 1
+tap 6 20
+peek c4.bar @g_ui_screen 1
+pad axis 5 32767
+padby 4
+tap 6 0
+frameto 75
+padby 6
+peek c4.held @g_ui_screen 1
+peek c4.time @g_head 60
+pad axis 5 0
+padby 8
+pad axis 5 32767
+padby 4
+peek c4.again @g_head 60
+pad axis 5 0
+padby 8

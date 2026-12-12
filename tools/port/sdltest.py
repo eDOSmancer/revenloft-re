@@ -689,6 +689,8 @@ def e2e(verbose):
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad6_e2e(verbose, cfg))  # lane 6.O: the game's own screens - a dialogue,
                                                                               # a save and a load, the options / automap / time / a
                                                                               # status screen, a party made in character creation
+    if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad7_e2e(verbose, cfg))  # lane 6.P: the gaps of lane 6.O - held buttons, the
+                                                                              # lists, the remaining screens
     if 'B1130' in H.fixes.parse(FIXSPEC): res.append(present_ini(verbose, cfg))   # lane 6.H: RAVENLOFT.INI "present N"
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
@@ -1101,6 +1103,60 @@ def pad6_e2e(verbose, cfg):
     check('party', exited(log, 1, '0a') and len(chars) >= 2 * 0x248 and chars[:3] == b'AB\x00' and chars[0x248:0x24b] == b'AB\x00',
           'exit %s, CHARS %d bytes, names %r %r' % ([l for l in log if l.startswith('exit')], len(chars), chars[:3], chars[0x248:0x24b]))
     print('e2e pad6: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
+    return ok
+
+def pad7_lines(f, block_symbols=True):
+    """lane 6.P: a scenario of tests/sdl with `tap K [N]` expanded (button K down for 3 pad reads, then up and N reads - default
+    8, 0: none) and @name resolved as pad6_e2e does"""
+    import csv
+    orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
+    syms = prog2_symbols()
+    def resolve(m): return '%x' % (syms[orig.get(m.group(1), m.group(1))] + int(m.group(2) or '0', 0))
+    out = []
+    for l in open(P('tests', 'sdl', f)).read().splitlines():
+        w = l.split()
+        if w[:1] == ['tap']:
+            n = w[2] if len(w) > 2 else '8'
+            out += ['pad button %s 1' % w[1], 'padby 3', 'pad button %s 0' % w[1]] + (['padby %s' % n] if n != '0' else [])
+        else: out.append(l if l.startswith('#') else re.sub(r'@(\w+)(?:\+(0x[0-9a-fA-F]+|\d+))?', resolve, l))
+    return out
+
+def pad7_e2e(verbose, cfg):
+    """lane 6.P (FIX_B1131): the gaps lane 6.O left - scenarios in lock step with the virtual pad (tests/sdl/pad7*.txt):
+      pad7c  a button held when a screen ends does not act in the 3D view: B that closed the automap is not a Cast (no Spells
+             wheel), Start held from the automap does not open the menu bar, LT held from the menu bar does not open the
+             automap, RT held from the menu bar does not show the time (a press in the view does)"""
+    t0 = time.time(); ok = True
+    def check(what, good, detail):
+        nonlocal ok
+        ok &= bool(good)
+        print('e2e pad7 %-10s %s  %s' % (what, 'ok  ' if good else 'FAIL', detail))
+    def parse(log):
+        pk, ov = {}, {}
+        for l in log:
+            m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
+            if m: pk[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
+            m = re.match(r'overlay (\S+) frame \d+: (\d+) items', l)
+            if m: ov[m.group(1)] = [int(m.group(2))]
+            m = re.match(r'overlay (\S+) item \d+: (.*)$', l)
+            if m: ov.setdefault(m.group(1), [0]).append(m.group(2))
+        return pk, ov
+    def exited(log, prog, code): return any(l.startswith('exit CODE.%d %s' % (prog, code)) for l in log)
+    # pad7c: the buttons held when a screen ends
+    r = lockstep_run('pad7c', cfg, pad7_lines('pad7c.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    check('c1 B', pk.get('c1.automap') == b'\x04' and pk.get('c1.held') == b'\x00' and ov.get('c1.held', [None])[0] == 0 and ov.get('c1.after', [None])[0] == 0,
+          'LT: screen %s; B held after the automap: screen %s, overlay %s items, at its release %s' % (pk.get('c1.automap', b'').hex(), pk.get('c1.held', b'').hex(),
+          ov.get('c1.held', [None])[0], ov.get('c1.after', [None])[0]))
+    check('c2 Start', pk.get('c2.automap') == b'\x04' and pk.get('c2.held') == b'\x00' and pk.get('c2.req') == b'\x00\x00' and pk.get('c2.after') == b'\x00',
+          'Start held from the automap: screen %s, menu request %s, after %s' % (pk.get('c2.held', b'').hex(), pk.get('c2.req', b'').hex(), pk.get('c2.after', b'').hex()))
+    check('c3 LT', pk.get('c3.bar') == b'\x03' and pk.get('c3.held') == b'\x00' and pk.get('c3.after') == b'\x00',
+          'LT held from the menu bar: screen %s, after %s' % (pk.get('c3.held', b'').hex(), pk.get('c3.after', b'').hex()))
+    check('c4 RT', pk.get('c4.bar') == b'\x03' and pk.get('c4.held') == b'\x00' and b'It is currently' not in pk.get('c4.time', b'It is currently')
+          and b'It is currently' in pk.get('c4.again', b'') and exited(log, 2, '61'), 'RT held from the menu bar: screen %s, the message line %r; RT pressed again: %r' % (
+          pk.get('c4.held', b'').hex(), pk.get('c4.time', b'')[:16], pk.get('c4.again', b'')[:24]))
+    print('e2e pad7: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     return ok
 
 # lane 5.X: the sanitizers' reports of the e2e runs (STDERR.TXT of each scenario), summed up by site.  In the 64-bit build two
