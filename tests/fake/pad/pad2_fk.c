@@ -21,7 +21,7 @@
 #include "keys.h"
 extern unsigned short g_level_map[128 * 128];
 extern int g_party_x, g_party_y, g_party_facing, g_game_clock;
-extern struct item_type *g_item_types;
+extern P32S(item_type) g_item_types;
 extern struct container_type g_container_types[62];
 extern unsigned char g_opt_step_movement, g_doors_moving;
 extern int g_pending_story_event, g_draw_page;
@@ -127,8 +127,8 @@ static int add_item(int type, int ahead, int aside)
 static void pose(int col, int row, int facing) { g_party_x = (col << 16) | 0x8000; g_party_y = (row << 16) | 0x8000; g_party_facing = facing; }
 static void clear_packs(void) { int m, k; for (m = 0; m < 4; m++) for (k = 0; k < PACK_SLOTS; k++) PARTY[m].inv[k] = -1; }
 static void fill_pack(int m) { int k; for (k = 0; k < PACK_SLOTS; k++) PARTY[m].inv[k] = IT_POTION; }
-static short *slots_of(int item) { return P32_GET(g_container_types[g_item_types[item].sub].slots); }
-static void empty_container(int item) { int k; for (k = 0; k < g_container_types[g_item_types[item].sub].capacity; k++) slots_of(item)[k] = -1; }
+static short *slots_of(int item) { return P32_GET(g_container_types[P32_GET(g_item_types)[item].sub].slots); }
+static void empty_container(int item) { int k; for (k = 0; k < g_container_types[P32_GET(g_item_types)[item].sub].capacity; k++) slots_of(item)[k] = -1; }
 
 struct pxcase { const char *name; int col, row, facing; const char *program; };
 static const struct pxcase cases[] = {
@@ -160,8 +160,20 @@ static const struct pxcase cases[] = {
     /* 25 */ { "lock.unpickable",    1, 14,  90, "a.." },
     /* 26 */ { "talk.candidate",    24, 21, 180, ".." },
     /* 27 */ { "hostile.in.front",  24, 21, 180, "a.." },
-    /* 28 */ { "door.not.reacting", 10, 25,  90, ".." },
+    /* 28 */ { "door.not.reacting", 10, 24, 180, "a.." },
     /* 29 */ { "door.blocked",      10, 24, 180, "a..." },
+    /* 30 */ { "switch.side",       11, 15,  65, "a.." },
+    /* 31 */ { "switch.side2",      11, 15, 115, "a.." },
+    /* 32 */ { "lock.side",         10, 22,  78, "a.." },
+    /* 33 */ { "lock.side2",        10, 22, 102, "a.." },
+    /* 34 */ { "switch.edge",       11, 15,  48, "a.." },
+    /* 35 */ { "switch.edge2",      11, 15, 132, "a.." },
+    /* 36 */ { "lock.edge",         10, 22,  60, "a.." },
+    /* 37 */ { "lock.edge2",        10, 22, 120, "a.." },
+    /* 38 */ { "switch.far",        12, 15,  90, ".." },     /* two cells away: the wall is smaller than a click's 0x2d - no candidate */
+    /* 39 */ { "lock.far",          11, 22,  90, "a.." },
+    /* 40 */ { "lock.far.side",     11, 22,  78, "a.." },
+    /* 41 */ { "lock.far.side2",    11, 22, 102, "a.." },
 };
 #define NCASES ((int)(sizeof cases / sizeof cases[0]))
 static unsigned char inv_saved[4][21]; static int lock_saved, pend0, last_msg_ok;
@@ -174,12 +186,12 @@ int fk_px_items(void)
     int k;
     for (k = 0; k < 4; k++) fk_out("  member %d: %s status %x class %d", k, ((struct party_member *)g->party)[k].name, ((struct party_member *)g->party)[k].status, ((struct party_member *)g->party)[k].cls[0]);
     for (k = 0; k < 0x130 && bullet_pouch < 0; k++)
-        if (g_item_types[k].cls == ITEM_CLASS_CONTAINER && g_container_types[g_item_types[k].sub].kind == CONTAINER_KIND_BULLETS) bullet_pouch = k;
+        if (P32_GET(g_item_types)[k].cls == ITEM_CLASS_CONTAINER && g_container_types[P32_GET(g_item_types)[k].sub].kind == CONTAINER_KIND_BULLETS) bullet_pouch = k;
     fk_out("  items: potion %s, arrow %s, stone %s, quiver %s (%d slots), pouch %x %s, key %s, key %s, key ring %s (kind %d), tools %s, sword %s",
-           g_item_types[IT_POTION].name, g_item_types[IT_ARROW].name, g_item_types[IT_STONE].name, g_item_types[IT_QUIVER].name,
-           g_container_types[g_item_types[IT_QUIVER].sub].capacity, bullet_pouch, bullet_pouch >= 0 ? g_item_types[bullet_pouch].name : "-",
-           g_item_types[IT_KEY6A].name, g_item_types[IT_KEY72].name, g_item_types[IT_KEYRING].name,
-           g_container_types[g_item_types[IT_KEYRING].sub].kind, g_item_types[IT_TOOLS].name, g_item_types[IT_SWORD].name);
+           P32_GET(g_item_types)[IT_POTION].name, P32_GET(g_item_types)[IT_ARROW].name, P32_GET(g_item_types)[IT_STONE].name, P32_GET(g_item_types)[IT_QUIVER].name,
+           g_container_types[P32_GET(g_item_types)[IT_QUIVER].sub].capacity, bullet_pouch, bullet_pouch >= 0 ? P32_GET(g_item_types)[bullet_pouch].name : "-",
+           P32_GET(g_item_types)[IT_KEY6A].name, P32_GET(g_item_types)[IT_KEY72].name, P32_GET(g_item_types)[IT_KEYRING].name,
+           g_container_types[P32_GET(g_item_types)[IT_KEYRING].sub].kind, P32_GET(g_item_types)[IT_TOOLS].name, P32_GET(g_item_types)[IT_SWORD].name);
     return 0;
 }
 
@@ -218,6 +230,9 @@ int fk_px_case(int k)
     case 25: case_object = level_find_cell_object(0, 14); PARTY[0].inv[3] = IT_TOOLS; PARTY[1].cls[0] = CLASS_THIEF; PARTY[1].level[0] = 1; break;
     case 27: add_item(IT_POTION, 2, 0); break;   /* behind the monster */
     case 29: case_object = level_find_cell_object(10, 23); break;
+    case 28: case_object = level_find_cell_object(10, 23); case_object[1] &= ~4; break;   /* level 1's door made one that does not react */
+    case 30: case 31: case 34: case 35: case 38: case_object = level_find_cell_object(10, 15); break;
+    case 32: case 33: case 36: case 37: case 39: case 40: case 41: case_object = level_find_cell_object(9, 22);   /* still locked (lock.neither left it so; the cases put it back) */ PARTY[1].inv[5] = IT_KEY6A; break;
     }
     if (k == 3 || k == 26 || k == 27 || k == 29) {   /* a monster of the level one (two) cells ahead: hostile; one to talk to
                                                (type 0x22); one that neither talks nor fights (0x3a) in the doorway */
@@ -335,7 +350,19 @@ int fk_px_check(int k)
         ok = MON(0)->hp == 200 && PARTY[0].hand_cooldown[0] == 0 && PARTY[0].hand_cooldown[1] == 0 && PARTY[1].hand_cooldown[0] == 0 && PARTY[1].hand_cooldown[1] == 0
              && (NFLOOR == 1 || PARTY[0].inv[0] == IT_POTION);
         break;
-    case 28: for (i = 0, ok = 1; i < n; i++) { pad_cand_get(i, o); if (o[0] == 4) ok = 0; } break;   /* level 0's doors do not react to a click */
+    case 28:                                /* a door that does not react is no candidate (A: nothing moves); its flag back */
+        ok = case_object && case_object[7] == 0 && rec_focus[1] == -1 && !moved;
+        case_object[1] |= 4;
+        break;
+    case 38: ok = n == 0 && rec_focus[1] == -1; break;
+    case 30: case 31: case 34: case 35:     /* the switch seen at an angle (the party turned 25 degrees): its point inside the hit rectangle, A flips it */
+        ok = case_object && ((case_object[1] ^ (lock_saved >> 8)) & 3) == 1 && !moved;
+        if (case_object) case_object[1] = (unsigned char)(lock_saved >> 8);   /* back for the next case */
+        break;
+    case 32: case 33: case 36: case 37: case 39: case 40: case 41:   /* the lock seen at an angle: its point in the keyhole, the key opens it */
+        ok = case_object && (lock_saved & 0x400) && !(*(int *)case_object & 0x400) && party_same() && pnt->cursor.held_item == -1;
+        if (case_object) *(int *)case_object = lock_saved;
+        break;
     case 29: ok = case_object && case_object[7] == 0 && !moved; break;   /* the door cannot move (a monster in it): the click is not taken - no walk */
     case 24: ok = case_object && ((case_object[1] ^ (lock_saved >> 8)) & 3) == 1 && !moved && ovl_max == 0; break;   /* hold on a switch: a tap at the release, no chooser */
     }

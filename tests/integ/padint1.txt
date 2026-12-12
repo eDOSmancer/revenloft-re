@@ -130,9 +130,53 @@ call fk_px_case 27
 frames 5
 call fk_px_check 27
 srand 4321
-call fk_px_case 28
-frames 4
-call fk_px_check 28
+call fk_px_case 30
+frames 5
+call fk_px_check 30
+srand 4321
+call fk_px_case 31
+frames 5
+call fk_px_check 31
+srand 4321
+call fk_px_case 32
+frames 5
+call fk_px_check 32
+srand 4321
+call fk_px_case 33
+frames 5
+call fk_px_check 33
+srand 4321
+call fk_px_case 34
+frames 5
+call fk_px_check 34
+srand 4321
+call fk_px_case 35
+frames 5
+call fk_px_check 35
+srand 4321
+call fk_px_case 36
+frames 5
+call fk_px_check 36
+srand 4321
+call fk_px_case 37
+frames 5
+call fk_px_check 37
+srand 4321
+call fk_px_case 38
+frames 5
+call fk_px_check 38
+srand 4321
+call fk_px_case 39
+frames 5
+call fk_px_check 39
+srand 4321
+call fk_px_case 40
+frames 5
+call fk_px_check 40
+srand 4321
+call fk_px_case 41
+frames 5
+call fk_px_check 41
 srand 4321
 call fk_px_step 2
 frames 12
@@ -152,6 +196,10 @@ call fk_px_monsters_done
 call level_enter 1
 frames 1
 call fk_pd_save
+srand 4321
+call fk_px_case 28
+frames 5
+call fk_px_check 28
 srand 4321
 call fk_px_case 16
 frames 5
