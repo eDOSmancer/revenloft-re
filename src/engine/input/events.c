@@ -50,6 +50,8 @@ extern void mouse_pad_place(int row, int col), mouse_pad_queue(int row, int col,
 void (*g_epad_service_hook)(void) = epad_service;
 int (*g_epad_buttons_hook)(int) = epad_mouse_buttons;
 int g_epad_waited, g_epad_overlay_reset;
+int g_epad_off;                                 /* 1: the waits do not read the pad (the integration tests' fakes of lanes 6.H - 6.N,
+                                                   whose readers model the main loop's and the inventory's pad only) */
 
 static struct epad_screen ep_st[EPAD_DEPTH];
 static int ep_id[EPAD_DEPTH], ep_depth, ep_fresh, ep_busy, ep_skip_service;
@@ -325,7 +327,9 @@ static int ep_step(int polled)
         } else {
             if (ep_dir_due(dx, dy, delay, repeat) && ep_k >= 0) {
                 for (k = 0; k < ep_n; k++) { t = ep_target(k); rows[k] = t[5]; cols[k] = t[6]; }
-                ep_k = epad_nav(rows, cols, ep_n, ep_k, dx, dy);
+                if (s->list == 1 && dy) { if (ep_k + dy >= 0 && ep_k + dy < ep_n) ep_k += dy; }
+                else if (s->list == 2 && dx) { if (ep_k + dx >= 0 && ep_k + dx < ep_n) ep_k += dx; }
+                else if (!s->list) ep_k = epad_nav(rows, cols, ep_n, ep_k, dx, dy);
                 if (ep_k >= 0) ep_id[ep_depth - 1] = ep_t[ep_k * EPAD_TINTS];
                 ep_away = 0;
             }
@@ -372,7 +376,7 @@ static int ep_step(int polled)
 void epad_service(void)
 {
     if (ep_skip_service) { ep_skip_service = 0; return; }
-    if (!ep_depth || ep_busy) return;
+    if (!ep_depth || ep_busy || g_epad_off) return;
     /* a screen that polls the mouse (its clicks, a click to continue) is stepped by its polls only: a press read while it
        does something else (a level written, a picture loaded) would be lost */
     if (ep_st[ep_depth - 1].kind == EPAD_CLICKS || ep_st[ep_depth - 1].kind == EPAD_PLAIN) return;
@@ -381,7 +385,7 @@ void epad_service(void)
 int epad_mouse_buttons(int polled)
 {
     int vb;
-    if (ep_busy) return 0;
+    if (ep_busy || g_epad_off) return 0;
     ep_busy = 1; vb = ep_step(polled); ep_busy = 0;
     ep_skip_service = 1;                        /* the poll's sys_poll_quit right after: this step was it */
     return vb;

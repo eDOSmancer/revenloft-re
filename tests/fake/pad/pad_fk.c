@@ -67,9 +67,13 @@ static void restore(void)
     memcpy(g_move_vel, saved_vel, sizeof saved_vel);
     fk_clock = saved_clock;
 }
+extern int g_epad_off;
 int fk_pd_save(void)
 {
     int k; unsigned char *s = saved;
+    g_epad_off = 1;                     /* lane 6.O: these fakes model the pad of the main loop and the inventory only - their
+                                           readers step their programs at every read and press B when a program has ended,
+                                           which the game's own waits (src/engine/input/events.c) must not read */
     for (k = 0; k < NT; k++) { memcpy(s, tb[k].p, tb[k].n); s += tb[k].n; }
     for (k = 0; k < NI; k++) saved_int[k] = *ints[k];
     memcpy(saved_vel, g_move_vel, sizeof saved_vel);

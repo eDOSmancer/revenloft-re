@@ -73,7 +73,7 @@ static int padm_bar_targets(int *out, int max)
     for (k = 0; k < 8; k++) PADM_PUT(out, n, max, k, 0, k * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT, 0x20, k * MENU_ROW_HEIGHT + MENU_ROW_HEIGHT / 2, 0);
     return n;
 }
-static const struct epad_screen padm_bar = { .kind = EPAD_CLICKS, .back = EPAD_BACK_AWAY, .back_row = 0x80, .back_col = 0xa0, .start_back = 1, .grid_row = -1, .targets = padm_bar_targets };
+static const struct epad_screen padm_bar = { .kind = EPAD_CLICKS, .list = 2, .back = EPAD_BACK_AWAY, .back_row = 0x80, .back_col = 0xa0, .start_back = 1, .grid_row = -1, .targets = padm_bar_targets };
 /* the options screen (options_screen): one row per option (the pad's eleventh while a pad is connected), the click in its
    check box, or on a slider at the handle - dragged along the slider while A is held (the screen's own drag) */
 static int padm_opt_targets(int *out, int max)
@@ -90,7 +90,7 @@ static int padm_opt_targets(int *out, int max)
     }
     return n;
 }
-static const struct epad_screen padm_opt = { .kind = EPAD_CLICKS, .back = EPAD_BACK_RIGHT, .start_back = 1, .drag_step = 10, .grid_row = -1, .targets = padm_opt_targets };
+static const struct epad_screen padm_opt = { .kind = EPAD_CLICKS, .list = 1, .back = EPAD_BACK_RIGHT, .start_back = 1, .drag_step = 10, .grid_row = -1, .targets = padm_opt_targets };
 /* the two buttons of a confirmation (ui_confirm_dialogue): the lower one (1: yes) first, B the upper one (0: no) */
 static int padm_yes_no_targets(int *out, int max)
 {

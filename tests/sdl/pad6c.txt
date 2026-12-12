@@ -1,0 +1,138 @@
+# lane 6.O (FIX_B1131), tools/port/sdltest.py pad6c_e2e: a party made with the game pad alone - CODE.1 (character creation) in
+# lock step with no CHARS, the virtual pad attached at its first read.  Every screen's cards are targets: A clicks the
+# highlighted card (it stays on the card of the same number from screen to screen, else the first one), the D-pad moves.
+# Member 1: his card, male, human (the first race), fighter, the first alignment, the first face; on the review the D-pad's
+# right reaches the stat card, A accepts, A keeps him, the name A B on the letter grid, Start ends it.  Member 2: right to his
+# card, A, female (the highlight's card), left three times to the first race (human), fighter, alignment, face, accept,
+# keep, the name A B.  B is the card at the foot of the sheet: character creation is left with both made - exit 0a (play)
+# and CHARS written (two records named AB).  CODE.1's waits poll the pad far more often than its screens change: A is held
+# for 20 reads, a direction for 4 (longer is a held direction: it repeats).
+program 1
+pad attach
+padby 50
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 14 1
+padby 4
+pad button 14 0
+padby 300
+pad button 0 1
+padby 20
+pad button 0 0
+padby 300
+pad button 0 1
+padby 20
+pad button 0 0
+padby 300
+overlay m1name
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 14 1
+padby 4
+pad button 14 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 6 1
+padby 20
+pad button 6 0
+padby 300
+pad button 14 1
+padby 4
+pad button 14 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 13 1
+padby 4
+pad button 13 0
+padby 150
+pad button 13 1
+padby 4
+pad button 13 0
+padby 150
+pad button 13 1
+padby 4
+pad button 13 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 14 1
+padby 4
+pad button 14 0
+padby 300
+pad button 0 1
+padby 20
+pad button 0 0
+padby 300
+pad button 0 1
+padby 20
+pad button 0 0
+padby 300
+overlay m2name
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 14 1
+padby 4
+pad button 14 0
+padby 150
+pad button 0 1
+padby 20
+pad button 0 0
+padby 150
+pad button 6 1
+padby 20
+pad button 6 0
+padby 300
+pad button 1 1
+padby 20
+pad button 1 0
+padby 300

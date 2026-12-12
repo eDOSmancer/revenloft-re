@@ -1,0 +1,187 @@
+# lane 6.O (FIX_B1131), tools/port/sdltest.py pad6m_e2e: more of the game's screens with the game pad alone.  CODE.2 with
+# chars1's CHARS on the start level.  Start, the D-pad's right seven times (Options), A: the options screen (its rows as
+# targets, the pad's eleventh line "Pad Wheels Pause" among them); down nine times reaches step movement, A toggles it (the
+# screen's own check box: g_opt_step_movement 0 -> 1), B leaves the screen (its right click), B the menu bar.  LT opens the
+# automap (g_ui_screen 4, its buttons as targets), B leaves it (its right click on the map).  RT held shows the time of day
+# (the T key of the 3D view: the message line).  Back opens the inventory, up from the pack to the load icon (lane 6.N's
+# highlight, now with the status icons), A: the load screen waits for its click - A ends it -, B leaves the inventory.
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+peek step.before @g_opt_step_movement 1
+pad button 6 1
+padby 3
+pad button 6 0
+padby 20
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 0 1
+padby 3
+pad button 0 0
+padby 30
+overlay options
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+pad button 12 1
+padby 3
+pad button 12 0
+padby 3
+overlay step
+pad button 0 1
+padby 3
+pad button 0 0
+padby 20
+peek step.after @g_opt_step_movement 1
+pad button 1 1
+padby 4
+pad button 1 0
+padby 20
+pad button 1 1
+padby 4
+pad button 1 0
+padby 4
+frameto 30
+peek view1 @g_ui_screen 1
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+peek automap @g_ui_screen 1
+overlay automap
+pad button 1 1
+padby 4
+pad button 1 0
+frameto 50
+peek view2 @g_ui_screen 1
+pad axis 5 32767
+padby 3
+peek time @g_head 60
+pad axis 5 0
+frameto 53
+pad button 4 1
+padby 2
+pad button 4 0
+padby 5
+overlay inventory
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+pad button 12 1
+padby 1
+pad button 12 0
+padby 2
+pad button 14 1
+padby 1
+pad button 14 0
+padby 2
+pad button 11 1
+padby 1
+pad button 11 0
+padby 2
+overlay icon
+pad button 0 1
+padby 2
+pad button 0 0
+padby 20
+peek waiting @g_epad_waited 4
+pad button 1 1
+padby 3
+pad button 1 0
+padby 20
+peek waited @g_epad_waited 4
+peek inv @g_ui_screen 1
+pad button 1 1
+padby 2
+pad button 1 0
+padby 10
+frameto 70
+peek end @g_ui_screen 1
+overlay end

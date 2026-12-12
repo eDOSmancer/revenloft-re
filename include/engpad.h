@@ -54,6 +54,9 @@ struct epad_screen {
                                            0 - the key of B and of the grid's ESC cell (where Esc would do harm) */
     int start_back;                     /* Start does what B does */
     int drag_step;                      /* EPAD_T_DRAG: columns per step of the D-pad */
+    int list;                           /* 1: up / down go to the previous / next target in the screen's order (a column of
+                                           rows of different widths: the options); 2: left / right do (a row: the menu bar);
+                                           0: the nearest target in the pushed direction (epad_nav) */
     int grid_row;                       /* EPAD_TEXT: the first row of the letter grid (-1: the lower half) */
     int free_dr, free_dc;               /* not 0: the D-pad moves a free point (the place of a click anywhere: a map note) by
                                            these rows / columns a step, within free_row0 .. free_row1, free_col0 .. free_col1;
@@ -91,6 +94,7 @@ extern int (*g_epad_buttons_hook)(int);     /* epad_mouse_buttons */
 extern int g_epad_waited;               /* a wait read the pad since the main loop's last step (the main loop then uses up
                                            the buttons held: src/app/code2/main.c) */
 extern int g_epad_overlay_reset;        /* the overlay was set here: the main loop's copy of the last one is old */
+extern int g_epad_off;                  /* 1: the waits leave the pad alone (a test's fake that models only the main loop's pad) */
 
 /* pure (unit-tested): the highlight's move among n targets (centres rows[], cols[]) from cur by (dx, dy): the nearest
    target whose centre lies that way within a cone of twice the distance along (a column counting as two rows); none: cur */

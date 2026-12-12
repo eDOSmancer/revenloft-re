@@ -1,0 +1,116 @@
+# lane 6.O (FIX_B1131), tools/port/sdltest.py pad6s_e2e: a save and a load through the menus with the game pad alone, the save's
+# name typed on the letter grid.  CODE.2 with chars1's CHARS on the start level.  Start opens the menu bar (the pointer put
+# into its strip: the overlay frames the first entry, g_ui_screen 3); the D-pad's right five times reaches Save, A opens the
+# save screen (the ten slots: a frame round the first), A edits its name - the letter grid (47 overlay items) -, A types A,
+# right and A type B, Start is Enter: the game is written to SAVE01 named "AB"; B leaves the menu bar.  The party is moved
+# (`poke` of its column); Start, right four times (Load), A, A on the first slot: the game is read again (the party back at
+# its column), B leaves the menu bar (the 3D view again).
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+peek pos.saved @g_party_x 8
+pad button 6 1
+padby 3
+pad button 6 0
+padby 20
+overlay bar
+peek bar @g_ui_screen 1
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+overlay save
+pad button 0 1
+padby 3
+pad button 0 0
+padby 30
+overlay slots
+pad button 0 1
+padby 3
+pad button 0 0
+padby 30
+overlay grid
+pad button 0 1
+padby 3
+pad button 0 0
+padby 5
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 0 1
+padby 3
+pad button 0 0
+padby 5
+overlay typed
+pad button 6 1
+padby 3
+pad button 6 0
+padby 40
+overlay saved
+pad button 1 1
+padby 4
+pad button 1 0
+padby 4
+frameto 30
+peek closed @g_ui_screen 1
+poke @g_party_x 00800500
+peek pos.moved @g_party_x 8
+frameto 32
+pad button 6 1
+padby 3
+pad button 6 0
+padby 20
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+pad button 14 1
+padby 3
+pad button 14 0
+padby 3
+overlay load
+pad button 0 1
+padby 3
+pad button 0 0
+padby 30
+overlay lslots
+pad button 0 1
+padby 3
+pad button 0 0
+padby 30
+peek pos.loaded @g_party_x 8
+pad button 1 1
+padby 4
+pad button 1 0
+padby 4
+frameto 40
+peek end @g_ui_screen 1
+overlay end

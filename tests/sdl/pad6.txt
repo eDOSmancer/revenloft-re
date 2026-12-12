@@ -1,0 +1,44 @@
+# lane 6.O (FIX_B1131), tools/port/sdltest.py pad6_e2e: a whole dialogue with the game pad alone through the SDL program in lock
+# step (as pad1 .. pad5).  CODE.2 with chars1's CHARS on the start level; the level's monster 0 is made one to talk to (type
+# 0x22: encounter 0) two cells ahead (`poke`: row 4.5, column 6.5, a target, cell 4 * 30 + 6, 300 hit points).  A tapped talks
+# (the focus, lane 6.J): the dialogue screen opens (g_ui_screen 2) with the answers as targets - the overlay frames the first
+# answer; D-pad down moves to the second, A says it (a page of speech: no frame, the answers' highlight waits), A turns the
+# page; B is the answer menu's right click: the menu is left, the script runs to its end, the 3D view is back (screen 0) and
+# the main loop goes on.  The game's own reads of the pad inside its screens are counted with `padby` (lane 6.O).
+# @name is a symbol of CODE.2 (names/CODE2.csv), resolved by the test.
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_monsters 0080040000800600000000107e00220000002c01
+pad attach
+frameto 14
+pad button 0 1
+padby 2
+pad button 0 0
+padby 40
+peek talk @g_ui_screen 1
+overlay answers
+pad button 12 1
+padby 4
+pad button 12 0
+padby 30
+overlay answer2
+pad button 0 1
+padby 4
+pad button 0 0
+padby 40
+overlay speech
+peek speech @g_ui_screen 1
+pad button 0 1
+padby 4
+pad button 0 0
+padby 40
+overlay back
+pad button 1 1
+padby 4
+pad button 1 0
+padby 10
+frameto 40
+peek end @g_ui_screen 1
+overlay end

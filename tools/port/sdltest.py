@@ -686,6 +686,9 @@ def e2e(verbose):
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad3_e2e(verbose, cfg))  # lane 6.K: the wheels
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad4_e2e(verbose, cfg))  # lane 6.L: the Spells wheel, Cast, a member pick
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad5_e2e(verbose, cfg))  # lane 6.N: the inventory screen
+    if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad6_e2e(verbose, cfg))  # lane 6.O: the game's own screens - a dialogue,
+                                                                              # a save and a load, the options / automap / time / a
+                                                                              # status screen, a party made in character creation
     if 'B1130' in H.fixes.parse(FIXSPEC): res.append(present_ini(verbose, cfg))   # lane 6.H: RAVENLOFT.INI "present N"
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
@@ -982,6 +985,95 @@ def pad5_e2e(verbose, cfg):
     check('leave', n == [0] and pk.get('screen') == b'\x00', 'overlay %s, the screen %s after B' % (n, pk.get('screen', b'').hex()))
     check('exit', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
     print('e2e pad5: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
+    return ok
+
+def pad6_e2e(verbose, cfg):
+    """lane 6.O (FIX_B1131): the game's own screens with the game pad alone (docs/gamepad.md 9; include/engpad.h) - four
+    scenarios in lock step with the virtual pad:
+      pad6   tests/sdl/pad6.txt: a whole dialogue - A talks to a person two cells ahead (the dialogue screen), the answers are
+             targets (the overlay frames the first, D-pad down the second), A says it (a page of speech: no frame), A turns the
+             page (the answers again, the second still framed), B leaves the menu: the dialogue ends, the 3D view is back;
+      pad6s  tests/sdl/pad6s.txt: Start opens the menu bar (screen 3, its first entry framed), Save, the first slot, its name
+             typed on the letter grid (47 overlay items) "AB" and Enter (Start): SAVE01 written with that name; the party
+             moved; Start, Load, the first slot: the party back where it was saved; B leaves the menu bar;
+      pad6m  tests/sdl/pad6m.txt: the options screen's step movement toggled by A (0 -> 1), LT opens the automap (screen 4)
+             and B leaves it, RT shows the time of day (the message line), Back and the D-pad reach the inventory's load icon
+             (the line "LOAD"), A opens its screen (a wait that reads the pad), B ends it (the inventory again), B leaves;
+      pad6c  tests/sdl/pad6c.txt: CODE.1 without CHARS - two members made with the pad alone (cards, the names on the letter
+             grid); B on the foot card leaves character creation: exit 0a and CHARS written (two records named "AB")."""
+    import csv
+    orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
+    syms = prog2_symbols()
+    def resolve(m): return '%x' % (syms[orig.get(m.group(1), m.group(1))] + int(m.group(2) or '0', 0))
+    def lines(f): return [l if l.startswith('#') else re.sub(r'@(\w+)(?:\+(0x[0-9a-fA-F]+|\d+))?', resolve, l) for l in open(P('tests', 'sdl', f)).read().splitlines()]
+    t0 = time.time(); ok = True
+    def check(what, good, detail):
+        nonlocal ok
+        ok &= bool(good)
+        print('e2e pad6 %-10s %s  %s' % (what, 'ok  ' if good else 'FAIL', detail))
+    def parse(log):
+        pk, ov = {}, {}
+        for l in log:
+            m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
+            if m: pk[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
+            m = re.match(r'overlay (\S+) frame \d+: (\d+) items', l)
+            if m: ov[m.group(1)] = [int(m.group(2))]
+            m = re.match(r'overlay (\S+) item \d+: (.*)$', l)
+            if m: ov.setdefault(m.group(1), [0]).append(m.group(2))
+        return pk, ov
+    def exited(log, prog, code): return any(l.startswith('exit CODE.%d %s' % (prog, code)) for l in log)
+    # pad6: the dialogue
+    r = lockstep_run('pad6', cfg, lines('pad6.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    a1, a2, back = ov.get('answers', [0]), ov.get('answer2', [0]), ov.get('back', [0])
+    check('talk', pk.get('talk') == b'\x02' and a1[0] == 1 and ' at 22 220 ' in a1[1], 'screen %s, the answers\' frame %s' % (pk.get('talk', b'').hex(), a1[1:]))
+    check('answer', a2[0] == 1 and ' at 22 242 ' in a2[1], 'D-pad down: %s' % a2[1:])
+    check('speech', ov.get('speech', [None])[0] == 0 and pk.get('speech') == b'\x02', 'a page of speech: %s items, screen %s' % (ov.get('speech', [None])[0], pk.get('speech', b'').hex()))
+    check('page', back[0] == 1 and ' at 22 242 ' in back[1], 'the page turned: the answers, the second framed %s' % back[1:])
+    check('end', pk.get('end') == b'\x00' and ov.get('end', [None])[0] == 0 and exited(log, 2, '61'), 'B: screen %s, overlay %s, the script ran to its end' % (pk.get('end', b'').hex(), ov.get('end', [None])[0]))
+    # pad6s: save and load
+    r = lockstep_run('pad6s', cfg, lines('pad6s.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    sav = os.path.join(OUT, 'pad6s', 'run', 'SAVE01', 'SAVE.DAT')
+    name = open(sav, 'rb').read()[:3] if os.path.exists(sav) else b''
+    check('menu bar', pk.get('bar') == b'\x03' and ov.get('bar', [0])[0] == 1, 'Start: screen %s, overlay %s' % (pk.get('bar', b'').hex(), ov.get('bar')))
+    check('grid', ov.get('grid', [0])[0] == 47 and any("text 'A TYPE" in x for x in ov.get('grid', [0])[1:]), 'the letter grid: %s items' % ov.get('grid', [0])[0])
+    check('saved', name == b'AB\x00', 'SAVE01 named %r' % name)
+    check('loaded', pk.get('pos.saved') is not None and pk.get('pos.loaded') == pk.get('pos.saved') and pk.get('pos.moved') != pk.get('pos.saved'),
+          'the party %s, moved %s, loaded %s' % (pk.get('pos.saved', b'').hex(), pk.get('pos.moved', b'').hex(), pk.get('pos.loaded', b'').hex()))
+    check('closed', pk.get('end') == b'\x00' and exited(log, 2, '61'), 'B: screen %s' % pk.get('end', b'').hex())
+    # pad6m: options, automap, time, a status screen
+    r = lockstep_run('pad6m', cfg, lines('pad6m.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    check('options', pk.get('step.before') == b'\x00' and pk.get('step.after') == b'\x01', 'step movement %s -> %s' % (pk.get('step.before', b'').hex(), pk.get('step.after', b'').hex()))
+    check('automap', pk.get('automap') == b'\x04' and pk.get('view2') == b'\x00', 'LT: screen %s, B: %s' % (pk.get('automap', b'').hex(), pk.get('view2', b'').hex()))
+    check('time', b'It is currently' in pk.get('time', b''), 'RT: %r' % pk.get('time', b'')[:40])
+    check('icon', any("text 'LOAD'" in x for x in ov.get('icon', [0])[1:]) and pk.get('waiting', b'')[:1] == b'\x01' and pk.get('waited', b'')[:1] == b'\x00'
+          and pk.get('inv') == b'\x01', 'the load icon, its wait read the pad %s, B ended it %s, the inventory %s' % (pk.get('waiting', b'').hex(), pk.get('waited', b'').hex(), pk.get('inv', b'').hex()))
+    check('left', pk.get('end') == b'\x00' and exited(log, 2, '61'), 'B: screen %s' % pk.get('end', b'').hex())
+    # pad6c: character creation (CODE.1 alone, no CHARS)
+    import hostprog as HP
+    d = os.path.join(OUT, 'pad6c'); os.makedirs(d, exist_ok=True)
+    sp = os.path.join(d, 'script.txt'); open(sp, 'w').write('\n'.join(lines('pad6c.txt')) + '\n')
+    run = os.path.join(d, 'run')
+    if os.path.exists(run): shutil.rmtree(run)
+    shutil.copytree(cfg['GAMEDIR'], run)
+    for dp, dn, fn in os.walk(run):
+        for f in fn: os.chmod(os.path.join(dp, f), 0o644)
+    if os.path.exists(os.path.join(run, 'CHARS')): os.remove(os.path.join(run, 'CHARS'))
+    cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1', '--only', '1'] + (['--cd', HP.cd_root()] if HP.cd_root() else [])
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT='200')
+    try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=240, env=env); err = p.stderr
+    except subprocess.TimeoutExpired: err = 'timeout'
+    log = open(os.path.join(run, 'SDL.LOG')).read().splitlines() if os.path.exists(os.path.join(run, 'SDL.LOG')) else []
+    open(os.path.join(d, 'SDL.LOG'), 'w').write('\n'.join(log) + '\n'); open(os.path.join(d, 'STDERR.TXT'), 'w').write(err)
+    chars = open(os.path.join(run, 'CHARS'), 'rb').read() if os.path.exists(os.path.join(run, 'CHARS')) else b''
+    check('party', exited(log, 1, '0a') and len(chars) >= 2 * 0x248 and chars[:3] == b'AB\x00' and chars[0x248:0x24b] == b'AB\x00',
+          'exit %s, CHARS %d bytes, names %r %r' % ([l for l in log if l.startswith('exit')], len(chars), chars[:3], chars[0x248:0x24b]))
+    print('e2e pad6: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     return ok
 
 # lane 5.X: the sanitizers' reports of the e2e runs (STDERR.TXT of each scenario), summed up by site.  In the 64-bit build two

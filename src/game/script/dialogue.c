@@ -76,7 +76,7 @@ static int padd_answer_targets(int *out, int max)
     }
     return n;
 }
-static const struct epad_screen padd_answers = { .kind = EPAD_CLICKS, .back = EPAD_BACK_RIGHT, .grid_row = -1, .targets = padd_answer_targets };
+static const struct epad_screen padd_answers = { .kind = EPAD_CLICKS, .list = 1, .back = EPAD_BACK_RIGHT, .grid_row = -1, .targets = padd_answer_targets };
 static int padd_drop_targets(int *out, int max)
 {
     int n = 0, k, *e;

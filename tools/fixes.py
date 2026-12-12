@@ -92,7 +92,7 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   'g_pad_last_user': 4, 'g_pad_pause': 4, 'g_pad_present': 4, 'pad_fav_io': 4,
                                   'g_pad_pick_monster': 4, 'g_pad_pick_member': 4, 'g_pad_fav_spell': 20, 'g_pad_last_caster': 4,
                                   'g_pad_last_spell': 4, 'g_pad_screen_step': 8,
-                                  'g_epad_service_hook': 8, 'g_epad_buttons_hook': 8, 'g_epad_waited': 4, 'g_epad_overlay_reset': 4}}}
+                                  'g_epad_service_hook': 8, 'g_epad_buttons_hook': 8, 'g_epad_waited': 4, 'g_epad_overlay_reset': 4, 'g_epad_off': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""
