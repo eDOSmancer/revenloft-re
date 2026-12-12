@@ -144,6 +144,9 @@ void options_load(void)
    (handle offset = value * 10, value and value * 10 respectively) and an on / off check box (picture 2 or 3 of the
    resource) for the others. */
 extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_step_movement;
+#if FIX_B1131 && !defined(__WATCOMC__)
+extern int g_pad_present, g_pad_pause;  /* FIX_B1131 (lane 6.K): src/game/world/interact.c */
+#endif
 void options_draw(void)
 {
     int row, label_pos, handle_pos;
@@ -165,6 +168,14 @@ void options_draw(void)
         }
         label_pos += 30; row++; handle_pos += 30;
     } while (row < 10);
+#if FIX_B1131 && !defined(__WATCOMC__)
+    /* FIX_B1131 (lane 6.K; docs/gamepad.md 5, 9): with a game pad connected, an eleventh option below the ten - the world
+       stops while a pad wheel or chooser is open (src/game/world/interact.c g_pad_pause; RAVENLOFT.INI pad-pause) */
+    if (g_pad_present) {
+        text_draw_at(label_pos, 0xf, "Pad Wheels Pause", 1);
+        gfx_draw_res(g_pad_pause + 2, handle_pos, 0x78, gd->res_base_hud + 0x40, 0);
+    }
+#endif
 }
 
 /* Draws the options screen background: a field of random stone tiles with a random stone border and corner
@@ -326,6 +337,9 @@ void options_screen(void)
             break;
         case OPT_PALETTE: options_drag_palette(); break;
         case OPT_STEP_MOVEMENT: if (mouse_y < 0xa8) interact_toggle_step_mode(); break;
+#if FIX_B1131 && !defined(__WATCOMC__)
+        case OPT_STEP_MOVEMENT + 1: if (g_pad_present && mouse_y < 0xa8) g_pad_pause ^= 1; break;   /* FIX_B1131 (lane 6.K) */
+#endif
         }
         options_draw();
         gfx_page_show(g_draw_page);

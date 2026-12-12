@@ -1538,14 +1538,383 @@ static int pad_ui_state[3 + 1], pad_ui_bits, pad_ui_hold;
 static int pad_choosing_index = -1;         /* the floor item the chooser is open for (its candidate id) */
 /* The main loop, once per world step where the pad is read: this step's buttons (PADUI_* bits) and the user's hold */
 void pad_ui_input(unsigned bits, int hold) { pad_ui_bits = (int)bits; pad_ui_hold = hold; }
+
+/* ------------------------------------------------------------------------------------------------------------------
+   FIX_B1131, lane 6.K (docs/gamepad.md 5; docs/fixes.md "B1131", third slice): the wheels.
+   A D-pad direction opens that member's wheels on Weapons (another direction switches member, the same one closes); B
+   closes.  LB / RB step through the pages of a wheel (eight segments a page) and on to the next wheel (Weapons, Items;
+   the Spells wheel is slice 4's).  The right stick points at a segment and the segment stays pointed when the stick is
+   let go (A is pressed with the same thumb).  Weapons: LT / RT put the pointed weapon into the left / right hand
+   (pad_wheel_equip; the wheel stays open).  Items: A uses the pointed item (pad_wheel_use; the wheel closes).  Use (Y):
+   a tap uses the one usable item held in the whole party (none or several: nothing); held `hold` steps it opens the
+   Items wheel of the member who used an item last (a D-pad direction switches member), and its release uses the pointed
+   item if the stick still points at it - centred, the release cancels.  The ending item asks first: A again uses it,
+   anything else cancels.  While a wheel is open A, LB, RB and the D-pad are the wheel's (and stay so until let go), the
+   left stick still walks while the world runs, the right stick does not turn.  The option g_pad_pause: the world stops
+   while a wheel or the pick-up chooser is open (the main loop holds it as game_pause does).  The wheel is drawn by the
+   platform (pad_overlay_describe: a ring of the items' pictures over the member's portrait, the pointed one framed, a
+   line above it naming the pointed item, dots for the pages). */
+#define PADW_WEAPONS    0
+#define PADW_ITEMS      1
+#define PADW_KINDS      2                   /* the Spells wheel (slice 4) will be the third */
+#define PADW_SEGS       8                   /* segments per ring page */
+#define PADW_MAX        16                  /* segments of a wheel: 12 pack slots and two hands, the empty hand */
+#define PADW_CLOSE      (-1)
+#define PADW_POINT_MIN  640                 /* the right stick points when out this far (of 1024) */
+#define PADY_NONE       0                   /* pad_use_map */
+#define PADY_TAP        1
+#define PADY_OPEN       2
+#define PADY_RELEASE    3
+#define PADU_SELF       1                   /* src/game/items/use.c pad_item_use */
+#define PADU_AHEAD      2
+#define PADU_CONFIRM    3
+#define PADW_ROW        0x14c               /* the ring's centre row (the portraits: rows 0x112 .. 0x18a) */
+#define PADW_RCOL       22                  /* its radius: 22 columns, 44 rows (the picture's columns are twice as wide) */
+#define PADW_RROW       44
+#define PADW_ICON_W     16                  /* an item's picture: 16 columns, 32 rows (the hand buttons') */
+#define PADW_ICON_H     32
+extern int pad_wheel_build(int m, int kind, int *items, int *slots, int max), pad_item_use(int item), pad_use_hand(int m, int item, int slot);
+extern int pad_wheel_equip(int m, int h, int item, int slot), pad_wheel_use(int m, int item, int slot), pad_item_count(int m, int item);
+static int padw_open, padw_member, padw_kind, padw_page, padw_point = -1, padw_confirm, padw_rx, padw_ry;
+static int padw_items[PADW_MAX], padw_slots[PADW_MAX], padw_n;
+static int pad_use_st[2];                   /* Use: the steps it is held (-1: its press used), the wheel it holds open */
+static unsigned padw_mask, padw_prev;       /* buttons a wheel took (kept from the interact machine until let go); last step's */
+int g_pad_last_user;                        /* the member who used an item last (hold Use opens his Items wheel) */
+int g_pad_pause = 1;                        /* the option: the world stops while a wheel or the chooser is open */
+int g_pad_present;                          /* a pad is connected (the main loop): the options screen shows the option */
+static int pad_pause_last = -1;
+
+/* the direction of segment k of n (n 1 .. 8), clockwise from the top: sine and minus cosine in thousandths */
+static const short padw_dir[8][8][2] = {
+    { { 0, -1000 } },
+    { { 0, -1000 }, { 0, 1000 } },
+    { { 0, -1000 }, { 866, 500 }, { -866, 500 } },
+    { { 0, -1000 }, { 1000, 0 }, { 0, 1000 }, { -1000, 0 } },
+    { { 0, -1000 }, { 951, -309 }, { 588, 809 }, { -588, 809 }, { -951, -309 } },
+    { { 0, -1000 }, { 866, -500 }, { 866, 500 }, { 0, 1000 }, { -866, 500 }, { -866, -500 } },
+    { { 0, -1000 }, { 782, -623 }, { 975, 223 }, { 434, 901 }, { -434, 901 }, { -975, 223 }, { -782, -623 } },
+    { { 0, -1000 }, { 707, -707 }, { 1000, 0 }, { 707, 707 }, { 0, 1000 }, { -707, 707 }, { -1000, 0 }, { -707, -707 } } };
+
+/* The segment the right stick points at (pure): (rx, ry) the stick (-1024 .. 1024, y down), n segments clockwise from
+   the top; out at least PADW_POINT_MIN: the segment whose direction is nearest the stick's (the largest dot product, the
+   first of equals); nearer the centre: cur (the segment stays pointed); n < 1: -1, cur beyond n: -1. */
+int pad_wheel_point(int rx, int ry, int n, int cur)
+{
+    int k, best = -1, d, bd = 0;
+    if (n < 1) return -1;
+    if (n > PADW_SEGS) n = PADW_SEGS;
+    if (rx * rx + ry * ry < PADW_POINT_MIN * PADW_POINT_MIN) return cur >= 0 && cur < n ? cur : -1;
+    for (k = 0; k < n; k++) {
+        d = rx * padw_dir[n - 1][k][0] + ry * padw_dir[n - 1][k][1];
+        if (best < 0 || d > bd) { best = k; bd = d; }
+    }
+    return best;
+}
+/* The pages of a wheel of `count` segments (pure): eight a page, 0 for an empty wheel. */
+int pad_wheel_pages(int count) { return count <= 0 ? 0 : (count + PADW_SEGS - 1) / PADW_SEGS; }
+/* LB / RB (pure): from page *page of wheel *kind one page on (dir 1) or back (dir -1); past a wheel's last page the next
+   wheel's first that has a page (back: the previous one's last), round the nkinds wheels (counts[k]: wheel k's segments).
+   Returns 1 when the position changed. */
+int pad_wheel_step(const int *counts, int nkinds, int *kind, int *page, int dir)
+{
+    int k = *kind, p = *page + dir, i, np;
+    if (nkinds < 1 || k < 0 || k >= nkinds) return 0;
+    np = pad_wheel_pages(counts[k]);
+    if (p >= 0 && p < np) { *page = p; return 1; }
+    for (i = 1; i <= nkinds; i++) {
+        k = ((*kind + dir * i) % nkinds + nkinds) % nkinds;
+        np = pad_wheel_pages(counts[k]);
+        if (!np) continue;
+        p = dir > 0 ? 0 : np - 1;
+        if (k == *kind && p == *page) return 0;
+        *kind = k; *page = p;
+        return 1;
+    }
+    return 0;
+}
+/* Use's button (pure but for st: two ints the caller keeps, 0 at the start).  bits: this step's PADUI_* bits; hold: the
+   steps that make a hold (< 1: 1).  Released before `hold` steps: PADY_TAP; held `hold` steps: PADY_OPEN (once); let go
+   after that: PADY_RELEASE. */
+int pad_use_map(int *st, unsigned bits, int hold)
+{
+    if (hold < 1) hold = 1;
+    if (bits & PADUI_USE) {
+        if (st[0] >= 0 && ++st[0] >= hold) { st[0] = -1; st[1] = 1; return PADY_OPEN; }
+        return PADY_NONE;
+    }
+    if (st[1]) { st[0] = st[1] = 0; return PADY_RELEASE; }
+    if (st[0] > 0) { st[0] = 0; return PADY_TAP; }
+    st[0] = 0;
+    return PADY_NONE;
+}
+/* The D-pad on the wheels (pure): open 0 (no wheel), 1 (opened from the D-pad) or 2 (held open by Use); member the
+   wheel's; pressed the member bits pressed this step (the first in member order counts).  Returns the member whose
+   wheels open / are switched to, PADW_CLOSE (the same direction of a D-pad wheel), or -2 (nothing). */
+int pad_wheel_dpad(int open, int member, unsigned pressed)
+{
+    int k;
+    for (k = 0; k < PARTY_SIZE && !(pressed & PADUI_MEMBER(k)); k++) ;
+    if (k == PARTY_SIZE) return -2;
+    if (open && k == member) return open == 1 ? PADW_CLOSE : -2;
+    return k;
+}
+/* The ring of member m (pure): its centre, the column of the member's portrait and hand buttons, kept so that the ring
+   fits the picture */
+void pad_wheel_centre(int m, int *col, int *row)
+{
+    static const short col0[4] = { 4, 0x39, 0xd7, 0x10c };
+    int c = col0[m & 3] + 0x18, lo = PADW_RCOL + PADW_ICON_W / 2 + 2, hi = 320 - lo;
+    *col = c < lo ? lo : c > hi ? hi : c;
+    *row = PADW_ROW;
+}
+/* The top left corner of segment k's picture of n on member m's ring (pure) */
+void pad_wheel_seg_pos(int m, int n, int k, int *col, int *row)
+{
+    int cc, cr;
+    pad_wheel_centre(m, &cc, &cr);
+    if (n < 1) n = 1;
+    if (n > PADW_SEGS) n = PADW_SEGS;
+    if (k < 0 || k >= n) k = 0;
+    *col = cc + padw_dir[n - 1][k][0] * PADW_RCOL / 1000 - PADW_ICON_W / 2;
+    *row = cr + padw_dir[n - 1][k][1] * PADW_RROW / 1000 - PADW_ICON_H / 2;
+}
+
+/* the wheel of padw_member / padw_kind built again (the inventory may have changed), the page and the pointed segment
+   kept inside it; returns the segments on the page shown */
+static int padw_refresh(void)
+{
+    int np, on;
+    padw_n = pad_wheel_build(padw_member, padw_kind, padw_items, padw_slots, PADW_MAX);
+    np = pad_wheel_pages(padw_n);
+    if (padw_page >= np) padw_page = np ? np - 1 : 0;
+    on = padw_n - padw_page * PADW_SEGS;
+    if (on > PADW_SEGS) on = PADW_SEGS;
+    if (on < 0) on = 0;
+    if (padw_point >= on) padw_point = -1;
+    return on;
+}
+static void padw_show(int open, int m, int kind)
+{
+    padw_open = open; padw_member = m; padw_kind = kind; padw_page = 0; padw_point = -1; padw_confirm = 0;
+    padw_refresh();
+}
+static void padw_close(void) { padw_open = 0; padw_point = -1; padw_confirm = 0; pad_use_st[1] = 0; }
+/* a member whose wheels can open: there (the slot not empty) */
+static int padw_member_ok(int m) { return m >= 0 && m < PARTY_SIZE && !(g->party[m].status & MEMBER_GONE); }
+/* the pointed segment's item / slot (index in padw_items), -1 none */
+static int padw_pointed(void) { int i = padw_page * PADW_SEGS + padw_point; return padw_point >= 0 && i < padw_n ? i : -1; }
+/* the pointed item used (the Items wheel): the ending item asks first; returns 1 when it was used, 2 when it asks, 0 when
+   nothing was done (none pointed, no hand to use it with) */
+static int padw_use_pointed(int confirmed)
+{
+    int i = padw_pointed();
+    if (i < 0) return 0;
+    if (!confirmed && pad_item_use(padw_items[i]) == PADU_CONFIRM) { padw_confirm = 1; return 2; }
+    if (!pad_wheel_use(padw_member, padw_items[i], padw_slots[i])) return 0;
+    g_pad_last_user = padw_member; g_pad_last_member = padw_member;
+    return 1;
+}
+/* Use tapped: the one usable item held in the whole party (in the hand of a member who can act; the ending item only
+   from the wheel, which asks), used; none or several: nothing.  Returns 1 when one was used. */
+static int pad_use_tap(void)
+{
+    int m, h, it, u, n = 0, fm = -1, fh = -1;
+    for (m = 0; m < PARTY_SIZE; m++) {
+        if (g->party[m].status & (MEMBER_GONE | MEMBER_CANNOT_ACT)) continue;
+        for (h = 0; h < 2; h++) {
+            it = g->party[m].inv[SLOT_HAND0 + h];
+            u = pad_item_use(it);
+            if (u != PADU_SELF && u != PADU_AHEAD) continue;
+            n++; fm = m; fh = h;
+        }
+    }
+    if (n != 1) return 0;
+    if (!pad_wheel_use(fm, g->party[fm].inv[SLOT_HAND0 + fh], SLOT_HAND0 + fh)) return 0;
+    g_pad_last_user = fm;
+    return 1;
+}
+/* The wheels' part of a step (pad_ui_act, the view only, the chooser closed): bits this step's PADUI_* bits, pressed
+   those pressed in it.  Returns the bits the wheels take from the interact machine this step. */
+static unsigned pad_wheel_act(unsigned bits, unsigned pressed)
+{
+    int y = pad_use_map(pad_use_st, bits, pad_ui_hold), m, on, counts[PADW_KINDS], items[PADW_MAX], slots[PADW_MAX], k;
+    unsigned took = bits & PADUI_USE;
+    if (y == PADY_TAP && !padw_open) pad_use_tap();
+    if (y == PADY_OPEN && !padw_open) {
+        m = padw_member_ok(g_pad_last_user) ? g_pad_last_user : 0;
+        while (m < PARTY_SIZE && !padw_member_ok(m)) m++;
+        if (m < PARTY_SIZE) padw_show(2, m, PADW_ITEMS);
+        else pad_use_st[1] = 0;
+    }
+    if (y == PADY_RELEASE && padw_open == 2) {  /* released: the pointed item if the stick still points at it, else nothing */
+        padw_refresh();
+        if ((padw_rx * padw_rx + padw_ry * padw_ry >= PADW_POINT_MIN * PADW_POINT_MIN ? padw_use_pointed(0) : 0) != 2) padw_close();
+        return took;
+    }
+    if (!padw_open) {
+        m = pad_wheel_dpad(0, -1, pressed & PADUI_MEMBERS);
+        if (m >= 0 && padw_member_ok(m)) padw_show(1, m, PADW_WEAPONS);
+        return took | (bits & PADUI_MEMBERS);
+    }
+    took |= bits & (PADUI_INTERACT | PADUI_PREV | PADUI_NEXT | PADUI_MEMBERS | PADUI_CANCEL | PADUI_LEFT_HAND | PADUI_RIGHT_HAND);
+    if (!padw_member_ok(padw_member)) { padw_close(); return took; }
+    if (padw_confirm) {                     /* the ending item asked: A uses it, any other button cancels */
+        if (pressed & PADUI_INTERACT) { padw_use_pointed(1); padw_close(); }
+        else if (pressed) { padw_confirm = 0; if (padw_open == 2) padw_close(); }
+        return took;
+    }
+    if (pressed & PADUI_CANCEL) { padw_close(); return took; }
+    m = pad_wheel_dpad(padw_open, padw_member, pressed & PADUI_MEMBERS);
+    if (m == PADW_CLOSE) { padw_close(); return took; }
+    if (m >= 0 && padw_member_ok(m)) { padw_member = m; padw_page = 0; padw_point = -1; }
+    if (pressed & (PADUI_PREV | PADUI_NEXT)) {
+        for (k = 0; k < PADW_KINDS; k++) counts[k] = pad_wheel_build(padw_member, k, items, slots, PADW_MAX);
+        if (pad_wheel_step(counts, PADW_KINDS, &padw_kind, &padw_page, pressed & PADUI_NEXT ? 1 : -1)) padw_point = -1;
+    }
+    on = padw_refresh();
+    padw_point = pad_wheel_point(padw_rx, padw_ry, on, padw_point);
+    if (padw_kind == PADW_ITEMS && padw_open == 1 && (pressed & PADUI_INTERACT) && padw_pointed() >= 0) {
+        if (padw_use_pointed(0) == 1) padw_close();     /* used: closed; asked: open; no ready hand: open (dimmed) */
+    } else if (padw_kind == PADW_WEAPONS && (pressed & (PADUI_LEFT_HAND | PADUI_RIGHT_HAND)) && padw_pointed() >= 0) {
+        k = padw_pointed();
+        if (pad_wheel_equip(padw_member, pressed & PADUI_LEFT_HAND ? 0 : 1, padw_items[k], padw_slots[k])) g_pad_last_member = padw_member;
+        padw_refresh();
+    }
+    return took;
+}
+/* The main loop, once per world step where the pad is read: the right stick (the wheel's pointer) */
+void pad_wheel_input(int rx, int ry) { padw_rx = rx; padw_ry = ry; }
+/* The main loop: a wheel is open (the right stick does not turn) */
+int pad_wheel_open(void) { return padw_open; }
+/* The main loop: the world is held (the option on, and a wheel or the chooser open) */
+int pad_world_held(void) { return g_pad_pause && (padw_open || pad_ui_state[1]); }
+/* The main loop: the user's setting of the option (RAVENLOFT.INI, the command line) - taken when it changes, so that the
+   options screen's choice holds for the session */
+void pad_pause_setting(int on) { if (on != pad_pause_last) { g_pad_pause = on != 0; pad_pause_last = on; } }
+/* The main loop, without a pad: every wheel and the chooser closed */
+void pad_ui_reset(void) { padw_close(); pad_use_st[0] = 0; pad_ui_state[0] = pad_ui_state[1] = pad_ui_state[2] = 0; padw_mask = padw_prev = 0; pad_choosing_index = -1; }
+/* for the tests: out[0..5] = open, member, kind, page, pointed segment, segments of the wheel; returns open */
+int pad_wheel_get(int *out)
+{
+    out[0] = padw_open; out[1] = padw_member; out[2] = padw_kind; out[3] = padw_page; out[4] = padw_point; out[5] = padw_n;
+    return padw_open;
+}
+
+/* The line above the ring (the overlay's text, pad_overlay_describe's PADOVL_TEXT): the pointed item - its name, "+N"
+   when identified and enchanted, "xN" for several, the charges of a charged item, the bow's arrows, "NOT READY" for a
+   use no hand can make, "CANNOT USE" for a weapon the member may not wield -, the ending item's question, or the wheel's
+   name and page.  Returns the length (at most max - 1). */
+int pad_overlay_label(char *out, int max)
+{
+    char b[96]; int i, it, slot, n, ident, kind, np, k, quiver;
+    if (max <= 0) return 0;
+    b[0] = 0;
+    if (padw_open) {
+        i = padw_pointed();
+        if (padw_confirm) strcpy(b, "END THE GAME? A: YES");
+        else if (i < 0) {
+            np = pad_wheel_pages(padw_n);
+            if (!padw_n) sprintf(b, "%.15s: NO ITEMS", g->party[padw_member].name);
+            else if (np > 1) sprintf(b, "%.15s: %s %d/%d", g->party[padw_member].name, padw_kind == PADW_WEAPONS ? "WEAPONS" : "ITEMS", padw_page + 1, np);
+            else sprintf(b, "%.15s: %s", g->party[padw_member].name, padw_kind == PADW_WEAPONS ? "WEAPONS" : "ITEMS");
+        } else if ((it = padw_items[i]) == PADW_EMPTY_HAND) strcpy(b, "EMPTY HAND");
+        else {
+            slot = padw_slots[i];
+            ident = party_slot_identified(padw_member, slot);
+            sprintf(b, "%.30s", P32_GET(gw->item_types)[it].name);
+            if (ident && P32_GET(gw->item_types)[it].enchantment) sprintf(b + strlen(b), " +%d", P32_GET(gw->item_types)[it].enchantment);
+            if ((n = pad_item_count(padw_member, it)) > 1) sprintf(b + strlen(b), " x%d", n);
+            if (it == 0x4b || it == 0x4c || it == 0x4d || it == 0x4e || it == 0x4f || (it >= 0x14a && it <= 0x14f))
+                sprintf(b + strlen(b), " (%d)", cmbt->item_charges[(int)P32_GET(gw->item_types)[it].sub]);
+            if (it == 0x30 && (quiver = g->party[padw_member].inv[SLOT_KEY]) != -1) {   /* ITEM_BOW: the quiver's arrows */
+                struct container_type *ct = &g_container_types[P32_GET(gw->item_types)[quiver].sub];
+                for (k = n = 0; k < ct->capacity; k++) if (P32_GET(ct->slots)[k] != -1) n++;
+                sprintf(b + strlen(b), " ARROWS %d", n);
+            }
+            if (padw_kind == PADW_ITEMS && pad_use_hand(padw_member, it, slot) < 0) strcat(b, " NOT READY");
+            if (padw_kind == PADW_WEAPONS && !member_can_use_item(padw_member, it, &kind)) strcat(b, " CANNOT USE");
+        }
+    }
+    n = (int)strlen(b);
+    if (n > max - 1) n = max - 1;
+    memcpy(out, b, (size_t)n); out[n] = 0;
+    return n;
+}
+/* The pixels of an overlay picture (the main loop hands them to the platform): item `mark`'s inventory icon (the hand
+   buttons' picture: item type `icon`, frame 0), PADW_EMPTY_HAND the empty hand's.  Pure on the sprite: the planar
+   picture of the game's sprite set (8-byte header: frame size, rows at +4, columns / 8 at +6, +7 bit 7 a key byte before
+   each frame; per frame four planes of rows, plane q holding the columns 4 j + q) as rows of palette indices.  Returns 1
+   with *w, *h, *key (-1 none), 0 when it does not fit max bytes. */
+int pad_sprite_pixels(const unsigned char *pic, int frame, unsigned char *out, int max, int *w, int *h, int *key)
+{
+    int rows, cols, size, plane, r, c; const unsigned char *s;
+    if (!pic || frame < 0) return 0;
+    size = pic[0] | pic[1] << 8; rows = pic[4] | pic[5] << 8; cols = pic[6] * 8;
+    if (rows <= 0 || cols <= 0 || rows * cols > max) return 0;
+    s = pic + 8 + size * frame;
+    *key = -1;
+    if (pic[7] & 0x80) *key = *s++;
+    plane = rows * cols / 4;
+    for (r = 0; r < rows; r++)
+        for (c = 0; c < cols; c++) out[r * cols + c] = s[(c & 3) * plane + r * (cols / 4) + (c >> 2)];
+    *w = cols; *h = rows;
+    return 1;
+}
+int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, int *key)
+{
+    const unsigned char *pic;
+    if (mark == PADW_EMPTY_HAND) pic = (const unsigned char *)res_get(gd->res_base_hud + 0x2d, 0);
+    else if (mark >= 0 && mark < gd->item_type_count) pic = (const unsigned char *)res_get(P32_GET(gw->item_types)[mark].icon, 1);
+    else return 0;
+    return pad_sprite_pixels(pic, 0, out, max, w, h, key);
+}
+
+/* The wheel's overlay (pad_overlay_describe): a dim field behind the ring, the pictures of the page's segments (dimmed:
+   no ready hand for the use, a weapon the member may not wield), the pointed one framed, the line above, a dot per page
+   of the member's wheels (the one shown lit) */
+static int padw_describe(int *out, int max)
+{
+    int n = 0, on, k, cc, cr, col, row, kind, np[PADW_KINDS], total = 0, items[PADW_MAX], slots[PADW_MAX], d, it, dim, x0;
+#define PADW_PUT(a, b, c, d1, e, f, g1) do { if (n < max) { out[0] = a; out[1] = b; out[2] = c; out[3] = d1; out[4] = e; out[5] = f; out[6] = g1; out += PADOVL_INTS; n++; } } while (0)
+    on = padw_refresh();
+    pad_wheel_centre(padw_member, &cc, &cr);
+    PADW_PUT(PADOVL_FILL, 0, PADOVL_DIM, cc - 32, cr - 62, 64, 124);
+    for (k = 0; k < on; k++) {
+        it = padw_items[padw_page * PADW_SEGS + k];
+        pad_wheel_seg_pos(padw_member, on, k, &col, &row);
+        dim = padw_kind == PADW_ITEMS ? pad_use_hand(padw_member, it, padw_slots[padw_page * PADW_SEGS + k]) < 0
+            : it != PADW_EMPTY_HAND && !member_can_use_item(padw_member, it, &kind);
+        PADW_PUT(PADOVL_ICON, it, dim ? PADOVL_DIM : PADOVL_WHITE, col, row, PADW_ICON_W, PADW_ICON_H);
+    }
+    if (padw_point >= 0 && padw_point < on) {
+        pad_wheel_seg_pos(padw_member, on, padw_point, &col, &row);
+        PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, col - 2, row - 3, PADW_ICON_W + 4, PADW_ICON_H + 6);
+    }
+    x0 = cc - 100; if (x0 < 0) x0 = 0; if (x0 > 120) x0 = 120;
+    PADW_PUT(PADOVL_TEXT, 0, padw_confirm ? PADOVL_HIGHLIGHT : PADOVL_WHITE, x0, 0x105, 200, 9);
+    for (k = 0; k < PADW_KINDS; k++) { np[k] = pad_wheel_pages(pad_wheel_build(padw_member, k, items, slots, PADW_MAX)); total += np[k]; }
+    for (k = d = 0; k < PADW_KINDS; k++) {
+        int p;
+        for (p = 0; p < np[k]; p++, d++)
+            PADW_PUT(PADOVL_FILL, 0, k == padw_kind && p == padw_page ? PADOVL_HIGHLIGHT : PADOVL_WHITE, cc - (4 * total - 2) / 2 + 4 * d, 0x18b, 2, 3);
+    }
+#undef PADW_PUT
+    return n;
+}
 /* The main loop, after the click dispatch (the frame of the candidates is on screen): this step's action.  Returns
    PAD_ACT_* (for the tests). */
 int pad_ui_act(void)
 {
-    int member = -1, act, item, k;
+    int member = -1, act, item, k; unsigned bits = (unsigned)pad_ui_bits, pressed = bits & ~padw_prev, took = 0;
+    padw_prev = bits;
     if (pad_ncand < 0) pad_ncand = 0;
+    /* lane 6.K: the wheels first (not while the chooser is open); the buttons they take stay away from the interact
+       machine until they are let go */
+    if (g_ui_screen != UI_SCREEN_VIEW) padw_close();
+    else if (!pad_ui_state[1]) took = pad_wheel_act(bits, pressed);
+    padw_mask = (padw_mask | took) & bits;
     item = g_pad_focus >= 0 && g_pad_focus < pad_ncand && pad_cands[g_pad_focus].kind == PADK_ITEM;
-    act = pad_ui_map(pad_ui_state, (unsigned)pad_ui_bits, pad_ui_hold, item, &member);
+    act = pad_ui_map(pad_ui_state, bits & ~padw_mask, pad_ui_hold, item, &member);
     if (g_ui_screen != UI_SCREEN_VIEW) return PAD_ACT_NONE;
     switch (act) {
     case PAD_ACT_PREV: case PAD_ACT_NEXT: pad_focus_refresh(act == PAD_ACT_PREV ? -1 : 1); break;
@@ -1580,6 +1949,7 @@ int pad_overlay_describe(int *out, int max)
 {
     static const short col0[4] = { 4, 0x39, 0xd7, 0x10c };
     int m, n = 0;
+    if (padw_open) return padw_describe(out, max);     /* lane 6.K: the wheel */
     if (!pad_ui_state[1]) return 0;
     for (m = 0; m < PARTY_SIZE && n + 2 <= max; m++) {
         if (g->party[m].status & MEMBER_GONE) continue;

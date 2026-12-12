@@ -246,6 +246,10 @@ extern void world_step_frame(void);
 extern int pad_move_input(int lx, int ly, int rx, int fwd, int turn, int strafe, int delay, int repeat), party_attack_all(void);
 extern int pad_cursor_update(int pad_input), pad_focus_mark(int page), pad_ui_act(void), pad_overlay_describe(int *out, int max);
 extern void pad_ui_input(unsigned bits, int hold);
+/* lane 6.K: the wheels (src/game/world/interact.c) */
+extern int pad_wheel_open(void), pad_world_held(void), pad_overlay_label(char *out, int max), g_pad_present;
+extern int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, int *key);
+extern void pad_wheel_input(int rx, int ry), pad_pause_setting(int on), pad_ui_reset(void);
 /* lane 6.J: the buttons the user bound as the game's abstract ones (include/padui.h) */
 static unsigned pad_abstract(const struct pf_pad *p)
 {
@@ -255,20 +259,46 @@ static unsigned pad_abstract(const struct pf_pad *p)
     if (p->buttons & p->prev) b |= PADUI_PREV;
     if (p->buttons & p->next) b |= PADUI_NEXT;
     for (k = 0; k < 4; k++) if (p->buttons & p->member[k]) b |= PADUI_MEMBER(k);
+    if (p->buttons & p->use) b |= PADUI_USE;            /* lane 6.K */
+    if (p->buttons & p->lhand) b |= PADUI_LEFT_HAND;
+    if (p->buttons & p->rhand) b |= PADUI_RIGHT_HAND;
     return b;
+}
+/* lane 6.K: the image slot of an overlay picture (an item's icon, the empty hand): the slot that holds it, else one this
+   overlay does not use (the oldest), filled with the game's pixels (pad_icon_get) */
+static int pad_image_slot(int mark, unsigned *in_use)
+{
+    static int slot_mark[PF_OVERLAY_IMAGES], slot_age[PF_OVERLAY_IMAGES], init, clock;
+    static unsigned char pix[PF_OVL_IMAGE_MAX * PF_OVL_IMAGE_MAX];
+    int k, best = -1, w = 0, h = 0, key = -1;
+    if (!init) { for (k = 0; k < PF_OVERLAY_IMAGES; k++) slot_mark[k] = -1000; init = 1; }
+    clock++;
+    for (k = 0; k < PF_OVERLAY_IMAGES; k++) if (slot_mark[k] == mark) { slot_age[k] = clock; *in_use |= 1u << k; return k; }
+    for (k = 0; k < PF_OVERLAY_IMAGES; k++) if (!(*in_use & 1u << k) && (best < 0 || slot_age[k] < slot_age[best])) best = k;
+    if (best < 0) return 0;
+    slot_mark[best] = mark; slot_age[best] = clock; *in_use |= 1u << best;
+    if (pf_overlay_image) {
+        if (pad_icon_get(mark, pix, sizeof pix, &w, &h, &key) && w <= PF_OVL_IMAGE_MAX && h <= PF_OVL_IMAGE_MAX) pf_overlay_image(best, w, h, key, pix);
+        else pf_overlay_image(best, 0, 0, -1, 0);
+    }
+    return best;
 }
 /* lane 6.J: the game's overlay description to the platform; a member's mark is the glyph of the button bound to him */
 static void pad_overlay_hand_over(const struct pf_pad *p)
 {
-    static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS];
-    int d[PF_OVERLAY_MAX * PADOVL_INTS], n, k; struct pf_overlay_item it[PF_OVERLAY_MAX]; unsigned mk;
+    static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS]; static char last_label[PF_OVL_TEXT_MAX];
+    int d[PF_OVERLAY_MAX * PADOVL_INTS], n, k; struct pf_overlay_item it[PF_OVERLAY_MAX]; unsigned mk, in_use = 0; char label[PF_OVL_TEXT_MAX];
     if (!pf_overlay_set) return;
     n = p ? pad_overlay_describe(d, PF_OVERLAY_MAX) : 0;     /* no pad: no overlay */
-    if (n == last_n && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n)) return;
+    label[0] = 0;
+    if (n) pad_overlay_label(label, sizeof label);          /* lane 6.K: the line of text, if the overlay has one */
+    if (n == last_n && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n) && !strcmp(label, last_label)) return;
     for (k = 0; k < n; k++) {
         const int *e = d + PADOVL_INTS * k;
-        it[k].kind = e[0] == PADOVL_MEMBER ? PF_OVL_GLYPH : e[0];
-        it[k].glyph = 0;
+        it[k].kind = e[0] == PADOVL_MEMBER ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE : e[0] == PADOVL_TEXT ? PF_OVL_TEXT : e[0];
+        it[k].glyph = 0; it[k].text[0] = 0;
+        if (e[0] == PADOVL_ICON) it[k].glyph = pad_image_slot(e[1], &in_use);
+        if (e[0] == PADOVL_TEXT) strcpy(it[k].text, label);
         if (e[0] == PADOVL_MEMBER) {
             mk = p->member[e[1] & 3];
             it[k].glyph = mk & PF_PAD_LEFT ? PF_OVL_ARROW_LEFT : mk & PF_PAD_UP ? PF_OVL_ARROW_UP : mk & PF_PAD_DOWN ? PF_OVL_ARROW_DOWN
@@ -277,7 +307,7 @@ static void pad_overlay_hand_over(const struct pf_pad *p)
         it[k].colour = e[2]; it[k].col = e[3]; it[k].row = e[4]; it[k].w = e[5]; it[k].h = e[6];
     }
     pf_overlay_set(it, n);
-    last_n = n; memcpy(last, d, sizeof d[0] * PADOVL_INTS * n);
+    last_n = n; memcpy(last, d, sizeof d[0] * PADOVL_INTS * n); strcpy(last_label, label);
 }
 #endif
 void game_main_loop(void)
@@ -289,7 +319,7 @@ void game_main_loop(void)
 #endif
 #if FIX_B1131 && !defined(__WATCOMC__)
     struct pf_pad pad;
-    int pad_attack = 0, pad_on = 0;
+    int pad_attack = 0, pad_on = 0, pad_holding = 0;
 #endif
 
     input_drain();
@@ -319,12 +349,36 @@ void game_main_loop(void)
                read here, where the movement globals still hold the mouse's alone */
             pad_cursor_update(pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX] || pad.axis[PF_PAD_RY]
                               || pad.axis[PF_PAD_LTRIG] || pad.axis[PF_PAD_RTRIG]);
-            pad_move_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY], pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe, pad.step_delay, pad.step_repeat);
-            pad_attack = (pad.buttons & pad.attack) != 0;
+            g_pad_present = 1;
+            pad_pause_setting(pad.pause);               /* lane 6.K: the option (the options screen's choice holds) */
+            pad_wheel_input(pad.axis[PF_PAD_RX], pad.axis[PF_PAD_RY]);
             pad_ui_input(pad_abstract(&pad), pad.hold);
+            if (pad_world_held()) {
+                /* lane 6.K: a wheel or the chooser open and the option on - the world stops (as game_pause holds it: the
+                   world inactive, the clock stopped) while the pad's buttons act; the picture stays, the platform draws
+                   the overlay over it; the step's pace and its Space latch as the loop's */
+                if (!pad_holding) { g_world_active = 0; clock_state_push(0); pad_holding = 1; }
+                pad_move_input(0, 0, 0, 0, 0, 0, 0, 0);
+                clock_frame_mark();
+                clock_wait_ticks(2, 0);
+                pad_ui_act();
+                pad_overlay_hand_over(&pad);
+                hud_draw_party_panels(1);
+                hud_msg_draw();
+                hud_msg_expire();
+                if (pf_key_take_space()) g_mouse_toggle_request = 1;
+                continue;
+            }
+            if (pad_holding) { clock_state_pop(); g_world_active = 1; pad_holding = 0; input_drain(); }
+            /* lane 6.K: with a wheel open the right stick points at its segments: no turn */
+            pad_move_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY], pad_wheel_open() ? 0 : pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe, pad.step_delay, pad.step_repeat);
+            pad_attack = (pad.buttons & pad.attack) != 0;
         } else {
             pad_move_input(0, 0, 0, 0, 0, 0, 0, 0);     /* no pad (unplugged): the sticks' memory back to the centre */
             pad_cursor_update(0);                       /* the mouse shows the cursor again */
+            g_pad_present = 0;
+            pad_ui_reset();                             /* lane 6.K: no wheel, no chooser */
+            if (pad_holding) { clock_state_pop(); g_world_active = 1; pad_holding = 0; }
             pad_overlay_hand_over(0);
         }
 #endif

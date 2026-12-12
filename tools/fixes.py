@@ -65,9 +65,18 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   # lane 6.J: interact and pick up, the cursor hidden for the pad, the overlay
                                   'pad_step_due', 'pad_cursor_next', 'pad_cursor_update', 'cursor_set_suppressed', 'pad_focus_pick',
                                   'pad_focus_mark', 'pad_focus_draw', 'pad_ui_map', 'pad_ui_input', 'pad_ui_act', 'pad_room',
-                                  'pad_overlay_describe', 'pad_cand_get'),
+                                  'pad_overlay_describe', 'pad_cand_get',
+                                  # lane 6.K: the wheels, the favourites, the pause option
+                                  'pad_scroll_spell', 'pad_spell_target', 'pad_item_use', 'pad_wheel_kind', 'pad_fav_is', 'pad_fav_set',
+                                  'pad_fav_clear', 'pad_fav_encode', 'pad_fav_parse', 'pad_fav_save', 'pad_fav_load', 'pad_wheel_build',
+                                  'pad_item_count', 'pad_use_hand', 'pad_wheel_equip', 'pad_wheel_use', 'padfav_fmt_write', 'padfav_fmt_read',
+                                  'pad_wheel_point', 'pad_wheel_pages', 'pad_wheel_step', 'pad_use_map', 'pad_wheel_dpad', 'pad_wheel_centre',
+                                  'pad_wheel_seg_pos', 'pad_wheel_input', 'pad_wheel_open', 'pad_world_held', 'pad_pause_setting',
+                                  'pad_ui_reset', 'pad_wheel_get', 'pad_overlay_label', 'pad_sprite_pixels', 'pad_icon_get'),
                          'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
-                                  'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4}}}
+                                  'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4,
+                                  'pf_overlay_image': 4, 'g_pad_aim_ahead': 4, 'g_pad_fav': 64, 'g_pad_fav_file': 4,
+                                  'g_pad_last_user': 4, 'g_pad_pause': 4, 'g_pad_present': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""

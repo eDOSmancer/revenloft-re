@@ -38,7 +38,8 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 /* bits 15 and 18 .. 31: the pad's further buttons (SDL's misc / paddle / touchpad buttons 15 ..) */
 
 /* the defaults of the settings (RAVENLOFT.INI: pad-deadzone, pad-forward, pad-turn, pad-strafe, pad-attack; lane 6.J:
-   pad-interact, pad-prev, pad-next, pad-member1 .. pad-member4, pad-step-delay, pad-step-repeat, pad-hold) */
+   pad-interact, pad-prev, pad-next, pad-member1 .. pad-member4, pad-step-delay, pad-step-repeat, pad-hold; lane 6.K:
+   pad-use, pad-left-hand, pad-right-hand, pad-pause) */
 #define PF_PAD_DEADZONE 8000            /* raw units of an axis */
 #define PF_PAD_FORWARD  120             /* the game's forward speed at full deflection (the mouse look's units) */
 #define PF_PAD_TURN     160             /* the turn speed (160: 10 degrees a step) */
@@ -55,6 +56,10 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
                                            keyboard's typematic delay (0.5 s) rounded to world steps of 9.1 a second */
 #define PF_PAD_STEP_REPEAT 1            /* then one move every world step: what a held key does (one move per step) */
 #define PF_PAD_HOLD     4               /* the interact button held 4 world steps (0.44 s): "hold" */
+#define PF_PAD_USE      PF_PAD_Y        /* lane 6.K (docs/gamepad.md 5): use - tap: the one usable item held, hold: Items wheel */
+#define PF_PAD_LHAND    PF_PAD_LT       /* with the Weapons wheel open: the pointed weapon into the left hand */
+#define PF_PAD_RHAND    PF_PAD_RT       /* ... into the right hand */
+#define PF_PAD_PAUSE    1               /* the world stops while a wheel or a chooser is open (0: it runs) */
 
 struct pf_pad {
     int present;                        /* 0: no pad connected (everything below 0) */
@@ -67,6 +72,9 @@ struct pf_pad {
     unsigned member[4];                 /* the buttons that choose member 1 .. 4 */
     int step_delay, step_repeat;        /* step movement's repeat of a held stick, in world steps (delay 0: none) */
     int hold;                           /* world steps the interact button is held for "hold" */
+    /* lane 6.K: the wheels (0 in a reader that sets none: no button bound, the world runs) */
+    unsigned use, lhand, rhand;         /* the buttons of use, left hand, right hand (masks) */
+    int pause;                          /* 1: the world stops while a wheel or a chooser is open */
 };
 
 /* the platform's reader: fills *pad, returns pad->present; 0 (no function) on a platform without pads */

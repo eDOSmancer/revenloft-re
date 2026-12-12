@@ -41,6 +41,9 @@
    --pad-member1 .. --pad-member4 (left, up, down, right: who takes an item in the pick-up chooser), --pad-step-delay N
    (0 .. 100 world steps, default 5; 0: a stick held in step movement acts once), --pad-step-repeat N (1 .. 100, default
    1), --pad-hold N (1 .. 100 world steps the interact button is held for the chooser, default 4).
+   Lane 6.K: --pad-use BUTTON (default y: tap uses the one usable item held, hold opens the Items wheel), --pad-left-hand /
+   --pad-right-hand BUTTON (lt, rt: with the Weapons wheel open, the pointed weapon into that hand), --pad-pause 0|1
+   (default 1: the world stops while a wheel or the pick-up chooser is open; 0: it runs).
    With FIX_B1130: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT for the frames between the world steps
    (0 off; in real time on by default) - the environment wins. */
 #define _GNU_SOURCE
@@ -250,27 +253,29 @@ static int ini_options(const char *gamedir, char **av, int max)
 }
 
 /* the options of the command line (pass 0) and, behind them, of RAVENLOFT.INI (pass 1: what the command line set stays) */
-struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[32];
+struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, fullscreen, opl2, nosound, soundcfg, nocd, cd_ini; int set[40];
 #if FIX_B1130 && FIX_B1124
               const char *present;      /* lane 6.H: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT */
 #endif
 #if FIX_B1131
-              int pad[15];              /* lane 6.H: dead zone, forward, turn, strafe, the attack button's mask; lane 6.J: the
-                                           interact, focus-left / -right, member 1 .. 4 buttons, step repeat delay / rate, hold
+              int pad[PFM_PAD_SETTINGS];  /* lane 6.H: dead zone, forward, turn, strafe, the attack button's mask; lane 6.J: the
+                                           interact, focus-left / -right, member 1 .. 4 buttons, step repeat delay / rate, hold;
+                                           lane 6.K: the use, left-hand, right-hand buttons, the pause option
                                            (src/platform/sdl/machine.h PFM_PAD_SETTINGS) */
 #endif
             };
 #if FIX_B1131
 /* lane 6.H: a pad setting's value - a number in lo .. hi, or (attack; lane 6.J: settings 4 .. 11) a button's name; -99999
    when it is no such value */
-static const char *const pad_words[15] = { "deadzone", "forward", "turn", "strafe", "attack", "interact", "prev", "next",
-    "member1", "member2", "member3", "member4", "step-delay", "step-repeat", "hold" };
+static const char *const pad_words[PFM_PAD_SETTINGS] = { "deadzone", "forward", "turn", "strafe", "attack", "interact", "prev", "next",
+    "member1", "member2", "member3", "member4", "step-delay", "step-repeat", "hold", "use", "left-hand", "right-hand", "pause" };
 static int pad_value(int which, const char *v)
 {
     static const char *const names[] = { "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right", "", "lt", "rt", 0 };
-    static const int lo[15] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 }, hi[15] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100 };
+    static const int lo[PFM_PAD_SETTINGS] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0 },
+                     hi[PFM_PAD_SETTINGS] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 0, 0, 0, 1 };
     char *e; long n; int k;
-    if (which >= 4 && which <= 11) {
+    if ((which >= 4 && which <= 11) || (which >= 15 && which <= 17)) {   /* lane 6.K: use, left-hand, right-hand */
         for (k = 0; names[k]; k++) if (names[k][0] && !strcmp(v, names[k])) return 1 << k;
         return -99999;
     }
@@ -304,8 +309,8 @@ static void options(struct opts *o, int argc, char **argv, int ini)
 #if FIX_B1131
         else if (!strncmp(a, "--pad-", 6) && v) {   /* lane 6.H: the game pad's settings */
             int i, x;
-            for (i = 0; i < 15 && strcmp(a + 6, pad_words[i]); i++) ;
-            if (i == 15) { if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a); else usage(); continue; }
+            for (i = 0; i < PFM_PAD_SETTINGS && strcmp(a + 6, pad_words[i]); i++) ;
+            if (i == PFM_PAD_SETTINGS) { if (ini) fprintf(stderr, "ravenloft: RAVENLOFT.INI: %s is not an option here (ignored)\n", a); else usage(); continue; }
             k++;
             if ((x = pad_value(i, argv[k])) == -99999) { fprintf(stderr, "ravenloft: %s %s: not a value of the option (ignored)\n", a, argv[k]); continue; }
             SET(16 + i, o->pad[i] = x);
@@ -334,8 +339,9 @@ int main(int argc, char **argv)
     memset(&o, 0, sizeof o); o.scale = 2; o.irq = getenv("RAVENLOFT_IRQ");
 #if FIX_B1131
     {   /* include/pf_pad.h's defaults */
-        static const int d[15] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE, PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV,
-            PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4, PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD };
+        static const int d[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE, PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV,
+            PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4, PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD,
+            PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE };
         memcpy(o.pad, d, sizeof o.pad);
     }
 #endif
