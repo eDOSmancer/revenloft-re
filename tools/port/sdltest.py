@@ -999,6 +999,8 @@ def pad6_e2e(verbose, cfg):
       pad6m  tests/sdl/pad6m.txt: the options screen's step movement toggled by A (0 -> 1), LT opens the automap (screen 4)
              and B leaves it, RT shows the time of day (the message line), Back and the D-pad reach the inventory's load icon
              (the line "LOAD"), A opens its screen (a wait that reads the pad), B ends it (the inventory again), B leaves;
+      pad6b  tests/sdl/pad6b.txt: a cleric's spell memorisation screen - [+] of the first spell by A (count 0 -> 1, the same as
+             its twin pad6bm by the mouse's clicks), Y marks the spell a favourite (its bit, a star), B "done", B the menu bar;
       pad6c  tests/sdl/pad6c.txt: CODE.1 without CHARS - two members made with the pad alone (cards, the names on the letter
              grid); B on the foot card leaves character creation: exit 0a and CHARS written (two records named "AB")."""
     import csv
@@ -1054,6 +1056,16 @@ def pad6_e2e(verbose, cfg):
     check('icon', any("text 'LOAD'" in x for x in ov.get('icon', [0])[1:]) and pk.get('waiting', b'')[:1] == b'\x01' and pk.get('waited', b'')[:1] == b'\x00'
           and pk.get('inv') == b'\x01', 'the load icon, its wait read the pad %s, B ended it %s, the inventory %s' % (pk.get('waiting', b'').hex(), pk.get('waited', b'').hex(), pk.get('inv', b'').hex()))
     check('left', pk.get('end') == b'\x00' and exited(log, 2, '61'), 'B: screen %s' % pk.get('end', b'').hex())
+    # pad6b / pad6bm: the spell memorisation screen, the pad against the mouse's clicks
+    r = lockstep_run('pad6b', cfg, lines('pad6b.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    r2 = lockstep_run('pad6bm', cfg, lines('pad6bm.txt'), limit=30)
+    pk2 = parse(r2[0] if r2 else [])[0]
+    check('spellbook', pk.get('cell') == b'\x01' and pk.get('cell') == pk2.get('cell') and ov.get('book', [0])[0] == 1,
+          'the memorised count by the pad %s, by the mouse %s' % (pk.get('cell', b'').hex(), pk2.get('cell', b'').hex()))
+    check('favourite', pk.get('fav', b'')[10:11] == b'\x01' and any('kind 3 glyph 20 ' in x for x in ov.get('fav', [0])[1:]) and pk.get('end') == b'\x00'
+          and exited(log, 2, '61'), 'Y: the spell favourites %s, the star %s' % (pk.get('fav', b'').hex(), any(' glyph 20 ' in x for x in ov.get('fav', [0])[1:])))
     # pad6c: character creation (CODE.1 alone, no CHARS)
     import hostprog as HP
     d = os.path.join(OUT, 'pad6c'); os.makedirs(d, exist_ok=True)

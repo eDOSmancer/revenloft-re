@@ -1,0 +1,18 @@
+# lane 6.O (FIX_B1131), tools/port/sdltest.py pad6_e2e, pad6bm: the twin of pad6b - the same cleric, the mouse's clicks: at
+# the top edge (the menu bar opens over Pray), on Pray, on the first spell's [+] (row 66, column 25: the place the pad's A
+# clicked, from pad6b's overlay), on "done".  The memorised count must be pad6b's.  The menu bar stays open (the run ends
+# at its time limit).
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_party+0x15 03
+poke @g_party+0x20 0300
+poke @g_party+0xba 000f0f0f0f0f0f0f0f0f
+frameto 12
+click 0 60
+click 20 60
+click 66 25
+click 7 293
+peek cell @g_party+0xba 1
+peek scr @g_ui_screen 1
