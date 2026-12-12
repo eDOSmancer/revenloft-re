@@ -224,7 +224,7 @@ static void draw_overlay(const unsigned char *pal)
             SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 96);
             f.x = (float)x0; f.y = (float)y0; f.w = (float)(x1 - x0); f.h = (float)(y1 - y0); SDL_RenderFillRect(ren, &f);
             SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
-        } else if (it[k].kind == PF_OVL_FRAME) {
+        } else if (it[k].kind == PF_OVL_FRAME || it[k].kind == PF_OVL_MARK) {   /* lane 6.L: the mark is a frame in the view */
             SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
             for (r = 0; r < t; r++) { f.x = (float)(x0 + r); f.y = (float)(y0 + r); f.w = (float)(x1 - x0 - 2 * r); f.h = (float)(y1 - y0 - 2 * r); if (f.w > 0 && f.h > 0) SDL_RenderRect(ren, &f); }
         } else if (it[k].glyph >= PF_OVL_DIGIT_0) {

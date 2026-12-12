@@ -4,10 +4,12 @@
    The game describes what it wants shown - a few frames, filled rectangles and glyphs - in the coordinates of its own
    picture (column 0 .. 319, row 0 .. 399 of the 320 x 400 frame); the platform draws them at the window's resolution
    after the picture, confined to the bottom band below the 3D view (rows PF_OVERLAY_BAND_ROW .. 399): an overlay never
-   covers the 3D view.  The SDL direct program draws them (src/platform/sdl/sdl.c); every other platform has no
-   overlay (pf_overlay_set 0, or a setter that keeps nothing on screen).  Nothing here is SDL, and nothing here knows
-   what the overlay means (the game's portrait highlight of the pick-up chooser is the first user; lane 6.K: the wheels -
-   pictures the game hands over as palette indices, and one line of text). */
+   covers the 3D view (lane 6.L: but for the outline of a target, PF_OVL_MARK, which is confined to the view).  The SDL
+   direct program draws them (src/platform/sdl/sdl.c); every other platform has no overlay (pf_overlay_set 0, or a
+   setter that keeps nothing on screen).  Nothing here is SDL, and nothing here knows what the overlay means (the game's
+   portrait highlight of the pick-up chooser is the first user; lane 6.K: the wheels - pictures the game hands over as
+   palette indices, and one line of text; lane 6.L: the frame of a spell's target, the one item that may lie over the
+   3D view). */
 #ifndef PF_OVERLAY_H
 #define PF_OVERLAY_H
 
@@ -15,14 +17,19 @@
 #define PF_OVERLAY_ROWS     400
 #define PF_OVERLAY_BAND_ROW 0x104       /* the first row below the 3D view (its click box ends at row 0x103) */
 #define PF_OVERLAY_MAX      32          /* items per overlay */
+#define PF_OVERLAY_VIEW_ROW 4           /* lane 6.L: the 3D view (its click box: rows 4 .. 0x103, columns 0x20 .. 0x11f), */
+#define PF_OVERLAY_VIEW_COL 0x20        /* where only a PF_OVL_MARK is drawn */
+#define PF_OVERLAY_VIEW_COLS 0x100
 
 enum { PF_OVL_FRAME = 1,                /* the outline of the rectangle (two window pixels per game row, at least 2) */
        PF_OVL_FILL,                     /* the rectangle filled (half transparent) */
        PF_OVL_GLYPH,                    /* a glyph centred in the rectangle */
        PF_OVL_IMAGE,                    /* lane 6.K: the picture of image slot `glyph` (pf_overlay_image) scaled into the
                                            rectangle; colour PF_OVL_DIM draws it darkened, the others as it is */
-       PF_OVL_TEXT };                   /* lane 6.K: `text` in the platform's letters (pf_overlay_font), one line, the
+       PF_OVL_TEXT,                     /* lane 6.K: `text` in the platform's letters (pf_overlay_font), one line, the
                                            letters as high as the rectangle, centred, cut to the letters that fit */
+       PF_OVL_MARK };                   /* lane 6.L: a frame as PF_OVL_FRAME, but in the 3D view (cut to it, never below):
+                                           the outline of a target there - the one kind that may lie over the view */
 enum { PF_OVL_ARROW_LEFT, PF_OVL_ARROW_UP, PF_OVL_ARROW_DOWN, PF_OVL_ARROW_RIGHT,   /* the D-pad's four directions */
        PF_OVL_DIGIT_0 };                /* PF_OVL_DIGIT_0 + n: the digit n (0 .. 9) */
 enum { PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM, PF_OVL_COLOURS };   /* the platform's colours */
@@ -47,14 +54,24 @@ extern void (*pf_overlay_set)(const struct pf_overlay_item *items, int n);
 extern void (*pf_overlay_image)(int slot, int w, int h, int key, const unsigned char *pixels);
 
 /* an item cut to the picture and to the bottom band (pure): returns 0 when nothing of it is left (or its kind / glyph /
-   colour is none of the above), else 1 with the rectangle cut (a glyph is kept whole or dropped) */
+   colour is none of the above), else 1 with the rectangle cut (a glyph is kept whole or dropped); lane 6.L: a mark is cut
+   to the 3D view instead */
 static inline int pf_overlay_clip(struct pf_overlay_item *it)
 {
     int r0 = it->row, c0 = it->col, r1 = it->row + it->h, c1 = it->col + it->w;
-    if (it->kind < PF_OVL_FRAME || it->kind > PF_OVL_TEXT || it->colour < 0 || it->colour >= PF_OVL_COLOURS) return 0;
+    if (it->kind < PF_OVL_FRAME || it->kind > PF_OVL_MARK || it->colour < 0 || it->colour >= PF_OVL_COLOURS) return 0;
     if (it->kind == PF_OVL_GLYPH && (it->glyph < 0 || it->glyph > PF_OVL_DIGIT_0 + 9)) return 0;
     if (it->kind == PF_OVL_IMAGE && (it->glyph < 0 || it->glyph >= PF_OVERLAY_IMAGES)) return 0;
     if (it->w <= 0 || it->h <= 0) return 0;
+    if (it->kind == PF_OVL_MARK) {
+        if (r0 < PF_OVERLAY_VIEW_ROW) r0 = PF_OVERLAY_VIEW_ROW;
+        if (c0 < PF_OVERLAY_VIEW_COL) c0 = PF_OVERLAY_VIEW_COL;
+        if (r1 > PF_OVERLAY_BAND_ROW) r1 = PF_OVERLAY_BAND_ROW;
+        if (c1 > PF_OVERLAY_VIEW_COL + PF_OVERLAY_VIEW_COLS) c1 = PF_OVERLAY_VIEW_COL + PF_OVERLAY_VIEW_COLS;
+        if (r1 <= r0 || c1 <= c0) return 0;
+        it->row = r0; it->col = c0; it->h = r1 - r0; it->w = c1 - c0;
+        return 1;
+    }
     if (it->kind == PF_OVL_GLYPH || it->kind == PF_OVL_IMAGE || it->kind == PF_OVL_TEXT)   /* whole or not at all */
         return r0 >= PF_OVERLAY_BAND_ROW && r1 <= PF_OVERLAY_ROWS && c0 >= 0 && c1 <= PF_OVERLAY_COLS;
     if (r0 < PF_OVERLAY_BAND_ROW) r0 = PF_OVERLAY_BAND_ROW;
