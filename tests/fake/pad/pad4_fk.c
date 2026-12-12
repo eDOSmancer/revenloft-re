@@ -225,7 +225,7 @@ static const struct pscase cases[] = {
     /* 17 */ { "hold.cancel",        1, "B B B B p25B . . ." },
     /* 18 */ { "busy.dimmed",        1, "U r p25 p25a . . B ." },
     /* 19 */ { "favourites",         1, "U r . B ." },
-    /* 20 */ { "scroll.member",      1, "U r p01 p01a . L . ." },
+    /* 20 */ { "scroll.member",      1, "U r p01 p01a . D . ." },
     /* 21 */ { "staff.monster",      1, "U r p01 p01a . B . ." },
     /* 22 */ { "conjure.attack",     1, "U r p15 p15a . . x . ." },
     /* 23 */ { "member.run",         0, "U r p05 p05a . . . L ." },
@@ -318,7 +318,7 @@ int fk_ps_case(int k)
                                                too (no spells): the last caster's wheel, not the first caster's */
     case 18: pnl->spellpanel_busy_until[0] = (unsigned)g_game_clock + 30000; break;
     case 19: pad_fav_spell_set(SP_MISSILE, 1); pad_fav_spell_set(0x33, 1); break;   /* Magic Missile and a spell nobody has */
-    case 20: put(CASTER, 0, IT_SCROLL_CURE, 1); PARTY[0].hp = (short)(PARTY[0].hp_max - 5); break;
+    case 20: put(CASTER, 0, IT_SCROLL_CURE, 1); PARTY[2].hp = (short)(PARTY[2].hp_max - 5); break;   /* member 3 hurt */
     case 21: put(CASTER, 0, IT_STAFF, 1); cmbt->item_charges[(int)IT(IT_STAFF).sub] = 5; place(mon_ix, 2, 0, 30); show_view(); break;
     case 22: place(mon_ix, 1, 0, 200); show_view(); break;
     case 25: {                              /* a potion on the floor two cells ahead (the chooser's) */
@@ -442,9 +442,9 @@ int fk_ps_check(int k)
         n = pad_wheel_build(CASTER, 2, items, slots, 64);
         ok = ok && n == 4;
         break;
-    case 20:                                /* a scroll of Cure Light Wounds on his Items wheel: the member pick, member 1 picked */
-        sprintf(why, "pick %d, hp %d -> %d, scroll %x, hands %x %x", rec_pick[5][0], hp_before[0], PARTY[0].hp, PARTY[CASTER].inv[0], PARTY[CASTER].inv[SLOT_HAND0], PARTY[CASTER].inv[SLOT_HAND1]);
-        ok = rec_pick[5][0] == 3 && PARTY[0].hp > hp_before[0] && PARTY[CASTER].inv[0] == -1 && PARTY[CASTER].inv[SLOT_HAND0] == -1 && PARTY[CASTER].inv[SLOT_HAND1] == -1
+    case 20:                                /* a scroll of Cure Light Wounds on his Items wheel: the member pick, member 3 picked */
+        sprintf(why, "pick %d, hp %d -> %d, scroll %x, hands %x %x", rec_pick[5][0], hp_before[2], PARTY[2].hp, PARTY[CASTER].inv[0], PARTY[CASTER].inv[SLOT_HAND0], PARTY[CASTER].inv[SLOT_HAND1]);
+        ok = rec_pick[5][0] == 3 && PARTY[2].hp > hp_before[2] && PARTY[CASTER].inv[0] == -1 && PARTY[CASTER].inv[SLOT_HAND0] == -1 && PARTY[CASTER].inv[SLOT_HAND1] == -1
              && !t[0] && g_pad_last_user == CASTER && lefts_changed() == 0;
         break;
     case 21:                                /* the staff: the monster pick, B; a charge spent */
