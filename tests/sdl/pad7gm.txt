@@ -1,0 +1,12 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7gm: the twin of pad7g with the mouse - the same party, the game
+# over's wait ended by a click: exit code 0c.
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_party+0x1c 0100
+poke @g_party+0x10 0008
+poke @g_party+0x258 0040
+padby 60
+peek g.status0 @g_party+0x10 2
+click 200 160

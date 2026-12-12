@@ -1,0 +1,22 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7i: the intro skipped by B.  CODE.2 without CHARS and with the
+# launcher block's "intro done" byte 0 (the first start): the intro film plays (its file open, two screens of keys: the
+# intro's and the film's); B held - a film reads its Esc only at a frame's end, so B is held 400 reads - skips the whole
+# intro: the title menu (its entries as targets, the first framed); the D-pad down three times frames the fourth entry
+# (quit), A runs it: exit code 0.
+program 2
+pad attach
+padby 30
+peek i.film @g_cine_handle 4
+peek i.depth @ep_depth 4
+pad button 1 1
+padby 400
+pad button 1 0
+padby 60
+peek i.depth2 @ep_depth 4
+overlay i.title
+tap 12 10
+tap 12 10
+tap 12 10
+overlay i.quit
+tap 0 30
+padby 100

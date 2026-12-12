@@ -1,0 +1,18 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7g: the game over with the pad.  CODE.2 with chars1's CHARS on the
+# start level; the first member poisoned with 1 hit point, the second dead (`poke`): the first poison tick kills the first,
+# the whole party is down and the game over sequence waits for a click (its wait reads the pad); 20 more reads change
+# nothing; A goes on: exit code 0c, as pad7gm's click.
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_party+0x1c 0100
+poke @g_party+0x10 0008
+poke @g_party+0x258 0040
+pad attach
+padby 60
+peek g.status0 @g_party+0x10 2
+peek g.wait @g_epad_waited 4
+padby 20
+peek g.still @g_party+0x10 2
+tap 0 30

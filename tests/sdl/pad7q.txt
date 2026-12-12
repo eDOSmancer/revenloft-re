@@ -1,0 +1,20 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7q: the engine's quit prompt with the pad.  CODE.2 with chars1's CHARS
+# on the start level.  Alt+Q (`quit`): the prompt waits for Y / N (its wait reads the pad: g_epad_waited); B answers N - the
+# game goes on (the main loop's iterations); Alt+Q again, A answers Y - the program ends (exit code 1).
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+quit
+padby 10
+peek q.ask @g_epad_waited 4
+tap 1 10
+frameto 20
+peek q.no @g_ui_screen 1
+quit
+padby 10
+peek q.ask2 @g_epad_waited 4
+tap 0 10
+frameto 40

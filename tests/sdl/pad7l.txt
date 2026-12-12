@@ -1,0 +1,31 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7l: a vertical list moves on up / down only (gap b of lane 6.O).
+# CODE.2 with chars1's CHARS on the start level.  Start opens the menu bar, the D-pad's right seven times reaches Options, A
+# opens the options screen (a list: include/engpad.h `list` 1 - its rows in order); down moves the frame to the second row
+# (a check box); right and left move nothing (the frame stays: with the nearest-target rule the first row's slider handle,
+# up and to the right, would take it); B leaves the screen, B the menu bar.
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+tap 6 20
+tap 14 4
+tap 14 4
+tap 14 4
+tap 14 4
+tap 14 4
+tap 14 4
+tap 14 4
+tap 0 30
+overlay l.first
+tap 12 6
+overlay l.row1
+tap 14 6
+overlay l.right
+tap 13 6
+overlay l.left
+tap 1 30
+tap 1 10
+frameto 40
+peek l.end @g_ui_screen 1

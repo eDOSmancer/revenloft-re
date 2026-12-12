@@ -1,0 +1,16 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7rk: the twin of pad7r's first rest by the mouse and the keyboard -
+# the pointer at the top edge (the menu bar), a click on Rest, the Esc key (delivered at the rest's key poll as the keyboard
+# delivers it: thirteen ten-minute steps).  The time rested and the party's records must be pad7r's.
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_party+0x1c 0100
+poke @g_level_header+0x28a 0000
+frameto 12
+click 0 20
+click 20 20
+key 27
+peek r1.clock @g_game_clock 4
+peek r1.party @g_party 0x248
+peek r1.msg @g_head 40

@@ -708,9 +708,10 @@ def prog2_symbols():
     lo, hi = syms['__pfprog2_data_start'][0], syms['__pfprog2_data_end'][0]
     return {n: next(a for a in v if lo <= a < hi) for n, v in syms.items() if any(lo <= a < hi for a in v)}
 
-def lockstep_run(name, cfg, script_lines, ini=None, extra_env=None, limit=200):
+def lockstep_run(name, cfg, script_lines, ini=None, extra_env=None, limit=200, chars_file=True, block=None):
     """lane 6.H: CODE.2 alone in lock step in a fresh copy of the game folder (chars1's CHARS), with a hand-written script and
-    optionally a RAVENLOFT.INI; returns (SDL.LOG lines, stderr) or None"""
+    optionally a RAVENLOFT.INI; returns (SDL.LOG lines, stderr) or None.  Lane 6.P: chars_file False - no CHARS (the front
+    end: the intro and the title menu); block - the launcher block instead of BLOCK"""
     import hostprog as HP
     chars = P('build', 'test', 'CODE1', 'run', 'CHARS1', 'CHARS')
     if not os.path.exists(chars): print('e2e %s: FAIL (no %s: make test T=chars1)' % (name, os.path.relpath(chars, ROOT))); return None
@@ -721,9 +722,10 @@ def lockstep_run(name, cfg, script_lines, ini=None, extra_env=None, limit=200):
     shutil.copytree(cfg['GAMEDIR'], run)
     for dp, dn, fn in os.walk(run):
         for f in fn: os.chmod(os.path.join(dp, f), 0o644)
-    shutil.copy(chars, os.path.join(run, 'CHARS'))
+    if chars_file: shutil.copy(chars, os.path.join(run, 'CHARS'))
+    elif os.path.exists(os.path.join(run, 'CHARS')): os.remove(os.path.join(run, 'CHARS'))
     if ini: open(os.path.join(run, 'RAVENLOFT.INI'), 'w').write(ini)
-    cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1', '--only', '2', '--block', BLOCK] + (['--cd', HP.cd_root()] if HP.cd_root() else [])
+    cmd = [EXE, '--game', run, '--lockstep', sp, '--scale', '1', '--only', '2', '--block', block or BLOCK] + (['--cd', HP.cd_root()] if HP.cd_root() else [])
     env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', RAVENLOFT_LIMIT=str(limit), **(extra_env or {}))
     env.pop('RAVENLOFT_PRESENT', None) if not (extra_env and 'RAVENLOFT_PRESENT' in extra_env) else None
     try: p = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=limit + 40, env=env)
@@ -1125,7 +1127,16 @@ def pad7_e2e(verbose, cfg):
     """lane 6.P (FIX_B1131): the gaps lane 6.O left - scenarios in lock step with the virtual pad (tests/sdl/pad7*.txt):
       pad7c  a button held when a screen ends does not act in the 3D view: B that closed the automap is not a Cast (no Spells
              wheel), Start held from the automap does not open the menu bar, LT held from the menu bar does not open the
-             automap, RT held from the menu bar does not show the time (a press in the view does)"""
+             automap, RT held from the menu bar does not show the time (a press in the view does)
+      pad7l  the options screen (a vertical list): right and left move nothing
+      pad7r  the rest ended by B (against pad7rk: the mouse's clicks and the Esc key - the time rested, the party's records), a
+             second rest ended by Start
+      pad7q  the quit prompt: B no, A yes (exit 1)
+      pad7g  the game over's wait ended by A (against pad7gm: by the click; exit 0c)
+      pad7e  the ending item used, its film skipped by B (X does not), the credits ended by A (exit 0)
+      pad7i  the intro skipped by B (no CHARS, the first start), the title menu's quit by A (exit 0); pad7is: by Start, character
+             creation (exit 0a)
+      pad7m  the magnifying glass: the D-pad moves the lens (8 rows / 4 columns a step), A ends it"""
     t0 = time.time(); ok = True
     def check(what, good, detail):
         nonlocal ok
@@ -1153,9 +1164,70 @@ def pad7_e2e(verbose, cfg):
           'Start held from the automap: screen %s, menu request %s, after %s' % (pk.get('c2.held', b'').hex(), pk.get('c2.req', b'').hex(), pk.get('c2.after', b'').hex()))
     check('c3 LT', pk.get('c3.bar') == b'\x03' and pk.get('c3.held') == b'\x00' and pk.get('c3.after') == b'\x00',
           'LT held from the menu bar: screen %s, after %s' % (pk.get('c3.held', b'').hex(), pk.get('c3.after', b'').hex()))
-    check('c4 RT', pk.get('c4.bar') == b'\x03' and pk.get('c4.held') == b'\x00' and b'It is currently' not in pk.get('c4.time', b'It is currently')
-          and b'It is currently' in pk.get('c4.again', b'') and exited(log, 2, '61'), 'RT held from the menu bar: screen %s, the message line %r; RT pressed again: %r' % (
-          pk.get('c4.held', b'').hex(), pk.get('c4.time', b'')[:16], pk.get('c4.again', b'')[:24]))
+    check('c4 RT', pk.get('c4.bar') == b'\x03' and pk.get('c4.held') == b'\x00' and pk.get('c4.time', b'?')[:1] == b'\x00'
+          and pk.get('c4.again', b'\x00')[:1] != b'\x00' and exited(log, 2, '61'), 'RT held from the menu bar: screen %s, the message line %s; RT pressed again: %s' % (
+          pk.get('c4.held', b'').hex(), 'empty' if pk.get('c4.time', b'?')[:1] == b'\x00' else 'a line', 'a line' if pk.get('c4.again', b'\x00')[:1] != b'\x00' else 'empty'))
+    # pad7l: the options screen, a vertical list - right and left move nothing
+    r = lockstep_run('pad7l', cfg, pad7_lines('pad7l.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    f0, f1, fr, fl = (ov.get(k, [0])[1:] for k in ('l.first', 'l.row1', 'l.right', 'l.left'))
+    check('list', f1 and f0 != f1 and fr == f1 and fl == f1 and pk.get('l.end') == b'\x00' and exited(log, 2, '61'),
+          'down %s, right %s, left %s' % (f1, 'kept' if fr == f1 else fr, 'kept' if fl == f1 else fl))
+    # pad7r / pad7rk: the rest ended by B (against the Esc key), a second one by Start
+    r = lockstep_run('pad7r', cfg, pad7_lines('pad7r.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    r2 = lockstep_run('pad7rk', cfg, pad7_lines('pad7rk.txt'), limit=40)
+    pk2 = parse(r2[0] if r2 else [])[0]
+    d1 = int.from_bytes(pk.get('r1.clock', b'\0'), 'little') - int.from_bytes(pk.get('r.start', b'\0'), 'little')
+    d2 = int.from_bytes(pk.get('r2.clock', b'\0'), 'little') - int.from_bytes(pk.get('r1.clock', b'\0'), 'little')
+    check('rest B', pk.get('r.bar') == b'\x03' and d1 > 0 and pk.get('r1.msg') and pk.get('r1.msg') == pk2.get('r1.msg') and pk.get('r1.party') == pk2.get('r1.party')
+          and pk.get('r1.bar') == b'\x03', 'B: %d ticks rested, the message %s the twin\'s, the party\'s records %s' % (d1, 'equal to' if pk.get('r1.msg') == pk2.get('r1.msg') else 'unlike',
+          'equal' if pk.get('r1.party') == pk2.get('r1.party') else 'unlike'))
+    check('rest Start', 0 < d2 < d1 and pk.get('r2.msg') != pk.get('r1.msg') and pk.get('r2.bar') == b'\x03' and pk.get('r.end') == b'\x00' and exited(log, 2, '61'),
+          'the second rest ended by Start after %d ticks' % d2)
+    # pad7q: the quit prompt - B no, A yes
+    r = lockstep_run('pad7q', cfg, pad7_lines('pad7q.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    check('quit', pk.get('q.ask', b'')[:1] == b'\x01' and pk.get('q.no') == b'\x00' and pk.get('q.ask2', b'')[:1] == b'\x01' and exited(log, 2, '01'),
+          'the prompt read the pad %s, B: the game went on %s, A: %s' % (pk.get('q.ask', b'').hex(), pk.get('q.no', b'').hex(), [l for l in log if l.startswith('exit')]))
+    # pad7g / pad7gm: the game over's wait - A against the click
+    r = lockstep_run('pad7g', cfg, pad7_lines('pad7g.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    r2 = lockstep_run('pad7gm', cfg, pad7_lines('pad7gm.txt'))
+    log2 = r2[0] if r2 else []
+    check('game over', pk.get('g.status0') == b'\x00\x40' and pk.get('g.wait', b'')[:1] == b'\x01' and pk.get('g.still') == b'\x00\x40' and exited(log, 2, '0c')
+          and exited(log2, 2, '0c'), 'the party down %s, the wait read the pad %s; A: %s, the click: %s' % (pk.get('g.status0', b'').hex(), pk.get('g.wait', b'').hex(),
+          [l for l in log if l.startswith('exit')], [l for l in log2 if l.startswith('exit')]))
+    # pad7e: the ending film skipped by B, the credits ended by A
+    r = lockstep_run('pad7e', cfg, pad7_lines('pad7e.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    nz = lambda k: pk.get(k, b'\0').strip(b'\0') != b''
+    check('end film', nz('e.film') and nz('e.filmx') and not nz('e.creditsx') and nz('e.credits') and pk.get('e.wait', b'')[:1] == b'\x01' and exited(log, 2, '00'),
+          'the film %s, X held: still %s (credits %s); B held: the credits %s, waiting %s; A: %s' % (pk.get('e.film', b'').hex(), pk.get('e.filmx', b'').hex(),
+          nz('e.creditsx'), nz('e.credits'), pk.get('e.wait', b'').hex(), [l for l in log if l.startswith('exit')]))
+    # pad7i / pad7is: the intro skipped by B / Start (no CHARS, the first start)
+    for nm, entry, code in (('pad7i', 'i.quit', '00'), ('pad7is', 'i.create', '0a')):
+        r = lockstep_run(nm, cfg, pad7_lines(nm + '.txt'), limit=60, chars_file=False, block='64:1,08:71,72:0')
+        log = r[0] if r else []
+        pk, ov = parse(log)
+        t, e = ov.get('i.title', [0]), ov.get(entry, [0])
+        check(nm, nz('i.film') and pk.get('i.depth', b'')[:1] == b'\x02' and pk.get('i.depth2', b'')[:1] == b'\x01' and t[0] == 1 and ' at 32 269 ' in t[1]
+              and e[0] == 1 and e[1:] != t[1:] and exited(log, 2, code), '%s held: screens %s -> %s, the title menu %s, the entry %s, A: %s' % (
+              'B' if nm == 'pad7i' else 'Start', pk.get('i.depth', b'')[:1].hex(), pk.get('i.depth2', b'')[:1].hex(), t[1:], e[1:], [l for l in log if l.startswith('exit')]))
+    # pad7m: the magnifying glass - the D-pad moves the lens, A ends it
+    r = lockstep_run('pad7m', cfg, pad7_lines('pad7m.txt'), limit=60)
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    w = lambda k: int.from_bytes(pk.get(k, b'\xff\xff'), 'little')
+    check('lens', pk.get('m.kind', b'')[:1] == b'\x06' and (w('m.row'), w('m.col')) == (199, 159) and (w('m.row2'), w('m.col2')) == (215, 171)
+          and pk.get('m.end') == b'\x00' and pk.get('m.hands') == b'\x7a\x00\xe6\x00' and exited(log, 2, '61'),
+          'the lens screen %s, the pointer %d,%d -> %d,%d; A: screen %s, the hands %s' % (pk.get('m.kind', b'')[:1].hex(), w('m.row'), w('m.col'), w('m.row2'), w('m.col2'),
+          pk.get('m.end', b'').hex(), pk.get('m.hands', b'').hex()))
     print('e2e pad7: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     return ok
 
