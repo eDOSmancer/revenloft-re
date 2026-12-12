@@ -685,6 +685,7 @@ def e2e(verbose):
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad2_e2e(verbose, cfg))  # lane 6.J: picking up and a door with A
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad3_e2e(verbose, cfg))  # lane 6.K: the wheels
     if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad4_e2e(verbose, cfg))  # lane 6.L: the Spells wheel, Cast, a member pick
+    if 'B1131' in H.fixes.parse(FIXSPEC): res.append(pad5_e2e(verbose, cfg))  # lane 6.N: the inventory screen
     if 'B1130' in H.fixes.parse(FIXSPEC): res.append(present_ini(verbose, cfg))   # lane 6.H: RAVENLOFT.INI "present N"
     san = san_report(['chars', 'sdl1', 'walk1', 'inv1', 'save1', 'menu1', 'work1', 'load1', 'load1d', 'xqsave1', 'xqload1', 'slsave1', 'slload1']) if SAN else True
     print('e2e: %s (%d of %d scenarios%s)' % ('PASS' if all(res) and san else 'FAIL', sum(res), len(res), '' if san else '; the sanitizers\' 64-bit classes'))
@@ -939,6 +940,48 @@ def pad4_e2e(verbose, cfg):
     check('cast', hp is not None and hp > 1 and cell >> 4 == 0 and n == [0], 'hit points %s, the spell cell %02x (copies %d), overlay %s after the pick' % (hp, cell, cell >> 4, n))
     check('exit', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
     print('e2e pad4: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
+    return ok
+
+def pad5_e2e(verbose, cfg):
+    """lane 6.N (FIX_B1131): the inventory screen through the SDL program with the virtual pad - tests/sdl/pad5.txt on the
+    start level: a dagger in the first member's first pack slot, the second empty; Back opens the screen (the script's
+    lines run at the pad reads of the screen's own loop: padto); the overlay lies on the screen (every item `screen`), its
+    line names the dagger, the game clock stands; A lifts the dagger (the pack slot empty, its picture at the highlight, the
+    line "DAGGER > ..."), the D-pad's right and A place it into the second slot; Y marks it a favourite (a star glyph); B
+    leaves (no overlay, the 3D view's screen)."""
+    import csv
+    orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
+    syms = prog2_symbols()
+    def resolve(m): return '%x' % (syms[orig.get(m.group(1), m.group(1))] + int(m.group(2) or '0', 0))
+    def lines(f): return [l if l.startswith('#') else re.sub(r'@(\w+)(?:\+(0x[0-9a-fA-F]+|\d+))?', resolve, l) for l in open(P('tests', 'sdl', f)).read().splitlines()]
+    t0 = time.time(); ok = True
+    def check(what, good, detail):
+        nonlocal ok
+        ok &= bool(good)
+        print('e2e pad5 %-10s %s  %s' % (what, 'ok  ' if good else 'FAIL', detail))
+    r = lockstep_run('pad5', cfg, lines('pad5.txt'))
+    log = r[0] if r else []
+    pk = {}
+    for l in log:
+        m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
+        if m: pk[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
+    def ovl(label): return [l for l in log if l.startswith('overlay %s item' % label)], [int(m.group(1)) for l in log for m in [re.match(r'overlay %s frame \d+: (\d+) items' % label, l)] if m]
+    def texts(items): return [l.split(" text '", 1)[1].split("'")[0] for l in items if ' kind 5 ' in l]
+    items, n = ovl('inv')
+    check('screen', items and all(l.endswith(' screen') for l in items) and 'DAGGER' in texts(items) and any(' kind 1 ' in l for l in items),
+          '%s overlay items, texts %s' % (n, texts(items)))
+    check('paused', pk.get('clock.a') is not None and pk.get('clock.a') == pk.get('clock.b'), 'the game clock %s .. %s on the screen' % (pk.get('clock.a', b'').hex(), pk.get('clock.b', b'').hex()))
+    items, n = ovl('lifted')
+    t = texts(items)
+    check('lift', pk.get('lifted') == b'\xff\xff\xff\xff' and any(' kind 4 ' in l and 'image 16x32' in l for l in items) and any(x.startswith('DAGGER > ') for x in t),
+          'pack %s, texts %s, a picture %s' % (pk.get('lifted', b'').hex(), t, any(' kind 4 ' in l for l in items)))
+    check('place', pk.get('placed') == b'\xff\xff\x2b\x00', 'pack %s' % pk.get('placed', b'').hex())
+    items, n = ovl('fav')
+    check('favourite', any(' kind 3 glyph 20 ' in l for l in items), '%s overlay items, a star %s' % (n, any(' glyph 20 ' in l for l in items)))
+    items, n = ovl('closed')
+    check('leave', n == [0] and pk.get('screen') == b'\x00', 'overlay %s, the screen %s after B' % (n, pk.get('screen', b'').hex()))
+    check('exit', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
+    print('e2e pad5: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     return ok
 
 # lane 5.X: the sanitizers' reports of the e2e runs (STDERR.TXT of each scenario), summed up by site.  In the 64-bit build two

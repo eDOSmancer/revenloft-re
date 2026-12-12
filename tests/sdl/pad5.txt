@@ -1,0 +1,52 @@
+# lane 6.N (FIX_B1131), tools/port/sdltest.py pad5_e2e: the inventory screen through the SDL program in lock step with a
+# virtual game pad (as pad1 .. pad4).  CODE.2 with chars1's CHARS on the start level; a dagger is put into the first
+# member's first pack slot and his second emptied (`poke`).  Back opens the inventory screen (the main loop's pad read); inside the screen's own
+# loop the script's lines run at the pad reads (`padto`): the overlay lies on the screen (its items' `screen`), the line
+# names the dagger, the game clock stands; A lifts the dagger (its picture at the highlight), the D-pad's right moves the highlight to the next pack slot,
+# A places it there (the pack's first two slots as peeked), Y marks it a favourite (a star in the overlay), B leaves the
+# screen (no overlay, the 3D view's screen again).  @name is a symbol of CODE.2 (names/CODE2.csv), resolved by the test.
+program 2
+click 200 160
+click 200 160
+frameto 10
+poke @g_party+0x40 2b00ffff
+pad attach
+frameto 12
+pad button 4 1
+padto 15
+pad button 4 0
+padto 16
+overlay inv
+peek clock.a @g_game_clock 4
+padto 17
+pad button 0 1
+padto 18
+pad button 0 0
+padto 19
+peek lifted @g_party+0x40 4
+overlay lifted
+padto 20
+pad button 14 1
+padto 21
+pad button 14 0
+padto 22
+pad button 0 1
+padto 23
+pad button 0 0
+padto 24
+peek placed @g_party+0x40 4
+overlay placed
+padto 25
+pad button 3 1
+padto 26
+pad button 3 0
+padto 27
+overlay fav
+peek clock.b @g_game_clock 4
+padto 28
+pad button 1 1
+padto 29
+pad button 1 0
+frameto 16
+overlay closed
+peek screen @g_ui_screen 1
