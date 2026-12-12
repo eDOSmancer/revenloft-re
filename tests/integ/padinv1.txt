@@ -1,0 +1,157 @@
+# CODE.2 the game pad's fifth slice: the inventory screen (FIX_B1131; lane 6.N: docs/REFACTOR.md 6.7 "Status: 6.N",
+# docs/fixes.md B1131, docs/gamepad.md 7, 8; a test of tests/fixes.txt, native builds only).  The game is started as in
+# wstep1 (CHARS of chars1, two start-up clicks); on level 0 (the game's own level_enter) the state is saved (fk_pd_save) and
+# every case starts from it: the real main loop runs (`frames N`) with the pad of tests/fake/pad/pad5_fk.c - Back opens the
+# inventory screen inside a world step and the screen's own loop reads the pad on (the case's buttons); the fake checks
+# each case against the expectations written there by hand (the screen opened and left, the world stopped, the overlay
+# anywhere on the picture, the highlight's moves, lift and place, quick equip to the left and the right hand and with a
+# swap, unequip, give, drop, throw, the party order, the class rule refusing armour - each against its twin that does the
+# mouse's clicks on the screen - the give chooser cancelled, favourites and their stars, the sheet buttons, a lifted item
+# put back, the mouse's carried item stowed, no room, the container window, B after the screen no Cast, the fixed doll
+# order, the stick's repeat, Back leaving).  The fake's auto answer to a wait is off in every case (fk_pi_case): a pad
+# action that waited for the mouse would stall the run; the party order's twin turns it on for its second click.
+# It ends the run with exit code 4d only when all held (manifest option verdict; tests/expected-fix/code2/fx1131r.txt).
+# covers: pad_inv_begin pad_inv_act pad_inv_describe pad_inv_label pad_inv_layout pad_inv_nav pad_ui_after_screen pad_overlay_screen
+# reaches: inventory_loop inventory_panel_click inventory_click_doll inventory_click_pack_grid inventory_click_container inventory_swap_hand_slot inventory_toggle_sheet party_members_swap floor_item_drop thrown_item_throw
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+void level_enter
+call level_enter 0
+frames 1
+call fk_pd_save
+call fk_pi_items
+srand 4321
+call fk_pi_case 0
+frames 4
+call fk_pi_check 0
+srand 4321
+call fk_pi_case 1
+frames 4
+call fk_pi_check 1
+srand 4321
+call fk_pi_case 2
+frames 4
+call fk_pi_check 2
+srand 4321
+call fk_pi_case 3
+frames 4
+call fk_pi_check 3
+srand 4321
+call fk_pi_case 4
+frames 4
+call fk_pi_check 4
+srand 4321
+call fk_pi_case 5
+frames 4
+call fk_pi_check 5
+srand 4321
+call fk_pi_case 6
+frames 4
+call fk_pi_check 6
+srand 4321
+call fk_pi_case 7
+frames 4
+call fk_pi_check 7
+srand 4321
+call fk_pi_case 8
+frames 4
+call fk_pi_check 8
+srand 4321
+call fk_pi_case 9
+frames 4
+call fk_pi_check 9
+srand 4321
+call fk_pi_case 10
+frames 4
+call fk_pi_check 10
+srand 4321
+call fk_pi_case 11
+frames 4
+call fk_pi_check 11
+srand 4321
+call fk_pi_case 12
+frames 4
+call fk_pi_check 12
+srand 4321
+call fk_pi_case 13
+frames 4
+call fk_pi_check 13
+srand 4321
+call fk_pi_case 14
+frames 4
+call fk_pi_check 14
+srand 4321
+call fk_pi_case 15
+frames 4
+call fk_pi_check 15
+srand 4321
+call fk_pi_case 16
+frames 4
+call fk_pi_check 16
+srand 4321
+call fk_pi_case 17
+frames 4
+call fk_pi_check 17
+srand 4321
+call fk_pi_case 18
+frames 4
+call fk_pi_check 18
+srand 4321
+call fk_pi_case 19
+frames 4
+call fk_pi_check 19
+srand 4321
+call fk_pi_case 20
+frames 4
+call fk_pi_check 20
+srand 4321
+call fk_pi_case 21
+frames 4
+call fk_pi_check 21
+srand 4321
+call fk_pi_case 22
+frames 4
+call fk_pi_check 22
+srand 4321
+call fk_pi_case 23
+frames 4
+call fk_pi_check 23
+srand 4321
+call fk_pi_case 24
+frames 4
+call fk_pi_check 24
+srand 4321
+call fk_pi_case 25
+frames 4
+call fk_pi_check 25
+srand 4321
+call fk_pi_case 26
+frames 4
+call fk_pi_check 26
+srand 4321
+call fk_pi_case 27
+frames 4
+call fk_pi_check 27
+srand 4321
+call fk_pi_case 28
+frames 4
+call fk_pi_check 28
+srand 4321
+call fk_pi_case 29
+frames 14
+call fk_pi_check 29
+srand 4321
+call fk_pi_case 30
+frames 4
+call fk_pi_check 30
+srand 4321
+call fk_pi_case 31
+frames 4
+call fk_pi_check 31
+srand 4321
+call fk_pi_case 32
+frames 6
+call fk_pi_check 32
+call fk_pi_end
