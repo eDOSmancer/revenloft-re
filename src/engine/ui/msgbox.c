@@ -1,4 +1,8 @@
 /* @modular CODE1 */
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+#include "engpad.h"                     /* FIX_B1131 (lane 6.O): the message box's keys on the game pad */
+#endif
 #include "c1ail.h"
 #include "c1app.h"
 #include "c1chgen.h"
@@ -70,6 +74,10 @@ extern void res_release_all(void), res_load(int, int), res_lock(int, int); exter
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int g_ui_font_index; extern P32T(char) g_game_title; extern unsigned char g_msgbox_colour;
 void ui_set_msgbox_style(char *title, int font_index, unsigned char colour) { if (g_ui_font_index != -1) res_unlock(g_ui_font_index, 0); g_ui_font_index = font_index; res_load(g_ui_font_index, 0); res_lock(g_ui_font_index, 0); P32_SET(g_game_title, title); g_msgbox_colour = colour; }
 /* @modular CODE2 */
+#include "fixes.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+#include "engpad.h"                     /* FIX_B1131 (lane 6.O): the message box's keys on the game pad */
+#endif
 #include "c2state.h"
 #include "c2ail.h"
 #include "c2eng.h"
@@ -146,6 +154,9 @@ int ui_msgbox(char *msg, int mode)
             saved_split_row = (unsigned char)g_vmode_split_row;
             if (g_vmode_split_row > SCREEN_ROWS - g_vmode_msgbox_rows) pf_video_set_split_row(SCREEN_ROWS - g_vmode_msgbox_rows);
         }
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (mode <= 1) epad_msgbox_push(mode);  /* FIX_B1131 (lane 6.O): A / B answer (Y / N; a note: space) */
+#endif
         if (mode > 1) clock_wait_ticks(mode, 0);
         else if (mode == 1) {
             do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 'N' && key != 'Y' && key != 'S');
@@ -153,6 +164,9 @@ int ui_msgbox(char *msg, int mode)
         } else {
             do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != ' ' && key != 'T');
         }
+#if FIX_B1131 && !defined(__WATCOMC__)
+        if (mode <= 1) epad_pop();
+#endif
         gfx_put_block(saved_pixels, 0, 0, g_vmode_msgbox_rows, SCREEN_COLS);
         pf_mem_free(saved_pixels);
         gfx_set_draw_page(saved_page);
@@ -210,6 +224,9 @@ int ui_msgbox(char *msg, int mode)
         max_split_row = 0xc8 - vid->msgbox_rows;
         if (vid->split_row > max_split_row) pf_video_set_split_row(max_split_row);
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (mode <= 1) epad_msgbox_push(mode);  /* FIX_B1131 (lane 6.O): A / B answer (Y / N; a note: space) */
+#endif
     if (mode > 1) clock_wait_ticks(mode, 0);
     else if (mode == 1) {
         do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x4e && key != 0x59 && key != 0x53);
@@ -217,6 +234,9 @@ int ui_msgbox(char *msg, int mode)
     } else {
         do { eng_next_event(&ev, ENG_EVENT_WAIT); key = ev.code; } while (key != 0x20 && key != 0x54);
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (mode <= 1) epad_pop();
+#endif
     gfx_put_block(saved_pixels, 0, 0, vid->msgbox_rows, 0x140);
     pf_mem_free(saved_pixels);
     gfx_set_draw_page(saved_page);

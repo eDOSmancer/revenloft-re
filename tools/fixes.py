@@ -85,7 +85,7 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   # lane 6.O: the pad on the game's own screens (the engine's waits), the inventory's status icons
                                   'mouse_pad_place', 'mouse_pad_queue', 'pad_cursor_seen', 'pad_inv_after_wait', 'epad_push', 'epad_pop',
                                   'epad_key', 'epad_current', 'epad_service', 'epad_mouse_buttons', 'epad_nav', 'epad_grid_cells',
-                                  'epad_grid_label', 'epad_grid_scan', 'epad_grid_place', 'mouse_pad_buttons'),
+                                  'epad_grid_label', 'epad_grid_scan', 'epad_grid_place', 'mouse_pad_buttons', 'epad_msgbox_push'),
                          'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
                                   'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4,
                                   'pf_overlay_image': 4, 'g_pad_aim_ahead': 4, 'g_pad_fav': 64, 'g_pad_fav_file': 4,

@@ -88,7 +88,8 @@ struct epad_screen {
 void epad_push(const struct epad_screen *s);   /* a screen of the game opens (the buttons held now are used up) */
 void epad_pop(void);                    /* ... and closes (the overlay taken away when none is left) */
 int epad_key(int scan, int down);       /* a key pressed / let go as the keyboard does (pf_host_key); returns 1 */
-int epad_current(int *id);              /* the screen open (its kind, 0: none) and the highlighted target's id */
+int epad_current(int *id);
+void epad_msgbox_push(int mode);        /* the engine's message box: mode 1 - A is Y, B is N; mode 0 - A / B are space */              /* the screen open (its kind, 0: none) and the highlighted target's id */
 /* the waits (the engine calls them): */
 void epad_service(void);                /* sys_poll_quit: a step of the pad while a screen is open */
 int epad_mouse_buttons(int polled);     /* mouse_poll_buttons: a step; the pad's buttons as the mouse's (1 left, 2 right) */

@@ -416,5 +416,15 @@ void epad_pop(void)
     ep_keys_up(0); ep_src = 0; ep_vbits = 0; ep_drag = 0; ep_fresh = 1; ep_away = 0;
     if (!ep_depth && ep_novl > 0) ep_overlay(&none, 0);
 }
+/* the engine's message box (ui_msgbox): mode 1 asks Y / N - A is Y, B (and Start) N; mode 0 waits for a key - A, B and
+   Start are space */
+void epad_msgbox_push(int mode)
+{
+    struct epad_screen t;
+    memset(&t, 0, sizeof t);
+    t.kind = EPAD_KEYS; t.grid_row = -1; t.start_back = 1;
+    t.a_scan = mode == 1 ? 0x15 : 0x39; t.b_scan = mode == 1 ? 0x31 : 0x39;
+    epad_push(&t);
+}
 int epad_current(int *id) { if (id) *id = ep_depth && ep_k >= 0 && ep_k < ep_n ? ep_t[ep_k * EPAD_TINTS] : -1; return ep_depth ? ep_st[ep_depth - 1].kind : 0; }
 #endif
