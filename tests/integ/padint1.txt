@@ -178,6 +178,18 @@ call fk_px_case 41
 frames 5
 call fk_px_check 41
 srand 4321
+call fk_px_case 42
+frames 8
+call fk_px_check 42
+srand 4321
+call fk_px_case 43
+frames 8
+call fk_px_check 43
+srand 4321
+call fk_px_case 44
+frames 8
+call fk_px_check 44
+srand 4321
 call fk_px_step 2
 frames 12
 call fk_px_step 1

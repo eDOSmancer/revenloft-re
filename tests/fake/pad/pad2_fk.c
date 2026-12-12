@@ -8,7 +8,12 @@
    every monster absent (but the case's), the floor items of the case only, the members' inventories; `frames N` runs
    the program; fk_px_check K checks the result against the expectations written below by hand and prints one line.
    fk_px_step M (step movement's repeat against the keyboard), fk_px_monsters (the monsters in step movement) and
-   fk_pd_end (pad_fk.c: exit code 0x4d when every check held). */
+   fk_pd_end (pad_fk.c: exit code 0x4d when every check held).
+
+   Lane 6.Q: the focus marker is drawn only with the setting pad-marker 1 (the reader's `marker`; default 0).  Per step the
+   reader records whether the marker is on the page on screen at the focus point (marker_shown: the marker drawn there once
+   more changes nothing); every case of the default setting checks that it never is, the cases marker.on / marker.off check
+   it with and without the setting while A acts on the same candidate. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,7 +33,9 @@ extern int g_pending_story_event, g_draw_page;
 extern short g_menu_request, g_mouse_cb_row, g_mouse_cb_col;
 extern unsigned char g_click_queue[2];
 extern unsigned char g_cursor_save_under[2][0x400];
-extern int g_pad_cursor_hidden, g_cursor_suppressed, g_pad_focus, g_pad_last_member;
+extern int g_pad_cursor_hidden, g_cursor_suppressed, g_pad_focus, g_pad_last_member, g_pad_marker;
+extern unsigned g_pad_marks_drawn;
+extern void pad_focus_draw(int page), gfx_put_block(void *src, int row, int col, int w, int h);
 extern unsigned char *level_find_cell_object(int col, int row);
 extern int pad_cand_get(int k, int *out);
 extern void pad_ui_reset(void);
@@ -56,6 +63,8 @@ static int failed_px;
 #define NP 40
 static unsigned prog_btn[NP]; static int prog_ax[NP][3], prog_n, prog_step, px_delay = PF_PAD_STEP_DELAY, px_repeat = PF_PAD_STEP_REPEAT;
 static int rec_focus[NP], rec_hidden[NP], rec_pose[NP][3], rec_mouse_at = -1, rec_drawn[NP], rec_event[NP];
+static int rec_mark[NP], px_marker;        /* lane 6.Q: the marker on screen per step (marker_shown); the case's setting */
+static unsigned marks0;                     /* g_pad_marks_drawn at the case's start */
 static int ovl_n = -1, ovl_max, ovl_sets; static struct pf_overlay_item ovl_items[PF_OVERLAY_MAX];
 static void ovl_set(const struct pf_overlay_item *items, int n) { ovl_n = n; if (n > ovl_max) ovl_max = n; memcpy(ovl_items, items, sizeof items[0] * (size_t)(n > PF_OVERLAY_MAX ? PF_OVERLAY_MAX : n)); ovl_sets++; }
 void (*pf_overlay_set)(const struct pf_overlay_item *items, int n) = ovl_set;
@@ -67,6 +76,21 @@ static int cursor_drawn(void)
     pagestack_push(pg); gfx_get_block(b, pnt->mouse.x, pnt->mouse.y, 0x20, 0x10); pagestack_pop();
     return memcmp(b, g_cursor_save_under[pg], 0x200) != 0;
 }
+/* lane 6.Q: the focus marker on the page on screen: 1 when the 32 x 16 pixels around the focus point stay the same with
+   the marker drawn there once more (it is there already), 0 when that changes them (it is not), -1 when no marker can be
+   (no focus, the cursor not hidden for the pad or off); the page is put back as it was */
+static int marker_shown(void)
+{
+    static unsigned char was[0x400], now[0x400];   /* gfx_get_block's block, in buffers of the cursor's save-under size */
+    int pg = g_draw_page ^ 1, o[4], keep = g_pad_marker; unsigned drawn = g_pad_marks_drawn;
+    if (g_pad_focus < 0 || g_pad_focus >= pad_cand_get(0, o) || !g_pad_cursor_hidden || !pnt->cursor.enabled) return -1;
+    pad_cand_get(g_pad_focus, o);
+    memset(was, 0, sizeof was); memset(now, 0, sizeof now);
+    pagestack_push(pg); gfx_get_block(was, o[2] - 0x10, o[3] - 8, 0x20, 0x10); pagestack_pop();
+    g_pad_marker = 1; pad_focus_draw(pg); g_pad_marker = keep; g_pad_marks_drawn = drawn;
+    pagestack_push(pg); gfx_get_block(now, o[2] - 0x10, o[3] - 8, 0x20, 0x10); gfx_put_block(was, o[2] - 0x10, o[3] - 8, 0x20, 0x10); pagestack_pop();
+    return memcmp(was, now, sizeof was) == 0;
+}
 static int px_reader(struct pf_pad *p)
 {
     int s = prog_step;
@@ -75,8 +99,9 @@ static int px_reader(struct pf_pad *p)
     p->forward = PF_PAD_FORWARD; p->turn = PF_PAD_TURN; p->strafe = PF_PAD_STRAFE; p->attack = PF_PAD_ATTACK;
     p->interact = PF_PAD_INTERACT; p->prev = PF_PAD_PREV; p->next = PF_PAD_NEXT;
     p->member[0] = PF_PAD_MEMBER1; p->member[1] = PF_PAD_MEMBER2; p->member[2] = PF_PAD_MEMBER3; p->member[3] = PF_PAD_MEMBER4;
-    p->step_delay = px_delay; p->step_repeat = px_repeat; p->hold = PF_PAD_HOLD;
+    p->step_delay = px_delay; p->step_repeat = px_repeat; p->hold = PF_PAD_HOLD; p->marker = px_marker;
     if (s < NP) {
+        rec_mark[s] = marker_shown();
         rec_focus[s] = g_pad_focus; rec_hidden[s] = g_pad_cursor_hidden; rec_drawn[s] = pnt->cursor.enabled ? cursor_drawn() : -1;
         rec_pose[s][0] = g_party_x; rec_pose[s][1] = g_party_y; rec_pose[s][2] = g_party_facing; rec_event[s] = g_pending_story_event;
     }
@@ -175,6 +200,9 @@ static const struct pxcase cases[] = {
     /* 39 */ { "lock.far",          11, 22,  90, "a.." },
     /* 40 */ { "lock.far.side",     11, 22,  78, "a.." },
     /* 41 */ { "lock.far.side2",    11, 22, 102, "a.." },
+    /* 42 */ { "marker.on",         24, 21, 180, "l...a.." },   /* lane 6.Q: pad-marker 1 - the marker on the potion, A takes it */
+    /* 43 */ { "marker.off",        24, 21, 180, "l...a.." },   /* the default: no marker, A takes the same potion */
+    /* 44 */ { "marker.off.switch", 11, 15,  90, "l...a.." },   /* the default on a switch: no marker, A flips it */
 };
 #define NCASES ((int)(sizeof cases / sizeof cases[0]))
 static unsigned char inv_saved[4][21]; static int lock_saved, pend0, last_msg_ok;
@@ -233,7 +261,8 @@ int fk_px_case(int k)
     case 27: add_item(IT_POTION, 2, 0); break;   /* behind the monster */
     case 29: case_object = level_find_cell_object(10, 23); break;
     case 28: case_object = level_find_cell_object(10, 23); case_object[1] &= ~4; break;   /* level 1's door made one that does not react */
-    case 30: case 31: case 34: case 35: case 38: case_object = level_find_cell_object(10, 15); break;
+    case 30: case 31: case 34: case 35: case 38: case 44: case_object = level_find_cell_object(10, 15); break;
+    case 42: case 43: add_item(IT_POTION, 2, 0); break;
     case 32: case 33: case 36: case 37: case 39: case 40: case 41: case_object = level_find_cell_object(9, 22);   /* still locked (lock.neither left it so; the cases put it back) */ PARTY[1].inv[5] = IT_KEY6A; break;
     }
     if (k == 3 || k == 26 || k == 27 || k == 29) {   /* a monster of the level one (two) cells ahead: hostile; one to talk to
@@ -253,6 +282,9 @@ int fk_px_case(int k)
     lock_saved = case_object ? *(int *)case_object : 0;
     for (m = 0; m < 4; m++) for (i = 0; i < 21; i++) slot_before[m][i] = PARTY[m].inv[i];
     ovl_n = -1; ovl_max = 0; ovl_sets = 0; pend0 = 0; last_msg_ok = 0;
+    px_marker = k == 42;                    /* lane 6.Q: pad-marker 1 in marker.on only - every other case runs the default */
+    for (i = 0; i < NP; i++) rec_mark[i] = -1;
+    marks0 = g_pad_marks_drawn;
     (void)inv_saved;
     return 0;
 }
@@ -367,6 +399,24 @@ int fk_px_check(int k)
         break;
     case 29: ok = case_object && case_object[7] == 0 && !moved; break;   /* the door cannot move (a monster in it): the click is not taken - no walk */
     case 24: ok = case_object && ((case_object[1] ^ (lock_saved >> 8)) & 3) == 1 && !moved && ovl_max == 0; break;   /* hold on a switch: a tap at the release, no chooser */
+    case 42: case 43: case 44: {            /* lane 6.Q: steps 1 .. 4 (after LB hid the cursor, before A's tap): the focus on the
+                                               case's one candidate, the marker on screen there with pad-marker 1 and not
+                                               without; then A acted on it - the potion taken by member 0, the switch flipped */
+        int want = k == 42, held = 1, s;
+        for (s = 2; s <= 4; s++) held &= rec_hidden[s] == 1 && rec_focus[s] == 0 && rec_mark[s] == want;
+        sprintf(why, "marker on screen %d%d%d, hidden %d%d%d, focus %d%d%d, markers drawn %u", rec_mark[2], rec_mark[3], rec_mark[4], rec_hidden[2], rec_hidden[3], rec_hidden[4],
+                rec_focus[2], rec_focus[3], rec_focus[4], g_pad_marks_drawn - marks0);
+        ok = held && (want ? g_pad_marks_drawn != marks0 : g_pad_marks_drawn == marks0) && !moved
+             && (k == 44 ? case_object && ((case_object[1] ^ (lock_saved >> 8)) & 3) == 1
+                         : NFLOOR == 0 && PARTY[0].inv[0] == IT_POTION && pnt->cursor.held_item == -1 && msg_has(" takes POTION OF HEALING") && msg_has(PARTY[0].name));
+        if (k == 44 && case_object) case_object[1] = (unsigned char)(lock_saved >> 8);   /* back for the next case */
+        break;
+    }
+    }
+    if (!px_marker) {                       /* lane 6.Q: the default setting - no step of the case showed the marker, none was drawn */
+        for (i = 0; i < NP && i < prog_step; i++) if (rec_mark[i] == 1) break;
+        if (i < NP && i < prog_step) { ok = 0; sprintf(why + strlen(why), "%sthe marker on screen at step %d (pad-marker 0)", why[0] ? "; " : "", i); }
+        if (g_pad_marks_drawn != marks0) { ok = 0; sprintf(why + strlen(why), "%s%u markers drawn (pad-marker 0)", why[0] ? "; " : "", g_pad_marks_drawn - marks0); }
     }
     f0 = rec_focus[1];
     fk_out("  case %-19s %s: %s; focus %d%s%s; cursor %d", c->name, ok ? "as expected" : "UNEXPECTED", cl, f0, why[0] ? "; " : "", why, pnt->cursor.held_item);
