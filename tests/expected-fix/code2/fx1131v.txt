@@ -1,6 +1,7 @@
 # fx1131v: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.K): the wheel's pointer,
 # pages, Use's button, the D-pad, the ring's geometry, the sprite's pixels, the scrolls' spells and the spells' targets,
 # the favourites file's text, the overlay's image and text items (tests/fixes/t_fxpad3.c)
+# lane 6.L: Wizard Eye (spell 21) asks for nothing (spell_wizard_eye waits for no input; lane 6.K had it as a screen, 4)
 fix.B1131 switch on                          1
 point up 8: 0, right 8: 2, down right 8: 3, left 8: 6
 point down of 3: 1, up of 1: 0, left of 2: 0
@@ -44,7 +45,7 @@ sprite frame 1: 1 8x2 key 9: 60 70 80 90 61 71 81 91 / 62 72 82 92 63 73 83 93
 sprite no key: 1 key -1: 1 5 9 13 2 / 3
 sprite too big: 0, none: 0
 scrolls: a7:0 ad:6 ae:10 b3:15 b4:20 b9:25 d3:25 ba:26 c1:33 c2:40 c9:55 ca:80 d0:86 d2:91 d4:93 db:104 df:113 e2:122 e4:131 12d:123 114:-2 128:-2 a6:-1 e5:-1
-targets: 0a 1, 0d 1, 7a 2, 18 2, 00 3, 82 3, 21 4, 04 0, 1b 0, 58 0
+targets: 0a 1, 0d 1, 7a 2, 18 2, 00 3, 82 3, 21 0, 04 0, 1b 0, 58 0
 encode: 58
 text: "RAVENLOFT PAD FAVOURITES 1\nitem 3\nitem 63 POTION\nitem 300\n"
 encode in 40: 34

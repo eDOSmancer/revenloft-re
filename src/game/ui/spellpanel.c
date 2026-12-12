@@ -37,6 +37,10 @@
 #include "records.h"
 #include "chars.h"
 #include "world.h"
+#if FIX_B1131 && !defined(__WATCOMC__)
+int g_pad_last_caster, g_pad_last_spell;    /* FIX_B1131 (lane 6.L): the last cast of a memorised spell - its member and
+                                               spell number + 1 (0: none); the pad's Cast repeats it (end of this file) */
+#endif
 
 /* Level of party member `member` in class `class_id` (one of the member's three class slots); 1 when the member
    does not have the class. */
@@ -255,6 +259,9 @@ void spellpanel_click(int panel, int row, int col)
     } else {
         hud_msg_post(P32_GET(g_spell_msg_aborted));
     }
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (result == 1 || result == 0 || result == -2) { g_pad_last_caster = entry->member; g_pad_last_spell = spell_no + 1; }   /* the pad's Cast */
+#endif
     pnl->spellpanel_busy_until[panel] = clock_game_ticks() + SPELLPANEL_BUSY_TICKS;
     pnl->spellpanel_open[panel] = 2;
 }
@@ -404,3 +411,116 @@ void thrown_item_throw(int item, int identified, int screen_col, int thrower)
     if (angle >= DEG_360) angle -= DEG_360;
     thrown_item_launch(item, identified, angle, thrower, gw->party_y, gw->party_x);
 }
+
+#if FIX_B1131 && !defined(__WATCOMC__)
+/* ------------------------------------------------------------------------------------------------------------------
+   FIX_B1131, lane 6.L (docs/gamepad.md 5.3, 8; docs/fixes.md "B1131", fourth slice): the spell panel's side of the game
+   pad's Spells wheel and Cast.  A member's spells are the panel's: the spell cells of his book (struct party_member
+   mage_spell / priest_spell [level][index]: memorised - SPELL_NOT_KNOWN when the spell is not in the book - and the copies
+   left), the mage spells only when spellpanel_build_list allows them (no body armour, or an elf in elven chain).  He can
+   cast when the panel would let him: a caster (CASTER_* bits), alive (status below MEMBER_DEAD: spellpanel_toggle's and
+   spellpanel_click's test - a paralysed member casts, as with the mouse), and the panel of his pair not busy after a cast
+   (spellpanel_busy_until: one panel for members 0 / 1, one for 2 / 3 - the design's "that pair's spell panel busy").  The
+   cast is what the mouse does on the panel: the caster's icon (the panel opened on him), the spell's level tab, the
+   strip that scrolls, the spell's line - spellpanel_toggle and spellpanel_click with those points -, so spell_cast, the
+   copy spent, the messages and the busy time are the original's; then the panel as it was (closed again, or open on the
+   member it showed, his level and first line). */
+#include "padui.h"
+#include "c2rules.h"                       /* spell_member_targetable */
+extern int pad_fav_spell_is(int spell);
+#define PAD_SPELLS      (2 * PRIEST_SPELL_BASE)     /* spell numbers: mage 0 .. 0x4f, priest 0x50 .. 0x9f */
+static int pad_mage_allowed(int m)
+{
+    struct party_member *who = &g->party[m];
+    return !party_wears_body_armour(m) || (who->race == RACE_ELF && item_is_elven_chain(who->inv[SLOT_BODY]));
+}
+/* the copies of `spell` member m has left to cast (0: not in his book, none left, or a mage spell his armour forbids) */
+int pad_spell_left(int m, int spell)
+{
+    struct party_member *who; struct spell_cell *c; int kind, level;
+    if (m < 0 || m >= PARTY_SIZE || spell < 0 || spell >= PAD_SPELLS) return 0;
+    who = &g->party[m];
+    if (who->status & MEMBER_GONE) return 0;
+    kind = spell >= PRIEST_SPELL_BASE;
+    level = (spell - kind * PRIEST_SPELL_BASE) / SPELLS_PER_LEVEL;
+    c = kind ? &who->priest_spell[level][spell % SPELLS_PER_LEVEL] : &who->mage_spell[level][spell % SPELLS_PER_LEVEL];
+    if (c->memorised == SPELL_NOT_KNOWN || (!kind && !pad_mage_allowed(m))) return 0;
+    return c->left;
+}
+/* member m can cast now (the panel's tests above): 1 / 0 */
+int pad_caster_ready(int m)
+{
+    return m >= 0 && m < PARTY_SIZE && g->party[m].caster && g->party[m].status < MEMBER_DEAD && !pnl->spellpanel_busy_until[m / 2];
+}
+int pad_spell_ready(int m, int spell) { return pad_caster_ready(m) && pad_spell_left(m, spell) > 0; }
+/* The Spells wheel's segments (docs/gamepad.md 5): member m's spells with copies left, level by level and in a level in
+   the panel's order (mage spell k, priest spell k), into spells[] with their copies in copies[]; when one of them is a
+   favourite (pad_fav_spell_is: a spell number for the whole party, docs/gamepad.md 8) only the favourites, else all (the
+   fallback).  A member who is no caster has none.  Returns their number (at most max). */
+int pad_spell_build(int m, int *spells, int *copies, int max)
+{
+    int pass, level, k, kind, s, left, fav = 0, n = 0;
+    if (m < 0 || m >= PARTY_SIZE || max <= 0 || (g->party[m].status & MEMBER_GONE) || !g->party[m].caster) return 0;
+    for (pass = 0; pass < 2; pass++)        /* 0: is there a favourite; 1: the segments */
+        for (level = 0; level < 8; level++)
+            for (k = 0; k < SPELLS_PER_LEVEL; k++)
+                for (kind = 0; kind < 2; kind++) {
+                    s = kind * PRIEST_SPELL_BASE + level * SPELLS_PER_LEVEL + k;
+                    if ((left = pad_spell_left(m, s)) <= 0) continue;
+                    if (pass == 0) { if (pad_fav_spell_is(s)) fav = 1; continue; }
+                    if ((fav && !pad_fav_spell_is(s)) || n >= max) continue;
+                    spells[n] = s; copies[n] = left; n++;
+                }
+    return n;
+}
+/* the name of `spell` (the game's string, as the panel's line and the cast message have it) into out (0x1e bytes) */
+void pad_spell_name(int spell, char *out)
+{
+    out[0] = 0;
+    if (spell >= 0 && spell < PAD_SPELLS) res_string_get((unsigned char *)out, spell + STR_SPELL_NAMES_MAGE);
+}
+/* may member `target` receive `spell` (a spell cast on a member: spell_cast_on_member's test, spell_member_targetable,
+   with what spell_cast passes it - the spell number, or for Slow Poison its effect 0x10) */
+int pad_spell_member_ok(int spell, int target)
+{
+    if (target < 0 || target >= PARTY_SIZE) return 0;
+    return spell_member_targetable(spell == SPELL_SLOW_POISON ? 0x10 : spell, target);
+}
+/* The pad's cast of `spell` by member m (docs/gamepad.md 5.3): the mouse's clicks on his pair's spell panel, then the
+   panel as it was.  The target the spell asks for is the pad's (g_pad_pick_member / g_pad_pick_monster / g_pad_aim_ahead,
+   set by the caller).  Returns 1 when the spell's line was clicked, 0 when he cannot cast it now. */
+int pad_spell_cast(int m, int spell)
+{
+    int panel = m / 2, col0, kind, level, slot, i, open, shown_member, shown_level, first, cast;
+    struct party_member *who;
+    if (!pad_spell_ready(m, spell)) return 0;
+    who = &g->party[m];
+    col0 = panel ? SPELLPANEL_COL_RIGHT : SPELLPANEL_COL_LEFT;
+    kind = spell >= PRIEST_SPELL_BASE;
+    level = (spell - kind * PRIEST_SPELL_BASE) / SPELLS_PER_LEVEL;
+    slot = spell % SPELLS_PER_LEVEL;
+    open = pnl->spellpanel_open[panel]; shown_member = pnl->spellpanel_member[panel];
+    shown_level = who->spell_level_shown; first = who->spell_first_shown;
+    if (!open || shown_member != m) spellpanel_toggle(m);                                   /* the caster's icon */
+    if ((unsigned char)who->spell_level_shown != level)
+        spellpanel_click(panel, SPELLPANEL_ROW + 8, col0 + 10 + 16 * level + 8);           /* the level's tab */
+    for (i = 0; i < g_spellpanel_count[panel]; i++)
+        if (spls->line[panel][i].kind == kind && spls->line[panel][i].level == level && spls->line[panel][i].slot == slot) break;
+    if ((cast = i < g_spellpanel_count[panel]) != 0) {
+        while (i < who->spell_first_shown) spellpanel_click(panel, SPELLPANEL_ROW + 0x18, col0 + 3);   /* the strip: up */
+        while (i >= who->spell_first_shown + SPELLPANEL_VISIBLE) spellpanel_click(panel, 0x170, col0 + 3);   /* down */
+        spellpanel_click(panel, 0x147 + (i - who->spell_first_shown) * 11 + 5, col0 + 20);     /* the spell's line */
+    }
+    /* the panel as it was */
+    who->spell_level_shown = (signed char)shown_level; who->spell_first_shown = (unsigned char)first;
+    pnl->spellpanel_member[panel] = shown_member;
+    if (!open) {
+        pnl->spellpanel_open[panel] = 0;
+        pnl->portrait_dirty[panel * 2] = 1; pnl->portrait_dirty[panel * 2 + 1] = 1;
+    } else {
+        spellpanel_build_list(shown_member, (unsigned char)g->party[shown_member].spell_level_shown);
+        pnl->spellpanel_open[panel] = 2;
+    }
+    return cast;
+}
+#endif

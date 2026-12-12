@@ -1108,6 +1108,8 @@ void ui_click_dispatch(void)
    With an item carried on the cursor (the mouse left it there), A first puts it away by the same rule and does
    nothing else.  Everything the click does - the rules, sounds, story events, messages - is the original's. */
 #include "padui.h"
+#include "c2spell.h"                       /* lane 6.L: g_cast_no_monsters */
+#include "c2rules.h"                       /* lane 6.L: spell_monster_at_click */
 #include "pfcodes.h"                        /* CURSOR_WIDTH, CURSOR_HEIGHT */
 #define PADK_ITEM       1
 #define PADK_TALK       2
@@ -1553,12 +1555,30 @@ void pad_ui_input(unsigned bits, int hold) { pad_ui_bits = (int)bits; pad_ui_hol
    left stick still walks while the world runs, the right stick does not turn.  The option g_pad_pause: the world stops
    while a wheel or the pick-up chooser is open (the main loop holds it as game_pause does).  The wheel is drawn by the
    platform (pad_overlay_describe: a ring of the items' pictures over the member's portrait, the pointed one framed, a
-   line above it naming the pointed item, dots for the pages). */
+   line above it naming the pointed item, dots for the pages).
+
+   Lane 6.L (docs/gamepad.md 5.3, 5.4; docs/fixes.md "B1131", fourth slice): the Spells wheel and Cast, targets.  The
+   third wheel of a member who is a caster holds his spells with copies left (src/game/ui/spellpanel.c pad_spell_build;
+   each segment the spell's short name, the line its name and copies); A casts the pointed spell (pad_spell_cast: the
+   mouse's clicks on the spell panel), dimmed while he cannot cast (dead, or his pair's panel busy after a cast).  Cast
+   (B): a tap casts the last cast again (the same member and spell - g_pad_last_caster / g_pad_last_spell, which
+   spellpanel_click sets for the mouse's casts too) when he can; held `hold` steps it opens the Spells wheel of the last
+   caster (else the first caster), and its release casts the pointed spell if the stick still points at it - as Use's.
+   B pressed in another wheel or in a pick is that one's.  Targets: a spell or an item that asks for nothing or a
+   direction acts at once (a direction straight ahead); one that asks for a member opens the member pick (the portraits
+   of the members the spell may reach framed with their D-pad marks; a direction picks, A or B cancels); one that asks for
+   a monster opens the monster pick (the visible hostile monsters the mouse's click could pick, the one Attack's "ahead"
+   finds marked first, else the one nearest the view's centre; D-pad left / right or LB / RB step, B confirms, A cancels;
+   no monster visible: the game's message, nothing done).  The picked target is handed to the game's own picker
+   (g_pad_pick_member / g_pad_pick_monster: spell_cast_on_member, spell_pick_monster answer it instead of waiting for the
+   mouse); a cancelled pick spends nothing.  The option g_pad_pause holds the world during a pick too.  The Items wheel
+   now also holds the items that ask for a member or a monster (the scrolls of such spells, the staff). */
 #define PADW_WEAPONS    0
 #define PADW_ITEMS      1
-#define PADW_KINDS      2                   /* the Spells wheel (slice 4) will be the third */
+#define PADW_SPELLS     2                   /* lane 6.L */
+#define PADW_KINDS      3
 #define PADW_SEGS       8                   /* segments per ring page */
-#define PADW_MAX        16                  /* segments of a wheel: 12 pack slots and two hands, the empty hand */
+#define PADW_MAX        64                  /* segments of a wheel: 12 pack slots and two hands, the empty hand; a member's spells */
 #define PADW_CLOSE      (-1)
 #define PADW_POINT_MIN  640                 /* the right stick points when out this far (of 1024) */
 #define PADY_NONE       0                   /* pad_use_map */
@@ -1573,11 +1593,30 @@ void pad_ui_input(unsigned bits, int hold) { pad_ui_bits = (int)bits; pad_ui_hol
 #define PADW_RROW       44
 #define PADW_ICON_W     16                  /* an item's picture: 16 columns, 32 rows (the hand buttons') */
 #define PADW_ICON_H     32
+#define PADT_NONE       0                   /* lane 6.L: what a spell or an item asks for (src/game/items/use.c pad_spell_target) */
+#define PADT_AHEAD      1
+#define PADT_MONSTER    2
+#define PADT_MEMBER     3
+#define PADU_TARGET     4                   /* pad_item_use: a member or a monster */
+#define PADA_SPELL      1                   /* the action a pick waits for: a spell cast, an item used */
+#define PADA_ITEM       2
+#define PADT_MONS       16                  /* the monsters a monster pick offers at most */
+#define PADW_BUTTONS    (PADUI_INTERACT | PADUI_CANCEL | PADUI_PREV | PADUI_NEXT | PADUI_MEMBERS | PADUI_USE | PADUI_LEFT_HAND | PADUI_RIGHT_HAND | PADUI_CAST)
+extern int pad_spell_ready(int m, int spell), pad_caster_ready(int m), pad_spell_cast(int m, int spell), pad_spell_member_ok(int spell, int target);
+extern int pad_spell_target(int spell), pad_item_target(int item), pad_item_spell(int item), party_target_ahead(void);
+extern void pad_spell_name(int spell, char *out);
+extern int g_pad_pick_monster, g_pad_pick_member, g_pad_aim_ahead, g_pad_last_caster, g_pad_last_spell;
 extern int pad_wheel_build(int m, int kind, int *items, int *slots, int max), pad_item_use(int item), pad_use_hand(int m, int item, int slot);
 extern int pad_wheel_equip(int m, int h, int item, int slot), pad_wheel_use(int m, int item, int slot), pad_item_count(int m, int item);
 static int padw_open, padw_member, padw_kind, padw_page, padw_point = -1, padw_confirm, padw_rx, padw_ry;
 static int padw_items[PADW_MAX], padw_slots[PADW_MAX], padw_n;
 static int pad_use_st[2];                   /* Use: the steps it is held (-1: its press used), the wheel it holds open */
+static int pad_cast_st[2];                  /* lane 6.L: Cast's, the same */
+static int padw_holder;                     /* lane 6.L: the button that holds a wheel open (open 2): PADUI_USE, PADUI_CAST */
+static int padt_open, padt_what, padt_m, padt_thing, padt_slot, padt_arg, padt_mon = -1;   /* lane 6.L: the target pick (PADT_MEMBER,
+                                               PADT_MONSTER), its action (PADA_*: member, spell or item and slot; the spell for
+                                               the member test, -1 none), the monster marked */
+static int padt_mons[PADT_MONS], padt_rows[PADT_MONS], padt_cols[PADT_MONS], padt_box[PADT_MONS][4], padt_n;
 static unsigned padw_mask, padw_prev;       /* buttons a wheel took (kept from the interact machine until let go); last step's */
 int g_pad_last_user;                        /* the member who used an item last (hold Use opens his Items wheel) */
 int g_pad_pause = 1;                        /* the option: the world stops while a wheel or the chooser is open */
@@ -1634,11 +1673,12 @@ int pad_wheel_step(const int *counts, int nkinds, int *kind, int *page, int dir)
 }
 /* Use's button (pure but for st: two ints the caller keeps, 0 at the start).  bits: this step's PADUI_* bits; hold: the
    steps that make a hold (< 1: 1).  Released before `hold` steps: PADY_TAP; held `hold` steps: PADY_OPEN (once); let go
-   after that: PADY_RELEASE. */
-int pad_use_map(int *st, unsigned bits, int hold)
+   after that: PADY_RELEASE.  Lane 6.L: pad_button_map is any such button (down: held this step) - Use's and Cast's; a
+   press used by something else is st[0] -1 (no tap, no hold until it is let go). */
+int pad_button_map(int *st, int down, int hold)
 {
     if (hold < 1) hold = 1;
-    if (bits & PADUI_USE) {
+    if (down) {
         if (st[0] >= 0 && ++st[0] >= hold) { st[0] = -1; st[1] = 1; return PADY_OPEN; }
         return PADY_NONE;
     }
@@ -1647,6 +1687,7 @@ int pad_use_map(int *st, unsigned bits, int hold)
     st[0] = 0;
     return PADY_NONE;
 }
+int pad_use_map(int *st, unsigned bits, int hold) { return pad_button_map(st, (bits & PADUI_USE) != 0, hold); }   /* lane 6.L: Cast's too */
 /* The D-pad on the wheels (pure): open 0 (no wheel), 1 (opened from the D-pad) or 2 (held open by Use); member the
    wheel's; pressed the member bits pressed this step (the first in member order counts).  Returns the member whose
    wheels open / are switched to, PADW_CLOSE (the same direction of a D-pad wheel), or -2 (nothing). */
@@ -1698,24 +1739,122 @@ static void padw_show(int open, int m, int kind)
     padw_open = open; padw_member = m; padw_kind = kind; padw_page = 0; padw_point = -1; padw_confirm = 0;
     padw_refresh();
 }
-static void padw_close(void) { padw_open = 0; padw_point = -1; padw_confirm = 0; pad_use_st[1] = 0; }
+static void padw_close(void) { padw_open = 0; padw_point = -1; padw_confirm = 0; pad_use_st[1] = 0; pad_cast_st[1] = 0; }
 /* a member whose wheels can open: there (the slot not empty) */
 static int padw_member_ok(int m) { return m >= 0 && m < PARTY_SIZE && !(g->party[m].status & MEMBER_GONE); }
 /* the pointed segment's item / slot (index in padw_items), -1 none */
 static int padw_pointed(void) { int i = padw_page * PADW_SEGS + padw_point; return padw_point >= 0 && i < padw_n ? i : -1; }
-/* the pointed item used (the Items wheel): the ending item asks first; returns 1 when it was used, 2 when it asks, 0 when
-   nothing was done (none pointed, no hand to use it with) */
-static int padw_use_pointed(int confirmed)
+/* lane 6.L: may member k receive what the pick waits for (the spell's member test - spell_member_targetable's; an item
+   without a spell: a living member) */
+static int padt_member_ok(int k)
+{
+    if (k < 0 || k >= PARTY_SIZE || (g->party[k].status & MEMBER_GONE)) return 0;
+    return padt_arg >= 0 ? pad_spell_member_ok(padt_arg, k) : g->party[k].status < MEMBER_DEAD;
+}
+/* lane 6.L: the hostile monsters a spell's monster pick offers - those the mouse's click could pick (spell_pick_monster:
+   spell_monster_at_click, the draw list on screen): a monster entry of it, present and hostile, with a point of its
+   screen box (the box's centre, else a point of a 6 x 6 grid over it) at which the click answers that monster (no
+   hostile in front of it takes the click); each once.  Returns their number (padt_*: index, point, box in screen rows /
+   columns). */
+static int padt_collect(void)
+{
+    int k, j, i, x, y, gx, gy, n = 0; struct draw_entry e;
+    for (k = 0; k < SHOWN_DRAW_COUNT && n < PADT_MONS; k++) {
+        e = SHOWN_DRAW_LIST[k];
+        if (e.kind != 0 || gh->monsters[e.index].absent || !mon_type_is_hostile(gh->monsters[e.index].type)) continue;
+        for (i = 0; i < n && padt_mons[i] != e.index; i++) ;
+        if (i < n || !view_sprite_screen_box(&e, 0)) continue;
+        for (j = -1; j < 36; j++) {
+            if (j < 0) { x = (e.top + e.bottom) / 2; y = (e.left + e.right) / 2; }
+            else { gx = j / 6; gy = j % 6; x = e.top + (2 * gx + 1) * (e.bottom - e.top) / 12; y = e.left + (2 * gy + 1) * (e.right - e.left) / 12; }
+            if (y < 0 || y > 0xff || spell_monster_at_click(x, y + PAD_VIEW_COL0) != e.index) continue;
+            padt_mons[n] = e.index; padt_rows[n] = x; padt_cols[n] = y + PAD_VIEW_COL0;
+            padt_box[n][0] = e.top; padt_box[n][1] = e.bottom; padt_box[n][2] = e.left + PAD_VIEW_COL0; padt_box[n][3] = e.right + PAD_VIEW_COL0;
+            n++;
+            break;
+        }
+    }
+    return padt_n = n;
+}
+/* lane 6.L: the monster pick's list again; the marked monster kept while it is in it, else the one ahead (Attack's
+   party_target_ahead) if it is, else the one nearest the view's centre (pad_focus_pick); returns the list's length */
+static int padt_refresh(void)
+{
+    int k, cur = -1, ahead;
+    padt_collect();
+    for (k = 0; k < padt_n; k++) if (padt_mons[k] == padt_mon) cur = k;
+    if (cur < 0 && padt_n) {
+        ahead = party_target_ahead();
+        for (k = 0; k < padt_n; k++) if (padt_mons[k] == ahead) cur = k;
+        if (cur < 0) cur = pad_focus_pick(padt_cols, padt_rows, padt_n, -1, 0);
+    }
+    padt_mon = cur >= 0 ? padt_mons[cur] : -1;
+    return padt_n;
+}
+/* lane 6.L: an action done with its target (member, mon: -1 none) handed to the game's pickers; 1 when it was done */
+static int pad_action_do(int what, int m, int thing, int slot, int member, int mon)
+{
+    int r;
+    g_pad_pick_member = member >= 0 ? member + 1 : 0; g_pad_pick_monster = mon >= 0 ? mon + 1 : 0;
+    if (what == PADA_SPELL) { g_pad_aim_ahead = 1; r = pad_spell_cast(m, thing); g_pad_aim_ahead = 0; }
+    else if ((r = pad_wheel_use(m, thing, slot)) != 0) { g_pad_last_user = m; g_pad_last_member = m; }
+    g_pad_pick_member = g_pad_pick_monster = 0;
+    return r;
+}
+/* lane 6.L: spell `thing` cast by member m (PADA_SPELL) or item `thing` of slot `slot` used by him (PADA_ITEM) with the
+   target it asks for (docs/gamepad.md 5.4): nothing or a direction - at once; a member - the member pick opens; a monster
+   - the monster pick opens (no monster visible: the game's message, nothing done).  Not now (he cannot cast it, no hand
+   to use it with): nothing.  Returns 0 nothing done, 1 done, 3 a pick opened. */
+static int pad_action_begin(int what, int m, int thing, int slot)
+{
+    int t;
+    if (what == PADA_SPELL) { if (!pad_spell_ready(m, thing)) return 0; t = pad_spell_target(thing); padt_arg = thing; }
+    else { if (pad_use_hand(m, thing, slot) < 0) return 0; t = pad_item_target(thing); padt_arg = pad_item_spell(thing); }
+    if (t != PADT_MEMBER && t != PADT_MONSTER) return pad_action_do(what, m, thing, slot, -1, -1) ? 1 : 0;
+    padt_what = what; padt_m = m; padt_thing = thing; padt_slot = slot; padt_mon = -1;
+    if (t == PADT_MONSTER && !padt_refresh()) { hud_msg_post(P32_GET(g_cast_no_monsters)); return 0; }
+    padt_open = t;
+    return 3;
+}
+/* lane 6.L: the pick's part of a step (it takes every button): the member pick - a member's direction picks him if the
+   spell may reach him, A or B cancels; the monster pick - D-pad left / right (members 1 / 4) or LB / RB step through the
+   monsters, B confirms, A cancels.  The action is done when the target is picked; a cancel spends nothing. */
+static void pad_target_act(unsigned pressed)
+{
+    int k, cur, mon;
+    if (!padw_member_ok(padt_m)) { padt_open = 0; return; }
+    if (padt_open == PADT_MEMBER) {
+        if (pressed & (PADUI_INTERACT | PADUI_CANCEL | PADUI_CAST)) { padt_open = 0; return; }
+        for (k = 0; k < PARTY_SIZE; k++)
+            if ((pressed & PADUI_MEMBER(k)) && padt_member_ok(k)) { padt_open = 0; pad_action_do(padt_what, padt_m, padt_thing, padt_slot, k, -1); return; }
+        return;
+    }
+    if (pressed & PADUI_INTERACT) { padt_open = 0; return; }
+    if (!padt_refresh()) { hud_msg_post(P32_GET(g_cast_no_monsters)); padt_open = 0; return; }   /* gone from the view (the world runs) */
+    if (pressed & (PADUI_MEMBER(0) | PADUI_MEMBER(3) | PADUI_PREV | PADUI_NEXT)) {
+        for (cur = 0; cur < padt_n && padt_mons[cur] != padt_mon; cur++) ;
+        cur = pad_focus_pick(padt_cols, padt_rows, padt_n, cur, pressed & (PADUI_MEMBER(0) | PADUI_PREV) ? -1 : 1);
+        if (cur >= 0) padt_mon = padt_mons[cur];
+    }
+    if (pressed & (PADUI_CAST | PADUI_CANCEL)) { mon = padt_mon; padt_open = 0; pad_action_do(padt_what, padt_m, padt_thing, padt_slot, -1, mon); }
+}
+/* the pointed segment acted on (the Items wheel: used, the ending item asks first; lane 6.L: with its target; the Spells
+   wheel: cast); returns 1 when it was done, 2 when it asks, 3 when a pick opened, 0 when nothing was done (none pointed,
+   no hand to use it with, he cannot cast it) */
+static int padw_act_pointed(int confirmed)
 {
     int i = padw_pointed();
     if (i < 0) return 0;
+    if (padw_kind == PADW_SPELLS) return pad_action_begin(PADA_SPELL, padw_member, padw_items[i], -1);
     if (!confirmed && pad_item_use(padw_items[i]) == PADU_CONFIRM) { padw_confirm = 1; return 2; }
+    if (pad_item_use(padw_items[i]) == PADU_TARGET) return pad_action_begin(PADA_ITEM, padw_member, padw_items[i], padw_slots[i]);
     if (!pad_wheel_use(padw_member, padw_items[i], padw_slots[i])) return 0;
     g_pad_last_user = padw_member; g_pad_last_member = padw_member;
     return 1;
 }
 /* Use tapped: the one usable item held in the whole party (in the hand of a member who can act; the ending item only
-   from the wheel, which asks), used; none or several: nothing.  Returns 1 when one was used. */
+   from the wheel, which asks), used; none or several: nothing.  Lane 6.L: an item that asks for a member or a monster
+   counts too (its pick opens).  Returns 1 when one was used (or its pick opened). */
 static int pad_use_tap(void)
 {
     int m, h, it, u, n = 0, fm = -1, fh = -1;
@@ -1724,31 +1863,65 @@ static int pad_use_tap(void)
         for (h = 0; h < 2; h++) {
             it = g->party[m].inv[SLOT_HAND0 + h];
             u = pad_item_use(it);
-            if (u != PADU_SELF && u != PADU_AHEAD) continue;
+            if (u != PADU_SELF && u != PADU_AHEAD && u != PADU_TARGET) continue;
             n++; fm = m; fh = h;
         }
     }
     if (n != 1) return 0;
-    if (!pad_wheel_use(fm, g->party[fm].inv[SLOT_HAND0 + fh], SLOT_HAND0 + fh)) return 0;
+    it = g->party[fm].inv[SLOT_HAND0 + fh];
+    if (pad_item_use(it) == PADU_TARGET) return pad_action_begin(PADA_ITEM, fm, it, SLOT_HAND0 + fh) != 0;
+    if (!pad_wheel_use(fm, it, SLOT_HAND0 + fh)) return 0;
     g_pad_last_user = fm;
     return 1;
+}
+/* lane 6.L: Cast tapped - the last cast again (the same member and spell) when he can cast it now; 1 when cast or its
+   pick opened */
+static int pad_cast_repeat(void)
+{
+    if (!g_pad_last_spell) return 0;
+    return pad_action_begin(PADA_SPELL, g_pad_last_caster, g_pad_last_spell - 1, -1) != 0;
+}
+/* lane 6.L: whose Spells wheel Cast held opens - the last caster, else the first member who is a caster; -1 none */
+static int pad_cast_member(void)
+{
+    int m;
+    if (g_pad_last_spell && padw_member_ok(g_pad_last_caster) && g->party[g_pad_last_caster].caster) return g_pad_last_caster;
+    for (m = 0; m < PARTY_SIZE; m++) if (padw_member_ok(m) && g->party[m].caster) return m;
+    return -1;
 }
 /* The wheels' part of a step (pad_ui_act, the view only, the chooser closed): bits this step's PADUI_* bits, pressed
    those pressed in it.  Returns the bits the wheels take from the interact machine this step. */
 static unsigned pad_wheel_act(unsigned bits, unsigned pressed)
 {
-    int y = pad_use_map(pad_use_st, bits, pad_ui_hold), m, on, counts[PADW_KINDS], items[PADW_MAX], slots[PADW_MAX], k;
-    unsigned took = bits & PADUI_USE;
+    int y, c, m, on, counts[PADW_KINDS], items[PADW_MAX], slots[PADW_MAX], k, r;
+    unsigned took = bits & (PADUI_USE | PADUI_CAST);
+    if (padt_open) {                        /* lane 6.L: a pick takes every button; Use's and Cast's presses are used up */
+        if (bits & PADUI_USE) { pad_use_st[0] = -1; pad_use_st[1] = 0; }
+        if (bits & PADUI_CAST) { pad_cast_st[0] = -1; pad_cast_st[1] = 0; }
+        pad_target_act(pressed);
+        return took | (bits & PADW_BUTTONS);
+    }
+    if (padw_open && !(padw_open == 2 && padw_holder == PADUI_CAST) && (bits & PADUI_CAST)) { pad_cast_st[0] = -1; pad_cast_st[1] = 0; }   /* B in
+                                               another wheel is that wheel's (it closes it) */
+    y = pad_use_map(pad_use_st, bits, pad_ui_hold);
+    c = pad_button_map(pad_cast_st, (bits & PADUI_CAST) != 0, pad_ui_hold);
     if (y == PADY_TAP && !padw_open) pad_use_tap();
+    if (c == PADY_TAP && !padw_open) pad_cast_repeat();
+    if (padt_open) return took | (bits & PADW_BUTTONS);     /* a tap opened a pick */
     if (y == PADY_OPEN && !padw_open) {
         m = padw_member_ok(g_pad_last_user) ? g_pad_last_user : 0;
         while (m < PARTY_SIZE && !padw_member_ok(m)) m++;
-        if (m < PARTY_SIZE) padw_show(2, m, PADW_ITEMS);
+        if (m < PARTY_SIZE) { padw_show(2, m, PADW_ITEMS); padw_holder = PADUI_USE; }
         else pad_use_st[1] = 0;
     }
-    if (y == PADY_RELEASE && padw_open == 2) {  /* released: the pointed item if the stick still points at it, else nothing */
+    if (c == PADY_OPEN && !padw_open) {     /* lane 6.L: the Spells wheel of the last caster */
+        if ((m = pad_cast_member()) >= 0) { padw_show(2, m, PADW_SPELLS); padw_holder = PADUI_CAST; }
+        else pad_cast_st[1] = 0;
+    }
+    if (padw_open == 2 && ((y == PADY_RELEASE && padw_holder == PADUI_USE) || (c == PADY_RELEASE && padw_holder == PADUI_CAST))) {
+        /* released: the pointed item / spell if the stick still points at it, else nothing */
         padw_refresh();
-        if ((padw_rx * padw_rx + padw_ry * padw_ry >= PADW_POINT_MIN * PADW_POINT_MIN ? padw_use_pointed(0) : 0) != 2) padw_close();
+        if ((padw_rx * padw_rx + padw_ry * padw_ry >= PADW_POINT_MIN * PADW_POINT_MIN ? padw_act_pointed(0) : 0) != 2) padw_close();
         return took;
     }
     if (!padw_open) {
@@ -1759,7 +1932,7 @@ static unsigned pad_wheel_act(unsigned bits, unsigned pressed)
     took |= bits & (PADUI_INTERACT | PADUI_PREV | PADUI_NEXT | PADUI_MEMBERS | PADUI_CANCEL | PADUI_LEFT_HAND | PADUI_RIGHT_HAND);
     if (!padw_member_ok(padw_member)) { padw_close(); return took; }
     if (padw_confirm) {                     /* the ending item asked: A uses it, any other button cancels */
-        if (pressed & PADUI_INTERACT) { padw_use_pointed(1); padw_close(); }
+        if (pressed & PADUI_INTERACT) { padw_act_pointed(1); padw_close(); }
         else if (pressed) { padw_confirm = 0; if (padw_open == 2) padw_close(); }
         return took;
     }
@@ -1773,8 +1946,9 @@ static unsigned pad_wheel_act(unsigned bits, unsigned pressed)
     }
     on = padw_refresh();
     padw_point = pad_wheel_point(padw_rx, padw_ry, on, padw_point);
-    if (padw_kind == PADW_ITEMS && padw_open == 1 && (pressed & PADUI_INTERACT) && padw_pointed() >= 0) {
-        if (padw_use_pointed(0) == 1) padw_close();     /* used: closed; asked: open; no ready hand: open (dimmed) */
+    if ((padw_kind == PADW_ITEMS || padw_kind == PADW_SPELLS) && padw_open == 1 && (pressed & PADUI_INTERACT) && padw_pointed() >= 0) {
+        r = padw_act_pointed(0);            /* done or a pick opened: closed; asked: open; nothing (dimmed): open */
+        if (r == 1 || r == 3) padw_close();
     } else if (padw_kind == PADW_WEAPONS && (pressed & (PADUI_LEFT_HAND | PADUI_RIGHT_HAND)) && padw_pointed() >= 0) {
         k = padw_pointed();
         if (pad_wheel_equip(padw_member, pressed & PADUI_LEFT_HAND ? 0 : 1, padw_items[k], padw_slots[k])) g_pad_last_member = padw_member;
@@ -1787,17 +1961,38 @@ void pad_wheel_input(int rx, int ry) { padw_rx = rx; padw_ry = ry; }
 /* The main loop: a wheel is open (the right stick does not turn) */
 int pad_wheel_open(void) { return padw_open; }
 /* The main loop: the world is held (the option on, and a wheel or the chooser open) */
-int pad_world_held(void) { return g_pad_pause && (padw_open || pad_ui_state[1]); }
+int pad_world_held(void) { return g_pad_pause && (padw_open || pad_ui_state[1] || padt_open); }   /* lane 6.L: a pick too */
 /* The main loop: the user's setting of the option (RAVENLOFT.INI, the command line) - taken when it changes, so that the
    options screen's choice holds for the session */
 void pad_pause_setting(int on) { if (on != pad_pause_last) { g_pad_pause = on != 0; pad_pause_last = on; } }
 /* The main loop, without a pad: every wheel and the chooser closed */
-void pad_ui_reset(void) { padw_close(); pad_use_st[0] = 0; pad_ui_state[0] = pad_ui_state[1] = pad_ui_state[2] = 0; padw_mask = padw_prev = 0; pad_choosing_index = -1; }
+void pad_ui_reset(void) { padw_close(); pad_use_st[0] = 0; pad_cast_st[0] = 0; padt_open = 0; pad_ui_state[0] = pad_ui_state[1] = pad_ui_state[2] = 0; padw_mask = padw_prev = 0; pad_choosing_index = -1; }
 /* for the tests: out[0..5] = open, member, kind, page, pointed segment, segments of the wheel; returns open */
 int pad_wheel_get(int *out)
 {
     out[0] = padw_open; out[1] = padw_member; out[2] = padw_kind; out[3] = padw_page; out[4] = padw_point; out[5] = padw_n;
     return padw_open;
+}
+/* lane 6.L, for the tests: out[0..4] = the pick open (PADT_MEMBER, PADT_MONSTER, 0), the monster marked, the monsters
+   offered, its member, its spell or item; returns the pick */
+int pad_target_get(int *out)
+{
+    out[0] = padt_open; out[1] = padt_mon; out[2] = padt_n; out[3] = padt_m; out[4] = padt_thing;
+    return padt_open;
+}
+/* lane 6.L: a spell's short name on its segment (pure): the initials of its words, at most three; a name of one word
+   its first three letters.  Returns the length. */
+int pad_spell_short(const char *name, char *out)
+{
+    int k, n = 0, words = 0, start = 1;
+    for (k = 0; name[k]; k++) { if (name[k] == ' ') start = 1; else if (start) { words++; start = 0; } }
+    if (words <= 1) {
+        for (k = 0; name[k] == ' '; k++) ;
+        for (; name[k] && name[k] != ' ' && n < 3; k++) out[n++] = name[k];
+    } else
+        for (k = 0, start = 1; name[k] && n < 3; k++) { if (name[k] == ' ') start = 1; else if (start) { out[n++] = name[k]; start = 0; } }
+    out[n] = 0;
+    return n;
 }
 
 /* The line above the ring (the overlay's text, pad_overlay_describe's PADOVL_TEXT): the pointed item - its name, "+N"
@@ -1809,7 +2004,25 @@ int pad_overlay_label(char *out, int max)
     char b[96]; int i, it, slot, n, ident, kind, np, k, quiver;
     if (max <= 0) return 0;
     b[0] = 0;
-    if (padw_open) {
+    if (padt_open) {                        /* lane 6.L: the pick - what waits for its target, how to pick */
+        char name[0x20];
+        if (padt_what == PADA_SPELL) pad_spell_name(padt_thing, name);
+        else sprintf(name, "%.30s", P32_GET(gw->item_types)[padt_thing].name);
+        if (padt_open == PADT_MEMBER) sprintf(b, "%.20s: WHO? A: NO", name);
+        else sprintf(b, "%.20s: B: %s A: NO", name, padt_what == PADA_SPELL ? "CAST" : "USE");
+    } else if (padw_open && padw_kind == PADW_SPELLS) {    /* lane 6.L: the Spells wheel - the pointed spell, its copies */
+        i = padw_pointed();
+        np = pad_wheel_pages(padw_n);
+        if (i >= 0) {
+            char name[0x20];
+            pad_spell_name(padw_items[i], name);
+            sprintf(b, "%.24s x%d", name, padw_slots[i]);
+            if (g->party[padw_member].status >= MEMBER_DEAD) strcat(b, " CANNOT CAST");
+            else if (!pad_caster_ready(padw_member)) strcat(b, " BUSY");
+        } else if (!padw_n) sprintf(b, "%.15s: NO SPELLS", g->party[padw_member].name);
+        else if (np > 1) sprintf(b, "%.15s: SPELLS %d/%d", g->party[padw_member].name, padw_page + 1, np);
+        else sprintf(b, "%.15s: SPELLS", g->party[padw_member].name);
+    } else if (padw_open) {
         i = padw_pointed();
         if (padw_confirm) strcpy(b, "END THE GAME? A: YES");
         else if (i < 0) {
@@ -1838,6 +2051,19 @@ int pad_overlay_label(char *out, int max)
     n = (int)strlen(b);
     if (n > max - 1) n = max - 1;
     memcpy(out, b, (size_t)n); out[n] = 0;
+    return n;
+}
+/* lane 6.L: the text of an overlay text item (the main loop): mark 0 the line (pad_overlay_label), mark n > 0 the short
+   name of spell n - 1 (pad_spell_short); returns the length (at most max - 1) */
+int pad_overlay_text(int mark, char *out, int max)
+{
+    char name[0x20], s[4]; int n;
+    if (max <= 0) return 0;
+    if (!mark) return pad_overlay_label(out, max);
+    pad_spell_name(mark - 1, name);
+    n = pad_spell_short(name, s);
+    if (n > max - 1) n = max - 1;
+    memcpy(out, s, (size_t)n); out[n] = 0;
     return n;
 }
 /* The pixels of an overlay picture (the main loop hands them to the platform): item `mark`'s inventory icon (the hand
@@ -1882,13 +2108,18 @@ static int padw_describe(int *out, int max)
     for (k = 0; k < on; k++) {
         it = padw_items[padw_page * PADW_SEGS + k];
         pad_wheel_seg_pos(padw_member, on, k, &col, &row);
+        if (padw_kind == PADW_SPELLS) {     /* lane 6.L: the spell's short name in its segment's place, dimmed while it cannot be cast */
+            PADW_PUT(PADOVL_TEXT, 1 + it, pad_spell_ready(padw_member, it) ? PADOVL_WHITE : PADOVL_DIM, col - 4, row + 11, PADW_ICON_W + 8, 10);
+            continue;
+        }
         dim = padw_kind == PADW_ITEMS ? pad_use_hand(padw_member, it, padw_slots[padw_page * PADW_SEGS + k]) < 0
             : it != PADW_EMPTY_HAND && !member_can_use_item(padw_member, it, &kind);
         PADW_PUT(PADOVL_ICON, it, dim ? PADOVL_DIM : PADOVL_WHITE, col, row, PADW_ICON_W, PADW_ICON_H);
     }
     if (padw_point >= 0 && padw_point < on) {
         pad_wheel_seg_pos(padw_member, on, padw_point, &col, &row);
-        PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, col - 2, row - 3, PADW_ICON_W + 4, PADW_ICON_H + 6);
+        if (padw_kind == PADW_SPELLS) PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, col - 6, row + 9, PADW_ICON_W + 12, 14);
+        else PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, col - 2, row - 3, PADW_ICON_W + 4, PADW_ICON_H + 6);
     }
     x0 = cc - 100; if (x0 < 0) x0 = 0; if (x0 > 120) x0 = 120;
     PADW_PUT(PADOVL_TEXT, 0, padw_confirm ? PADOVL_HIGHLIGHT : PADOVL_WHITE, x0, 0x105, 200, 9);
@@ -1901,6 +2132,31 @@ static int padw_describe(int *out, int max)
 #undef PADW_PUT
     return n;
 }
+/* lane 6.L: the pick's overlay - the member pick: a frame round each member's portrait and hand buttons (lit for those
+   the spell may reach, with the mark of the direction that picks him; dim for the others); the monster pick: a frame
+   round each monster offered, in the 3D view (PADOVL_MARK), the marked one lit; the line above the portraits */
+static int padt_describe(int *out, int max)
+{
+    static const short col0[4] = { 4, 0x39, 0xd7, 0x10c };
+    int n = 0, m, k, ok;
+#define PADT_PUT(a, b, c, d1, e, f, g1) do { if (n < max) { out[0] = a; out[1] = b; out[2] = c; out[3] = d1; out[4] = e; out[5] = f; out[6] = g1; out += PADOVL_INTS; n++; } } while (0)
+    if (padt_open == PADT_MEMBER) {
+        for (m = 0; m < PARTY_SIZE; m++) {
+            if (g->party[m].status & MEMBER_GONE) continue;
+            ok = padt_member_ok(m);
+            PADT_PUT(PADOVL_FRAME, 0, ok ? PADOVL_HIGHLIGHT : PADOVL_DIM, col0[m] - 2, 0x112, 0x34, 0x78);
+            if (ok) PADT_PUT(PADOVL_MEMBER, m, PADOVL_HIGHLIGHT, col0[m] + 0x11, 0x151, 0x0e, 0x1c);
+        }
+    } else {
+        padt_refresh();
+        for (k = 0; k < padt_n; k++)
+            PADT_PUT(PADOVL_MARK, 0, padt_mons[k] == padt_mon ? PADOVL_HIGHLIGHT : PADOVL_DIM, padt_box[k][2], padt_box[k][0],
+                     padt_box[k][3] - padt_box[k][2], padt_box[k][1] - padt_box[k][0]);
+    }
+    PADT_PUT(PADOVL_TEXT, 0, PADOVL_HIGHLIGHT, 60, 0x105, 200, 9);
+#undef PADT_PUT
+    return n;
+}
 /* The main loop, after the click dispatch (the frame of the candidates is on screen): this step's action.  Returns
    PAD_ACT_* (for the tests). */
 int pad_ui_act(void)
@@ -1910,8 +2166,12 @@ int pad_ui_act(void)
     if (pad_ncand < 0) pad_ncand = 0;
     /* lane 6.K: the wheels first (not while the chooser is open); the buttons they take stay away from the interact
        machine until they are let go */
-    if (g_ui_screen != UI_SCREEN_VIEW) padw_close();
+    if (g_ui_screen != UI_SCREEN_VIEW) { padw_close(); padt_open = 0; }
     else if (!pad_ui_state[1]) took = pad_wheel_act(bits, pressed);
+    else {                                  /* lane 6.L: the chooser's B (its cancel) is no Cast, its Y no Use */
+        if (bits & PADUI_USE) pad_use_st[0] = -1;
+        if (bits & PADUI_CAST) pad_cast_st[0] = -1;
+    }
     padw_mask = (padw_mask | took) & bits;
     item = g_pad_focus >= 0 && g_pad_focus < pad_ncand && pad_cands[g_pad_focus].kind == PADK_ITEM;
     act = pad_ui_map(pad_ui_state, bits & ~padw_mask, pad_ui_hold, item, &member);
@@ -1949,6 +2209,7 @@ int pad_overlay_describe(int *out, int max)
 {
     static const short col0[4] = { 4, 0x39, 0xd7, 0x10c };
     int m, n = 0;
+    if (padt_open) return padt_describe(out, max);     /* lane 6.L: the pick */
     if (padw_open) return padw_describe(out, max);     /* lane 6.K: the wheel */
     if (!pad_ui_state[1]) return 0;
     for (m = 0; m < PARTY_SIZE && n + 2 <= max; m++) {

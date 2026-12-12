@@ -1193,13 +1193,14 @@ int party_attack_all(void)
 #include <string.h>
 #include "padui.h"
 #include "c2save.h"                         /* g_dir_work */
-#define PADW_WEAPONS    0                   /* the wheels: Weapons, Items (the Spells wheel of slice 4 will be 2) */
+#define PADW_WEAPONS    0                   /* the wheels: Weapons, Items, Spells (lane 6.L) */
 #define PADW_ITEMS      1
+#define PADW_SPELLS     2
 #define PADU_NONE       0                   /* what using an item from the Items wheel needs (pad_item_use): no Items item */
 #define PADU_SELF       1                   /* nothing: it is used at once */
 #define PADU_AHEAD      2                   /* a direction: straight ahead (spell_pick_direction's step-movement answer) */
 #define PADU_CONFIRM    3                   /* the item that ends the game, when it would: asked first */
-#define PADU_TARGET     4                   /* a monster or a member picked with the mouse: slice 4 (not on the wheel yet) */
+#define PADU_TARGET     4                   /* a monster or a member picked (lane 6.L: the pad's pick, pad_item_target) */
 #define PADU_SCREEN     5                   /* a screen that waits for the mouse (documents, the automap): slice 6 (not yet) */
 #define PADT_NONE       0                   /* what a spell needs (pad_spell_target) */
 #define PADT_AHEAD      1
@@ -1209,8 +1210,12 @@ int party_attack_all(void)
 #define PADFAV_TYPES    512                 /* item numbers a favourite can have (OBJECTS.DAT has 336) */
 #define PADFAV_NAME     "PADFAV.TXT"        /* the favourites file, next to SAVE.DAT in the work directory (and so in each slot) */
 #define PADFAV_HEADER   "RAVENLOFT PAD FAVOURITES"
-#define PADFAV_MAX      (64 + PADFAV_TYPES * 52)
+#define PADFAV_SPELLS   160                 /* lane 6.L: spell numbers a favourite can have (mage 0 .. 0x4f, priest 0x50 .. 0x9f) */
+#define PADFAV_MAX      (64 + PADFAV_TYPES * 52 + PADFAV_SPELLS * 48)
 int g_pad_aim_ahead;                        /* while the pad uses an item: a direction asked is straight ahead (cast.c) */
+int g_pad_pick_monster, g_pad_pick_member;  /* lane 6.L: the target the pad picked before a cast or a use, index + 1 (0: none
+                                               - the picker asks the mouse): spell_pick_monster, spell_cast_on_member (cast.c) */
+unsigned char g_pad_fav_spell[PADFAV_SPELLS / 8];   /* lane 6.L: the spell favourites, bit n = spell number n (party-wide) */
 unsigned char g_pad_fav[PADFAV_TYPES / 8];  /* the favourites: bit n = item number n (docs/gamepad.md 8, as built: by item number) */
 int g_pad_fav_file;                         /* a favourites file was read or written in this game: an empty set is written too */
 
@@ -1240,9 +1245,20 @@ int pad_spell_target(int spell)
     for (k = 0; k < (int)sizeof ahead; k++) if (spell == ahead[k]) return PADT_AHEAD;
     for (k = 0; k < (int)sizeof monster; k++) if (spell == monster[k]) return PADT_MONSTER;
     for (k = 0; k < (int)sizeof member; k++) if (spell == member[k]) return PADT_MEMBER;
-    if (spell == SPELL_WIZARD_EYE) return PADT_SCREEN;
-    return PADT_NONE;
+    return PADT_NONE;                       /* lane 6.L: Wizard Eye too - spell_wizard_eye moves the view ahead and back and
+                                               returns; it waits for nothing (lane 6.K had it as a screen) */
 }
+/* What using `item` from a hand asks for (PADT_*; lane 6.L): a scroll its spell's target, the staff a monster, the wands
+   and the fan of rays a direction, anything else nothing.  The spell of a scroll for the member test: pad_item_spell.  Pure. */
+int pad_item_target(int item)
+{
+    int spell = pad_scroll_spell(item);
+    if (spell >= 0) return pad_spell_target(spell);
+    if (spell == -2) return PADT_NONE;      /* the three story scrolls */
+    if (item == 0x4f) return PADT_MONSTER;
+    return pad_item_use(item) == PADU_AHEAD ? PADT_AHEAD : PADT_NONE;
+}
+int pad_item_spell(int item) { return pad_scroll_spell(item); }
 /* What using `item` from a hand (item_use_hand) needs from the player (PADU_*), by item_use_hand's own dispatch.  The
    weapons (what Attack uses) and the items that do nothing there are PADU_NONE.  Pure but for the relics' test of the
    ending item (party_has_item: the party's items). */
@@ -1282,7 +1298,7 @@ int pad_wheel_kind(int item)
     if (item_is_weapon(item) || cls == ITEM_CLASS_SHIELD || item == ITEM_SLING || item == 0x5b) return PADW_WEAPONS;
     if (item_is_throwable(item) && cls != ITEM_CLASS_ARROW && cls != ITEM_CLASS_BULLET) return PADW_WEAPONS;
     u = pad_item_use(item);
-    return u == PADU_SELF || u == PADU_AHEAD || u == PADU_CONFIRM ? PADW_ITEMS : -1;
+    return u == PADU_SELF || u == PADU_AHEAD || u == PADU_CONFIRM || u == PADU_TARGET ? PADW_ITEMS : -1;   /* lane 6.L: with a target */
 }
 
 /* the favourites (docs/gamepad.md 8): a set of item numbers for the whole party - an item has no identity in the save
@@ -1295,7 +1311,15 @@ void pad_fav_set(int item, int on)
     if (on) g_pad_fav[item >> 3] |= (unsigned char)(1 << (item & 7));
     else g_pad_fav[item >> 3] &= (unsigned char)~(1 << (item & 7));
 }
-void pad_fav_clear(void) { memset(g_pad_fav, 0, sizeof g_pad_fav); g_pad_fav_file = 0; }
+void pad_fav_clear(void) { memset(g_pad_fav, 0, sizeof g_pad_fav); memset(g_pad_fav_spell, 0, sizeof g_pad_fav_spell); g_pad_fav_file = 0; }
+/* lane 6.L: the spell favourites - a spell number for the whole party (docs/gamepad.md 8; as the items: by kind) */
+int pad_fav_spell_is(int spell) { return spell >= 0 && spell < PADFAV_SPELLS && (g_pad_fav_spell[spell >> 3] >> (spell & 7) & 1); }
+void pad_fav_spell_set(int spell, int on)
+{
+    if (spell < 0 || spell >= PADFAV_SPELLS) return;
+    if (on) g_pad_fav_spell[spell >> 3] |= (unsigned char)(1 << (spell & 7));
+    else g_pad_fav_spell[spell >> 3] &= (unsigned char)~(1 << (spell & 7));
+}
 /* The file's text (pure): the header line "RAVENLOFT PAD FAVOURITES 1", then one line "item N NAME" per favourite in
    the order of the numbers (NAME, from names[] when given, only for a reader: not read back); returns its length, at
    most max - 1 (0-terminated). */
@@ -1334,20 +1358,66 @@ int pad_fav_parse(const char *text, int len, unsigned char *set)
     }
     return n;
 }
+/* lane 6.L: the spell lines of the file (pure): one line "spell N NAME" per favourite spell in the order of the numbers
+   (NAME from names[] when given, only for a reader), no header (they follow pad_fav_encode's text); returns their length,
+   at most max - 1 (0-terminated). */
+int pad_fav_spell_encode(const unsigned char *set, const char *const *names, char *out, int max)
+{
+    int n = 0, k, len;
+    if (max <= 0) return 0;
+    out[0] = 0;
+    for (k = 0; k < PADFAV_SPELLS && n < max - 1; k++) {
+        if (!(set[k >> 3] >> (k & 7) & 1)) continue;
+        len = snprintf(out + n, (size_t)(max - n), "spell %d%s%.39s\n", k, names && names[k] ? " " : "", names && names[k] ? names[k] : "");
+        if (len >= max - n) { out[n] = 0; break; }      /* no room for the whole line: the line left out */
+        n += len;
+    }
+    return n;
+}
+/* lane 6.L: the spell lines read back (pure): the header must be the first line, each line "spell N ..." with N below
+   PADFAV_SPELLS sets bit N, other lines are skipped (the item lines: pad_fav_parse).  Returns the number of spell
+   favourites set, -1 (set unchanged) without the header.  A file of lane 6.K has no spell lines: none. */
+int pad_fav_spell_parse(const char *text, int len, unsigned char *set)
+{
+    int p = 0, e, n = 0, hl = (int)strlen(PADFAV_HEADER), v, d;
+    if (len < hl || memcmp(text, PADFAV_HEADER, (size_t)hl)) return -1;
+    memset(set, 0, PADFAV_SPELLS / 8);
+    while (p < len) {
+        for (e = p; e < len && text[e] != '\n'; e++) ;
+        if (e - p > 6 && !memcmp(text + p, "spell ", 6)) {
+            v = 0; d = 0;
+            for (p += 6; p < e && text[p] >= '0' && text[p] <= '9' && v < 100000; p++, d++) v = v * 10 + text[p] - '0';
+            if (d && (p == e || text[p] == ' ' || text[p] == '\r') && v < PADFAV_SPELLS) {
+                if (!(set[v >> 3] >> (v & 7) & 1)) n++;
+                set[v >> 3] |= (unsigned char)(1 << (v & 7));
+            }
+        }
+        p = e + 1;
+    }
+    return n;
+}
 /* save_write: the favourites into the work directory's PADFAV.TXT, beside SAVE.DAT (the slot copy takes it along; the
    original programs copy it as any file and read nothing of it) - when there is one or a file was read or written in
    this game (an emptied set must replace the file) */
 extern int padfav_fmt_write(const char *path, const char *text, int length), padfav_fmt_read(const char *path, char *text, int max);
 static char *pad_fav_path(char *p) { strcpy(p, g_dir_work); strcat(p, "\\"); strcat(p, PADFAV_NAME); return p; }
+extern void pad_spell_name(int spell, char *out);
 void pad_fav_save(void)
 {
-    static char text[PADFAV_MAX]; static const char *names[PADFAV_TYPES]; char path[32]; int k, any = 0;
+    static char text[PADFAV_MAX], spell_name[PADFAV_SPELLS][0x20]; static const char *names[PADFAV_TYPES], *snames[PADFAV_SPELLS]; char path[32]; int k, any = 0, n;
     for (k = 0; k < PADFAV_TYPES; k++) {
         names[k] = k < gd->item_type_count ? ITEMS[k].name : 0;
         if (pad_fav_is(k)) any = 1;
     }
+    for (k = 0; k < PADFAV_SPELLS; k++) {   /* lane 6.L: the spell lines after the items' */
+        snames[k] = 0;
+        if (!pad_fav_spell_is(k)) continue;
+        any = 1; pad_spell_name(k, spell_name[k]); snames[k] = spell_name[k];
+    }
     if (!any && !g_pad_fav_file) return;
-    if (padfav_fmt_write(pad_fav_path(path), text, pad_fav_encode(g_pad_fav, names, text, sizeof text)) == 0) g_pad_fav_file = 1;
+    n = pad_fav_encode(g_pad_fav, names, text, sizeof text);
+    n += pad_fav_spell_encode(g_pad_fav_spell, snames, text + n, (int)sizeof text - n);
+    if (padfav_fmt_write(pad_fav_path(path), text, n) == 0) g_pad_fav_file = 1;
 }
 /* save_read: the favourites of the loaded game (none when its slot has no file) */
 void pad_fav_load(void)
@@ -1358,6 +1428,7 @@ void pad_fav_load(void)
     if (n < 0) return;
     text[n] = 0;
     if (pad_fav_parse(text, n, g_pad_fav) >= 0) g_pad_fav_file = 1;
+    pad_fav_spell_parse(text, n, g_pad_fav_spell);      /* lane 6.L (no header: the set stays empty) */
 }
 
 /* save_write / save_read's hook (a pointer, so that a test linking save.c without this file gets none) */
@@ -1368,7 +1439,10 @@ void (*pad_fav_io)(int load) = pad_fav_io_impl;
    empty hand) and the inventory slot of each into slots[] (-1 for the empty hand); returns their number (at most max).
    Weapons: the pack's weapons and shields (pad_wheel_kind), then "empty hand"; Items: the items of the Items wheel in
    both hands and in the pack.  An item number once (its first slot: the hands, then the pack in its order).  When the
-   member carries a favourite of that wheel, only the favourites; else everything of that wheel (the fallback). */
+   member carries a favourite of that wheel, only the favourites; else everything of that wheel (the fallback).  Lane
+   6.L: Spells - the member's spells with copies left (spellpanel.c pad_spell_build: the spell numbers into items[], their
+   copies into slots[]). */
+extern int pad_spell_build(int m, int *spells, int *copies, int max);
 int pad_wheel_build(int m, int kind, int *items, int *slots, int max)
 {
     static const signed char order[2][PACK_SLOTS + 2] = {
@@ -1376,6 +1450,7 @@ int pad_wheel_build(int m, int kind, int *items, int *slots, int max)
         { SLOT_HAND0, SLOT_HAND1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 } };
     int k, j, n = 0, it, fav = 0, pass;
     struct party_member *who;
+    if (kind == PADW_SPELLS) return pad_spell_build(m, items, slots, max);
     if (m < 0 || m >= PARTY_SIZE || kind < PADW_WEAPONS || kind > PADW_ITEMS || max <= 0) return 0;
     who = &g->party[m];
     if (who->status & MEMBER_GONE) return 0;

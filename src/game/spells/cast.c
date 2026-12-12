@@ -176,6 +176,7 @@ extern unsigned char g_opt_step_movement; extern P32T(char) g_cast_where_prompt;
    spell_direction_default (the party facing in mode 1, the middle column 0x80 in mode 0). */
 #if FIX_B1131 && !defined(__WATCOMC__)
 extern int g_pad_aim_ahead;             /* FIX_B1131 (lane 6.K): the pad uses an item - straight ahead (src/game/items/use.c) */
+extern int g_pad_pick_monster, g_pad_pick_member;   /* lane 6.L: the target the pad picked before the cast, index + 1 (0: none) */
 #endif
 int spell_pick_direction(int mode)
 {
@@ -225,6 +226,9 @@ int spell_monster_at_point(int x, int y)
 int spell_pick_monster(void)
 {
     int picked, cancelled; struct eng_event ev;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (g_pad_pick_monster) return g_pad_pick_monster - 1;     /* docs/gamepad.md 5.4: the monster the pad picked before the cast */
+#endif
     if (!spell_view_has_monster()) {
         hud_msg_post(P32_GET(g_cast_no_monsters));
         hud_msg_draw();
@@ -531,6 +535,22 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
     hud_msg_draw();
     done = 0;
     result = 1;
+#if FIX_B1131 && !defined(__WATCOMC__)
+    if (g_pad_pick_member) {                /* docs/gamepad.md 5.4: the member the pad picked before the cast - the click's
+                                               branch below for him; one the spell may not reach (the pad offers none): aborted */
+        target = g_pad_pick_member - 1;
+        if (spell_member_targetable(spell_or_effect, target)) {
+            if (sound >= 0) snd_sfx_queue(gd->snd_base_combat + sound, 0xff, 0, 1);
+            if (anim >= 0) {
+                spell_play_fx(target, anim, 0);
+                if (!is_cure) spell_member_effect_apply(effect_mask, spell_or_effect, duration, caster, tick_unit, target);
+                else result = spell_apply_cure(spell_or_effect, target, caster);
+            } else result = spell_apply_cure(spell_or_effect, target, caster);
+            spell_member_cast_end(spell_or_effect, target);
+        } else result = -1;
+        done = 1;
+    }
+#endif
     while (!done) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
