@@ -33,7 +33,7 @@ change. Mouse and keyboard keep working next to the pad.
 | A | Interact and pick up; hold on an item = choose who takes it |
 | B | Cast: tap = repeat the last cast; hold = Spells wheel |
 | D-pad | Open that member's wheels; choose a member as a target |
-| LB / RB | Step the interact focus; with a wheel open: previous / next page and wheel |
+| LB / RB | Step the interact focus (with `pad-marker 1` only, lane 6.R); with a wheel open: previous / next page and wheel |
 | LT | Automap (with the Weapons wheel open: put the pointed weapon in the left hand) |
 | RT | Time of day (with the Weapons wheel open: put the pointed weapon in the right hand; as built: shown while held, the T key) |
 | Start | Menu bar (as built: on the game's screens it closes the menu bar, skips a film, ends the rest and a typed entry) |
@@ -168,15 +168,37 @@ run governs the picks as it governs the wheels.
   click would act on from where the party stands (as built in lane 6.J: the click path's own tests - the cursor test
   alone gives the "something to click" shape for talk targets and clickable fixtures only, never for items, doors,
   switches or locks). It is marked with the game's "something to click" cursor shape. LB / RB step the focus when no
-  wheel is open. Hostile monsters are not focus targets.
+  wheel is open (since lane 6.R only with the marker on, below). Hostile monsters are not focus targets.
+- **Aim (as built in lane 6.R).** A switch or a door is in the running only when it is aimed at: a point of its hit area
+  (the switch's hit rectangle that the original's click tests, the door's leaf) lies in a picture column of the 3D view
+  within `pad-aim` columns (RAVENLOFT.INI, `--pad-aim`, 0 .. 128, default 28) of the view's two middle columns; its
+  point is then the one nearest the middle inside that band, and it competes with the other candidates by the nearest-to-
+  centre rule as before (an aimed switch is near the middle by construction; an item lying nearer the middle still
+  wins, as the mouse player's click there would take the item). Why: the owner, after lane 6.Q, decided "only when
+  aimed" - every enabled switch was a candidate whether or not the wall's picture shows it, and nothing in a switch's
+  data says it is hidden (the difference is in the wall's texture), so tapping A along walls found secret buttons that
+  a mouse player has to find by pointing at the right spot. Doors get the same rule: some doors are drawn with the
+  textures of plain walls (levels 12 - 14: secret doors). The rule holds for all switches and doors, with the marker
+  on or off. Items, people to talk to, picture fixtures, wall pictures and locks keep the nearest-to-centre rule (all of
+  them visible: sprites, the paintings' own textures, keyholes; the clickable fixtures and talk targets even change the
+  original's cursor). Measured on the game's data (docs/REFACTOR.md 6.7 "Status: 6.R"): a switch on the facing wall
+  one cell ahead spans view columns 115 .. 154 at the cell's centre (aimed with any tolerance; with 28 while turned up
+  to about 22 degrees one way and 27 the other, or standing up to about a quarter cell aside); two cells ahead 122 .. 139; the few switches at a texture's
+  side - level 6's four at 40 .. 75, level 29's one at 36 .. 78, level 10's one at 76 .. 110 - are aimed one cell ahead
+  only by turning (step movement: from two cells ahead, 87 .. 104, inside the default band; level 10's also from one
+  cell); a side wall's switch while walking past along the corridor's middle is never nearer than 45 columns to the
+  middle (17 columns, about 9 degrees of turn, outside the default band), a side door the same.
+- **LB / RB (as built in lane 6.R).** Without the marker (the default) LB / RB do nothing in the 3D view - an unseen
+  step told what the picture does not; with `pad-marker 1` they step the focus as before. Their other jobs (the wheels'
+  pages, the inventory's members, the automap's levels, the spell target pick) are unchanged.
 - **Marker (as built in lane 6.Q).** The marker is off by default: the owner, after playing, found that it gave away
   secret buttons - an enabled switch is a focus candidate whether or not the wall's picture shows it, and the original's
   cursor never changes over a switch, so the marker told what the mouse never does. Setting `pad-marker` (RAVENLOFT.INI,
   `--pad-marker`): 0 never drawn (default), 1 drawn as lane 6.J built it (the cursor shape on the focus while the cursor
-  is hidden for the pad). The focus itself, A, LB / RB and hold A's chooser are the same either way; without the marker
-  A acts on the candidate nearest the view's centre, unseen. The spell target marks (5.3) and the inventory's highlight
-  (7) are other marks and stay. Not changed, and still telling: A acts on a hidden switch in focus as on any other, so
-  tapping A along walls finds secret buttons; hold A opens the chooser only on a floor item (items are no secret).
+  is hidden for the pad). The focus itself, A and hold A's chooser are the same either way; without the marker A acts
+  on the candidate nearest the view's centre, unseen. The spell target marks (5.3) and the inventory's highlight (7)
+  are other marks and stay. Hold A opens the chooser only on a floor item (items are no secret). Lane 6.Q left A acting
+  on a hidden switch in focus as on any other; lane 6.R's aim (above) closed that.
 - **A** sends the game's left click at the focus: pick up, talk, remark, picture, door, switch, lock. With nothing
   in focus A does nothing (the original's "click the floor to walk" is dropped).
 - **Picking up.** Tap A: the item goes straight to a pack by the game's own put-away rule (quiver, pouch, pack), to

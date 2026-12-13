@@ -143,7 +143,7 @@ game's own "something to click" cursor shape.
 | X, the left face button (Attack) | every member whose hand is ready attacks: a melee weapon or bare hands swing only when a monster is in reach, a bow, a sling, a thrown weapon (spear, knife, javelin, the returning axe and dagger, loose stones and arrows, oil) fires / is thrown only when a hostile monster is visible straight ahead; potions, wands, scrolls, documents and other items are never used.  Held, it attacks again as each hand becomes ready |
 | A, the bottom face button (Interact), tapped | the game's own click on the thing in focus: an item on the floor is picked up and goes straight into a pack (arrows into the quiver, sling stones into a pouch in hand, anything else into the first free pack slot) - of the member chosen last (at first the first member), else the next living member with room; the message line says who took it; nobody with room: "NOT ENOUGH SPACE IN INVENTORY." and the item stays on the floor.  A door opens or closes, a switch is pulled, a person is talked to, a picture is looked at.  A lock: the party's key that fits (or a key ring holding it) is tried, else the thief's tools, else any other key - the game says "wrong key" or that the lock cannot be picked; with nothing to try a message says so; the key or tools go back where they were (tools can break, as with the mouse).  Nothing in focus: nothing happens.  With an item still carried on the (hidden) cursor, A first puts that item away and does nothing else |
 | A held on an item (0.44 s) | the portraits light up with a direction mark each: the D-pad direction of a member gives the item to that member (and makes him the first choice for the next tap); letting A go or pressing B without a direction cancels, the item stays on the floor |
-| LB / RB (the shoulder buttons) | the focus to the next thing to the left / right (with wrap round) |
+| LB / RB (the shoulder buttons) | with `pad-marker 1` only: the focus to the next thing to the left / right (with wrap round); unmarked (the default) they do nothing in the 3D view |
 | D-pad left / up / down / right | open the wheels of member 1 / 2 / 3 / 4 (the portraits from left to right) on the Weapons wheel; another direction switches member, the same one (or B) closes |
 | Y (Use), tapped | the one usable item held in the whole party is used (a potion, a wand, a scroll that needs no target or only a direction, ...); with none or several held nothing happens |
 | Y held (0.44 s) | the Items wheel of the member who used an item last opens; a D-pad direction switches member; pointing the right stick at an item and letting Y go uses it, letting Y go with the right stick centred cancels |
@@ -248,8 +248,11 @@ the spellbook (slice 6).
 stands: an item on the floor (up to about two cells ahead: nearer, it lies below the view; farther, it is too small to
 click), a person to talk to, a picture fixture, a door that reacts to a click, a switch, a lock (its keyhole).  Hostile
 monsters are never in focus (X attacks them), nor a thing where the click would hit a hostile monster standing in
-front of it: A never attacks.  Unmarked (the default), the focus is what is nearest the middle of the view; LB / RB
-still step it, unseen.
+front of it: A never attacks.  A switch or a door counts only when it is aimed at - the middle of the view on it, give
+or take `pad-aim` columns: face it, as a mouse player points at it (a secret button is found by aiming at the right
+spot, not by tapping A along the walls).  A switch one cell ahead is aimed when you face its wall; one at the side of
+its picture may need a small turn, or a step back.  Unmarked (the default), the focus is what is nearest the middle of
+the view and LB / RB do nothing there.
 
 With step movement on (the game's option), a stick moves one cell or turns 90 degrees when it is pushed out of the
 centre; held, it moves again after 5 world steps (about half a second) and then every step - as a key held down does
@@ -266,7 +269,7 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-strafe N` | 160 | the sidestep speed at full deflection (the keypad's limit); negative inverts |
 | `--pad-attack B` | x | the Attack button: a b x y back guide start ls rs lb rb up down left right lt rt (the face buttons by the Xbox names: a bottom, b right, x left, y top) |
 | `--pad-interact B` | a | the Interact button (the same names) |
-| `--pad-prev B`, `--pad-next B` | lb, rb | the focus to the left / to the right |
+| `--pad-prev B`, `--pad-next B` | lb, rb | the focus to the left / to the right (with `pad-marker 1` only) |
 | `--pad-member1 B` .. `--pad-member4 B` | left, up, down, right | the buttons that choose members 1 .. 4 (the portraits from left to right) in the chooser |
 | `--pad-step-delay N` | 5 | step movement: the world steps a stick is held before it repeats (0 .. 100; 0: no repeat) |
 | `--pad-step-repeat N` | 1 | step movement: then one move every N world steps (1 .. 100) |
@@ -279,7 +282,8 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-sheet B`, `--pad-sheet-all B` | rs, ls | on the inventory screen: the sheet or the pack of the highlighted member / of all |
 | `--pad-doll-order N` | 0 | on the inventory screen: 0 the frame goes to the nearest paper doll slot; 1 up / down step through the slots in a fixed order (head, amulet, body, key / quiver, gloves, left hand, right hand, left ring, right ring) |
 | `--pad-menu B` | start | the menu bar in the 3D view (on the game's screens Start also closes it, skips a film and ends a typed entry) |
-| `--pad-marker N` | 0 | 0: what A would act on is not marked in the 3D view (a marker gave secret buttons away); 1: the game's hand cursor is drawn on it |
+| `--pad-marker N` | 0 | 0: what A would act on is not marked in the 3D view (a marker gave secret buttons away) and LB / RB do not step it; 1: the game's hand cursor is drawn on it, LB / RB step it |
+| `--pad-aim N` | 28 | A acts on a switch or a door only when it is aimed at: its hit area within N picture columns of the 3D view's middle (0 .. 128 of the view's 256 columns; 0: the middle itself) |
 
 The speeds and times are per world step: without `FIX=B1124` (the world on a fixed clock) a slower machine walks
 slower, as with the keypad.  Nobody has played the second to sixth slices with a real pad yet, nor looked at the
