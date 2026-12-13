@@ -3,6 +3,8 @@
 # lane 6.P: the machinery of a wait against a scripted pad (one line per step; each line checked by hand against
 # src/engine/input/events.c before it was kept: the keys made and let go, the lists' axes, clicks, drags, repeats, the
 # queue, the ids, the free point, the letter grid, the lens, the plain waits, the service, the pad gone)
+# lane 6.P, section mouse: an idle pad leaves the pointer where the mouse put it (written by hand: the as-built program
+# put it back on the highlight at every poll); the free point's release puts it on the free point, not on the cancel target
 fix.B1131 switch on                          1
 nav 0 right        0 -> 1
 nav 0 down         0 -> 3
@@ -248,7 +250,7 @@ free    m .    ret 0 kind 1 id 1000
 free    m U    ret 0 kind 1 id 1000
 free    m .    ret 0 kind 1 id 1000
 free    m a    ret 1 kind 1 id 1000
-free    m .    ret 0 kind 1 id 1000 at 5 5 at 10 66
+free    m .    ret 0 kind 1 id 1000
 free    m B    ret 1 kind 1 id 1000 at 5 5
 free    m .    ret 0 kind 1 id 1000 at 10 66
 free    pop ovl 0
@@ -376,11 +378,38 @@ service v B    ret 0 kind 3 id 11
 service v B    ret 0 kind 3 id 11 key 01
 service v .    ret 0 kind 3 id 11 key 81
 service pop
+mouse   push kind 1
+mouse   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+mouse   (the mouse moved the pointer)
+mouse   m .    ret 0 kind 1 id 10
+mouse   m .    ret 0 kind 1 id 10
+mouse   m D    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 39 size 42 22)
+mouse   m .    ret 0 kind 1 id 11
+mouse   m a    ret 1 kind 1 id 11 at 50 140
+mouse   m .    ret 0 kind 1 id 11
+mouse   pop ovl 0
+mouse   push kind 1
+mouse   m .    ret 0 kind 1 id 1000 at 50 60 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 56 47 size 8 6)
+mouse   (the mouse moved the pointer)
+mouse   m .    ret 0 kind 1 id 1000
+mouse   m R    ret 0 kind 1 id 1000 at 50 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 47 size 8 6)
+mouse   m .    ret 0 kind 1 id 1000
+mouse   m a    ret 1 kind 1 id 1000
+mouse   m .    ret 0 kind 1 id 1000
+mouse   pop ovl 0
+mouse   push kind 6
+mouse   v .    ret 0 kind 6 id 1000
+mouse   v .    ret 0 kind 6 id 1000 at 199 159
+mouse   (the mouse moved the pointer)
+mouse   v .    ret 0 kind 6 id 1000
+mouse   v U    ret 0 kind 6 id 1000 at 191 159
+mouse   v .    ret 0 kind 6 id 1000
+mouse   pop
 nopad   push kind 3
-nopad   v .    ret 0 kind 3 id 11
-nopad   v B    ret 0 kind 3 id 11 key 01
-nopad   v B    ret 0 kind 3 id 11 key 81
-nopad   v .    ret 0 kind 3 id 11
+nopad   v .    ret 0 kind 3 id 1000
+nopad   v B    ret 0 kind 3 id 1000 key 01
+nopad   v B    ret 0 kind 3 id 1000 key 81
+nopad   v .    ret 0 kind 3 id 1000
 nopad   pop
 nopad   push kind 1
 nopad   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)

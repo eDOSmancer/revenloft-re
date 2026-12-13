@@ -23,7 +23,8 @@
      wraps, the wide row, A types the cell, X / Y / Start / B, a screen's own Esc key), point (the lens: the pointer moved,
      A in the pointer record), plain (no screen: A / B / Back as the mouse buttons; a new wait uses up what is held; the
      waits off), service (a screen that polls the mouse is not stepped by sys_poll_quit; the poll's own sys_poll_quit
-     skipped), nopad (the pad gone: its keys let go, the overlay taken away).
+     skipped), mouse (lane 6.P: an idle pad leaves the pointer where the mouse put it - on a screen of targets, a free point,
+     the lens - until the pad's next input), nopad (the pad gone: its keys let go, the overlay taken away).
    Native builds only (manifest option native).  Expected values written by hand (tests/expected-fix/code2/fx1131s.txt).
    covers: epad_nav epad_grid_cells epad_grid_label epad_grid_scan epad_grid_place epad_push epad_pop epad_mouse_buttons epad_service epad_msgbox_push epad_current epad_key */
 #include <stdio.h>
@@ -254,6 +255,10 @@ static void machinery(void)
     push(&keys);
     m("."); v("B"); v("B"); v(".");
     pop();
+    sect = "mouse";                                      /* lane 6.P: an idle pad leaves the pointer to the mouse */
+    push(&vlist); m("."); prow = pcol = -1; t_line("mouse   (the mouse moved the pointer)"); m("."); m("."); m("D"); m("."); prow = pcol = -1; m("a"); m("."); pop();
+    push(&freep); m("."); prow = pcol = -1; t_line("mouse   (the mouse moved the pointer)"); m("."); m("R"); m("."); m("a"); m("."); pop();
+    push(&lens); v("."); v("."); prow = pcol = -1; t_line("mouse   (the mouse moved the pointer)"); v("."); v("U"); v("."); pop();
     sect = "nopad";
     push(&keys);
     v("."); v("B"); pad_on = 0; v("B"); pad_on = 1; v("."); pop();

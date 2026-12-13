@@ -1136,7 +1136,8 @@ def pad7_e2e(verbose, cfg):
       pad7e  the ending item used, its film skipped by B (X does not), the credits ended by A (exit 0)
       pad7i  the intro skipped by B (no CHARS, the first start), the title menu's quit by A (exit 0); pad7is: by Start, character
              creation (exit 0a)
-      pad7m  the magnifying glass: the D-pad moves the lens (8 rows / 4 columns a step), A ends it"""
+      pad7m  the magnifying glass: the D-pad moves the lens (8 rows / 4 columns a step), A ends it
+      pad7x  the mouse on the options screen next to an idle pad: its clicks act where it points"""
     t0 = time.time(); ok = True
     def check(what, good, detail):
         nonlocal ok
@@ -1228,6 +1229,12 @@ def pad7_e2e(verbose, cfg):
           and pk.get('m.end') == b'\x00' and pk.get('m.hands') == b'\x7a\x00\xe6\x00' and exited(log, 2, '61'),
           'the lens screen %s, the pointer %d,%d -> %d,%d; A: screen %s, the hands %s' % (pk.get('m.kind', b'')[:1].hex(), w('m.row'), w('m.col'), w('m.row2'), w('m.col2'),
           pk.get('m.end', b'').hex(), pk.get('m.hands', b'').hex()))
+    # pad7x: the mouse on a screen next to an idle pad
+    r = lockstep_run('pad7x', cfg, pad7_lines('pad7x.txt'), limit=30)
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    check('mouse', pk.get('x.before') == b'\x00' and pk.get('x.after') == b'\x01', 'an idle pad attached: the mouse\'s clicks toggled step movement %s -> %s' % (
+          pk.get('x.before', b'').hex(), pk.get('x.after', b'').hex()))
     print('e2e pad7: %s (the SDL program %.0f s)' % ('PASS' if ok else 'FAIL', time.time() - t0))
     return ok
 
