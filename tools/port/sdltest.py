@@ -1285,7 +1285,7 @@ def pad7_e2e(verbose, cfg):
         log = r[0] if r else []
         pk, ov = parse(log)
         t, e = ov.get('i.title', [0]), ov.get(entry, [0])
-        check(nm, nz('i.film') and pk.get('i.depth', b'')[:1] == b'\x02' and pk.get('i.depth2', b'')[:1] == b'\x01' and t[0] == 1 and ' at 32 268 ' in t[1]
+        check(nm, nz('i.film') and pk.get('i.depth', b'')[:1] == b'\x02' and pk.get('i.depth2', b'')[:1] == b'\x01' and t[0] == 1 and ' at 32 268 size 140 16 ' in t[1]
               and e[0] == 1 and e[1:] != t[1:] and exited(log, 2, code), '%s held: screens %s -> %s, the title menu %s, the entry %s, A: %s' % (
               'B' if nm == 'pad7i' else 'Start', pk.get('i.depth', b'')[:1].hex(), pk.get('i.depth2', b'')[:1].hex(), t[1:], e[1:], [l for l in log if l.startswith('exit')]))
     # pad7m: the magnifying glass - the D-pad moves the lens, A ends it
