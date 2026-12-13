@@ -55,6 +55,9 @@
    closes the menu bar, skips a film and ends a typed entry).
    Lane 6.Q: --pad-marker 0|1 (default 0: the interact focus is not marked in the 3D view - a marker gave secret buttons
    away; 1: the game's hand cursor shape drawn on it, as lane 6.J built it).
+   Lane 6.R: --pad-aim N (default 28, 0 .. 128): A acts on a switch or a door only when its hit area lies within N picture
+   columns of the 3D view's middle (the owner's "only when aimed": a switch that the wall's picture hides is found as
+   with the mouse, by pointing at it).
    With FIX_B1130: --present N (RAVENLOFT.INI "present 0"): RAVENLOFT_PRESENT for the frames between the world steps
    (0 off; in real time on by default) - the environment wins.
 */
@@ -274,7 +277,7 @@ struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, ful
                                            interact, focus-left / -right, member 1 .. 4 buttons, step repeat delay / rate, hold;
                                            lane 6.K: the use, left-hand, right-hand buttons, the pause option;
                                            lane 6.L: the cast button; lane 6.N: the inventory, sheet and sheet-all buttons,
-                                           the doll order; lane 6.O: the menu buttons; lane 6.Q: the focus marker
+                                           the doll order; lane 6.O: the menu buttons; lane 6.Q: the focus marker; lane 6.R: the aim
                                            (src/platform/sdl/machine.h PFM_PAD_SETTINGS) */
 #endif
             };
@@ -283,16 +286,17 @@ struct opts { const char *game, *cd, *script, *blk, *irq; int scale, aspect, ful
    when it is no such value */
 static const char *const pad_words[PFM_PAD_SETTINGS] = { "deadzone", "forward", "turn", "strafe", "attack", "interact", "prev", "next",
     "member1", "member2", "member3", "member4", "step-delay", "step-repeat", "hold", "use", "left-hand", "right-hand", "pause", "cast",
-    "inventory", "sheet", "sheet-all", "doll-order", "menu", "marker" };
+    "inventory", "sheet", "sheet-all", "doll-order", "menu", "marker", "aim" };
 static int pad_value(int which, const char *v)
 {
     static const char *const names[] = { "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right", "", "lt", "rt", 0 };
-    static const int lo[PFM_PAD_SETTINGS] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-                     hi[PFM_PAD_SETTINGS] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1 };
+    static const int lo[PFM_PAD_SETTINGS] = { 0, -1000, -1000, -1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+                     hi[PFM_PAD_SETTINGS] = { 32000, 1000, 1000, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 100, 100, 100, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 128 };
     char *e; long n; int k;
     if ((which >= 4 && which <= 11) || (which >= 15 && which <= 17) || (which >= 19 && which <= 22) || which == 24) {   /* lane 6.K: use, left-hand,
                                                    right-hand; 6.L: cast; 6.N: inventory, sheet, sheet-all; 6.O: menu
-                                                   (6.Q's marker is a number, 0 .. 1) */
+                                                   (6.Q's marker is a number, 0 .. 1; 6.R's aim
+                                                   0 .. 128) */
         for (k = 0; names[k]; k++) if (names[k][0] && !strcmp(v, names[k])) return 1 << k;
         return -99999;
     }
@@ -359,7 +363,7 @@ int main(int argc, char **argv)
         static const int d[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE, PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV,
             PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4, PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD,
             PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE, PF_PAD_CAST, PF_PAD_INVENTORY, PF_PAD_SHEET, PF_PAD_SHEET_ALL, PF_PAD_DOLL_ORDER, PF_PAD_MENU,
-            PF_PAD_MARKER };
+            PF_PAD_MARKER, PF_PAD_AIM };
         memcpy(o.pad, d, sizeof o.pad);
     }
 #endif

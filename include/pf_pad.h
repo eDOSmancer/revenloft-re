@@ -40,7 +40,7 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 /* the defaults of the settings (RAVENLOFT.INI: pad-deadzone, pad-forward, pad-turn, pad-strafe, pad-attack; lane 6.J:
    pad-interact, pad-prev, pad-next, pad-member1 .. pad-member4, pad-step-delay, pad-step-repeat, pad-hold; lane 6.K:
    pad-use, pad-left-hand, pad-right-hand, pad-pause; lane 6.L: pad-cast; lane 6.N: pad-inventory, pad-sheet,
-   pad-sheet-all, pad-doll-order; lane 6.O: pad-menu; lane 6.Q: pad-marker) */
+   pad-sheet-all, pad-doll-order; lane 6.O: pad-menu; lane 6.Q: pad-marker; lane 6.R: pad-aim) */
 #define PF_PAD_DEADZONE 8000            /* raw units of an axis */
 #define PF_PAD_FORWARD  120             /* the game's forward speed at full deflection (the mouse look's units) */
 #define PF_PAD_TURN     160             /* the turn speed (160: 10 degrees a step) */
@@ -70,6 +70,8 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
                                            the key Enter of a text entry, the skip of a film (include/engpad.h) */
 #define PF_PAD_MARKER   0               /* lane 6.Q (docs/gamepad.md 6): the interact focus's marker in the 3D view - 0 never
                                            drawn (the owner's choice: it gave secret buttons away), 1 drawn */
+#define PF_PAD_AIM      28              /* lane 6.R (docs/gamepad.md 6): A acts on a switch or a door only when it is aimed at -
+                                           its hit area within this many picture columns of the 3D view's middle (0 .. 128) */
 
 struct pf_pad {
     int present;                        /* 0: no pad connected (everything below 0) */
@@ -94,6 +96,8 @@ struct pf_pad {
     unsigned menu;                      /* the buttons of the menu bar (a mask) */
     /* lane 6.Q: the focus marker (0 in a reader that sets none: not drawn) */
     int marker;                         /* 1: the interact focus is marked in the 3D view */
+    /* lane 6.R: the aim of switches and doors (0 in a reader that sets none: the middle columns only) */
+    int aim;                            /* picture columns either side of the 3D view's two middle ones */
 };
 
 /* the platform's reader: fills *pad, returns pad->present; 0 (no function) on a platform without pads */

@@ -1113,6 +1113,7 @@ void ui_click_dispatch(void)
 #include "c2spell.h"                       /* lane 6.L: g_cast_no_monsters */
 #include "c2rules.h"                       /* lane 6.L: spell_monster_at_click */
 #include "pfcodes.h"                        /* CURSOR_WIDTH, CURSOR_HEIGHT */
+#include "pf_pad.h"                         /* lane 6.R: PF_PAD_AIM */
 #define PADK_ITEM       1
 #define PADK_TALK       2
 #define PADK_FIXTURE    3
@@ -1127,6 +1128,8 @@ void ui_click_dispatch(void)
 #define PAD_CARRY_ROW   0xbc                /* interact_click drops a carried item clicked below this row */
 #define PAD_CENTRE_ROW  0x84                /* the view's centre */
 #define PAD_CENTRE_COL  0xa0
+#define PAD_AIM_COL0    0x7f                /* lane 6.R: the view's two middle columns (view columns 0 .. 0xff) */
+#define PAD_AIM_COL1    0x80
 struct pad_cand { int kind, id, row, col; unsigned char *object; };
 static struct pad_cand pad_cands[PAD_CANDS];
 static int pad_ncand = -1;                  /* -1: no list yet */
@@ -1135,6 +1138,7 @@ int g_pad_focus = -1;                       /* the index of the focus in the lis
 int g_pad_last_member;                      /* the member who takes a tapped item first */
 int g_pad_marker;                           /* lane 6.Q: the user's setting pad-marker - 1: the focus is marked (default 0) */
 unsigned g_pad_marks_drawn;                 /* lane 6.Q: the markers drawn since the start (the tests read it) */
+int g_pad_aim = PF_PAD_AIM;                 /* lane 6.R: the user's setting pad-aim - the aim's tolerance in view columns */
 extern int g_pad_cursor_hidden;
 
 /* the draw-list entry that interact_click_sprites would act on for a left click at (x, y) - row, view column - on the
@@ -1213,6 +1217,22 @@ static int pad_add(int kind, int id, int row, int col, unsigned char *object)
     pad_cands[pad_ncand].row = row; pad_cands[pad_ncand].col = col;   /* screen coordinates */
     pad_ncand++;
     return 1;
+}
+/* lane 6.R, the aim (pure): the view columns *c0 .. *c1 where a wall object is seen, cut to the aimed band - the columns
+   within tol (< 0 as 0) of the view's two middle columns 0x7f, 0x80; returns -1 (the columns left as they were) when
+   none of them is aimed, else the column of the cut range nearest the view's middle (0x7f when both middle columns are
+   in it) */
+int pad_aim_cut(int *c0, int *c1, int tol)
+{
+    int a = *c0, b = *c1;
+    if (tol < 0) tol = 0;
+    if (a < PAD_AIM_COL0 - tol) a = PAD_AIM_COL0 - tol;
+    if (b > PAD_AIM_COL1 + tol) b = PAD_AIM_COL1 + tol;
+    if (a > b) return -1;
+    *c0 = a; *c1 = b;
+    if (b < PAD_AIM_COL0) return b;
+    if (a > PAD_AIM_COL0) return a;
+    return PAD_AIM_COL0;
 }
 /* a wall object seen in view columns c0 .. c1: its point, searched from the middle column and the centre row outwards */
 static void pad_wall_cand(int page, unsigned char *object, int kind, int c0, int c1)
@@ -1984,6 +2004,8 @@ int pad_world_held(void) { return g_pad_pause && (padw_open || pad_ui_state[1] |
 void pad_pause_setting(int on) { if (on != pad_pause_last) { g_pad_pause = on != 0; pad_pause_last = on; } }
 /* The main loop, once per world step where the pad is read: the user's setting pad-marker (lane 6.Q) */
 void pad_marker_setting(int on) { g_pad_marker = on != 0; }
+/* The main loop, once per world step where the pad is read: the user's setting pad-aim (lane 6.R) */
+void pad_aim_setting(int tol) { g_pad_aim = tol < 0 ? 0 : tol; }
 /* The main loop, without a pad: every wheel and the chooser closed */
 void pad_ui_reset(void) { padw_close(); pad_use_st[0] = 0; pad_cast_st[0] = 0; padt_open = 0; pad_ui_state[0] = pad_ui_state[1] = pad_ui_state[2] = 0; padw_mask = padw_prev = 0; pad_choosing_index = -1; }
 /* for the tests: out[0..5] = open, member, kind, page, pointed segment, segments of the wheel; returns open */

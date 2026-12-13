@@ -8,10 +8,15 @@
    - The buttons (pad_ui_map): a tap acts when released; held `hold` steps on a floor item it opens the chooser, on
      anything else it is a tap at the release; in the chooser a member's direction chooses, A released or B pressed
      cancels, the press is used up until A is let go; LB / RB act on their press only, never while the chooser is open.
+   - The aim (lane 6.R, pad_aim_cut): the view columns where a switch or a door is seen cut to the band within the
+     tolerance of the view's two middle columns 0x7f, 0x80; none aimed: -1 and the columns kept; else the column of the
+     cut range nearest the middle.  The spans are measured on the game's data (docs/REFACTOR.md 6.7 "Status: 6.R"): a
+     switch on the facing wall one cell ahead 115 .. 154, one at the texture's left 40 .. 75, a quarter left 76 .. 110,
+     the left one two cells ahead 87 .. 103, a side wall while walking past 173 .. 250 or 0 .. 82, a door 24 .. 232.
    - The overlay's platform side (include/pf_overlay.h): the cut to the picture and to the bottom band (rows 0x104 ..),
      glyphs whole or not at all, bad kinds / colours / glyphs / sizes dropped; the point in window pixels.
    Native builds only (manifest option native).  Expected values written by hand (tests/expected-fix/code2/fx1131u.txt).
-   covers: pad_step_due pad_cursor_next pad_focus_pick pad_ui_map */
+   covers: pad_step_due pad_cursor_next pad_focus_pick pad_ui_map pad_aim_cut */
 #include <stdio.h>
 #include "fixes.h"
 #include "t.h"
@@ -22,6 +27,13 @@ extern int pad_move_map(int *st, int lx, int ly, int rx, int step, int fwd, int 
 extern int pad_cursor_next(int hidden, int pad_input, int mouse_input);
 extern int pad_focus_pick(const int *cols, const int *rows, int n, int cur, int step);
 extern int pad_ui_map(int *st, unsigned bits, int hold, int item, int *member);
+extern int pad_aim_cut(int *c0, int *c1, int tol);
+
+static void aim(const char *what, int c0, int c1, int tol)
+{
+    int a = c0, b = c1, r = pad_aim_cut(&a, &b, tol);
+    t_line("aim %-12s %3d .. %3d tol %3d: %4d, columns %3d .. %3d", what, c0, c1, tol, r, a, b);
+}
 
 static void due(const char *what, int delay, int repeat, int n)
 {
@@ -81,6 +93,24 @@ int main(void)
     for (k = 0, x = 3; k < 6; k++) { x = pad_focus_pick(c5, r5, 5, x, 1); t_line("focus right %d: %d", k, x); }
     for (k = 0, x = 3; k < 6; k++) { x = pad_focus_pick(c5, r5, 5, x, -1); t_line("focus left %d: %d", k, x); }
     t_line("focus right from none: %d; left from none: %d", pad_focus_pick(c5, r5, 5, -1, 1), pad_focus_pick(c5, r5, 5, -1, -1));
+    aim("ahead", 115, 154, 28);
+    aim("tex.left", 40, 75, 28);
+    aim("quarter", 76, 110, 28);
+    aim("left.two", 87, 103, 28);
+    aim("side.right", 173, 250, 28);
+    aim("side.left", 0, 82, 28);
+    aim("edge.out.r", 157, 200, 28);
+    aim("edge.in.r", 156, 200, 28);
+    aim("edge.out.l", 0, 98, 28);
+    aim("edge.in.l", 0, 99, 28);
+    aim("right.of", 130, 140, 28);
+    aim("tol0.left", 0, 127, 0);
+    aim("tol0.right", 128, 200, 0);
+    aim("tol0.out.r", 129, 200, 0);
+    aim("tol0.out.l", 0, 126, 0);
+    aim("tol.neg", 100, 127, -5);
+    aim("tol.all", 0, 255, 128);
+    aim("door.tol0", 24, 232, 0);
     bt("idle", 0, 1);
     bt("a.down", PADUI_INTERACT, 1);
     bt("a.held", PADUI_INTERACT, 1);
