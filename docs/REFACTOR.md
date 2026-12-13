@@ -6486,7 +6486,7 @@ native-only; gate b4 below).
   on; (2) whether LB / RB should do anything with the marker off.
 
 **Status: 6.P (branch `refactor-6p` from enhancements 5c4c2072, merged with enhancements 47195127 - lane 6.Q; 2026-12-13): the
-sixth slice's test gaps closed (a testing lane: no new feature) - switch `FIX_B1131`** (docs/fixes.md "B1131", lane 6.P
+sixth slice's test gaps closed (a testing lane: no new feature; five defects of the slice fixed) - switch `FIX_B1131`** (docs/fixes.md "B1131", lane 6.P
 paragraph).  Default builds unchanged (gate b4 of the default DOS build: CODE1 397 / CODE2 722 equivalent, 0 different).
 - *Gaps of lane 6.O's surviving mutants, decided.*  (a) a key the pad presses for a screen of keys never let go: fx1131s
   section keys (the Esc made at B's press, let go at its release, made again at a second press, Start as B, A's key, let go
@@ -6559,7 +6559,10 @@ paragraph).  Default builds unchanged (gate b4 of the default DOS build: CODE1 3
 - *tools/ edits*: tools/port/sdltest.py (pad7_e2e and pad7_lines - the scenarios' `tap` macro -, lockstep_run's chars_file
   and block), tools/fixes.py (NATIVE_ONLY mouse_pad_idle; the check of a switch tested before #include "fixes.h").  gates.py
   and the host runner untouched.
-- *Gates*: GATE_LINE
+- *Gates*: the tree merged with enhancements 47195127 (lane 6.Q); `make gates J=3`, the lean set; log build/6p/gates.log: every row
+  PASS, wall time 2552 s (43 minutes; 4363 s of rows) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; test HOST 64
+  221 ok, 30 SKIP-HOST; test HOST 64 FIX 226 ok (fx1131t new), 41 FIX-DIFF, 2 FIX-FAIL (mem1, listed), 27 SKIP-HOST; sdl-test
+  direct 64 FIX with pad1 .. pad7 (804 s).  `mutrec.py stale` 0 of 403.  First run.
 - *Not verified / limits.*  A held when a screen ends (see above); the manual's word check (dead code); the delete mode by
   the mouse in lock step; the overlay's pixels; a real pad.  A short B / Start tap during a film is lost when it falls
   between two frame ends (as a short Esc is: the film peeks the key once a frame).
