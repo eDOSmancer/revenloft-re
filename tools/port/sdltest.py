@@ -823,7 +823,9 @@ def pad2_e2e(verbose, cfg):
     program's developer start-up through the environment) in front of a door that reacts: A moves the door, the party
     stays.  Lane 6.Q: pad2.txt twice - the default setting (no focus marker drawn: none counted) and RAVENLOFT.INI's
     "pad-marker 1" (markers drawn, the picture with the potion in focus not the default run's); both runs pass every
-    check above (A acts on the same potion with the marker or without it)."""
+    check above (A acts on the same potion with the marker or without it).  Lane 6.R: the game's pad-aim (g_pad_aim) is
+    the default 28 in the first run and RAVENLOFT.INI's "pad-aim 40" in the second (the setting's way from the file to
+    the game)."""
     import csv
     orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
     syms = prog2_symbols()
@@ -841,7 +843,7 @@ def pad2_e2e(verbose, cfg):
             if m: d[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
         return d
     shown = {}
-    for tag, ini in (('', None), (' m1', 'pad-marker 1\n')):     # lane 6.Q: the default (no marker), then pad-marker 1
+    for tag, ini in (('', None), (' m1', 'pad-marker 1\npad-aim 40\n')):     # lane 6.Q: the default (no marker), then pad-marker 1; lane 6.R: pad-aim 40
         r = lockstep_run('pad2' + tag.strip(), cfg, lines('pad2.txt'), ini=ini)
         log = r[0] if r else []
         pk = peeks(log)
@@ -862,6 +864,8 @@ def pad2_e2e(verbose, cfg):
         check('marker' + tag, marks is not None and (marks > 0 if ini else marks == 0) and shown[tag] is not None and (not ini or shown[tag] != shown['']),
               '%s focus markers drawn (%s expected), the picture in focus %s' % (marks, 'some' if ini else 'none', shown[tag] if not ini else
                                                                               ('not the default run\'s' if shown[tag] != shown[''] else 'the default run\'s')))
+        aim = struct.unpack('<i', pk['aim'])[0] if len(pk.get('aim', b'')) == 4 else None
+        check('aim' + tag, aim == (40 if ini else 28), 'the game\'s pad-aim %s (%d expected)' % (aim, 40 if ini else 28))   # lane 6.R
         check('exit 1' + tag, any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
     r = lockstep_run('pad2door', cfg, lines('pad2door.txt'), extra_env={'ALSIU': '1', 'KHSSDKJ': '10', 'CANLW': '24', 'SEPVON': '180'})
     log = r[0] if r else []

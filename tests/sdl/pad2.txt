@@ -8,6 +8,7 @@
 # Lane 6.Q: the test runs this script twice - with the default setting (pad-marker 0: no focus marker drawn) and with
 # RAVENLOFT.INI's "pad-marker 1" (the marker drawn): `screen focus` is the picture with the potion in focus and the cursor
 # hidden for the pad (it differs between the two runs by the marker alone), `marks` the markers the game drew.
+# Lane 6.R: `aim` the game's pad-aim - the default 28 in the first run, RAVENLOFT.INI's "pad-aim 40" in the second.
 program 2
 click 200 160
 click 200 160
@@ -38,3 +39,4 @@ peek inv.after @g_party+0x40 42
 peek cursor @g_pointer 8
 peek message @g_head 40
 peek marks @g_pad_marks_drawn 4
+peek aim @g_pad_aim 4
