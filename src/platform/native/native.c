@@ -220,6 +220,7 @@ static int native_pad_read(struct pf_pad *pad)
     pad->inventory = (unsigned)s[20]; pad->sheet = (unsigned)s[21]; pad->sheet_all = (unsigned)s[22]; pad->doll_order = s[23];   /* lane 6.N */
     pad->menu = (unsigned)s[24];            /* lane 6.O */
     pad->marker = s[25];                    /* lane 6.Q */
+    pad->aim = s[26];                       /* lane 6.R */
     return 1;
 }
 int (*pf_pad_read)(struct pf_pad *pad) = native_pad_read;

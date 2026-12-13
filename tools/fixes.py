@@ -89,6 +89,8 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   'mouse_pad_idle',    # lane 6.P
                                   # lane 6.Q: the focus marker's setting
                                   'pad_marker_setting',
+                                  # lane 6.R: the aim of switches and doors
+                                  'pad_aim_setting', 'pad_aim_cut',
                                   # lane 6.S: what a highlight frames (a sprite's visible part)
                                   'pad_sprite_extent', 'pad_res_extent'),
                          'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
@@ -99,7 +101,7 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   'g_pad_last_spell': 4, 'g_pad_screen_step': 8,
                                   'g_epad_service_hook': 8, 'g_epad_buttons_hook': 8, 'g_epad_waited': 4, 'g_epad_overlay_reset': 4, 'g_epad_off': 4,
                                   'g_epad_push_hook': 8, 'g_epad_pop_hook': 8, 'g_epad_msgbox_hook': 8,
-                                  'g_pad_marker': 4, 'g_pad_marks_drawn': 4}}}
+                                  'g_pad_marker': 4, 'g_pad_marks_drawn': 4, 'g_pad_aim': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""

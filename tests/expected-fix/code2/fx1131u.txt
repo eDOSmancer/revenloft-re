@@ -1,5 +1,6 @@
 # fx1131u: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.J): step movement's repeat,
-# the cursor rule, the focus rule, the buttons' state machine and the overlay's cut (tests/fixes/t_fxpad2.c)
+# the cursor rule, the focus rule, the buttons' state machine and the overlay's cut (tests/fixes/t_fxpad2.c); lane 6.R:
+# the aim of switches and doors (pad_aim_cut)
 fix.B1131 switch on                          1
 due keyboard   delay 5 repeat 1: x....xxxxxxx (counter 5)
 due slow       delay 3 repeat 2: x..x.x.x.x.x (counter 4)
@@ -47,6 +48,24 @@ focus left 3: 2
 focus left 4: 3
 focus left 5: 4
 focus right from none: 4; left from none: 0
+aim ahead        115 .. 154 tol  28:  127, columns 115 .. 154
+aim tex.left      40 ..  75 tol  28:   -1, columns  40 ..  75
+aim quarter       76 .. 110 tol  28:  110, columns  99 .. 110
+aim left.two      87 .. 103 tol  28:  103, columns  99 .. 103
+aim side.right   173 .. 250 tol  28:   -1, columns 173 .. 250
+aim side.left      0 ..  82 tol  28:   -1, columns   0 ..  82
+aim edge.out.r   157 .. 200 tol  28:   -1, columns 157 .. 200
+aim edge.in.r    156 .. 200 tol  28:  156, columns 156 .. 156
+aim edge.out.l     0 ..  98 tol  28:   -1, columns   0 ..  98
+aim edge.in.l      0 ..  99 tol  28:   99, columns  99 ..  99
+aim right.of     130 .. 140 tol  28:  130, columns 130 .. 140
+aim tol0.left      0 .. 127 tol   0:  127, columns 127 .. 127
+aim tol0.right   128 .. 200 tol   0:  128, columns 128 .. 128
+aim tol0.out.r   129 .. 200 tol   0:   -1, columns 129 .. 200
+aim tol0.out.l     0 .. 126 tol   0:   -1, columns   0 .. 126
+aim tol.neg      100 .. 127 tol  -5:  127, columns 127 .. 127
+aim tol.all        0 .. 255 tol 128:  127, columns   0 .. 255
+aim door.tol0     24 .. 232 tol   0:  127, columns 127 .. 128
 ui idle             bits 00 item 1: -      member -1 (held  0 chooser 0)
 ui a.down           bits 01 item 1: -      member -1 (held  1 chooser 0)
 ui a.held           bits 01 item 1: -      member -1 (held  2 chooser 0)

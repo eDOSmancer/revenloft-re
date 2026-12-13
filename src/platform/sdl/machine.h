@@ -54,9 +54,9 @@ void pfm_pad_post(int present, const int axis[6], unsigned buttons);
 /* the settings, PFM_PAD_SETTINGS ints in this order (lane 6.J): dead zone, forward, turn, strafe, the attack buttons, the
    interact, focus-left and focus-right buttons, the buttons of members 1 .. 4, step movement's repeat delay and rate, the
    hold time; lane 6.K: the use, left-hand and right-hand buttons, the pause option; lane 6.L: the cast buttons; lane 6.N:
-   the inventory, sheet and sheet-all buttons, the doll order; lane 6.O: the menu buttons; lane 6.Q: the focus marker (the
-   buttons as masks of include/pf_pad.h's bits) */
-#define PFM_PAD_SETTINGS 26
+   the inventory, sheet and sheet-all buttons, the doll order; lane 6.O: the menu buttons; lane 6.Q: the focus marker; lane 6.R:
+   the aim (the buttons as masks of include/pf_pad.h's bits) */
+#define PFM_PAD_SETTINGS 27
 void pfm_pad_settings(const int s[PFM_PAD_SETTINGS]);
 /* lane 6.J: the overlay the program last set (include/pf_overlay.h), for the front end to draw: copies at most max items
    into items, returns their number (the direct backend; the machine model has none: 0) */

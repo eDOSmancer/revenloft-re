@@ -973,6 +973,31 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     load through the menus, the options' step movement / the automap / the time of day / a status icon's screen, the
     spell memorisation against its twin by the mouse's clicks (the same count) and a spell favourite, a document from the
     Items wheel, A on a picture (level 1), and a party of two made in character creation (CHARS written, exit 0a).
+- Lane 6.R (docs/gamepad.md 6, docs/REFACTOR.md 6.7 "Status: 6.R"): A acts on a switch or a door only when it is aimed
+  at, and LB / RB step the focus only with the marker on.  The owner, after lane 6.Q: "only when aimed, and drop LB / RB
+  stepping" - every enabled switch was a focus candidate whether or not the wall's picture shows it (nothing in a
+  switch's data tells a hidden one: the difference is the wall's texture), so tapping A along walls pressed secret
+  buttons that a mouse player has to find by pointing at them.  A switch or a door is a candidate only when a point of
+  its hit area (the switch's hit rectangle of interact_click_switch, the door's leaf) lies in a view column within the
+  setting pad-aim (RAVENLOFT.INI / --pad-aim N, 0 .. 128, default 28; include/pf_pad.h PF_PAD_AIM and `aim`, machine.h
+  PFM_PAD_SETTINGS 27; the game's g_pad_aim, pad_aim_setting at every pad read) of the view's two middle columns 0x7f,
+  0x80 (pad_aim_cut: the object's seen columns cut to that band; the point searched from the middle outwards inside it);
+  with the marker on or off.  Doors get the rule too: some doors are drawn with plain walls' textures (levels 12 - 14).
+  The other candidates (floor items, talk targets, clickable fixtures, wall pictures, locks - all visible) keep the
+  nearest-to-centre rule, and an aimed switch or door competes with them by it.  The default 28: every switch position
+  measured on the game's data is aimed facing its wall in step movement (one cell ahead, or for the few switches at the
+  side of their texture two cells ahead), and a side wall's switch or door seen while walking past along a corridor's
+  middle stays 17 columns outside the band (docs/REFACTOR.md "Status: 6.R" has the measurements).  Without the marker
+  LB / RB do nothing in the 3D view (pad_ui_act; a stepped focus is dropped too); with pad-marker 1 they step as before;
+  their jobs on the wheels, the inventory, the automap and the picks are unchanged.
+  - Tests: fx1131u (pad_aim_cut against hand-written spans: ahead, a texture's side, two cells ahead, side walls, both
+    edges of the band, tolerance 0, negative, all); fx1131i (64 bits, the game's data): the switch cases at an angle
+    stand where the switch is aimed (their checks kept), new cases - the switch turned away from (25 and 42 degrees: no
+    candidate, A changes nothing), the band's edges by the setting (pad-aim 34 / 33 to the right, 21 / 20 to the left),
+    walking past a side wall's switch along the corridor with A tapped (never a candidate, never pressed), a floor item
+    taken instead of the switch beside it, LB / RB without the marker (the focus stays, A takes the middle item), the
+    door of level 1 turned away from (both sides); focus.several runs with pad-marker 1 (LB / RB step as before).  SDL
+    pad2 reads the game's pad-aim back (28 by default, 40 from RAVENLOFT.INI).
 - Lane 6.Q (docs/gamepad.md 6, docs/REFACTOR.md 6.7 "Status: 6.Q"): the focus marker is not drawn by default.  The owner,
   after playing: the marker on things to interact with gave away secret buttons (an enabled switch is a focus candidate
   wherever it is, hidden in the wall's picture or not - the original's mouse cursor never changes over a switch).  Setting

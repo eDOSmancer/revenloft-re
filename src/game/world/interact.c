@@ -1089,7 +1089,13 @@ void ui_click_dispatch(void)
    it is shown (pad_focus_mark: its draw list is the one on screen when A is pressed); the focus is the candidate
    nearest the view's centre (the distance with a column counted twice: the picture's columns are twice as wide as its
    rows are high), unless LB / RB chose one (stepping through the candidates ordered by column, then row, with wrap):
-   then that one while it stays a candidate.  While the cursor is hidden for the pad and the user's setting pad-marker
+   then that one while it stays a candidate - LB / RB step only with the marker on (lane 6.R: unseen stepping told what
+   the picture does not).  Lane 6.R (the owner: "only when aimed"): a switch or a door is a candidate only when it is
+   aimed at - a point of its hit area (a switch's hit rectangle, a door's leaf) in a view column within the user's
+   setting pad-aim (default 28) of the view's two middle columns; its point is then searched from the middle column
+   outwards inside that band.  Nothing in a switch's or a door's data tells one that the wall's picture hides from one
+   it shows (switches on stone-like textures, doors drawn with the textures of plain walls), so the rule holds for all
+   of them; it makes A find them as the mouse does, by pointing at them.  The other kinds keep the rule above.  While the cursor is hidden for the pad and the user's setting pad-marker
    is 1 (lane 6.Q: by default 0 - the marker gave secret buttons away, docs/gamepad.md 6), the focus is marked with the
    game's "something to click" cursor shape (shape 1) drawn centred on its point in the 3D view; the focus itself, A,
    LB / RB and the chooser are the same with the marker or without it.
@@ -1127,6 +1133,8 @@ void ui_click_dispatch(void)
 #define PAD_CARRY_ROW   0xbc                /* interact_click drops a carried item clicked below this row */
 #define PAD_CENTRE_ROW  0x84                /* the view's centre */
 #define PAD_CENTRE_COL  0xa0
+#define PAD_AIM_COL0    0x7f                /* lane 6.R: the view's two middle columns (view columns 0 .. 0xff) */
+#define PAD_AIM_COL1    0x80
 struct pad_cand { int kind, id, row, col; unsigned char *object; };
 static struct pad_cand pad_cands[PAD_CANDS];
 static int pad_ncand = -1;                  /* -1: no list yet */
@@ -1135,6 +1143,8 @@ int g_pad_focus = -1;                       /* the index of the focus in the lis
 int g_pad_last_member;                      /* the member who takes a tapped item first */
 int g_pad_marker;                           /* lane 6.Q: the user's setting pad-marker - 1: the focus is marked (default 0) */
 unsigned g_pad_marks_drawn;                 /* lane 6.Q: the markers drawn since the start (the tests read it) */
+int g_pad_aim = 28;                         /* lane 6.R: the user's setting pad-aim - the aim's tolerance in view columns (the
+                                               default of include/pf_pad.h PF_PAD_AIM: the game includes no platform header) */
 extern int g_pad_cursor_hidden;
 
 /* the draw-list entry that interact_click_sprites would act on for a left click at (x, y) - row, view column - on the
@@ -1214,10 +1224,30 @@ static int pad_add(int kind, int id, int row, int col, unsigned char *object)
     pad_ncand++;
     return 1;
 }
-/* a wall object seen in view columns c0 .. c1: its point, searched from the middle column and the centre row outwards */
+/* lane 6.R, the aim (pure): the view columns *c0 .. *c1 where a wall object is seen, cut to the aimed band - the columns
+   within tol (< 0 as 0) of the view's two middle columns 0x7f, 0x80; returns -1 (the columns left as they were) when
+   none of them is aimed, else the column of the cut range nearest the view's middle (0x7f when both middle columns are
+   in it) */
+int pad_aim_cut(int *c0, int *c1, int tol)
+{
+    int a = *c0, b = *c1;
+    if (tol < 0) tol = 0;
+    if (a < PAD_AIM_COL0 - tol) a = PAD_AIM_COL0 - tol;
+    if (b > PAD_AIM_COL1 + tol) b = PAD_AIM_COL1 + tol;
+    if (a > b) return -1;
+    *c0 = a; *c1 = b;
+    if (b < PAD_AIM_COL0) return b;
+    if (a > PAD_AIM_COL0) return a;
+    return PAD_AIM_COL0;
+}
+/* a wall object seen in view columns c0 .. c1: its point, searched from the middle column and the centre row outwards
+   (lane 6.R: a switch or a door only in the aimed band, from the view's middle column outwards) */
 static void pad_wall_cand(int page, unsigned char *object, int kind, int c0, int c1)
 {
     int mid = (c0 + c1) / 2, dc, dr, c, x, size, tex, tc, tr, cc, cr, sides;
+    if (kind == PADK_SWITCH || kind == PADK_DOOR) {
+        if ((mid = pad_aim_cut(&c0, &c1, g_pad_aim)) < 0) return;
+    }
     for (dc = 0; dc <= c1 - c0; dc++) {
         for (sides = 0; sides < 2; sides++) {
             c = sides ? mid - dc : mid + dc;
@@ -1320,6 +1350,7 @@ static void pad_focus_refresh(int step)
         cols[k] = pad_cands[k].col; rows[k] = pad_cands[k].row;
         if (pad_focus_manual && pad_cands[k].kind == pad_focus_kind && pad_cands[k].id == pad_focus_id) cur = k;
     }
+    if (!g_pad_marker) cur = -1;            /* lane 6.R: no stepped focus without the marker */
     if (cur < 0) pad_focus_manual = 0;
     g_pad_focus = pad_focus_pick(cols, rows, pad_ncand, cur, step);
     if (step && g_pad_focus >= 0) pad_focus_manual = 1;
@@ -1987,6 +2018,8 @@ int pad_world_held(void) { return g_pad_pause && (padw_open || pad_ui_state[1] |
 void pad_pause_setting(int on) { if (on != pad_pause_last) { g_pad_pause = on != 0; pad_pause_last = on; } }
 /* The main loop, once per world step where the pad is read: the user's setting pad-marker (lane 6.Q) */
 void pad_marker_setting(int on) { g_pad_marker = on != 0; }
+/* The main loop, once per world step where the pad is read: the user's setting pad-aim (lane 6.R) */
+void pad_aim_setting(int tol) { g_pad_aim = tol < 0 ? 0 : tol; }
 /* The main loop, without a pad: every wheel and the chooser closed */
 void pad_ui_reset(void) { padw_close(); pad_use_st[0] = 0; pad_cast_st[0] = 0; padt_open = 0; pad_ui_state[0] = pad_ui_state[1] = pad_ui_state[2] = 0; padw_mask = padw_prev = 0; pad_choosing_index = -1; }
 /* for the tests: out[0..5] = open, member, kind, page, pointed segment, segments of the wheel; returns open */
@@ -2235,7 +2268,9 @@ int pad_ui_act(void)
     act = pad_ui_map(pad_ui_state, bits & ~padw_mask, pad_ui_hold, item, &member);
     if (g_ui_screen != UI_SCREEN_VIEW) return PAD_ACT_NONE;
     switch (act) {
-    case PAD_ACT_PREV: case PAD_ACT_NEXT: pad_focus_refresh(act == PAD_ACT_PREV ? -1 : 1); break;
+    case PAD_ACT_PREV: case PAD_ACT_NEXT:   /* lane 6.R: stepping the focus only with the marker on */
+        if (g_pad_marker) pad_focus_refresh(act == PAD_ACT_PREV ? -1 : 1);
+        break;
     case PAD_ACT_CHOOSE: pad_choosing_index = pad_focus_id; break;
     case PAD_ACT_MEMBER:
         for (k = 0; k < pad_ncand && !(pad_cands[k].kind == PADK_ITEM && pad_cands[k].id == pad_choosing_index); k++) ;

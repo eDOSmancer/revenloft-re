@@ -6570,6 +6570,81 @@ paragraph).  Default builds unchanged (gate b4 of the default DOS build: CODE1 3
   while the pad is idle, the overlay's frame stays on the pad's highlight); (2) a film's skip needs B / Start held until a
   frame ends - latch a press instead (not the keyboard's behaviour)?; (3) fixes 3 and 4 as made.
 
+**Status: 6.R (branch `refactor-6r` from enhancements a5af2d79; 2026-12-13): the game pad's A on switches and doors only
+when aimed, LB / RB stepping only with the marker - switch `FIX_B1131`** (docs/gamepad.md 6 "Aim", "LB / RB", docs/fixes.md
+B1131 lane 6.R paragraph, docs/RUNNING.md "Controls").  The owner's decision on 6.Q's open points: "only when aimed, and
+drop LB / RB stepping".  Default builds unchanged (every site native-only; gate b4 below).  Unverified: nobody has
+  played it with a real pad; the measurements come from the cast, not from looking at the screen.
+- *The rule as built.*  A switch or a door is a focus candidate only when a point of its hit area - the switch's hit
+  rectangle (pad_switch_hit, interact_click_switch's test) or any point of the door's leaf - lies in a view column (0 ..
+  0xff) within the setting pad-aim of the view's two middle columns 0x7f, 0x80 (pad_aim_cut: the columns the object is
+  seen in, cut to the band [0x7f - aim, 0x80 + aim]; pad_wall_cand searches its point from the band's column nearest the
+  middle outwards, all rows as before, a point no sprite takes).  Horizontal only, as the owner put it ("the centre of the
+  view lies on it"); the rectangle's rows are searched as before.  Marker on or off; for every switch and door (no data
+  tells a hidden one).  Ordering: an aimed switch or door competes with the other candidates by lane 6.J's nearest-to-centre
+  rule (its point lies within aim columns of the middle by construction); an item nearer the middle still wins, as a click
+  at the middle would take the item first.  Setting pad-aim (RAVENLOFT.INI / --pad-aim N, 0 .. 128, default 28): include/
+  pf_pad.h PF_PAD_AIM and `aim`, PFM_PAD_SETTINGS / PFN_PAD_SETTINGS 27, src/app/sdl/main.c, src/platform/native; the main
+  loop hands it over at every pad read (pad_aim_setting -> g_pad_aim).
+- *Measured on the game's data* (a probe, not committed: the cast of each pose, the columns where the hit test of each
+  enabled switch succeeds; build/6r/probe-*.txt and probe.patch of the worktree; 174 switches, 32 levels).  The facing wall
+  one cell ahead, at the cell's centre: 115 .. 154 for the switch textures whose rectangle is u 28 .. 39 (also 118 .. 154,
+  115 .. 147, 115 .. 151 for the slightly narrower ones; 312 of 325 poses) - aimed with any tolerance; with 28 while turned
+  up to about 22 degrees one way and 27 the other, or standing up to about a quarter cell aside (13 columns per 1 / 16
+  cell).  The exceptions sit at the side of their texture: level 6's four switches (texture 0x17e) 40 .. 75, level 29's one
+  (0x155) 36 .. 78, level 10's one (0xd1) 76 .. 110.  Two cells ahead: 122 .. 139 (0x17e 87 .. 103, 0x155 86 .. 104, 0xd1
+  104 .. 119).  Side walls while walking past along the corridor's middle (every switch, from two cells before to beside
+  it, in quarter cells): never nearer than 45 columns to the middle (174 .. 255 or 0 .. 82); a door's leaf the same (45);
+  a door ahead fills the band.  Two cells away the old candidate rule already reached a switch when the wall is at least
+  0x2d high (lane 6.J's switch.far is a different wall).
+- *The default 28, why.*  Tight: a side wall's switch or door seen while walking past stays 17 columns (about 9 degrees
+  of turn) outside the band, so walking along a wall tapping A presses nothing there.  Loose: every measured switch is
+  aimed facing its wall in step movement (90-degree turns, cell centres): the usual ones from one cell, level 10's (76 ..
+  110: 17 columns short) from one cell, level 6's and level 29's from two cells ahead (24 and 23 columns short) - 24
+  would be the least for those, 28 leaves 4 columns of margin; from one cell they need a turn of about 25 degrees (free
+  movement only).
+- *Other hidden kinds (read from the data).*  Doors: yes - level 12 (25, 17), (25, 35), (36, 26), level 13 (25, 35),
+  level 14 (25, 35) are reacting doors whose wall type draws the leaf with plain walls' textures (0xd / 0xf / 0x11, the
+  type shared with 21 - 304 plain wall cells; not in the door sound table), and doors on floor-type cells of levels 12 -
+  14 (texture 0) - so the rule holds for doors too.  Wall pictures (9, own textures 0x128, 0x1e9 ... 0x232, 0x3e), locks
+  (the keyhole textures; a lock on another texture is never hit), floor items, talk targets and clickable fixtures (drawn
+  sprites; the latter two change the original's cursor): visible, unchanged.  Pressure plates and illusory walls are no
+  click targets (not candidates).
+- *LB / RB.*  pad_ui_act steps the focus only with g_pad_marker; pad_focus_refresh drops a stepped focus without it.  The
+  wheels' pages, the inventory's members, the automap's levels and the spell target pick keep LB / RB.
+- *Tests.*  fx1131u: pad_aim_cut, 18 lines of hand-written spans.  fx1131i (64 bits, the P32 slots; the expectations from
+  the measurements above): switch.side kept (aimed at 66 .. 106, its point now the band's column 106 - screen 138),
+  switch.side2 / edge / edge2 moved 3 / 16, 4 / 16, 4 / 16 of a cell along the wall so the switch is aimed at the same
+  angle (their checks kept); new 45 - 47 the switch turned away from (115, 48, 132 degrees at the centre: no switch
+  candidate from step 1, nothing flipped), 48 / 49 pad-aim 34 / 33 (162 .. 205: flipped / not), 50 / 51 pad-aim 21 / 20 (66
+  .. 106), 52 / 53 beside the side wall in column 9 (191 .. 200, 226 .. 250), 54 walking along column 9 with the stick at
+  -300 and A tapped 15 times (6 steps in the rows where the switch is seen: never a candidate, never flipped), 55 LB / RB
+  without the marker (the focus stays on the middle item, A takes the sword), 56 a potion two cells ahead beside the
+  side wall's switch (A takes the potion; the switch, a candidate by 6.J's rule, is none), 57 / 58 level 1's door turned
+  away from (135 / 225 degrees; run before case door, which opens it); focus.several now runs with pad-marker 1.  The
+  default cases' marker check and the new per-step candidate checks start at step 1 (the reader's step 0 sees the frame
+  the case before left; focus.several's last frame shows the marker).  SDL pad2: the game's g_pad_aim read back, 28 by
+  default and 40 from RAVENLOFT.INI `pad-aim 40` in the second run.  tools/ edits: tools/fixes.py (B1131 stubs
+  pad_aim_setting, pad_aim_cut, g_pad_aim), tools/port/sdltest.py pad2_e2e.
+- *Mutants* (by hand, build/6r/mutants.py, mutants.log; fx1131u + fx1131i): 13, 11 killed, 2 equivalent.  Killed: the
+  rule removed (9 cases), switches only (the two door cases - after the door cases were moved ahead of case door: run
+  after it they found the door open and caught nothing), doors only, the band's left / right edge exclusive, one middle
+  column 0x80, LB / RB stepping without the marker, LB / RB never stepping, the setting ignored, the main loop not handing
+  it over, a negative tolerance kept (fx1131u).  Equivalent: a stepped focus kept without the marker (LB / RB never step
+  then, and pad-marker cannot change within a session), the search from the cut span's middle (the seen span covers the
+  band in every pose, so its middle is the band's).
+- *Found, not changed:* fx1131i's door.blocked (case 29) runs after case door has opened level 1's door - the door's
+  open state is not in fk_pd_save's state - so it holds trivially (0 candidates); worth a closed door of its own.
+- *Gates* (`make gates J=3`, the lean set; log build/6r/gates.log of the worktree): every row PASS, rc 0, wall time 42
+  minutes (2533 s; 4395 s of rows side by side) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; test HOST 64 221
+  ok, 30 SKIP-HOST; test HOST 64 FIX 226 ok, 41 FIX-DIFF, 2 FIX-FAIL (as before), 27 SKIP-HOST; sdl-test direct 64 FIX
+  (pad2's aim 28 / 40 ok), the sanitizer row, both release rows.  The first run (build/6r/gates1.log) failed only the row
+  layers: interact.c included include/pf_pad.h for the default (the game includes no platform header) - the value written
+  out.  `mutrec.py stale` 0 of 403.
+- *Open for the owner:* (1) step movement on level 6 / 29: those five switches are pressed by A only from two cells
+  ahead (or by turning in free movement); pad-aim 53 would reach them from one cell but would sweep side walls (45);
+  (2) whether doors should keep the rule (the evidence for secret doors is the textures, not a look at the screen);
+  (3) the default 28 is chosen from the measurements, nobody has tried it with a pad.
 **Status: 6.S (branch `refactor-6s` from enhancements a5af2d79; 2026-12-13): the overlay's highlights measured and fitted -
 switch `FIX_B1131`** (docs/gamepad.md 9, "As built (lane 6.S)").  Default builds unchanged (gate b4: see Gates).
 - *Pictures headless.*  src/platform/sdl/sdl.c draws the picture and the overlay by one function (render_frame) for the
