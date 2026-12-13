@@ -89,9 +89,11 @@ static int pada_del_targets(int *out, int max)
         if (note[2] == 0) break;
         next += 3;
         row = note[0] - g_automap_origin_col * 8; col = note[1] - g_automap_origin_row * 5;
-        if (row + 5 >= 0x20 && row + 5 <= 0x16f && col + 2 >= 0x10 && col + 2 <= 0xe3 && n < max - 1) {
+        /* lane 6.P: the click one column into the note - the delete mode's hit test is strictly inside its text, and a text
+           of one narrow letter ('.', 'I') is 2 pixels wide (two columns in missed it) */
+        if (row + 5 >= 0x20 && row + 5 <= 0x16f && col + 1 >= 0x10 && col + 1 <= 0xe3 && n < max - 1) {
             e = out + EPAD_TINTS * n++;
-            e[0] = k; e[1] = row; e[2] = col; e[3] = 11; e[4] = 8; e[5] = row + 5; e[6] = col + 2; e[7] = 0;
+            e[0] = k; e[1] = row; e[2] = col; e[3] = 11; e[4] = 8; e[5] = row + 5; e[6] = col + 1; e[7] = 0;
         }
         next = (short *)((char *)next + note[2]);
         k++;
