@@ -1,0 +1,55 @@
+# CODE.2 the game pad's sixth slice: the engine's waits on the game's own screens against the original input (FIX_B1131;
+# lane 6.P: docs/REFACTOR.md 6.7 "Status: 6.P", docs/fixes.md B1131, docs/gamepad.md 9; a test of tests/fixes.txt, native
+# builds only).  The game is started as in padinv1 (CHARS of chars1, two start-up clicks); on level 0 the state is saved
+# (fk_pd_save) and every case starts from it: tests/fake/pad/pad6_fk.c calls one of the game's screens - a click to continue
+# (ui_msg_box_wait), the menu bar and the options screen (game_menu: a check box and a slider), the confirmation
+# (ui_confirm_dialogue), a dialogue's answer menu (dialogue_start_encounter 0) - and drives it per poll of its waits by the
+# pad (the waits read it) or, in the twin case after it, by the mouse (the waits' poll hook: the pointer and the buttons a
+# player's mouse gives); the outcomes must be equal, the pad's cases besides as written there by hand.  It ends the run with
+# exit code 4d only when all held (manifest option verdict; tests/expected-fix/code2/fx1131t.txt).
+# covers: epad_push epad_pop epad_mouse_buttons epad_service epad_current
+# reaches: ui_msg_box_wait game_menu options_screen options_drag_distancing ui_confirm_dialogue dialogue_start_encounter dialogue_answer_menu dialogue_say_line
+click 200 160
+click 200 160
+frames 2
+void level_enter
+call level_enter 0
+frames 1
+call fk_pd_save
+srand 4321
+call fk_ps_case 0
+srand 4321
+call fk_ps_case 1
+srand 4321
+call fk_ps_case 2
+srand 4321
+call fk_ps_case 3
+srand 4321
+call fk_ps_case 4
+srand 4321
+call fk_ps_case 5
+srand 4321
+call fk_ps_case 6
+srand 4321
+call fk_ps_case 7
+srand 4321
+call fk_ps_case 8
+srand 4321
+call fk_ps_case 9
+srand 4321
+call fk_ps_case 10
+srand 4321
+call fk_ps_case 11
+srand 4321
+call fk_ps_case 12
+srand 4321
+call fk_ps_case 13
+srand 4321
+call fk_ps_case 14
+srand 4321
+call fk_ps_case 15
+srand 4321
+call fk_ps_case 16
+srand 4321
+call fk_ps_case 17
+call fk_ps_end
