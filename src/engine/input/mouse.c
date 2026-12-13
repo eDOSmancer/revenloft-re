@@ -96,6 +96,7 @@ void mouse_pad_place(int row, int col)
 }
 void mouse_pad_queue(int row, int col, int buttons) { (void)row; (void)col; (void)buttons; }
 void mouse_pad_buttons(int buttons) { if (buttons) g_cursor.buttons = (short)(g_cursor.buttons | buttons); }
+void mouse_pad_idle(void) { }           /* lane 6.P: CODE.1's cursor is not hidden for the pad */
 #endif
 /* @modular CODE2 */
 #include "c2state.h"
@@ -425,12 +426,14 @@ int mouse_poll_buttons(void)
    cursor taken off and put on again at the new place, the clip rectangle saved around it); the cursor is not drawn for
    the pad (cursor_set_suppressed) and the driver's pointer goes there too.  Never row 0 (the menu bar's request). */
 extern void cursor_set_suppressed(int on);
+static int mp_row = -1, mp_col;          /* lane 6.P: where mouse_pad_place last put the pointer (-1: the mouse has it) */
 void mouse_pad_place(int row, int col)
 {
     if (row < 1) row = 1;
     if (row > 0x18f) row = 0x18f;
     if (col < 0) col = 0;
     if (col > 0x13f) col = 0x13f;
+    mp_row = row; mp_col = col;
     if (pnt->mouse.x == row && pnt->mouse.y == col && g_mouse_cb_row == row && g_mouse_cb_col == col) return;
     cursor_set_suppressed(1);
     if (pf_mouse_present()) pf_mouse_set_pos(row, col);
@@ -461,6 +464,14 @@ void mouse_pad_queue(int row, int col, int buttons) { ui_click_push(row, col, bu
 /* lane 6.O: the pad's buttons put into the pointer record as the cursor's show puts the callback's there (a screen that
    reads the record itself: the magnifying glass); a button the mouse holds stays */
 void mouse_pad_buttons(int buttons) { if (buttons) pnt->mouse.buttons = (short)(pnt->mouse.buttons | buttons); }
+/* lane 6.P: a step of a screen with the pad idle: a pointer the mouse moved since the pad put it is the mouse's - the cursor
+   drawn again (docs/gamepad.md: the cursor shown at mouse input) */
+void mouse_pad_idle(void)
+{
+    if (mp_row < 0 || (g_mouse_cb_row == mp_row && g_mouse_cb_col == mp_col)) return;
+    mp_row = -1;
+    cursor_set_suppressed(0);
+}
 #else
 int mouse_poll_buttons(void)
 {

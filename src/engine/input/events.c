@@ -45,7 +45,7 @@ int eng_next_event(struct eng_event *ev, int how)
 extern unsigned clock_ticks(void);
 extern int g_kbd_code_table[89];
 extern void mouse_pad_place(int row, int col), mouse_pad_queue(int row, int col, int buttons);   /* per program: src/engine/input/mouse.c */
-extern void mouse_pad_buttons(int buttons);
+extern void mouse_pad_buttons(int buttons), mouse_pad_idle(void);
 
 #define EPAD_DEPTH 8
 void (*g_epad_service_hook)(void) = epad_service;
@@ -251,6 +251,7 @@ static int ep_step(int polled)
        pad) */
     place = !g_epad_waited || ep_fresh || pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX]
             || pad.axis[PF_PAD_RY] || pad.axis[PF_PAD_LTRIG] || pad.axis[PF_PAD_RTRIG];
+    if (!place) mouse_pad_idle();               /* the mouse moved the pointer meanwhile: its cursor drawn again */
     if (!g_epad_waited || ep_fresh) { ep_used = bits; g_epad_waited = 1; ep_fresh = 0; }   /* a new wait or screen: what is
                                                    held now opened it */
     ep_used &= bits;

@@ -73,6 +73,7 @@ void pf_host_key(int scan) { ev(" key %02x", scan); }
 void mouse_pad_place(int row, int col) { if (row != prow || col != pcol) ev(" at %d %d", row, col); prow = row; pcol = col; }
 void mouse_pad_queue(int row, int col, int buttons) { ev(" queue %d %d %d", row, col, buttons); }
 void mouse_pad_buttons(int buttons) { if (buttons) ev(" record %d", buttons); }
+void mouse_pad_idle(void) { }
 static unsigned tick = 1000, tick_step;
 unsigned clock_ticks(void) { return tick; }
 static int ovl_n = -1; static struct pf_overlay_item ovl[PF_OVERLAY_MAX];
