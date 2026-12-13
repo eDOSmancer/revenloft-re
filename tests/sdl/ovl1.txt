@@ -1,0 +1,26 @@
+# lane 6.S (FIX_B1131), tools/port/ovlshot.py and tools/port/sdltest.py: the screens no other scenario shows with the overlay.
+# CODE.2 with chars1's CHARS on the start level.  Start opens the menu bar, the D-pad's right six times reaches Quit, A opens
+# its confirmation (the two buttons: the highlight on yes), left moves it to no, B answers no (the game goes on), B leaves
+# the menu bar.
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+tap 6 20
+tap 14 4
+tap 14 4
+tap 14 4
+tap 14 4
+tap 14 4
+tap 14 4
+overlay c.quit
+tap 0 30
+overlay c.yes
+tap 13 6
+overlay c.no
+tap 1 30
+tap 1 10
+frameto 40
+peek c.end @g_ui_screen 1

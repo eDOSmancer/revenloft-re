@@ -46,6 +46,7 @@ static SDL_Gamepad *pad;                    /* the pad the game reads (the first
 static SDL_JoystickID pad_id;
 static int pad_ok;                          /* the gamepad subsystem started */
 static Uint32 pad_event;                    /* the script's pad commands (lock step) */
+static Uint32 wshot_event;                  /* lane 6.S: the script's window shots (lock step) */
 static SDL_Joystick *vpad;                  /* the script's virtual pad */
 static SDL_JoystickID vpad_id;
 static void pad_post(void)
@@ -128,6 +129,7 @@ int pfsdl_init(const char *title, int scale, int aspect, int fullscreen)
     sync_event = SDL_RegisterEvents(1);
 #if FIX_B1131
     pad_init();
+    wshot_event = SDL_RegisterEvents(1);    /* lane 6.S */
 #endif
     return 1;
 }
@@ -259,25 +261,67 @@ static void draw_overlay(const unsigned char *pal)
 }
 #endif
 
-static void present(void)
+/* the picture and the overlay into the render target, in the rectangle `view` (lane 6.S: the window and the window shot alike);
+   returns the picture's rows (0: none), argb[] its pixels */
+static unsigned frame_argb[320 * 400];
+static int render_frame(void)
 {
-    static unsigned char pix[320 * 400], rgb[768]; static unsigned argb[320 * 400];
+    static unsigned char pix[320 * 400], rgb[768];
     int rows = pfm_scanout(pix, 400, rgb); SDL_FRect dst;
-    update_view();
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
     if (rows > 0) {
-        pfm_frame_argb(pix, rows, rgb, argb);
-        SDL_UpdateTexture(tex, 0, argb, 320 * 4);
-        shot(argb, rows);
+        pfm_frame_argb(pix, rows, rgb, frame_argb);
+        SDL_UpdateTexture(tex, 0, frame_argb, 320 * 4);
         dst.x = (float)view.vx; dst.y = (float)view.vy; dst.w = (float)view.vw; dst.h = (float)view.vh * (float)rows / 400.0f;
         { SDL_FRect src = { 0, 0, 320, (float)rows }; SDL_RenderTexture(ren, tex, &src, &dst); }
     }
 #if FIX_B1131
     draw_overlay(rgb);                      /* lane 6.J */
 #endif
+    return rows;
+}
+
+static void present(void)
+{
+    int rows;
+    update_view();
+    rows = render_frame();
+    if (rows > 0) shot(frame_argb, rows);   /* the picture alone, as the VGA scans it out (before the overlay) */
     SDL_RenderPresent(ren);
 }
+
+#if FIX_B1131
+/* lane 6.S: a window shot - the picture with the overlay as a window of w x h (aspect: --aspect 4:3) shows it, drawn by the
+   same code into a texture of that size and read back (SDL_RenderReadPixels) to file (BMP); pic, when not 0, the picture
+   alone (320 x its rows) to that file.  On the SDL thread (the script's event: the game's thread waits meanwhile). */
+static void window_shot(const char *file, const char *pic, int w, int h, int aspect)
+{
+    struct pfm_view keep = view; SDL_Texture *target; SDL_Surface *s; int rows;
+    if (w < 1 || h < 1 || w > 8192 || h > 8192) return;
+    target = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, w, h);
+    if (!target) { fprintf(stderr, "window shot: %s\n", SDL_GetError()); return; }
+    if (SDL_SetRenderTarget(ren, target)) {
+        pfm_view_for_window(w, h, aspect, &view);
+        rows = render_frame();
+        if ((s = SDL_RenderReadPixels(ren, 0)) != 0) { SDL_SaveBMP(s, file); SDL_DestroySurface(s); }
+        else fprintf(stderr, "window shot: %s\n", SDL_GetError());
+        SDL_SetRenderTarget(ren, 0);
+        if (pic && rows > 0 && (s = SDL_CreateSurfaceFrom(320, rows, SDL_PIXELFORMAT_ARGB8888, frame_argb, 320 * 4)) != 0) { SDL_SaveBMP(s, pic); SDL_DestroySurface(s); }
+    }
+    SDL_DestroyTexture(target);
+    view = keep;
+}
+struct wshot_req { const char *file, *pic; int w, h, aspect; };
+/* the script (lock step, the game's thread): a window shot, done by the SDL thread before this returns */
+void pfsdl_window_shot(const char *file, const char *pic, int w, int h, int aspect)
+{
+    struct wshot_req r; SDL_Event e;
+    r.file = file; r.pic = pic; r.w = w; r.h = h; r.aspect = aspect;
+    memset(&e, 0, sizeof e); e.type = wshot_event; e.user.data1 = &r;
+    pfsdl_push_and_wait(&e, 1);
+}
+#endif
 
 static void key(int sc, int down)
 {
@@ -328,6 +372,7 @@ static void event(const SDL_Event *e)
     default:
 #if FIX_B1131
         if (e->type == pad_event) { pad_command((int)e->user.code, (int)(long)e->user.data1, (int)(long)e->user.data2); break; }
+        if (e->type == wshot_event) { const struct wshot_req *r = (const struct wshot_req *)e->user.data1; window_shot(r->file, r->pic, r->w, r->h, r->aspect); break; }   /* lane 6.S */
 #endif
         if (e->type == sync_event) {        /* the script's batch is with the machine */
             SDL_LockMutex(sync_lock); synced = (int)e->user.code; SDL_SignalCondition(sync_cond); SDL_UnlockMutex(sync_lock);

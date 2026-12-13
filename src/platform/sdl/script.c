@@ -55,6 +55,12 @@
    dialogue, a message, the save screen ...: include/engpad.h), so that their counts are the program's business:
      padby N            no input before the N-th read of the pad after this line is reached
      shot NAME          a picture of the screen as RAVENLOFT_SHOT_EVENTS/NAME.bmp (debugging a script; nothing without it)
+   Lane 6.S (FIX_B1131 only; tools/port/ovlshot.py, the pixel checks of pad3 / pad5 / pad6s):
+     wshot NAME [WxH[a] ...]   window shots: the picture with the overlay as a window of W x H shows it (a: --aspect 4:3),
+                        drawn by sdl.c's own code into a texture of that size and read back, as RAVENLOFT_WSHOT_DIR/
+                        NAME-WxH[a].bmp, the picture alone as NAME-pic.bmp (nothing without the variable); the sizes
+                        RAVENLOFT_WSHOT_SIZES (the same form) if set, else the line's, else 640x400 1280x800; the overlay
+                        to the log as the `overlay` command's lines with `wshot` for `overlay`
    Debugging (lane 5.G): RAVENLOFT_POINTS=1 counts the service points between events; RAVENLOFT_PEEK=ADDR:N logs N bytes at
    the address (hex; `nm build/sdl/ravenloft`) and their CRC at every main-loop iteration. */
 #include <SDL3/SDL.h>
@@ -71,7 +77,7 @@
 extern void pfsdl_push_and_wait(SDL_Event *ev, int n);
 extern void pfsdl_view_cached(struct pfm_view *v);
 
-enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE, S_OVERLAY, S_PADTO, S_PADBY, S_SHOT };
+enum { S_PROGRAM, S_CLICK, S_RCLICK, S_KEY, S_QUIT, S_SCREEN, S_NOTE, S_FRAMETO, S_AUTO, S_END, S_PAD, S_PEEK, S_POKE, S_OVERLAY, S_PADTO, S_PADBY, S_SHOT, S_WSHOT };
 struct sev { int kind, a, b, t; char text[64]; unsigned long addr; };
 static struct sev *ev; static int nev, pos, phase, polls, held_key = -1, held_shift, last_x = 320, last_y = 100, held_btn, held_btn2, held_r, held_c;
 static FILE *logf;
@@ -117,6 +123,10 @@ int pfsdl_script_load(const char *path)
         else if (!strcmp(w, "padto")) { e.kind = S_PADTO; sscanf(line, "%*s %d", &e.a); }    /* lane 6.N */
         else if (!strcmp(w, "padby")) { e.kind = S_PADBY; sscanf(line, "%*s %d", &e.a); e.b = 0; }    /* lane 6.O */
         else if (!strcmp(w, "shot")) { e.kind = S_SHOT; sscanf(line, "%*s %63s", e.text); }    /* lane 6.O */
+        else if (!strcmp(w, "wshot")) {         /* lane 6.S: the name and the window sizes, as written */
+            char *a = line + strspn(line, " \t") + 5; e.kind = S_WSHOT;
+            a += strspn(a, " \t"); a[strcspn(a, "\r\n#")] = 0; snprintf(e.text, sizeof e.text, "%.63s", a);
+        }
 #endif
         else if (!strcmp(w, "note")) { e.kind = S_NOTE; line[strcspn(line, "\r\n")] = 0; snprintf(e.text, sizeof e.text, "%.63s", line + 5); }
         else { fprintf(stderr, "script: unknown line %s", line); fclose(f); return 0; }
@@ -208,6 +218,23 @@ static void done(const char *what, int clock_set)
     }
 }
 
+#if FIX_B1131
+extern void pfsdl_window_shot(const char *file, const char *pic, int w, int h, int aspect);
+/* the overlay the program has set to the log (lane 6.J's `overlay` lines; lane 6.S: `wshot` lines too) */
+static void log_overlay(const char *what, const char *label)
+{
+    struct pf_overlay_item it[PF_OVERLAY_MAX]; int i, n = pfm_overlay_get(it, PF_OVERLAY_MAX);
+    slog("%s %s frame %lu: %d items", what, label, frames, n);
+    for (i = 0; i < n; i++) {
+        char extra[80] = "";
+        if (it[i].kind == PF_OVL_TEXT) { it[i].text[PF_OVL_TEXT_MAX - 1] = 0; snprintf(extra, sizeof extra, " text '%s'", it[i].text); }   /* lane 6.K */
+        if (it[i].kind == PF_OVL_IMAGE) { int w, h, key; pfm_overlay_image_get(it[i].glyph, &w, &h, &key, 0); snprintf(extra, sizeof extra, " image %dx%d key %d", w, h, key); }
+        if (it[i].screen) snprintf(extra + strlen(extra), sizeof extra - strlen(extra), " screen");   /* lane 6.N: the inventory's */
+        slog("%s %s item %d: kind %d glyph %d colour %d at %d %d size %d %d%s", what, label, i, it[i].kind, it[i].glyph, it[i].colour, it[i].col, it[i].row, it[i].w, it[i].h, extra);
+    }
+}
+#endif
+
 extern void pfm_prog_exit(int code);
 static void point(int kind)
 {
@@ -291,17 +318,29 @@ static void point(int kind)
             if (!s->b) { s->b = 1; s->t = (int)pads + s->a; }
             if (pads < (unsigned long)s->t) return;
             slog("%d pads by %d to %lu (frame %lu)", pos, s->a, pads, frames); pos++; continue;
-        case S_OVERLAY: {                   /* lane 6.J */
-            struct pf_overlay_item it[PF_OVERLAY_MAX]; int i, n;
+        case S_OVERLAY:                     /* lane 6.J */
             if ((prog != 2 && kind != PT_PAD) || (kind != PT_FRAME && kind != PT_PAD)) return;
-            n = pfm_overlay_get(it, PF_OVERLAY_MAX);
-            slog("overlay %s frame %lu: %d items", s->text, frames, n);
-            for (i = 0; i < n; i++) {
-                char extra[80] = "";
-                if (it[i].kind == PF_OVL_TEXT) { it[i].text[PF_OVL_TEXT_MAX - 1] = 0; snprintf(extra, sizeof extra, " text '%s'", it[i].text); }   /* lane 6.K */
-                if (it[i].kind == PF_OVL_IMAGE) { int w, h, key; pfm_overlay_image_get(it[i].glyph, &w, &h, &key, 0); snprintf(extra, sizeof extra, " image %dx%d key %d", w, h, key); }
-                if (it[i].screen) snprintf(extra + strlen(extra), sizeof extra - strlen(extra), " screen");   /* lane 6.N: the inventory's */
-                slog("overlay %s item %d: kind %d glyph %d colour %d at %d %d size %d %d%s", s->text, i, it[i].kind, it[i].glyph, it[i].colour, it[i].col, it[i].row, it[i].w, it[i].h, extra);
+            log_overlay("overlay", s->text); pos++; continue;
+        case S_WSHOT: {                     /* lane 6.S: window shots (RAVENLOFT_WSHOT_DIR/NAME-WxH[a].bmp, NAME-pic.bmp; the
+                                               sizes RAVENLOFT_WSHOT_SIZES, else the line's, else 640x400 1280x800) and the
+                                               overlay to the log as `wshot NAME item ...` */
+            const char *dir = getenv("RAVENLOFT_WSHOT_DIR"), *sz = getenv("RAVENLOFT_WSHOT_SIZES"); char name[64] = "";
+            int used = 0, w, h, first = 1;
+            if ((prog != 2 && kind != PT_PAD) || (kind != PT_FRAME && kind != PT_PAD)) return;
+            sscanf(s->text, "%63s%n", name, &used);
+            if (!sz || !*sz) sz = s->text[used] ? s->text + used : "640x400 1280x800";
+            log_overlay("wshot", name);
+            while (dir && *dir && *sz) {
+                char f[400], pic[400]; int n = 0;
+                sz += strspn(sz, " ,");
+                if (sscanf(sz, "%dx%d%n", &w, &h, &n) != 2) break;
+                sz += n;
+                snprintf(f, sizeof f, "%s/%s-%dx%d%s.bmp", dir, name, w, h, *sz == 'a' ? "a" : "");
+                snprintf(pic, sizeof pic, "%s/%s-pic.bmp", dir, name);
+                pfsdl_window_shot(f, first ? pic : 0, w, h, *sz == 'a');
+                slog("%d wshot %s %dx%d%s (frame %lu)", pos, name, w, h, *sz == 'a' ? " 4:3" : "", frames);
+                if (*sz == 'a') sz++;
+                first = 0;
             }
             pos++; continue;
         }
