@@ -1,8 +1,9 @@
 # lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7x: the mouse next to a pad that is connected and idle (docs/gamepad.md:
 # "Mouse and keyboard keep working next to the pad").  CODE.2 with chars1's CHARS on the start level; the pad attached and
 # never touched.  The mouse at the top edge opens the menu bar, a click on Options opens the options screen, a click in step
-# movement's check box toggles it (0 -> 1), as without a pad.  (As built in lane 6.O the idle pad put the pointer back on its
-# highlight at every poll of the screens: the clicks landed on the menu bar's first entry.)
+# movement's check box toggles it (0 -> 1), as without a pad, and the cursor is drawn (the mouse moved it: not suppressed).
+# (As built in lane 6.O the idle pad put the pointer back on its highlight at every poll of the screens - the clicks landed on
+# the menu bar's first entry - and kept the cursor hidden.)
 program 2
 click 200 160
 click 200 160
@@ -14,3 +15,4 @@ click 0 60
 click 20 300
 click 290 136
 peek x.after @g_opt_step_movement 1
+peek x.cursor @g_cursor_suppressed 4
