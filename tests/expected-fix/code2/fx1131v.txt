@@ -1,6 +1,7 @@
 # fx1131v: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.K): the wheel's pointer,
 # pages, Use's button, the D-pad, the ring's geometry, the sprite's pixels, the scrolls' spells and the spells' targets,
 # the favourites file's text, the overlay's image and text items (tests/fixes/t_fxpad3.c)
+# lane 6.S: the text layout centred in height and its drawn extent, the highlight margin, a sprite's visible part
 # lane 6.L: Wizard Eye (spell 21) asks for nothing (spell_wizard_eye waits for no input; lane 6.K had it as a screen, 4)
 fix.B1131 switch on                          1
 point up 8: 0, right 8: 2, down right 8: 3, left 8: 6
@@ -60,9 +61,23 @@ clip image.slot     -> 0
 clip image.view     -> 0
 clip text           -> 1
 clip text.edge      -> 0
-fit 200 18 20: 16 px 2 x0 4
-fit 600 9 10: 10 px 1 x0 270
-fit 4 9 3: 0 px 1 x0 2
-fit 100 0 5: 5 px 1 x0 35
+fit 200 18 20: 16 px 2 x0 4 y0 1 lw 191 lh 15
+fit 600 9 10: 10 px 1 x0 270 y0 0 lw 60 lh 8
+fit 4 9 3: 0 px 1 x0 2 y0 0 lw 0 lh 0
+fit 100 0 5: 5 px 1 x0 35 y0 0 lw 30 lh 8
+fit 240 24 3: 3 px 3 x0 93 y0 0 lw 53 lh 23
+fit 80 40 2: 2 px 5 x0 11 y0 1 lw 58 lh 38
+fit 80 47 1: 1 px 5 x0 26 y0 4 lw 28 lh 38
+round 10 20 30 40: col 19 row 8 w 42 h 34
+extent pic 0   : 1 row 0 col 0 h 2 w 8
+extent pic 1   : 1 row 0 col 0 h 2 w 8
+extent no key  : 1 row 0 col 0 h 2 w 8
+extent none    : 0 row -1 col -1 h -1 w -1
+extent frame -1: 0 row -1 col -1 h -1 w -1
+extent holes   : 1 row 1 col 2 h 2 w 4
+extent corner  : 1 row 0 col 7 h 1 w 1
+extent edges   : 1 row 0 col 0 h 3 w 8
+extent all key : 0 row -1 col -1 h -1 w -1
+extent key 5   : 1 row 0 col 0 h 3 w 8
 font A0 0e A3 1f a3 1f 70 1f sp 00 # 00 X2 0a :1 0c A7 00 !6 04
 PASSED

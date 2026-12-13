@@ -5,6 +5,9 @@
 # queue, the ids, the free point, the letter grid, the lens, the plain waits, the service, the pad gone)
 # lane 6.P, section mouse: an idle pad leaves the pointer where the mouse put it (written by hand: the as-built program
 # put it back on the highlight at every poll); the free point's release puts it on the free point, not on the cancel target
+# lane 6.S: each frame one row higher and two taller (include/padui.h PADOVL_ROUND: a column and two rows outside the target's
+# frame); the letter grid's highlight is the cell's text framed (PF_OVL_TEXT_FRAMED: 46 items, the `framed` part) - checked by
+# hand against the frames the lines had: each framed text is the old frame's cell less 2 on each side, as the cell's text
 fix.B1131 switch on                          1
 nav 0 right        0 -> 1
 nav 0 down         0 -> 3
@@ -63,16 +66,16 @@ keys    v B    ret 0 kind 3 id -1 key 39
 keys    v .    ret 0 kind 3 id -1 key b9
 keys    pop
 list    push kind 1
-list    m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+list    m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 list    m R    ret 0 kind 1 id 10
 list    m .    ret 0 kind 1 id 10
-list    m D    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 39 size 42 22)
+list    m D    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 38 size 42 24)
 list    m .    ret 0 kind 1 id 11
-list    m D    ret 0 kind 1 id 12 at 80 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 2 at 79 69 size 42 22)
+list    m D    ret 0 kind 1 id 12 at 80 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 2 at 79 68 size 42 24)
 list    m .    ret 0 kind 1 id 12
 list    m D    ret 0 kind 1 id 12
 list    m .    ret 0 kind 1 id 12
-list    m U    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 39 size 42 22)
+list    m U    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 38 size 42 24)
 list    m .    ret 0 kind 1 id 11
 list    m L    ret 0 kind 1 id 11
 list    m .    ret 0 kind 1 id 11
@@ -80,23 +83,23 @@ list    m j    ret 0 kind 1 id 11
 list    m .    ret 0 kind 1 id 11
 list    pop ovl 0
 list    push kind 1
-list    m .    ret 0 kind 1 id 0 at 20 20 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 9 9 size 22 22; last kind 2 colour 2 at 1 2 size 3 4)
-list    m R    ret 0 kind 1 id 1 at 20 60 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 49 9 size 22 22; last kind 2 colour 2 at 1 2 size 3 4)
+list    m .    ret 0 kind 1 id 0 at 20 20 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 9 8 size 22 24; last kind 2 colour 2 at 1 2 size 3 4)
+list    m R    ret 0 kind 1 id 1 at 20 60 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 49 8 size 22 24; last kind 2 colour 2 at 1 2 size 3 4)
 list    m .    ret 0 kind 1 id 1
 list    m D    ret 0 kind 1 id 1
 list    m .    ret 0 kind 1 id 1
-list    m R    ret 0 kind 1 id 2 at 20 100 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 89 9 size 22 22; last kind 2 colour 2 at 1 2 size 3 4)
+list    m R    ret 0 kind 1 id 2 at 20 100 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 89 8 size 22 24; last kind 2 colour 2 at 1 2 size 3 4)
 list    m .    ret 0 kind 1 id 2
-list    m R    ret 0 kind 1 id 3 at 60 60 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 49 49 size 22 22; last kind 2 colour 2 at 1 2 size 3 4)
+list    m R    ret 0 kind 1 id 3 at 60 60 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 49 48 size 22 24; last kind 2 colour 2 at 1 2 size 3 4)
 list    m .    ret 0 kind 1 id 3
-list    m L    ret 0 kind 1 id 2 at 20 100 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 89 9 size 22 22; last kind 2 colour 2 at 1 2 size 3 4)
+list    m L    ret 0 kind 1 id 2 at 20 100 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 89 8 size 22 24; last kind 2 colour 2 at 1 2 size 3 4)
 list    m .    ret 0 kind 1 id 2
 list    m U    ret 0 kind 1 id 2
 list    m .    ret 0 kind 1 id 2
 list    m B    ret 0 kind 1 id 2 at 128 160
 list    m B    ret 0 kind 1 id 2
 list    m .    ret 0 kind 1 id 2
-list    m R    ret 0 kind 1 id 3 at 60 60 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 49 49 size 22 22; last kind 2 colour 2 at 1 2 size 3 4)
+list    m R    ret 0 kind 1 id 3 at 60 60 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 49 48 size 22 24; last kind 2 colour 2 at 1 2 size 3 4)
 list    m .    ret 0 kind 1 id 3
 list    m s    ret 0 kind 1 id 3 at 128 160
 list    m s    ret 0 kind 1 id 3
@@ -105,7 +108,7 @@ list    m a    ret 1 kind 1 id 3 at 60 60
 list    m .    ret 0 kind 1 id 3
 list    pop ovl 0
 click   push kind 1
-click   m a    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 39 size 42 22)
+click   m a    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 38 size 42 24)
 click   m a    ret 0 kind 1 id 11
 click   m .    ret 0 kind 1 id 11
 click   m a    ret 1 kind 1 id 11
@@ -114,7 +117,7 @@ click   m .    ret 0 kind 1 id 11
 click   m B    ret 2 kind 1 id 11
 click   m B    ret 2 kind 1 id 11
 click   m .    ret 0 kind 1 id 11
-click   m L    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+click   m L    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 click   m .    ret 0 kind 1 id 10
 click   m y    ret 0 kind 1 id 10 extra 010 id 10
 click   m .    ret 0 kind 1 id 10
@@ -122,24 +125,24 @@ click   m x    ret 0 kind 1 id 10 extra 008 id 10
 click   m .    ret 0 kind 1 id 10
 click   pop ovl 0
 click   push kind 1
-click   m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+click   m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 click   m B    ret 1 kind 1 id 10 at 80 100
 click   m B    ret 1 kind 1 id 10
 click   m .    ret 0 kind 1 id 10 at 20 100
-click   m D    ret 0 kind 1 id 12 at 80 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 2 at 79 69 size 42 22)
+click   m D    ret 0 kind 1 id 12 at 80 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 2 at 79 68 size 42 24)
 click   m .    ret 0 kind 1 id 12
 click   m D    ret 0 kind 1 id 12
 click   m .    ret 0 kind 1 id 12
 click   pop ovl 0
 click   push kind 1
-click   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+click   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 click   m B    ret 0 kind 1 id 10 key 10
 click   m .    ret 0 kind 1 id 10 key 90
 click   m k    ret 0 kind 1 id 10 key 10
 click   m .    ret 0 kind 1 id 10 key 90
 click   pop ovl 0
 click   push kind 1
-click   m .    ret 0 kind 1 id 21 at 130 110 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 99 119 size 42 22)
+click   m .    ret 0 kind 1 id 21 at 130 110 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 99 118 size 42 24)
 click   m l    ret 1 kind 1 id 21 at 105 15
 click   m l    ret 1 kind 1 id 21
 click   m .    ret 0 kind 1 id 21 at 130 110
@@ -160,7 +163,7 @@ drag    m R    ret 0 kind 1 id 21
 drag    m .    ret 0 kind 1 id 21
 drag    pop ovl 0
 repeat  push kind 1
-repeat  m .    ret 0 kind 1 id 0 at 20 20 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 9 9 size 22 22)
+repeat  m .    ret 0 kind 1 id 0 at 20 20 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 9 8 size 22 24)
 repeat  m R held  0 (tick +1) id 1
 repeat  m R held  1 (tick +2) id 1
 repeat  m R held  2 (tick +3) id 1
@@ -187,14 +190,14 @@ repeat  m L held  8 (tick +45) id 1
 repeat  m .    ret 0 kind 1 id 1
 stick   m J    ret 0 kind 1 id 1
 stick   m .    ret 0 kind 1 id 1
-stick   m j    ret 0 kind 1 id 2 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 89 9 size 22 22)
+stick   m j    ret 0 kind 1 id 2 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 89 8 size 22 24)
 stick   m j    ret 0 kind 1 id 2
 stick   m .    ret 0 kind 1 id 2
-stick   m j    ret 0 kind 1 id 3 at 20 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 129 9 size 22 22)
+stick   m j    ret 0 kind 1 id 3 at 20 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 129 8 size 22 24)
 stick   m .    ret 0 kind 1 id 3
 stick   pop ovl 0
 queue   push kind 2
-queue   m .    ret 0 kind 2 id 30 at 100 200 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 194 94 size 12 12)
+queue   m .    ret 0 kind 2 id 30 at 100 200 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 194 93 size 12 14)
 queue   m a    ret 0 kind 2 id 30 queue 100 200 1
 queue   m a    ret 0 kind 2 id 30
 queue   m a    ret 0 kind 2 id 30
@@ -203,7 +206,7 @@ queue   m a    ret 0 kind 2 id 30 queue 100 200 1
 queue   m a    ret 0 kind 2 id 30 queue 100 200 1
 queue   m a    ret 0 kind 2 id 30 queue 100 200 1
 queue   m .    ret 0 kind 2 id 30
-queue   m R    ret 0 kind 2 id 31 at 100 250 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 244 94 size 12 12)
+queue   m R    ret 0 kind 2 id 31 at 100 250 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 244 93 size 12 14)
 queue   m .    ret 0 kind 2 id 31
 queue   m a    ret 0 kind 2 id 31 queue 100 250 1
 queue   m a    ret 0 kind 2 id 31
@@ -212,38 +215,38 @@ queue   m B    ret 0 kind 2 id 31 queue 96 96 2
 queue   m .    ret 0 kind 2 id 31
 queue   pop ovl 0
 ids     push kind 1
-ids     m .    ret 0 kind 1 id 42 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 89 9 size 22 22)
-ids     m L    ret 0 kind 1 id 41 at 20 60 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 49 9 size 22 22)
+ids     m .    ret 0 kind 1 id 42 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 89 8 size 22 24)
+ids     m L    ret 0 kind 1 id 41 at 20 60 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 49 8 size 22 24)
 ids     m .    ret 0 kind 1 id 41
 ids     m .    ret 0 kind 1 id 41
 ids     m .    ret 0 kind 1 id 42
 ids     m .    ret 0 kind 1 id 41
-ids     m L    ret 0 kind 1 id 42 at 20 20 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 9 9 size 22 22)
+ids     m L    ret 0 kind 1 id 42 at 20 20 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 9 8 size 22 24)
 ids     m .    ret 0 kind 1 id 42
 ids     pop ovl 0
 free    push kind 1
-free    m .    ret 0 kind 1 id 1000 at 50 60 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 56 47 size 8 6)
-free    m R    ret 0 kind 1 id 1000 at 50 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 47 size 8 6)
+free    m .    ret 0 kind 1 id 1000 at 50 60 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 56 46 size 8 8)
+free    m R    ret 0 kind 1 id 1000 at 50 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 46 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 46 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 43 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 46 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 42 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 42 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 39 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 42 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 38 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 38 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 35 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 38 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 34 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 34 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 31 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 34 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 30 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 30 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 27 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 30 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 26 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 26 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 23 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 26 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 22 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 22 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 19 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 22 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 18 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 18 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 15 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 18 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 14 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 14 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 11 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 14 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 10 size 8 8)
 free    m .    ret 0 kind 1 id 1000
-free    m U    ret 0 kind 1 id 1000 at 10 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 7 size 8 6)
+free    m U    ret 0 kind 1 id 1000 at 10 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 6 size 8 8)
 free    m .    ret 0 kind 1 id 1000
 free    m U    ret 0 kind 1 id 1000
 free    m .    ret 0 kind 1 id 1000
@@ -257,24 +260,24 @@ free    m B    ret 1 kind 1 id 1000 at 5 5
 free    m .    ret 0 kind 1 id 1000 at 10 66
 free    pop ovl 0
 text    push kind 4
-text    m .    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 40 268 size 24 16)
+text    m .    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed 'A' colour 0 at 42 270 size 20 12)
 text    m a    ret 0 kind 4 id 1000 key 1e
 text    m .    ret 0 kind 4 id 1000 key 9e
-text    m R    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 64 268 size 24 16)
+text    m R    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed 'B' colour 0 at 66 270 size 20 12)
 text    m .    ret 0 kind 4 id 1000
 text    m a    ret 0 kind 4 id 1000 key 30
 text    m .    ret 0 kind 4 id 1000 key b0
-text    m L    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 40 268 size 24 16)
+text    m L    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed 'A' colour 0 at 42 270 size 20 12)
 text    m .    ret 0 kind 4 id 1000
-text    m L    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 256 268 size 24 16)
+text    m L    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed 'J' colour 0 at 258 270 size 20 12)
 text    m .    ret 0 kind 4 id 1000
 text    m a    ret 0 kind 4 id 1000 key 24
 text    m .    ret 0 kind 4 id 1000 key a4
-text    m U    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 220 332 size 60 16)
+text    m U    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 0 at 222 334 size 56 12; framed 'ESC' colour 0 at 222 334 size 56 12)
 text    m .    ret 0 kind 4 id 1000
 text    m a    ret 0 kind 4 id 1000 key 01
 text    m .    ret 0 kind 4 id 1000 key 81
-text    m D    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 208 268 size 24 16)
+text    m D    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed 'H' colour 0 at 210 270 size 20 12)
 text    m .    ret 0 kind 4 id 1000
 text    m x    ret 0 kind 4 id 1000 key 0e
 text    m .    ret 0 kind 4 id 1000 key 8e
@@ -284,28 +287,28 @@ text    m s    ret 0 kind 4 id 1000 key 1c
 text    m .    ret 0 kind 4 id 1000 key 9c
 text    m B    ret 0 kind 4 id 1000 key 01
 text    m .    ret 0 kind 4 id 1000 key 81
-text    m D    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 208 284 size 24 16)
+text    m D    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed 'R' colour 0 at 210 286 size 20 12)
 text    m .    ret 0 kind 4 id 1000
-text    m D    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 208 300 size 24 16)
+text    m D    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed '1' colour 0 at 210 302 size 20 12)
 text    m .    ret 0 kind 4 id 1000
-text    m D    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 208 316 size 24 16)
+text    m D    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed '.' colour 0 at 210 318 size 20 12)
 text    m .    ret 0 kind 4 id 1000
-text    m D    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 160 332 size 60 16)
+text    m D    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 1 at 222 334 size 56 12; framed 'OK' colour 0 at 162 334 size 56 12)
 text    m .    ret 0 kind 4 id 1000
-text    m R    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 1 colour 0 at 220 332 size 60 16)
+text    m R    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 254 size 248 98; last kind 5 colour 0 at 222 334 size 56 12; framed 'ESC' colour 0 at 222 334 size 56 12)
 text    m .    ret 0 kind 4 id 1000
 text    pop ovl 0
 text    push kind 4
-text    m .    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 1 colour 0 at 40 300 size 24 16)
+text    m .    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 5 colour 1 at 222 366 size 56 12; framed 'A' colour 0 at 42 302 size 20 12)
 text    m B    ret 0 kind 4 id 1000 key 0e
 text    m .    ret 0 kind 4 id 1000 key 8e
-text    m U    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 1 colour 0 at 40 364 size 60 16)
+text    m U    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 5 colour 1 at 222 366 size 56 12; framed 'SPACE' colour 0 at 42 366 size 56 12)
 text    m .    ret 0 kind 4 id 1000
-text    m R    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 1 colour 0 at 100 364 size 60 16)
+text    m R    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 5 colour 1 at 222 366 size 56 12; framed 'DEL' colour 0 at 102 366 size 56 12)
 text    m .    ret 0 kind 4 id 1000
-text    m R    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 1 colour 0 at 160 364 size 60 16)
+text    m R    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 5 colour 1 at 222 366 size 56 12; framed 'OK' colour 0 at 162 366 size 56 12)
 text    m .    ret 0 kind 4 id 1000
-text    m R    ret 0 kind 4 id 1000 ovl 47 (1 frames 1 fills 45 texts 0 stars, 47 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 1 colour 0 at 220 364 size 60 16)
+text    m R    ret 0 kind 4 id 1000 ovl 46 (0 frames 1 fills 45 texts 0 stars, 46 screen; first kind 2 colour 2 at 36 286 size 248 98; last kind 5 colour 0 at 222 366 size 56 12; framed 'ESC' colour 0 at 222 366 size 56 12)
 text    m .    ret 0 kind 4 id 1000
 text    m a    ret 0 kind 4 id 1000 key 0e
 text    m .    ret 0 kind 4 id 1000 key 8e
@@ -337,20 +340,20 @@ plain   m .    ret 0 kind 0 id -1
 plain   m a    ret 0 kind 0 id -1
 plain   m .    ret 0 kind 0 id -1
 plain   push kind 1
-plain   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+plain   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 plain   (a page of speech over the list)
 plain   push kind 5
 plain   m .    ret 0 kind 5 id 10 ovl 0
 plain   m a    ret 1 kind 5 id 10
 plain   m .    ret 0 kind 5 id 10
 plain   pop
-plain   m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+plain   m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 plain   push kind 5
 plain   m .    ret 0 kind 5 id 10 ovl 0
 plain   m a    ret 1 kind 5 id 10
 plain   pop
 plain   (popped with A held: the list below does not take it)
-plain   m a    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+plain   m a    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 plain   m .    ret 0 kind 1 id 10
 plain   pop ovl 0
 plain   push kind 5
@@ -363,12 +366,12 @@ plain   m .    ret 0 kind 0 id -1
 plain   m a    ret 1 kind 0 id -1
 plain   m .    ret 0 kind 0 id -1
 service push kind 1
-service m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+service m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 service v D    ret 0 kind 1 id 10
 service v .    ret 0 kind 1 id 10
 service v D    ret 0 kind 1 id 10
 service m .    ret 0 kind 1 id 10
-service m D    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 39 size 42 22)
+service m D    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 38 size 42 24)
 service v .    ret 0 kind 1 id 11
 service v .    ret 0 kind 1 id 11
 service v U    ret 0 kind 1 id 11
@@ -381,20 +384,20 @@ service v B    ret 0 kind 3 id 11 key 01
 service v .    ret 0 kind 3 id 11 key 81
 service pop
 mouse   push kind 1
-mouse   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+mouse   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 mouse   (the mouse moved the pointer)
 mouse   m .    ret 0 kind 1 id 10
 mouse   m .    ret 0 kind 1 id 10
-mouse   m D    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 39 size 42 22)
+mouse   m D    ret 0 kind 1 id 11 at 50 140 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 119 38 size 42 24)
 mouse   m .    ret 0 kind 1 id 11
 mouse   m a    ret 1 kind 1 id 11 at 50 140
 mouse   m .    ret 0 kind 1 id 11
 mouse   pop ovl 0
 mouse   push kind 1
-mouse   m .    ret 0 kind 1 id 1000 at 50 60 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 56 47 size 8 6)
+mouse   m .    ret 0 kind 1 id 1000 at 50 60 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 56 46 size 8 8)
 mouse   (the mouse moved the pointer)
 mouse   m .    ret 0 kind 1 id 1000
-mouse   m R    ret 0 kind 1 id 1000 at 50 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 47 size 8 6)
+mouse   m R    ret 0 kind 1 id 1000 at 50 66 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 62 46 size 8 8)
 mouse   m .    ret 0 kind 1 id 1000
 mouse   m a    ret 1 kind 1 id 1000
 mouse   m .    ret 0 kind 1 id 1000
@@ -414,8 +417,8 @@ nopad   v B    ret 0 kind 3 id 1000 key 81
 nopad   v .    ret 0 kind 3 id 1000
 nopad   pop
 nopad   push kind 1
-nopad   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+nopad   m .    ret 0 kind 1 id 10 at 20 100 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 nopad   m .    ret 0 kind 1 id 10 ovl 0
-nopad   m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 9 size 42 22)
+nopad   m .    ret 0 kind 1 id 10 ovl 1 (1 frames 0 fills 0 texts 0 stars, 1 screen; first kind 1 colour 0 at 79 8 size 42 24)
 nopad   pop ovl 0
 PASSED

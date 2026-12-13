@@ -1600,6 +1600,9 @@ void pad_ui_get(unsigned *bits, int *hold) { *bits = (unsigned)pad_ui_bits; *hol
 #define PADW_ROW        0x14c               /* the ring's centre row (the portraits: rows 0x112 .. 0x18a) */
 #define PADW_RCOL       22                  /* its radius: 22 columns, 44 rows (the picture's columns are twice as wide) */
 #define PADW_RROW       44
+/* lane 6.S: what a member's frame (the chooser, the member pick) frames - his hand buttons and portrait as the 3D view's
+   panel draws them, rows 0x113 .. 0x188, columns col0 - 1 .. col0 + 0x30 (col0: the member's first column); o: the frame */
+#define PADW_MEMBER_FRAME(col0, o) PADOVL_ROUND(0x113, (col0) - 1, 0x76, 0x32, o)
 #define PADW_ICON_W     16                  /* an item's picture: 16 columns, 32 rows (the hand buttons') */
 #define PADW_ICON_H     32
 #define PADT_NONE       0                   /* lane 6.L: what a spell or an item asks for (src/game/items/use.c pad_spell_target) */
@@ -2114,6 +2117,33 @@ int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, int *key
     else return 0;
     return pad_sprite_pixels(pic, 0, out, max, w, h, key);
 }
+/* lane 6.S (include/padui.h): what a highlight frames - the visible part of a sprite's frame (pure on the sprite: as
+   pad_sprite_pixels reads it), of a resource's (res_get) */
+int pad_sprite_extent(const unsigned char *pic, int frame, int *row, int *col, int *h, int *w)
+{
+    int rows, cols, size, plane, r, c, key = -1, r0 = -1, r1 = -1, c0 = -1, c1 = -1; const unsigned char *s;
+    if (!pic || frame < 0) return 0;
+    size = pic[0] | pic[1] << 8; rows = pic[4] | pic[5] << 8; cols = pic[6] * 8;
+    if (rows <= 0 || cols <= 0) return 0;
+    s = pic + 8 + size * frame;
+    if (pic[7] & 0x80) key = *s++;
+    plane = rows * cols / 4;
+    for (r = 0; r < rows; r++)
+        for (c = 0; c < cols; c++) {
+            if (s[(c & 3) * plane + r * (cols / 4) + (c >> 2)] == key) continue;
+            if (r0 < 0) r0 = r;
+            r1 = r;
+            if (c0 < 0 || c < c0) c0 = c;
+            if (c > c1) c1 = c;
+        }
+    if (r0 < 0) return 0;
+    *row = r0; *col = c0; *h = r1 - r0 + 1; *w = c1 - c0 + 1;
+    return 1;
+}
+int pad_res_extent(int res, int group, int frame, int *row, int *col, int *h, int *w)
+{
+    return pad_sprite_extent((const unsigned char *)res_get(res, group), frame, row, col, h, w);
+}
 
 /* The wheel's overlay (pad_overlay_describe): a dim field behind the ring, the pictures of the page's segments (dimmed:
    no ready hand for the use, a weapon the member may not wield), the pointed one framed, the line above, a dot per page
@@ -2128,18 +2158,20 @@ static int padw_describe(int *out, int max)
     for (k = 0; k < on; k++) {
         it = padw_items[padw_page * PADW_SEGS + k];
         pad_wheel_seg_pos(padw_member, on, k, &col, &row);
-        if (padw_kind == PADW_SPELLS) {     /* lane 6.L: the spell's short name in its segment's place, dimmed while it cannot be cast */
-            PADW_PUT(PADOVL_TEXT, 1 + it, pad_spell_ready(padw_member, it) ? PADOVL_WHITE : PADOVL_DIM, col - 4, row + 11, PADW_ICON_W + 8, 10);
+        if (padw_kind == PADW_SPELLS) {     /* lane 6.L: the spell's short name in its segment's place, dimmed while it cannot be cast
+                                               (lane 6.S: the pointed one framed round its letters) */
+            PADW_PUT(k == padw_point ? PADOVL_TEXT_FRAMED : PADOVL_TEXT, 1 + it, pad_spell_ready(padw_member, it) ? PADOVL_WHITE : PADOVL_DIM, col - 4, row + 11, PADW_ICON_W + 8, 10);
             continue;
         }
         dim = padw_kind == PADW_ITEMS ? pad_use_hand(padw_member, it, padw_slots[padw_page * PADW_SEGS + k]) < 0
             : it != PADW_EMPTY_HAND && !member_can_use_item(padw_member, it, &kind);
         PADW_PUT(PADOVL_ICON, it, dim ? PADOVL_DIM : PADOVL_WHITE, col, row, PADW_ICON_W, PADW_ICON_H);
     }
-    if (padw_point >= 0 && padw_point < on) {
+    if (padw_point >= 0 && padw_point < on && padw_kind != PADW_SPELLS) {   /* lane 6.S: just outside the picture's cell */
+        int f[4];
         pad_wheel_seg_pos(padw_member, on, padw_point, &col, &row);
-        if (padw_kind == PADW_SPELLS) PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, col - 6, row + 9, PADW_ICON_W + 12, 14);
-        else PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, col - 2, row - 3, PADW_ICON_W + 4, PADW_ICON_H + 6);
+        PADOVL_ROUND(row, col, PADW_ICON_H, PADW_ICON_W, f);
+        PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, f[0], f[1], f[2], f[3]);
     }
     x0 = cc - 100; if (x0 < 0) x0 = 0; if (x0 > 120) x0 = 120;
     PADW_PUT(PADOVL_TEXT, 0, padw_confirm ? PADOVL_HIGHLIGHT : PADOVL_WHITE, x0, 0x105, 200, 9);
@@ -2164,7 +2196,7 @@ static int padt_describe(int *out, int max)
         for (m = 0; m < PARTY_SIZE; m++) {
             if (g->party[m].status & MEMBER_GONE) continue;
             ok = padt_member_ok(m);
-            PADT_PUT(PADOVL_FRAME, 0, ok ? PADOVL_HIGHLIGHT : PADOVL_DIM, col0[m] - 2, 0x112, 0x34, 0x78);
+            { int f[4]; PADW_MEMBER_FRAME(col0[m], f); PADT_PUT(PADOVL_FRAME, 0, ok ? PADOVL_HIGHLIGHT : PADOVL_DIM, f[0], f[1], f[2], f[3]); }   /* lane 6.S */
             if (ok) PADT_PUT(PADOVL_MEMBER, m, PADOVL_HIGHLIGHT, col0[m] + 0x11, 0x151, 0x0e, 0x1c);
         }
     } else {
@@ -2274,7 +2306,8 @@ int pad_overlay_describe(int *out, int max)
     if (!pad_ui_state[1]) return 0;
     for (m = 0; m < PARTY_SIZE && n + 2 <= max; m++) {
         if (g->party[m].status & MEMBER_GONE) continue;
-        out[0] = PADOVL_FRAME; out[1] = 0; out[2] = PADOVL_HIGHLIGHT; out[3] = col0[m] - 2; out[4] = 0x112; out[5] = 0x34; out[6] = 0x78; out += PADOVL_INTS; n++;
+        out[0] = PADOVL_FRAME; out[1] = 0; out[2] = PADOVL_HIGHLIGHT;   /* lane 6.S: round the member's box */
+        PADW_MEMBER_FRAME(col0[m], out + 3); out += PADOVL_INTS; n++;
         out[0] = PADOVL_MEMBER; out[1] = m; out[2] = PADOVL_HIGHLIGHT; out[3] = col0[m] + 0x11; out[4] = 0x151; out[5] = 0x0e; out[6] = 0x1c; out += PADOVL_INTS; n++;
     }
     return n;

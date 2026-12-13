@@ -28,12 +28,18 @@ enum { PF_OVL_FRAME = 1,                /* the outline of the rectangle (two win
        PF_OVL_IMAGE,                    /* lane 6.K: the picture of image slot `glyph` (pf_overlay_image) scaled into the
                                            rectangle; colour PF_OVL_DIM draws it darkened, the others as it is */
        PF_OVL_TEXT,                     /* lane 6.K: `text` in the platform's letters (pf_overlay_font), one line, the
-                                           letters as high as the rectangle, centred, cut to the letters that fit */
+                                           letters as high as the rectangle, centred, cut to the letters that fit; lane
+                                           6.S: centred in height too (pf_overlay_text_fit), and with glyph
+                                           PF_OVL_TEXT_FRAMED a highlight frame round the letters drawn */
        PF_OVL_MARK };                   /* lane 6.L: a frame as PF_OVL_FRAME, but in the 3D view (cut to it, never below):
                                            the outline of a target there - the one kind that may lie over the view */
 enum { PF_OVL_ARROW_LEFT, PF_OVL_ARROW_UP, PF_OVL_ARROW_DOWN, PF_OVL_ARROW_RIGHT,   /* the D-pad's four directions */
        PF_OVL_DIGIT_0 };                /* PF_OVL_DIGIT_0 + n: the digit n (0 .. 9) */
 #define PF_OVL_STAR (PF_OVL_DIGIT_0 + 16)   /* lane 6.N: a five-pointed star (a favourite's mark) */
+#define PF_OVL_TEXT_FRAMED  1           /* lane 6.S: a PF_OVL_TEXT item's glyph - the letters drawn are framed in the highlight
+                                           colour, the frame as thick as a picture column and just outside the letters (their
+                                           shadow included): the highlight of a cell of text whose letters are smaller than
+                                           its rectangle (the letter grid, the Spells wheel's names) */
 enum { PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM, PF_OVL_COLOURS };   /* the platform's colours */
 
 #define PF_OVL_TEXT_MAX     40          /* lane 6.K: a text item's characters, its terminating 0 included */
@@ -110,17 +116,26 @@ static inline void pf_overlay_to_window(int col, int row, int vx, int vy, int vw
 
 /* lane 6.K: a text item's layout (pure): the line of len letters in a rectangle of w x h window pixels - the letter's
    pixel *px (a letter is 5 x 7 pixels in a cell of 6 x 8: px = h / 8, at least 1), the first letter's x *x0 from the
-   rectangle's left (the letters drawn centred), returns the number of letters that fit (the first ones; 0 when none) */
-static inline int pf_overlay_text_fit(int w, int h, int len, int *px, int *x0)
+   rectangle's left (the letters drawn centred), returns the number of letters that fit (the first ones; 0 when none);
+   lane 6.S: *y0 the letters' top from the rectangle's top - the letters with their shadow ((px + 1) / 2 down and right)
+   centred in the height as in the width (the letters' cells' spacing of the eighth row is not drawn), *lw, *lh the
+   width and height of what is drawn (the letters' pixels and their shadow: n * 6 px - px + the shadow, 7 px + the shadow;
+   0 x 0 when no letter fits) */
+static inline int pf_overlay_text_fit(int w, int h, int len, int *px, int *x0, int *y0, int *lw, int *lh)
 {
-    int s = h / 8, n;
+    int s = h / 8, n, sh;
     if (s < 1) s = 1;
+    sh = (s + 1) / 2;
     n = w > 0 ? w / (6 * s) : 0;
     if (len < 0) len = 0;
     if (n > len) n = len;
     *px = s;
-    *x0 = (w - n * 6 * s) / 2;
+    *lw = n ? n * 6 * s - s + sh : 0;
+    *lh = n ? 7 * s + sh : 0;
+    *x0 = (w - *lw) / 2;
     if (*x0 < 0) *x0 = 0;
+    *y0 = (h - 7 * s - sh) / 2;
+    if (*y0 < 0) *y0 = 0;
     return n;
 }
 /* lane 6.K: the platform's letters (pure): row r (0 .. 6, top down) of the letter c as five bits, bit 4 the left column;

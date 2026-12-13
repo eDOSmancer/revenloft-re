@@ -308,11 +308,12 @@ static void pad_overlay_hand_over(const struct pf_pad *p)
     if (n == last_n && screen == last_screen && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n) && !strcmp(label, last_label)) return;
     for (k = 0; k < n; k++) {
         const int *e = d + PADOVL_INTS * k;
-        it[k].kind = e[0] == PADOVL_MEMBER || e[0] == PADOVL_STAR ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE : e[0] == PADOVL_TEXT ? PF_OVL_TEXT
-                   : e[0] == PADOVL_MARK ? PF_OVL_MARK : e[0];
-        it[k].glyph = e[0] == PADOVL_STAR ? PF_OVL_STAR : 0; it[k].text[0] = 0; it[k].screen = screen;   /* lane 6.N: the star, the screen */
+        it[k].kind = e[0] == PADOVL_MEMBER || e[0] == PADOVL_STAR ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE
+                   : e[0] == PADOVL_TEXT || e[0] == PADOVL_TEXT_FRAMED ? PF_OVL_TEXT : e[0] == PADOVL_MARK ? PF_OVL_MARK : e[0];
+        it[k].glyph = e[0] == PADOVL_STAR ? PF_OVL_STAR : e[0] == PADOVL_TEXT_FRAMED ? PF_OVL_TEXT_FRAMED : 0;   /* lane 6.S: a framed text */
+        it[k].text[0] = 0; it[k].screen = screen;   /* lane 6.N: the star, the screen */
         if (e[0] == PADOVL_ICON) it[k].glyph = pad_image_slot(e[1], &in_use);
-        if (e[0] == PADOVL_TEXT) { if (e[1]) pad_overlay_text(e[1], it[k].text, PF_OVL_TEXT_MAX); else strcpy(it[k].text, label); }   /* lane 6.L: a
+        if (e[0] == PADOVL_TEXT || e[0] == PADOVL_TEXT_FRAMED) { if (e[1]) pad_overlay_text(e[1], it[k].text, PF_OVL_TEXT_MAX); else strcpy(it[k].text, label); }   /* lane 6.L: a
                                            spell's short name (a function of the mark alone: the comparison above holds) */
         if (e[0] == PADOVL_MEMBER) {
             mk = p->member[e[1] & 3];

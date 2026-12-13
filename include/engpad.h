@@ -37,11 +37,14 @@
 #define EPAD_BACK_KEY   4               /* B: the key b_scan */
 
 /* a target: EPAD_TINTS ints - id (the screen's own number, kept by the highlight across rebuilds), row, col, h, w (the
-   frame, in the game's picture: row 0 .. 399, column 0 .. 319), click row, click column, flags */
+   frame, in the game's picture: row 0 .. 399, column 0 .. 319; lane 6.S: the visible extent of what the player sees as the
+   entry - the highlight is drawn just outside it, include/padui.h PADOVL_ROUND -, which may be smaller than the place the
+   screen's own click takes: the click point must lie in the latter), click row, click column, flags */
 #define EPAD_TINTS      8
 #define EPAD_T_DIM      0x01            /* the frame dim (a place without anything to click: an empty slot) */
 #define EPAD_T_DRAG     0x02            /* A held: left / right move the pointer along the frame's columns by drag_step
-                                           (a slider the screen drags while its button is held) */
+                                           (a slider the screen drags while its button is held; lane 6.S: along the columns
+                                           the screen's `drag` gives, when it has one) */
 #define EPAD_T_REPEAT   0x04            /* EPAD_QUEUE: A held clicks again as a held stick repeats (the automap's arrows) */
 #define EPAD_T_BUTTON(b) ((b) << 8)     /* a pad button (EPAD_LB ..) that clicks this target at once wherever the highlight is */
 #define EPAD_T_BUTTONS(f) (((unsigned)(f) >> 8) & 0xfffu)
@@ -69,6 +72,9 @@ struct epad_screen {
     int (*extra)(unsigned pressed, int id);   /* the buttons pressed this step that the engine left (Y, X ...; id: the
                                            highlighted target's); returns 1 when it took them (0 may be) */
     int (*overlay)(int *out, int max);  /* more overlay items (include/padui.h PADOVL_INTS each: frames, fills, stars) */
+    void (*drag)(int id, int *lo, int *hi);   /* lane 6.S: EPAD_T_DRAG target id's columns for the pointer (*lo .. *hi, given
+                                           as the frame's: a slider's frame is the whole slider, the handle's way is shorter);
+                                           0: the frame's */
 };
 /* the pad's buttons as the screens see them (the user's bindings of RAVENLOFT.INI applied: A the interact button, X the
    attack button, Y the use button, LB / RB the focus buttons, Start the menu button; B and Back fixed) */

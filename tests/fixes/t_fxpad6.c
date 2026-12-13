@@ -92,6 +92,8 @@ static void ovl_set(const struct pf_overlay_item *it, int n)
     if (n > 0) ev(" (%d frames %d fills %d texts %d stars, %d screen; first kind %d colour %d at %d %d size %d %d", frames, fills, texts, stars, scr,
                   it[0].kind, it[0].colour, it[0].col, it[0].row, it[0].w, it[0].h);
     if (n > 1) ev("; last kind %d colour %d at %d %d size %d %d", it[n - 1].kind, it[n - 1].colour, it[n - 1].col, it[n - 1].row, it[n - 1].w, it[n - 1].h);
+    for (k = 0; k < n; k++)                 /* lane 6.S: the letter grid's highlight - the cell's text framed */
+        if (it[k].kind == PF_OVL_TEXT && it[k].glyph == PF_OVL_TEXT_FRAMED) ev("; framed '%s' colour %d at %d %d size %d %d", it[k].text, it[k].colour, it[k].col, it[k].row, it[k].w, it[k].h);
     if (n > 0) ev(")");
 }
 void (*pf_overlay_set)(const struct pf_overlay_item *items, int n) = ovl_set;

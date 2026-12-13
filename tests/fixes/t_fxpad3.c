@@ -13,7 +13,7 @@
      not fit left out; read back - other lines, bad numbers and numbers out of range skipped, no header: nothing.
    - The overlay's platform side (include/pf_overlay.h): the image and text items' cut, the text's layout, the letters.
    Native builds only (manifest option native).  Expected values written by hand (tests/expected-fix/code2/fx1131v.txt).
-   covers: pad_wheel_point pad_wheel_pages pad_wheel_step pad_use_map pad_wheel_dpad pad_wheel_centre pad_wheel_seg_pos pad_sprite_pixels pad_scroll_spell pad_spell_target pad_fav_encode pad_fav_parse */
+   covers: pad_wheel_point pad_wheel_pages pad_wheel_step pad_use_map pad_wheel_dpad pad_wheel_centre pad_wheel_seg_pos pad_sprite_pixels pad_sprite_extent pad_scroll_spell pad_spell_target pad_fav_encode pad_fav_parse */
 #include <stdio.h>
 #include <string.h>
 #include "fixes.h"
@@ -24,6 +24,7 @@ extern int pad_wheel_point(int rx, int ry, int n, int cur), pad_wheel_pages(int 
 extern int pad_use_map(int *st, unsigned bits, int hold), pad_wheel_dpad(int open, int member, unsigned pressed);
 extern void pad_wheel_centre(int m, int *col, int *row), pad_wheel_seg_pos(int m, int n, int k, int *col, int *row);
 extern int pad_sprite_pixels(const unsigned char *pic, int frame, unsigned char *out, int max, int *w, int *h, int *key);
+extern int pad_sprite_extent(const unsigned char *pic, int frame, int *row, int *col, int *h, int *w);
 extern int pad_scroll_spell(int item), pad_spell_target(int spell);
 extern int pad_fav_encode(const unsigned char *set, const char *const *names, char *out, int max), pad_fav_parse(const char *text, int len, unsigned char *set);
 
@@ -62,6 +63,25 @@ static void set_line(const char *what, const unsigned char *set, int r)
     t_line("parse %-12s -> %d:%s", what, r, b);
 }
 
+/* lane 6.S: the text layout (pf_overlay_text_fit), a sprite's visible part (pad_sprite_extent) */
+static void fit(int w, int h, int len)
+{
+    int px, x0, y0, lw, lh, n = pf_overlay_text_fit(w, h, len, &px, &x0, &y0, &lw, &lh);
+    t_line("fit %d %d %d: %d px %d x0 %d y0 %d lw %d lh %d", w, h, len, n, px, x0, y0, lw, lh);
+}
+static void extent(const char *what, const unsigned char *pic, int frame)
+{
+    int r = -1, c = -1, h = -1, w = -1, n = pad_sprite_extent(pic, frame, &r, &c, &h, &w);
+    t_line("extent %-8s: %d row %d col %d h %d w %d", what, n, r, c, h, w);
+}
+/* a one-frame sprite set of rows x cols (cols a multiple of 8) with a key byte, from rows of palette indices */
+static void planar(unsigned char *out, int rows, int cols, int key, const unsigned char *px)
+{
+    int r, c, plane = rows * cols / 4, size = 1 + rows * cols;
+    out[0] = (unsigned char)size; out[1] = (unsigned char)(size >> 8); out[2] = 1; out[3] = 0;
+    out[4] = (unsigned char)rows; out[5] = 0; out[6] = (unsigned char)(cols / 8); out[7] = 0x80; out[8] = (unsigned char)key;
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) out[9 + (c & 3) * plane + r * (cols / 4) + (c >> 2)] = px[r * cols + c];
+}
 int main(void)
 {
     int k, col, row, kind, page, w, h, key, x0, px, n;
@@ -142,10 +162,23 @@ int main(void)
     clip("image.view", PF_OVL_IMAGE, 0, PF_OVL_DIM, 70, 0xf0, 16, 32);
     clip("text", PF_OVL_TEXT, 0, PF_OVL_WHITE, 0, 0x105, 200, 9);
     clip("text.edge", PF_OVL_TEXT, 0, PF_OVL_WHITE, 130, 0x105, 200, 9);
-    n = pf_overlay_text_fit(200, 18, 20, &px, &x0); t_line("fit 200 18 20: %d px %d x0 %d", n, px, x0);
-    n = pf_overlay_text_fit(600, 9, 10, &px, &x0); t_line("fit 600 9 10: %d px %d x0 %d", n, px, x0);
-    n = pf_overlay_text_fit(4, 9, 3, &px, &x0); t_line("fit 4 9 3: %d px %d x0 %d", n, px, x0);
-    n = pf_overlay_text_fit(100, 0, 5, &px, &x0); t_line("fit 100 0 5: %d px %d x0 %d", n, px, x0);
+    fit(200, 18, 20); fit(600, 9, 10); fit(4, 9, 3); fit(100, 0, 5);
+    fit(240, 24, 3); fit(80, 40, 2); fit(80, 47, 1);   /* lane 6.S: centred in height too, the drawn extent */
+    /* lane 6.S: the highlight's margin, a sprite's visible part */
+    { int f[4]; PADOVL_ROUND(10, 20, 30, 40, f); t_line("round 10 20 30 40: col %d row %d w %d h %d", f[0], f[1], f[2], f[3]); }
+    extent("pic 0", pic, 0); extent("pic 1", pic, 1); extent("no key", nokey, 0); extent("none", 0, 0); extent("frame -1", pic, -1);
+    {
+        static const unsigned char holes[8 * 3] = { 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 5, 5, 5, 5, 0, 0,  0, 0, 0, 6, 0, 0, 0, 0 };
+        static const unsigned char corner[8 * 3] = { 0, 0, 0, 0, 0, 0, 0, 9,  0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0 };
+        static const unsigned char empty[8 * 3] = { 0 };
+        static const unsigned char edges[8 * 3] = { 4, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0, 0, 0, 4 };
+        unsigned char sp[8 + 1 + 24];
+        planar(sp, 3, 8, 0, holes); extent("holes", sp, 0);
+        planar(sp, 3, 8, 0, corner); extent("corner", sp, 0);
+        planar(sp, 3, 8, 0, edges); extent("edges", sp, 0);
+        planar(sp, 3, 8, 0, empty); extent("all key", sp, 0);
+        planar(sp, 3, 8, 5, holes); extent("key 5", sp, 0);
+    }
     t_line("font A0 %02x A3 %02x a3 %02x 70 %02x sp %02x # %02x X2 %02x :1 %02x A7 %02x !6 %02x", pf_overlay_font('A', 0), pf_overlay_font('A', 3), pf_overlay_font('a', 3), pf_overlay_font('7', 0),
            pf_overlay_font(' ', 3), pf_overlay_font('#', 3), pf_overlay_font('X', 2), pf_overlay_font(':', 1), pf_overlay_font('A', 7), pf_overlay_font('!', 6));
     return t_done();

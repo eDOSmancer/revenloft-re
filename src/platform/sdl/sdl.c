@@ -197,7 +197,7 @@ static void draw_overlay(const unsigned char *pal)
     SDL_FRect f;
     t = view.vw / PF_OVERLAY_COLS; if (t < 2) t = 2;
     for (k = 0; k < n; k++) {
-        const Uint8 *rgb;
+        const Uint8 *rgb; struct pf_overlay_item whole = it[k];
         if (!pf_overlay_clip(&it[k])) continue;
         rgb = ovl_rgb[it[k].colour];
         pf_overlay_to_window(it[k].col, it[k].row, view.vx, view.vy, view.vw, view.vh, &x0, &y0);
@@ -206,9 +206,9 @@ static void draw_overlay(const unsigned char *pal)
             SDL_Texture *tx = ovl_image(it[k].glyph, pal, it[k].colour == PF_OVL_DIM);
             if (tx) { SDL_FRect src = { 0, 0, (float)ovl_w[it[k].glyph], (float)ovl_h[it[k].glyph] }; f.x = (float)x0; f.y = (float)y0; f.w = (float)(x1 - x0); f.h = (float)(y1 - y0); SDL_RenderTexture(ren, tx, &src, &f); }
         } else if (it[k].kind == PF_OVL_TEXT) {   /* lane 6.K: the platform's letters, as high as the rectangle */
-            int px, xs, len, i, cr, cc, bits;
+            int px, xs, ys, lw, lh, len, i, cr, cc, bits;
             it[k].text[PF_OVL_TEXT_MAX - 1] = 0;
-            len = pf_overlay_text_fit(x1 - x0, y1 - y0, (int)strlen(it[k].text), &px, &xs);
+            len = pf_overlay_text_fit(x1 - x0, y1 - y0, (int)strlen(it[k].text), &px, &xs, &ys, &lw, &lh);   /* lane 6.S: centred in height */
             SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);   /* a dark shadow one pixel down right, then the letters */
             for (c = 0; c < 2; c++) {
                 if (c) SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
@@ -216,10 +216,14 @@ static void draw_overlay(const unsigned char *pal)
                     for (cr = 0; cr < 7; cr++) {
                         bits = pf_overlay_font((unsigned char)it[k].text[i], cr);
                         for (cc = 0; cc < 5; cc++) if (bits & (16 >> cc)) {
-                            f.x = (float)(x0 + xs + i * 6 * px + cc * px + (c ? 0 : (px + 1) / 2)); f.y = (float)(y0 + cr * px + (c ? 0 : (px + 1) / 2));
+                            f.x = (float)(x0 + xs + i * 6 * px + cc * px + (c ? 0 : (px + 1) / 2)); f.y = (float)(y0 + ys + cr * px + (c ? 0 : (px + 1) / 2));
                             f.w = (float)px; f.h = (float)px; SDL_RenderFillRect(ren, &f);
                         }
                     }
+            }
+            if (it[k].glyph == PF_OVL_TEXT_FRAMED && len) {   /* lane 6.S: the highlight frame just outside the letters drawn */
+                SDL_SetRenderDrawColor(ren, ovl_rgb[PF_OVL_HIGHLIGHT][0], ovl_rgb[PF_OVL_HIGHLIGHT][1], ovl_rgb[PF_OVL_HIGHLIGHT][2], 255);
+                for (r = 1; r <= t; r++) { f.x = (float)(x0 + xs - r); f.y = (float)(y0 + ys - r); f.w = (float)(lw + 2 * r); f.h = (float)(lh + 2 * r); SDL_RenderRect(ren, &f); }
             }
         } else if (it[k].kind == PF_OVL_FILL) {
             SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
@@ -227,8 +231,17 @@ static void draw_overlay(const unsigned char *pal)
             f.x = (float)x0; f.y = (float)y0; f.w = (float)(x1 - x0); f.h = (float)(y1 - y0); SDL_RenderFillRect(ren, &f);
             SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
         } else if (it[k].kind == PF_OVL_FRAME || it[k].kind == PF_OVL_MARK) {   /* lane 6.L: the mark is a frame in the view */
+            /* lane 6.S: the frame of the whole rectangle, cut where the item is cut (the render clip: the picture, the band,
+               the view) - a frame cut at the picture's edge loses its band there instead of drawing it inside, over what
+               it frames */
+            SDL_Rect cut; int wx0, wy0, wx1, wy1;
+            pf_overlay_to_window(whole.col, whole.row, view.vx, view.vy, view.vw, view.vh, &wx0, &wy0);
+            pf_overlay_to_window(whole.col + whole.w, whole.row + whole.h, view.vx, view.vy, view.vw, view.vh, &wx1, &wy1);
+            cut.x = x0; cut.y = y0; cut.w = x1 - x0; cut.h = y1 - y0;
+            SDL_SetRenderClipRect(ren, &cut);
             SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 255);
-            for (r = 0; r < t; r++) { f.x = (float)(x0 + r); f.y = (float)(y0 + r); f.w = (float)(x1 - x0 - 2 * r); f.h = (float)(y1 - y0 - 2 * r); if (f.w > 0 && f.h > 0) SDL_RenderRect(ren, &f); }
+            for (r = 0; r < t; r++) { f.x = (float)(wx0 + r); f.y = (float)(wy0 + r); f.w = (float)(wx1 - wx0 - 2 * r); f.h = (float)(wy1 - wy0 - 2 * r); if (f.w > 0 && f.h > 0) SDL_RenderRect(ren, &f); }
+            SDL_SetRenderClipRect(ren, 0);
         } else if (it[k].glyph == PF_OVL_STAR) {   /* lane 6.N: a favourite's star, 5 x 5 cells */
             static const Uint8 star[5] = { 4, 31, 14, 14, 17 };
             int cw = (x1 - x0) / 5, ch = (y1 - y0) / 5;

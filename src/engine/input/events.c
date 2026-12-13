@@ -219,7 +219,11 @@ static void ep_click(unsigned bit, const int *t, int vbits)
     }
     ep_src = bit; ep_vbits = vbits; ep_src_row = t[5]; ep_src_col = t[6];
     ep_drag = vbits == 1 && (t[7] & EPAD_T_DRAG) && bit == EPAD_A;
-    if (ep_drag) { ep_drag_lo = t[2]; ep_drag_hi = t[2] + t[4] - 1; ep_drag_step = (t[7] >> 24) & 0x7f; if (!ep_drag_step) ep_drag_step = s->drag_step > 0 ? s->drag_step : 1; }
+    if (ep_drag) {
+        ep_drag_lo = t[2]; ep_drag_hi = t[2] + t[4] - 1;
+        if (s->drag) s->drag(t[0], &ep_drag_lo, &ep_drag_hi);   /* lane 6.S: a range of its own (the frame: what is seen) */
+        ep_drag_step = (t[7] >> 24) & 0x7f; if (!ep_drag_step) ep_drag_step = s->drag_step > 0 ? s->drag_step : 1;
+    }
     mouse_pad_place(ep_src_row, ep_src_col);
 }
 
@@ -304,12 +308,11 @@ static int ep_step(int polled)
         if (pressed & (EPAD_B | EPAD_BACK)) ep_key_down(pressed & EPAD_B ? EPAD_B : EPAD_BACK, s->b_scan ? s->b_scan : epad_grid_scan(43, g_kbd_code_table, 89));
         n = ep_put(it, n, PF_OVL_FILL, 0, PF_OVL_DIM, 36, gr - 2, 248, 12 + 5 * 16 + 6, 0);
         n = ep_put(it, n, PF_OVL_TEXT, 0, PF_OVL_WHITE, 40, gr, 240, 10, "A TYPE X DEL Y SPACE START OK B ESC");
-        for (k = 0; k < epad_grid_cells(); k++) {
+        for (k = 0; k < epad_grid_cells(); k++) {     /* lane 6.S: the highlighted cell's letters framed (the frame round
+                                                   what is drawn, not round the cell: a letter is narrower than its cell) */
             epad_grid_place(k, gr, &row, &col, &h, &w);
-            n = ep_put(it, n, PF_OVL_TEXT, 0, k == ep_cell ? PF_OVL_HIGHLIGHT : PF_OVL_WHITE, col + 2, row + 2, w - 4, h - 4, epad_grid_label(k));
+            n = ep_put(it, n, PF_OVL_TEXT, k == ep_cell ? PF_OVL_TEXT_FRAMED : 0, k == ep_cell ? PF_OVL_HIGHLIGHT : PF_OVL_WHITE, col + 2, row + 2, w - 4, h - 4, epad_grid_label(k));
         }
-        epad_grid_place(ep_cell, gr, &row, &col, &h, &w);
-        n = ep_put(it, n, PF_OVL_FRAME, 0, PF_OVL_HIGHLIGHT, col, row, w, h, 0);
         ep_overlay(it, n);
         return 0;
     }
@@ -379,8 +382,11 @@ static int ep_step(int polled)
         vb = ep_src ? ep_vbits : 0;
         ep_targets();                           /* what the screen's buttons changed */
     }
-    if ((t = s->free_dr ? free_t : ep_target(ep_k)))
-        n = ep_put(it, n, PF_OVL_FRAME, 0, (t[7] & EPAD_T_DIM) ? PF_OVL_DIM : PF_OVL_HIGHLIGHT, t[2] - 1, t[1] - 1, t[4] + 2, t[3] + 2, 0);
+    if ((t = s->free_dr ? free_t : ep_target(ep_k))) {   /* lane 6.S: the frame just outside the target's frame (padui.h) */
+        int f[4];
+        PADOVL_ROUND(t[1], t[2], t[3], t[4], f);
+        n = ep_put(it, n, PF_OVL_FRAME, 0, (t[7] & EPAD_T_DIM) ? PF_OVL_DIM : PF_OVL_HIGHLIGHT, f[0], f[1], f[2], f[3], 0);
+    }
     if (s->overlay) {                           /* the screen's own items (PADOVL_INTS each) */
         int d[64 * PADOVL_INTS], m = s->overlay(d, 64), j;
         for (j = 0; j < m; j++) {

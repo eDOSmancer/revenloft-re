@@ -44,9 +44,26 @@
                                            mark n > 0 the short name of spell n - 1 (pad_overlay_text) */
 #define PADOVL_MARK     6               /* lane 6.L: PF_OVL_MARK - a target's frame in the 3D view (the monster a spell aims at) */
 #define PADOVL_STAR     7               /* lane 6.N: the favourite's star (include/pf_overlay.h PF_OVL_STAR) */
+#define PADOVL_TEXT_FRAMED 8            /* lane 6.S: PADOVL_TEXT with a highlight frame round its letters (include/pf_overlay.h
+                                           PF_OVL_TEXT_FRAMED: the cell of a short text) */
 #define PADW_EMPTY_HAND (-2)            /* lane 6.K: the Weapons wheel's segment "empty hand" */
 #define PADOVL_HIGHLIGHT 0              /* the colours: PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM */
 #define PADOVL_WHITE    1
 #define PADOVL_DIM      2
+
+/* lane 6.S (docs/gamepad.md 9.7): the highlight's margin - a frame lies just outside what it frames, one column to the left
+   and right and two rows above and below the entry's visible extent: the frame's own width at the window (the platform
+   draws it a picture column thick, src/platform/sdl/sdl.c), the same on four sides (a column is two rows wide on screen).
+   PADOVL_ROUND(row, col, h, w, o): o[0 .. 3] = the frame's col, row, w, h round the extent row, col, h, w */
+#define PADOVL_MARGIN_COLS 1
+#define PADOVL_MARGIN_ROWS 2
+#define PADOVL_ROUND(r, c, h, w, o) ((o)[0] = (c) - PADOVL_MARGIN_COLS, (o)[1] = (r) - PADOVL_MARGIN_ROWS, \
+                                     (o)[2] = (w) + 2 * PADOVL_MARGIN_COLS, (o)[3] = (h) + 2 * PADOVL_MARGIN_ROWS)
+/* lane 6.S: the visible part of frame `frame` of a sprite set (pad_sprite_extent: pure on the planar sprite, as
+   pad_sprite_pixels reads it - the bounding box of the pixels that are not its key, all of it without a key) or of the
+   resource res of group `group` (pad_res_extent: res_get) - row, col offsets in the frame, h, w; returns 0 (nothing
+   visible, or no sprite) or 1.  src/game/world/interact.c */
+int pad_sprite_extent(const unsigned char *pic, int frame, int *row, int *col, int *h, int *w);
+int pad_res_extent(int res, int group, int frame, int *row, int *col, int *h, int *w);
 
 #endif
