@@ -13,7 +13,15 @@
    Lane 6.Q: the focus marker is drawn only with the setting pad-marker 1 (the reader's `marker`; default 0).  Per step the
    reader records whether the marker is on the page on screen at the focus point (marker_shown: the marker drawn there once
    more changes nothing); every case of the default setting checks that it never is, the cases marker.on / marker.off check
-   it with and without the setting while A acts on the same candidate. */
+   it with and without the setting while A acts on the same candidate.
+
+   Lane 6.R: A acts on a switch or a door only when it is aimed at (setting pad-aim, the reader's `aim`: its hit area
+   within that many view columns of the view's two middle columns; the cases run the default 28 unless they say
+   otherwise); LB / RB step the focus only with pad-marker 1.  Per step the reader records whether a switch or a door
+   was a candidate.  The spans of the switch of level 0 (10, 15) the cases use were measured on the game's data
+   (docs/REFACTOR.md 6.7 "Status: 6.R"): from (11, 15) facing 90 at the cell's centre 115 .. 154 (aimed), facing 65
+   66 .. 106 (aimed from 21 on), facing 115 162 .. 205 (from 34 on), facing 48 28 .. 73, facing 132 196 .. 247; walking
+   past in column 9 facing 0 at rows 0x0e8000 191 .. 200 and 0x0f0000 226 .. 250 (never aimed). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,6 +72,7 @@ static int failed_px;
 static unsigned prog_btn[NP]; static int prog_ax[NP][3], prog_n, prog_step, px_delay = PF_PAD_STEP_DELAY, px_repeat = PF_PAD_STEP_REPEAT;
 static int rec_focus[NP], rec_hidden[NP], rec_pose[NP][3], rec_mouse_at = -1, rec_drawn[NP], rec_event[NP];
 static int rec_mark[NP], px_marker;        /* lane 6.Q: the marker on screen per step (marker_shown); the case's setting */
+static int rec_sw[NP], rec_door[NP], px_aim = PF_PAD_AIM;   /* lane 6.R: a switch / a door among the candidates per step; the case's pad-aim */
 static unsigned marks0;                     /* g_pad_marks_drawn at the case's start */
 static int ovl_n = -1, ovl_max, ovl_sets; static struct pf_overlay_item ovl_items[PF_OVERLAY_MAX];
 static void ovl_set(const struct pf_overlay_item *items, int n) { ovl_n = n; if (n > ovl_max) ovl_max = n; memcpy(ovl_items, items, sizeof items[0] * (size_t)(n > PF_OVERLAY_MAX ? PF_OVERLAY_MAX : n)); ovl_sets++; }
@@ -99,8 +108,11 @@ static int px_reader(struct pf_pad *p)
     p->forward = PF_PAD_FORWARD; p->turn = PF_PAD_TURN; p->strafe = PF_PAD_STRAFE; p->attack = PF_PAD_ATTACK;
     p->interact = PF_PAD_INTERACT; p->prev = PF_PAD_PREV; p->next = PF_PAD_NEXT;
     p->member[0] = PF_PAD_MEMBER1; p->member[1] = PF_PAD_MEMBER2; p->member[2] = PF_PAD_MEMBER3; p->member[3] = PF_PAD_MEMBER4;
-    p->step_delay = px_delay; p->step_repeat = px_repeat; p->hold = PF_PAD_HOLD; p->marker = px_marker;
+    p->step_delay = px_delay; p->step_repeat = px_repeat; p->hold = PF_PAD_HOLD; p->marker = px_marker; p->aim = px_aim;
     if (s < NP) {
+        int o[4], k, n = pad_cand_get(0, o);
+        rec_sw[s] = rec_door[s] = 0;
+        for (k = 0; k < n; k++) { pad_cand_get(k, o); if (o[0] == 5) rec_sw[s] = 1; if (o[0] == 4) rec_door[s] = 1; }
         rec_mark[s] = marker_shown();
         rec_focus[s] = g_pad_focus; rec_hidden[s] = g_pad_cursor_hidden; rec_drawn[s] = pnt->cursor.enabled ? cursor_drawn() : -1;
         rec_pose[s][0] = g_party_x; rec_pose[s][1] = g_party_y; rec_pose[s][2] = g_party_facing; rec_event[s] = g_pending_story_event;
@@ -110,7 +122,8 @@ static int px_reader(struct pf_pad *p)
     prog_step++;
     return 1;
 }
-static void prog(const char *spec)          /* one letter per step: . none, a A, l LB, r RB, b A+B, B B, u A+up, d A+down, L left, x X */
+static void prog(const char *spec)          /* one letter per step: . none, a A, l LB, r RB, b A+B, B B, u A+up, d A+down, L left, x X;
+                                               lane 6.R: f the left stick ahead, w the left stick ahead and A */
 {
     int k;
     prog_n = 0; prog_step = 0; memset(prog_ax, 0, sizeof prog_ax);
@@ -124,6 +137,8 @@ static void prog(const char *spec)          /* one letter per step: . none, a A,
         case 'u': prog_btn[k] = PF_PAD_A | PF_PAD_UP; break;
         case 'd': prog_btn[k] = PF_PAD_A | PF_PAD_DOWN; break;
         case 'L': prog_btn[k] = PF_PAD_LEFT; break;
+        case 'w': prog_btn[k] = PF_PAD_A; prog_ax[k][1] = -300; break;
+        case 'f': prog_btn[k] = 0; prog_ax[k][1] = -300; break;
         default: prog_btn[k] = 0; break;
         }
         prog_n++;
@@ -150,13 +165,23 @@ static int add_item(int type, int ahead, int aside)
     NFLOOR = n + 1;
     return n;
 }
+static int add_item_at(int type, int col, int row)   /* lane 6.R: a floor item at a cell's centre */
+{
+    int n = NFLOOR; struct placed_object *o = FLOOR(n);
+    memset(o, 0, sizeof *o);
+    o->col = (col << 16) | 0x8000; o->row = (row << 16) | 0x8000;
+    o->cell = (unsigned short)(row * gd->level_header.width + col); o->type = (unsigned short)type;
+    NFLOOR = n + 1;
+    return n;
+}
 static void pose(int col, int row, int facing) { g_party_x = (col << 16) | 0x8000; g_party_y = (row << 16) | 0x8000; g_party_facing = facing; }
 static void clear_packs(void) { int m, k; for (m = 0; m < 4; m++) for (k = 0; k < PACK_SLOTS; k++) PARTY[m].inv[k] = -1; }
 static void fill_pack(int m) { int k; for (k = 0; k < PACK_SLOTS; k++) PARTY[m].inv[k] = IT_POTION; }
 static short *slots_of(int item) { return P32_GET(g_container_types[P32_GET(g_item_types)[item].sub].slots); }
 static void empty_container(int item) { int k; for (k = 0; k < g_container_types[P32_GET(g_item_types)[item].sub].capacity; k++) slots_of(item)[k] = -1; }
 
-struct pxcase { const char *name; int col, row, facing; const char *program; };
+struct pxcase { const char *name; int col, row, facing; const char *program; int dy; };   /* lane 6.R: dy the pose's row
+                                                                                         offset from the cell's centre */
 static const struct pxcase cases[] = {
     /*  0 */ { "focus.none",        24, 21, 180, "a." },
     /*  1 */ { "focus.one",         24, 21, 180, ".." },
@@ -188,12 +213,12 @@ static const struct pxcase cases[] = {
     /* 27 */ { "hostile.in.front",  24, 21, 180, "a.." },
     /* 28 */ { "door.not.reacting", 10, 24, 180, "a.." },
     /* 29 */ { "door.blocked",      10, 24, 180, "a..." },
-    /* 30 */ { "switch.side",       11, 15,  65, "a.." },
-    /* 31 */ { "switch.side2",      11, 15, 115, "a.." },
+    /* 30 */ { "switch.side",       11, 15,  65, "a.." },     /* lane 6.R: aimed at the cell's centre (66 .. 106) */
+    /* 31 */ { "switch.side2",      11, 15, 115, "a..", 0x3000 },   /* lane 6.R: aimed from 3 / 16 of a cell aside (125 .. 161) */
     /* 32 */ { "lock.side",         10, 22,  78, "a.." },
     /* 33 */ { "lock.side2",        10, 22, 102, "a.." },
-    /* 34 */ { "switch.edge",       11, 15,  48, "a.." },
-    /* 35 */ { "switch.edge2",      11, 15, 132, "a.." },
+    /* 34 */ { "switch.edge",       11, 15,  48, "a..", -0x4000 },  /* lane 6.R: aimed from 4 / 16 aside (86 .. 116) */
+    /* 35 */ { "switch.edge2",      11, 15, 132, "a..", 0x4000 },   /* lane 6.R: aimed from 4 / 16 aside (148 .. 181) */
     /* 36 */ { "lock.edge",         10, 22,  60, "a.." },
     /* 37 */ { "lock.edge2",        10, 22, 120, "a.." },
     /* 38 */ { "switch.far",        12, 15,  90, ".." },     /* two cells away: the wall is smaller than a click's 0x2d - no candidate */
@@ -203,6 +228,24 @@ static const struct pxcase cases[] = {
     /* 42 */ { "marker.on",         24, 21, 180, "l...a.." },   /* lane 6.Q: pad-marker 1 - the marker on the potion, A takes it */
     /* 43 */ { "marker.off",        24, 21, 180, "l...a.." },   /* the default: no marker, A takes the same potion */
     /* 44 */ { "marker.off.switch", 11, 15,  90, "l...a.." },   /* the default on a switch: no marker, A flips it */
+    /* lane 6.R: the aim */
+    /* 45 */ { "aim.side2.centre",  11, 15, 115, "a.." },     /* 162 .. 205: not aimed - A does nothing */
+    /* 46 */ { "aim.edge.centre",   11, 15,  48, "a.." },     /* 28 .. 73 */
+    /* 47 */ { "aim.edge2.centre",  11, 15, 132, "a.." },     /* 196 .. 247 */
+    /* 48 */ { "aim.right.in",      11, 15, 115, "a.." },     /* pad-aim 34: 162 is the band's last column - A flips it */
+    /* 49 */ { "aim.right.out",     11, 15, 115, "a.." },     /* pad-aim 33: one column short */
+    /* 50 */ { "aim.left.in",       11, 15,  65, "a.." },     /* pad-aim 21: 106 is the band's first column */
+    /* 51 */ { "aim.left.out",      11, 15,  65, "a.." },     /* pad-aim 20 */
+    /* 52 */ { "walk.past",          9, 14,   0, "a.." },     /* a side wall's switch at 191 .. 200: not aimed */
+    /* 53 */ { "walk.past2",         9, 15,   0, "a..", -0x8000 },   /* 226 .. 250 */
+    /* 54 */ { "walk.tapping",       9, 12,   0, "ffwfwfwfwfwfwfwfwfwfwfwfwfwfwfwf...." },   /* walking along the wall, A tapped */
+    /* 55 */ { "step.off",          24, 21, 180, "..r.r.r.l.a.." },   /* the default: LB / RB do nothing, A takes the middle item */
+    /* 56 */ { "aim.off.next",       9, 14,   0, "a.." },     /* walk.past with a floor item two cells ahead: A takes the item, the
+                                                                 switch (a candidate by lane 6.J's rule) is none */
+    /* 57 */ { "door.off",          10, 24, 135, "a.." },     /* level 1: the door turned away from - not aimed (run before case
+                                                                 door: the door a click opened stays open, the saved state
+                                                                 does not hold it) */
+    /* 58 */ { "door.off2",         10, 24, 225, "a.." },
 };
 #define NCASES ((int)(sizeof cases / sizeof cases[0]))
 static unsigned char inv_saved[4][21]; static int lock_saved, pend0, last_msg_ok;
@@ -238,6 +281,7 @@ int fk_px_case(int k)
     g_pad_last_member = 0; g_pending_story_event = 0; g_opt_step_movement = 0;
     gh->msg_text[0] = 0;
     pose(c->col, c->row, c->facing);
+    g_party_y += c->dy;                     /* lane 6.R */
     prog(c->program);
     case_object = 0;
     switch (k) {
@@ -262,6 +306,11 @@ int fk_px_case(int k)
     case 29: case_object = level_find_cell_object(10, 23); break;
     case 28: case_object = level_find_cell_object(10, 23); case_object[1] &= ~4; break;   /* level 1's door made one that does not react */
     case 30: case 31: case 34: case 35: case 38: case 44: case_object = level_find_cell_object(10, 15); break;
+    case 45: case 46: case 47: case 48: case 49: case 50: case 51: case 53: case 54: case_object = level_find_cell_object(10, 15); break;
+    case 52: case_object = level_find_cell_object(10, 15); break;
+    case 55: add_item(IT_POTION, 2, -1); add_item(IT_SWORD, 2, 0); add_item(IT_ARROW, 2, 1); break;   /* focus.several's row */
+    case 56: case_object = level_find_cell_object(10, 15); add_item_at(IT_POTION, 9, 16); break;
+    case 57: case 58: case_object = level_find_cell_object(10, 23); break;
     case 42: case 43: add_item(IT_POTION, 2, 0); break;
     case 32: case 33: case 36: case 37: case 39: case 40: case 41: case_object = level_find_cell_object(9, 22);   /* still locked (lock.neither left it so; the cases put it back) */ PARTY[1].inv[5] = IT_KEY6A; break;
     }
@@ -282,7 +331,9 @@ int fk_px_case(int k)
     lock_saved = case_object ? *(int *)case_object : 0;
     for (m = 0; m < 4; m++) for (i = 0; i < 21; i++) slot_before[m][i] = PARTY[m].inv[i];
     ovl_n = -1; ovl_max = 0; ovl_sets = 0; pend0 = 0; last_msg_ok = 0;
-    px_marker = k == 42;                    /* lane 6.Q: pad-marker 1 in marker.on only - every other case runs the default */
+    px_marker = k == 42 || k == 2;          /* lane 6.Q: pad-marker 1 in marker.on only - every other case runs the default;
+                                               lane 6.R: and in focus.several (LB / RB step only with the marker) */
+    px_aim = k == 48 ? 34 : k == 49 ? 33 : k == 50 ? 21 : k == 51 ? 20 : PF_PAD_AIM;   /* lane 6.R: the edges of the band */
     for (i = 0; i < NP; i++) rec_mark[i] = -1;
     marks0 = g_pad_marks_drawn;
     (void)inv_saved;
@@ -318,7 +369,7 @@ int fk_px_check(int k)
     const struct pxcase *c = &cases[k]; char why[400], cl[300]; int ok = 0, o[4], n, i, f0, moved;
     n = pad_cand_get(0, o);
     cands(cl);
-    moved = g_party_x != ((c->col << 16) | 0x8000) || g_party_y != ((c->row << 16) | 0x8000) || g_party_facing != c->facing;
+    moved = g_party_x != ((c->col << 16) | 0x8000) || g_party_y != ((c->row << 16) | 0x8000) + c->dy || g_party_facing != c->facing;
     why[0] = 0;
     switch (k) {
     case 0: ok = rec_focus[1] == -1 && !moved && NFLOOR == 0 && pnt->cursor.held_item == -1 && pad_cand_get(0, o) == 0; break;
@@ -391,6 +442,11 @@ int fk_px_check(int k)
     case 38: ok = n == 0 && rec_focus[1] == -1; break;
     case 30: case 31: case 34: case 35:     /* the switch seen at an angle (the party turned 25 degrees): its point inside the hit rectangle, A flips it */
         ok = case_object && ((case_object[1] ^ (lock_saved >> 8)) & 3) == 1 && !moved;
+        if (k == 30) {                      /* lane 6.R: its point the band's column nearest the middle - seen in 66 .. 106, the
+                                               band 99 .. 156: view column 106, screen column 0x20 + 106 */
+            pad_cand_get(0, o);
+            ok = ok && n == 1 && o[0] == 5 && o[3] == 0x20 + 106;
+        }
         if (case_object) case_object[1] = (unsigned char)(lock_saved >> 8);   /* back for the next case */
         break;
     case 32: case 33: case 36: case 37: case 39: case 40: case 41:   /* the lock seen at an angle: its point in the keyhole, the key opens it */
@@ -412,10 +468,52 @@ int fk_px_check(int k)
         if (k == 44 && case_object) case_object[1] = (unsigned char)(lock_saved >> 8);   /* back for the next case */
         break;
     }
+    /* lane 6.R: the aim */
+    case 45: case 46: case 47: case 49: case 51: case 52: case 53: case 54: case 56: {
+        /* the switch never a candidate, A changed nothing of it; walk.tapping: the party walked past it (the rows where
+           the switch is seen from column 9) with A tapped; aim.off.next: A took the item instead */
+        int sw = 0, flipped = case_object && ((case_object[1] ^ (lock_saved >> 8)) & 3) != 0, passed = 0, taps = 0;
+        for (i = 1; i < NP && i < prog_step; i++) {   /* from step 1: what the reader sees at step 0 is the case before's frame */
+            sw |= rec_sw[i];
+            if (rec_pose[i][0] >> 16 == 9 && rec_pose[i][1] >= 0x0de000 && rec_pose[i][1] <= 0x0f0000) passed++;
+        }
+        for (i = 0; c->program[i]; i++) taps += c->program[i] == 'w';
+        sprintf(why, "a switch among the candidates %d, flipped %d, steps past it %d, taps %d, party %06x %06x", sw, flipped, passed, taps, g_party_x, g_party_y);
+        ok = case_object && !sw && !flipped;
+        if (k == 54) ok = ok && moved && passed >= 3 && taps >= 10;
+        else if (k == 56) ok = ok && !moved && NFLOOR == 0 && PARTY[0].inv[0] == IT_POTION && msg_has(" takes POTION OF HEALING");
+        else ok = ok && !moved && party_same();
+        if (flipped) case_object[1] = (unsigned char)(lock_saved >> 8);
+        break;
+    }
+    case 48: case 50:                       /* at the band's edge: the switch a candidate, A flips it */
+        ok = case_object && rec_sw[1] && ((case_object[1] ^ (lock_saved >> 8)) & 3) == 1 && !moved;
+        if (case_object) case_object[1] = (unsigned char)(lock_saved >> 8);
+        break;
+    case 55: {                              /* the default: LB / RB at steps 2, 4, 6, 8 change nothing - the focus stays on the
+                                               middle item (the sword, id 2001); A takes it */
+        int j, held = 1, f, mid = -1;
+        for (j = 1; j <= 9; j++) {
+            f = rec_focus[j];
+            if (f >= 0) { if (mid < 0) mid = f; held &= f == mid; } else held = 0;
+        }
+        sprintf(why, "focus by step %d %d %d %d %d", rec_focus[1], rec_focus[3], rec_focus[5], rec_focus[7], rec_focus[9]);
+        ok = held && NFLOOR == 2 && find_slot(0, IT_SWORD) >= 0 && find_slot(0, IT_POTION) < 0 && find_slot(0, IT_ARROW) < 0 && !moved;
+        break;
+    }
+    case 57: case 58: {                     /* the door turned away from: never a candidate, A moves nothing */
+        int dr = 0;
+        for (i = 1; i < NP && i < prog_step; i++) dr |= rec_door[i];   /* from step 1 (as above) */
+        sprintf(why, "a door among the candidates %d", dr);
+        ok = case_object && !dr && case_object[7] == 0 && !moved;
+        break;
+    }
     }
     if (!px_marker) {                       /* lane 6.Q: the default setting - no step of the case showed the marker, none was drawn */
-        for (i = 0; i < NP && i < prog_step; i++) if (rec_mark[i] == 1) break;
+        for (i = 1; i < NP && i < prog_step; i++) if (rec_mark[i] == 1) break;   /* lane 6.R: from step 1 - step 0 records the
+                                               page the case before left on screen (focus.several's, with the marker) */
         if (i < NP && i < prog_step) { ok = 0; sprintf(why + strlen(why), "%sthe marker on screen at step %d (pad-marker 0)", why[0] ? "; " : "", i); }
+
         if (g_pad_marks_drawn != marks0) { ok = 0; sprintf(why + strlen(why), "%s%u markers drawn (pad-marker 0)", why[0] ? "; " : "", g_pad_marks_drawn - marks0); }
     }
     f0 = rec_focus[1];

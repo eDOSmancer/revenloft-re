@@ -10,6 +10,10 @@
 # and shown again with no menu request and no click, hold on a door), step movement's repeat against the keyboard's
 # move requests, and the monsters in step movement (the original's rule: from cell centre to cell centre).  It ends the
 # run with exit code 4d only when all held (manifest option verdict; tests/expected-fix/code2/fx1131i.txt).
+# Lane 6.R (docs/REFACTOR.md 6.7 "Status: 6.R"): A on a switch or a door only when aimed at (pad-aim) - the switch cases
+# at an angle stand where the switch is aimed; cases 45 - 56 the switch not aimed (turned away, walking past it with A
+# tapped, a floor item taken instead), the band's edges by the setting, LB / RB without the marker; 57, 58 the door of
+# level 1 turned away from.
 # covers: pad_focus_mark pad_ui_act pad_room pad_cursor_update cursor_set_suppressed pad_overlay_describe
 # reaches: interact_click interact_click_sprites floor_item_take hud_click_member door_try_toggle interact_click_switch interact_click_lock
 click 200 160
@@ -190,6 +194,54 @@ call fk_px_case 44
 frames 8
 call fk_px_check 44
 srand 4321
+call fk_px_case 45
+frames 5
+call fk_px_check 45
+srand 4321
+call fk_px_case 46
+frames 5
+call fk_px_check 46
+srand 4321
+call fk_px_case 47
+frames 5
+call fk_px_check 47
+srand 4321
+call fk_px_case 48
+frames 5
+call fk_px_check 48
+srand 4321
+call fk_px_case 49
+frames 5
+call fk_px_check 49
+srand 4321
+call fk_px_case 50
+frames 5
+call fk_px_check 50
+srand 4321
+call fk_px_case 51
+frames 5
+call fk_px_check 51
+srand 4321
+call fk_px_case 52
+frames 5
+call fk_px_check 52
+srand 4321
+call fk_px_case 53
+frames 5
+call fk_px_check 53
+srand 4321
+call fk_px_case 54
+frames 40
+call fk_px_check 54
+srand 4321
+call fk_px_case 55
+frames 16
+call fk_px_check 55
+srand 4321
+call fk_px_case 56
+frames 5
+call fk_px_check 56
+srand 4321
 call fk_px_step 2
 frames 12
 call fk_px_step 1
@@ -212,6 +264,14 @@ srand 4321
 call fk_px_case 28
 frames 5
 call fk_px_check 28
+srand 4321
+call fk_px_case 57
+frames 5
+call fk_px_check 57
+srand 4321
+call fk_px_case 58
+frames 5
+call fk_px_check 58
 srand 4321
 call fk_px_case 16
 frames 5

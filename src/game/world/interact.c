@@ -1089,7 +1089,13 @@ void ui_click_dispatch(void)
    it is shown (pad_focus_mark: its draw list is the one on screen when A is pressed); the focus is the candidate
    nearest the view's centre (the distance with a column counted twice: the picture's columns are twice as wide as its
    rows are high), unless LB / RB chose one (stepping through the candidates ordered by column, then row, with wrap):
-   then that one while it stays a candidate.  While the cursor is hidden for the pad and the user's setting pad-marker
+   then that one while it stays a candidate - LB / RB step only with the marker on (lane 6.R: unseen stepping told what
+   the picture does not).  Lane 6.R (the owner: "only when aimed"): a switch or a door is a candidate only when it is
+   aimed at - a point of its hit area (a switch's hit rectangle, a door's leaf) in a view column within the user's
+   setting pad-aim (default 28) of the view's two middle columns; its point is then searched from the middle column
+   outwards inside that band.  Nothing in a switch's or a door's data tells one that the wall's picture hides from one
+   it shows (switches on stone-like textures, doors drawn with the textures of plain walls), so the rule holds for all
+   of them; it makes A find them as the mouse does, by pointing at them.  The other kinds keep the rule above.  While the cursor is hidden for the pad and the user's setting pad-marker
    is 1 (lane 6.Q: by default 0 - the marker gave secret buttons away, docs/gamepad.md 6), the focus is marked with the
    game's "something to click" cursor shape (shape 1) drawn centred on its point in the 3D view; the focus itself, A,
    LB / RB and the chooser are the same with the marker or without it.
@@ -1234,10 +1240,14 @@ int pad_aim_cut(int *c0, int *c1, int tol)
     if (a > PAD_AIM_COL0) return a;
     return PAD_AIM_COL0;
 }
-/* a wall object seen in view columns c0 .. c1: its point, searched from the middle column and the centre row outwards */
+/* a wall object seen in view columns c0 .. c1: its point, searched from the middle column and the centre row outwards
+   (lane 6.R: a switch or a door only in the aimed band, from the view's middle column outwards) */
 static void pad_wall_cand(int page, unsigned char *object, int kind, int c0, int c1)
 {
     int mid = (c0 + c1) / 2, dc, dr, c, x, size, tex, tc, tr, cc, cr, sides;
+    if (kind == PADK_SWITCH || kind == PADK_DOOR) {
+        if ((mid = pad_aim_cut(&c0, &c1, g_pad_aim)) < 0) return;
+    }
     for (dc = 0; dc <= c1 - c0; dc++) {
         for (sides = 0; sides < 2; sides++) {
             c = sides ? mid - dc : mid + dc;
@@ -1340,6 +1350,7 @@ static void pad_focus_refresh(int step)
         cols[k] = pad_cands[k].col; rows[k] = pad_cands[k].row;
         if (pad_focus_manual && pad_cands[k].kind == pad_focus_kind && pad_cands[k].id == pad_focus_id) cur = k;
     }
+    if (!g_pad_marker) cur = -1;            /* lane 6.R: no stepped focus without the marker */
     if (cur < 0) pad_focus_manual = 0;
     g_pad_focus = pad_focus_pick(cols, rows, pad_ncand, cur, step);
     if (step && g_pad_focus >= 0) pad_focus_manual = 1;
@@ -2225,7 +2236,9 @@ int pad_ui_act(void)
     act = pad_ui_map(pad_ui_state, bits & ~padw_mask, pad_ui_hold, item, &member);
     if (g_ui_screen != UI_SCREEN_VIEW) return PAD_ACT_NONE;
     switch (act) {
-    case PAD_ACT_PREV: case PAD_ACT_NEXT: pad_focus_refresh(act == PAD_ACT_PREV ? -1 : 1); break;
+    case PAD_ACT_PREV: case PAD_ACT_NEXT:   /* lane 6.R: stepping the focus only with the marker on */
+        if (g_pad_marker) pad_focus_refresh(act == PAD_ACT_PREV ? -1 : 1);
+        break;
     case PAD_ACT_CHOOSE: pad_choosing_index = pad_focus_id; break;
     case PAD_ACT_MEMBER:
         for (k = 0; k < pad_ncand && !(pad_cands[k].kind == PADK_ITEM && pad_cands[k].id == pad_choosing_index); k++) ;
