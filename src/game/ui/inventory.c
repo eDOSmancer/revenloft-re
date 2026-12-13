@@ -1700,6 +1700,49 @@ static int padi_item(const struct padi_target *t, int *ident)
     return item;
 }
 static struct padi_target *padi_at(void) { return padi_cur >= 0 && padi_cur < padi_n ? &padi_t[padi_cur] : 0; }
+/* lane 6.S: what the player sees of target t - its frame (*r, *c, *h, *w): a paper doll's hot spot holding an item, the
+   item's picture as inventory_draw_paper_doll draws it (its visible part; the glove and the off hand mirrored on the right
+   half of the panel, a ring in its box, the open container window as the window), a status icon's picture, the name's
+   strip; every other place as it is */
+static void padi_seen(const struct padi_target *t, int *r, int *c, int *h, int *w)
+{
+    const struct doll_hotspot *hs; int slot, item, small, row, sprite = -1, mirror = 0, cols, rr, cc, hh, ww; const unsigned char *pic;
+    *r = t->row; *c = t->col; *h = t->h; *w = t->w;
+    if (t->kind == PADI_NAME) { *w = 0x4d; return; }   /* the name's strip, inside the panel's dark right edge */
+    if (t->kind == PADI_ICON) {             /* a status icon's picture where inventory_draw_portrait_box draws it (none: the place) */
+        int res = t->id == 0 ? 0x11 : t->id == 1 ? 0x12 : 0x13, frame = t->id == 0 ? party_encumbrance_level(t->member) : 0;
+        if (t->id == 1 && !(g->party[t->member].status & MEMBER_AILMENTS)) return;
+        if (t->id == 2 && !g->party[t->member].effects) return;
+        if (pad_res_extent(res, 2, frame, &rr, &cc, &hh, &ww)) { *r = (t->id ? 0x2a : 0x10) + rr; *c = t->member * 0x50 + (t->id == 1 ? 0x38 : 0x44) + cc; *h = hh; *w = ww; }
+        return;
+    }
+    if (t->kind != PADI_DOLL) return;
+    hs = (const struct doll_hotspot *)(party_race_is_medium(t->member) ? g_doll_hotspots_medium : g_doll_hotspots_small);
+    slot = hs[t->id].slot; item = g->party[t->member].inv[slot];
+    if (item < 0) return;
+    small = party_race_is_medium(t->member) ^ 1;
+    row = 0x72;
+    switch (slot) {
+    case SLOT_KEY: sprite = P32_GET(gw->item_types)[6].icon + gd->res_base_item_icons; row += small * 0x15; break;
+    case SLOT_BODY: sprite = P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons + small; break;
+    case SLOT_AMULET: sprite = P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons; row += small * 0x13; break;
+    case SLOT_HEAD: sprite = P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons; row += small * 0x14; break;
+    case SLOT_GLOVES: sprite = P32_GET(gw->item_types)[item].icon + gd->res_base_item_icons; row += small * 0x12; mirror = hs[t->id].y0 >= 0x28; break;
+    case SLOT_RING0: *r = 0xf8; *c = t->member * 0x50 + 3; *h = 0x20; *w = 0x10; return;
+    case SLOT_RING1: *r = 0xf8; *c = t->member * 0x50 + 0x3d; *h = 0x20; *w = 0x10; return;
+    case SLOT_HAND0: case SLOT_HAND1:
+        if (slot == SLOT_HAND1 && g_open_container[t->member].kind != -1) return;
+        sprite = P32_GET(gw->item_types)[item_is_key(item) ? 6 : item].icon + gd->res_base_item_icons + (item_is_key(item) ? 1 : 0);
+        row += small * 0x12; mirror = slot == SLOT_HAND1; break;
+    default: return;
+    }
+    pic = (const unsigned char *)res_get(sprite, 1);
+    if (!pic || !pad_sprite_extent(pic, 0, &rr, &cc, &hh, &ww)) return;
+    cols = pic[6] * 8;
+    if (mirror) cc = cols - cc - ww;        /* drawn mirrored, its right edge at the panel's column 0x50 (0x4f the off hand) */
+    *r = row + rr; *h = hh; *w = ww;
+    *c = t->member * 0x50 + (mirror ? (slot == SLOT_HAND1 ? 0x4f : 0x50) - cols : 0) + cc;
+}
 static void padi_say(const char *s) { strncpy(padi_msg, s, sizeof padi_msg - 1); padi_msg[sizeof padi_msg - 1] = 0; padi_msg_steps = PADI_MSG_STEPS; }
 
 /* the mouse's click at (row, col) with the buttons `mode`, as ui_click_dispatch hands a click to this screen */
@@ -2019,7 +2062,7 @@ int pad_inv_label(char *out, int max)
    item; returns their number. */
 int pad_inv_describe(int *out, int max)
 {
-    int n = 0, k, m, ident, item, col, row;
+    int n = 0, k, m, ident, item, col, row, f[4], sr, sc, sh, sw;
     struct padi_target *t;
 #define PADI_OUT(a, b, c, d1, e, f, g1) do { if (n < max) { out[0] = a; out[1] = b; out[2] = c; out[3] = d1; out[4] = e; out[5] = f; out[6] = g1; out += PADOVL_INTS; n++; } } while (0)
     padi_build();
@@ -2035,7 +2078,9 @@ int pad_inv_describe(int *out, int max)
         }
     } else if (t) {
         item = padi_item(t, &ident);
-        PADI_OUT(PADOVL_FRAME, 0, t->kind == PADI_NAME || t->kind == PADI_ICON || item != -1 ? PADOVL_HIGHLIGHT : PADOVL_DIM, t->col - 1, t->row - 1, t->w + 2, t->h + 2);
+        padi_seen(t, &sr, &sc, &sh, &sw);   /* lane 6.S: just outside what is seen (include/padui.h) */
+        PADOVL_ROUND(sr, sc, sh, sw, f);
+        PADI_OUT(PADOVL_FRAME, 0, t->kind == PADI_NAME || t->kind == PADI_ICON || item != -1 ? PADOVL_HIGHLIGHT : PADOVL_DIM, f[0], f[1], f[2], f[3]);
         if (padi_held() != -1 && g_pad_cursor_hidden) {
             col = t->ccol; row = t->crow;
             if (col + 16 > 320) col = 320 - 16;

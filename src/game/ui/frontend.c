@@ -40,13 +40,20 @@ extern void rng_draw_seed(unsigned); extern int rng_draw_next(void); extern unsi
    skipped by B or Start (their Esc), the title menu's four entries as targets (the entry under the pointer is lit by the
    menu itself; A runs it), the manual's word typed on the letter grid. */
 #include "engpad.h"
+#include "padui.h"
+/* lane 6.S: the frame is the entry's lit picture as the menu draws it (RES_TITLE_MENU_HILITE0 + n at the entry's row and
+   column: its visible part); the click as before - the entry's rows, the middle of the screen (the menu takes the row
+   alone) */
 static int padf_title_targets(int *out, int max)
 {
+    static int ext[4][4], known[4];         /* the pictures' visible parts (res_get once: they do not change) */
     int n, *e, top;
     for (n = 0; n < 4 && n < max; n++) {
         e = out + EPAD_TINTS * n; top = g_title_menu_items[n].x;
         e[0] = n; e[1] = top; e[2] = g_title_menu_items[n].y; e[3] = g_title_menu_items[n].right_edge - top + 1;
         e[4] = 0x140 - 2 * g_title_menu_items[n].y; e[5] = (top + g_title_menu_items[n].right_edge) / 2; e[6] = 0xa0; e[7] = 0;
+        if (!known[n]) known[n] = 1 + pad_res_extent(gd->res_base_hud + RES_TITLE_MENU_HILITE0 + n, 0, 0, &ext[n][0], &ext[n][1], &ext[n][2], &ext[n][3]);
+        if (known[n] == 2) { e[1] = top + ext[n][0]; e[2] = g_title_menu_items[n].y + ext[n][1]; e[3] = ext[n][2]; e[4] = ext[n][3]; }
     }
     return n;
 }

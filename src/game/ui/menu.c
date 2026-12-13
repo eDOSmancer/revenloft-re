@@ -65,38 +65,73 @@ extern void gfx_page_show(int), gfx_page_show_back(void);
 #include "engpad.h"
 extern int g_pad_present, g_pad_pause;  /* FIX_B1131 (lane 6.K): src/game/world/interact.c */
 #define PADM_PUT(o, n, max, id, r, c, h, w, cr, cc, fl) do { if ((n) < (max)) { int *e_ = (o) + EPAD_TINTS * (n); e_[0] = id; e_[1] = r; e_[2] = c; e_[3] = h; e_[4] = w; e_[5] = cr; e_[6] = cc; e_[7] = fl; (n)++; } } while (0)
+#include "padui.h"
+/* lane 6.S: the visible part of frame `frame` of the HUD's resource `res` drawn at row, col as a target's frame (its whole
+   cell when the resource has nothing visible) */
+static void padm_extent(int *e, int res, int frame, int row, int col, int h, int w)
+{
+    int r, c;
+    if (!pad_res_extent(gd->res_base_hud + res, 0, frame, &r, &c, &e[3], &e[4])) { r = c = 0; e[3] = h; e[4] = w; }
+    e[1] = row + r; e[2] = col + c;
+}
 /* the menu bar (game_menu): its eight entries, side by side along the top rows (the entry under the pointer is lit by the
-   menu itself); B leaves the strip (the pointer below it: the menu closes as when the mouse leaves) */
+   menu itself); B leaves the strip (the pointer below it: the menu closes as when the mouse leaves).  Lane 6.S: the frame is
+   the button's picture inside its dark outline - a column left and right, a row above, two below (the outlines of two
+   buttons side by side are the gap between them: the highlight lies on the button's own outline, not on its
+   neighbour's); the click as before, in the column of 0x40 rows */
 static int padm_bar_targets(int *out, int max)
 {
     int n = 0, k;
-    for (k = 0; k < 8; k++) PADM_PUT(out, n, max, k, 0, k * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT, 0x20, k * MENU_ROW_HEIGHT + MENU_ROW_HEIGHT / 2, 0);
+    for (k = 0; k < 8 && n < max; k++) {
+        PADM_PUT(out, n, max, k, 0, k * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT, 0x20, k * MENU_ROW_HEIGHT + MENU_ROW_HEIGHT / 2, 0);
+        padm_extent(out + EPAD_TINTS * (n - 1), 0x49, 0, 0, k * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
+        out[EPAD_TINTS * (n - 1) + 1] += 1; out[EPAD_TINTS * (n - 1) + 2] += 1; out[EPAD_TINTS * (n - 1) + 3] -= 3; out[EPAD_TINTS * (n - 1) + 4] -= 2;
+    }
     return n;
 }
 static const struct epad_screen padm_bar = { .kind = EPAD_CLICKS, .list = 2, .back = EPAD_BACK_AWAY, .back_row = 0x80, .back_col = 0xa0, .start_back = 1, .grid_row = -1, .targets = padm_bar_targets };
 /* the options screen (options_screen): one row per option (the pad's eleventh while a pad is connected), the click in its
-   check box, or on a slider at the handle - dragged along the slider while A is held (the screen's own drag) */
+   check box, or on a slider at the handle - dragged along the slider while A is held (the screen's own drag).  Lane 6.S: the
+   frames are what is seen - the check box's picture, the slider's whole framed track and its shadow row (options_draw_background); the
+   handle's way along it (the drag's columns) is padm_opt_drag's */
 static int padm_opt_targets(int *out, int max)
 {
     int n = 0, k, row, rows = 10 + (g_pad_present != 0);
+    unsigned char box;
     for (k = 0; k < rows; k++) {
         row = 0xf + k * 30;
         switch (k) {
-        case OPT_CLICK_SPEED: PADM_PUT(out, n, max, k, row, 0x8b, 25, 9 * 10 + 11, row + 12, 0x90 + g_opt_double_click_speed * 10 + 5, EPAD_T_DRAG | EPAD_T_STEP(10)); break;
-        case OPT_DISTANCING: PADM_PUT(out, n, max, k, row, 0x90, 25, 0x81, row + 12, 0x90 + g_opt_distancing, EPAD_T_DRAG | EPAD_T_STEP(8)); break;
-        case OPT_PALETTE: PADM_PUT(out, n, max, k, row, 0x8b, 25, 14 * 10 + 11, row + 12, 0x90 + g_opt_palette_intensity * 10 + 5, EPAD_T_DRAG | EPAD_T_STEP(10)); break;
-        default: PADM_PUT(out, n, max, k, row, 0x78, 25, 0x30, row + 12, 0x88, 0); break;
+        case OPT_CLICK_SPEED: PADM_PUT(out, n, max, k, row, 0x78, 0x19, 0x8a, row + 12, 0x90 + g_opt_double_click_speed * 10 + 5, EPAD_T_DRAG | EPAD_T_STEP(10)); break;
+        case OPT_DISTANCING: PADM_PUT(out, n, max, k, row, 0x78, 0x19, 0xb0, row + 12, 0x90 + g_opt_distancing, EPAD_T_DRAG | EPAD_T_STEP(8)); break;
+        case OPT_PALETTE: PADM_PUT(out, n, max, k, row, 0x78, 0x19, 0xbb, row + 12, 0x90 + g_opt_palette_intensity * 10 + 5, EPAD_T_DRAG | EPAD_T_STEP(10)); break;
+        default:
+            box = k == OPT_FLOORS ? g_opt_floors : k == OPT_CEILING ? g_opt_ceiling : k == OPT_SKY ? g_opt_sky : k == OPT_SPRITE_DITHER ? g_opt_sprite_dither
+                : k == OPT_SOUND ? g_opt_sound : k == OPT_MUSIC ? g_opt_music : k == OPT_STEP_MOVEMENT ? g_opt_step_movement : (unsigned char)g_pad_pause;
+            PADM_PUT(out, n, max, k, row, 0x78, 25, 0x30, row + 12, 0x88, 0);
+            if (n && out[EPAD_TINTS * (n - 1)] == k) padm_extent(out + EPAD_TINTS * (n - 1), 0x40, (box != 0) + 2, row, 0x78, 25, 0x30);
+            break;
         }
     }
     return n;
 }
-static const struct epad_screen padm_opt = { .kind = EPAD_CLICKS, .list = 1, .back = EPAD_BACK_RIGHT, .start_back = 1, .drag_step = 10, .grid_row = -1, .targets = padm_opt_targets };
-/* the two buttons of a confirmation (ui_confirm_dialogue): the lower one (1: yes) first, B the upper one (0: no) */
+/* lane 6.S: a slider's handle way (the columns its click took before: the click speed's and the palette's values * 10 from
+   0x8b, the distancing's from 0x90) */
+static void padm_opt_drag(int id, int *lo, int *hi)
+{
+    if (id == OPT_CLICK_SPEED) { *lo = 0x8b; *hi = 0x8b + 9 * 10 + 11 - 1; }
+    else if (id == OPT_DISTANCING) { *lo = 0x90; *hi = 0x90 + 0x81 - 1; }
+    else if (id == OPT_PALETTE) { *lo = 0x8b; *hi = 0x8b + 14 * 10 + 11 - 1; }
+}
+static const struct epad_screen padm_opt = { .kind = EPAD_CLICKS, .list = 1, .back = EPAD_BACK_RIGHT, .start_back = 1, .drag_step = 10, .grid_row = -1, .targets = padm_opt_targets, .drag = padm_opt_drag };
+/* the two buttons of a confirmation (ui_confirm_dialogue): the lower one (1: yes) first, B the upper one (0: no); lane
+   6.S: the frames are the buttons' pictures */
 static int padm_yes_no_targets(int *out, int max)
 {
     int n = 0;
     PADM_PUT(out, n, max, 0, 0xc8, 0x60, 0x18, 0x30, 0xd4, 0x78, 0);
+    if (n == 1) padm_extent(out, 0x63, 0, 0xc8, 0x60, 0x18, 0x30);
     PADM_PUT(out, n, max, 1, 0xc8, 0xb0, 0x18, 0x30, 0xd4, 0xc8, 0);
+    if (n == 2) padm_extent(out + EPAD_TINTS, 0x63, 2, 0xc8, 0xb0, 0x18, 0x30);
     return n;
 }
 static const struct epad_screen padm_yes_no = { .kind = EPAD_CLICKS, .back = EPAD_BACK_TARGET, .back_id = 0, .start_id = 1, .grid_row = -1, .targets = padm_yes_no_targets };

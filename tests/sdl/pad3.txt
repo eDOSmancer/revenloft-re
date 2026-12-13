@@ -36,6 +36,7 @@ frameto 22
 pad button 10 0
 frameto 23
 overlay items
+wshot items 1280x800 640x400
 pad button 0 1
 frameto 24
 pad button 0 0

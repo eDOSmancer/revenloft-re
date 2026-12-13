@@ -402,8 +402,8 @@ static int padb_targets(int *out, int max)
         if (!P32_GET(g_spellbook_rows[level])) continue;
         for (column = 0; column < SPELLS_PER_LEVEL && P32_GET(g_spellbook_rows[level])[column].id != -1; column++) {
             row = g_spellbook_list_pos[level].x + 0x2d + column * 12; col = g_spellbook_list_pos[level].y;
-            PADB_PUT(100 + level * 20 + column * 2, row, col + 2, 12, 8, row + 6, col + 5);
-            PADB_PUT(100 + level * 20 + column * 2 + 1, row, col + 0xd, 12, 9, row + 6, col + 0x11);
+            PADB_PUT(100 + level * 20 + column * 2, row, col + 2, 11, 9, row + 6, col + 5);   /* lane 6.S: the glyphs drawn, */
+            PADB_PUT(100 + level * 20 + column * 2 + 1, row, col + 0xd, 11, 10, row + 6, col + 0x11);   /* their shadow too */
         }
     }
 #undef PADB_PUT

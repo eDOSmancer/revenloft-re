@@ -251,12 +251,25 @@ void save_list_slots(int button_res)
    buttons (the click in the button, the frame round button and name), B the right button (the screens' way out); the
    slot's name typed on the letter grid (save_edit_slot_name's keys), below or above the slot. */
 #include "engpad.h"
+#include "padui.h"
+static int pads_button_res;             /* lane 6.S: the slot buttons' picture of the screen shown (save_list_slots') */
+/* lane 6.S: the frame is what is seen of the slot - its button's picture and its name (save_list_slots: the name at row
+   + 8, column 0x64); the click in the button as before */
 static int pads_slot_targets(int *out, int max)
 {
-    int n, *e;
+    int n, *e, r, c, h, w, r1, c1, tw;
     for (n = 0; n < 10 && n < max; n++) {
         e = out + EPAD_TINTS * n;
         e[0] = n; e[1] = n * 0x25 + 0x15; e[2] = 0x14; e[3] = 0x1a; e[4] = 0x128; e[5] = n * 0x25 + 0x15 + 0xc; e[6] = 0x38; e[7] = 0;
+        if (!pads_button_res || !pad_res_extent(pads_button_res, 0, n * 2, &r, &c, &h, &w)) continue;
+        e[1] += r; e[2] += c; r1 = e[1] + h; c1 = e[2] + w;
+        tw = text_width(g_save_slot_names + (n + 1) * SAVE_NAME_SIZE, 1);
+        if (tw > 0) {
+            if (n * 0x25 + 0x1d + text_font_height(1) > r1) r1 = n * 0x25 + 0x1d + text_font_height(1);
+            if (0x64 + tw > c1) c1 = 0x64 + tw;
+            if (n * 0x25 + 0x1d < e[1]) e[1] = n * 0x25 + 0x1d;
+        }
+        e[3] = r1 - e[1]; e[4] = c1 - e[2];
     }
     return n;
 }
@@ -447,6 +460,7 @@ int save_screen_save(void)
     result = 0;
     save_draw_slot_screen(gd->res_base_hud + 0x41);
 #if FIX_B1131 && !defined(__WATCOMC__)
+    pads_button_res = gd->res_base_hud + 0x41;     /* lane 6.S: the buttons' picture (the frames) */
     EPAD_PUSH(&pads_slots);             /* lane 6.O: the slots on the pad */
 #endif
     while (1) {
@@ -505,6 +519,7 @@ int save_screen_load(void)
     int slot_x, mouse_y, button_x, result, slot_number, strip, slot_dir;
     save_draw_slot_screen(gd->res_base_hud + 0x64);
 #if FIX_B1131 && !defined(__WATCOMC__)
+    pads_button_res = gd->res_base_hud + 0x64;     /* lane 6.S: the buttons' picture (the frames) */
     EPAD_PUSH(&pads_slots);             /* lane 6.O: the slots on the pad */
 #endif
     while (1) {

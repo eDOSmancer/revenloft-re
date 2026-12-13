@@ -750,6 +750,50 @@ def present_ini(verbose, cfg):
     print('e2e present1: %s' % ('PASS' if ok else 'FAIL'))
     return ok
 
+# lane 6.S: the overlay's frames in the pictures a window shows (src/platform/sdl/script.c `wshot`: the window's own drawing
+# into a texture of its size, read back).  A frame lies just outside what it frames - a column left and right, two rows above
+# and below (include/padui.h PADOVL_ROUND) - drawn a picture column thick (src/platform/sdl/sdl.c): its inside is the entry.
+WSHOT_SIZES = ('1280x800', '640x400')        # the scenarios' `wshot` lines: the default window (scale 2) and scale 1
+def wshot_env(name):
+    d = os.path.join(OUT, name, 'shots')
+    if os.path.exists(d): shutil.rmtree(d)   # no picture of an earlier run
+    os.makedirs(d)
+    return {'RAVENLOFT_WSHOT_DIR': d}
+def wshot_frame(name, label, log, entry):
+    """the frame of shot `label` (the log's `wshot LABEL item` lines: its first highlight frame) against the entry (row, col, h,
+    w of the picture, read off the game's picture by hand): the frame's rectangle is the entry's PADOVL_ROUND (the game's
+    side), and at each window size the highlight colour's pixels round it form exactly the frame of pf_overlay_to_window's
+    rectangle (cut to the picture: the band beyond its edge not drawn), a band of the window's columns per picture column
+    (at least 2), its inside meeting the entry's window rectangle within a pixel on each side (the platform's side).
+    Returns (ok, detail)."""
+    import ovlshot as O
+    fr = next((it for it in O.log_items('\n'.join(log)).get(label, []) if it['kind'] == 1 and it['colour'] == 0), None)
+    if not fr: return False, 'no frame in shot %s' % label
+    want = (entry[1] - 1, entry[0] - 2, entry[3] + 2, entry[2] + 4)
+    got = (fr['col'], fr['row'], fr['w'], fr['h'])
+    if got != want: return False, 'the frame %s, not %s round the entry %s' % (got, want, entry)
+    out = []
+    for sz in WSHOT_SIZES:
+        f = os.path.join(OUT, name, 'shots', '%s-%s.bmp' % (label, sz))
+        if not os.path.exists(f): return False, 'no window shot %s' % os.path.basename(f)
+        img = O.bmp_read(f); W, H = map(int, sz.split('x')); v = O.view_for(W, H, False)
+        r0, c0, r1, c1 = O.clip(fr)
+        x0, y0 = O.to_window(c0, r0, v); x1, y1 = O.to_window(c1, r1, v)
+        wx0, wy0 = O.to_window(fr['col'], fr['row'], v); wx1, wy1 = O.to_window(fr['col'] + fr['w'], fr['row'] + fr['h'], v)
+        bb = O.window_frame(img, (x0, y0, x1, y1), O.HIGHLIGHT)
+        t = max(v[2] // 320, 2)
+        ex0, ey0 = O.to_window(entry[1], entry[0], v); ex1, ey1 = O.to_window(entry[1] + entry[3], entry[0] + entry[2], v)
+        px = lambda x, y: tuple(img[2][y][3 * x:3 * x + 3])
+        my = (max(y0, wy0 + t) + min(y1, wy1 - t)) // 2; mx = (max(x0, wx0 + t) + min(x1, wx1 - t)) // 2
+        band = all(px(x, my) == O.HIGHLIGHT for x in range(max(wx0, x0), wx0 + t)) and px(wx0 + t, my) != O.HIGHLIGHT \
+            and all(px(mx, y) == O.HIGHLIGHT for y in range(max(wy1 - t, y0), min(wy1, y1))) and px(mx, wy1 - t - 1) != O.HIGHLIGHT
+        inner = (wx0 + t, wy0 + t, wx1 - t, wy1 - t)
+        meets = all(abs(a - b) <= 1 for a, b in zip(inner, (ex0, ey0, ex1, ey1)))
+        good = bb == (x0, y0, x1, y1) and band and meets
+        out.append('%s %s' % (sz, 'ok' if good else 'drawn %s want %s, band %s, inside %s entry %s' % (bb, (x0, y0, x1, y1), band, inner, (ex0, ey0, ex1, ey1))))
+        if not good: return False, '; '.join(out)
+    return True, 'frame %s round the entry %s; %s' % (got, entry, ', '.join(out))
+
 def pad_e2e(verbose, cfg):
     """lane 6.H (FIX_B1131): the SDL program in lock step with a virtual game pad attached through SDL's virtual joystick
     API (script.c `pad`; sdl.c: only a virtual pad counts in lock step) - CODE.2 with chars1's CHARS, the start-up clicks,
@@ -878,7 +922,7 @@ def pad3_e2e(verbose, cfg):
     overlay: the field, the two pictures - sword, empty hand - handed to the platform as 16 x 32 pictures, the line, the
     dots), the world stands while it is open (the game clock), the right stick and the right trigger put the sword into
     the right hand, RB and A use the potion from the pack (hit points up, the slot empty, the hand as before), the wheel
-    closes (no overlay)."""
+    closes (no overlay).  Lane 6.S: the Items wheel's frame round the pointed picture in the window shots (wshot_frame)."""
     import csv
     orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
     syms = prog2_symbols()
@@ -895,7 +939,7 @@ def pad3_e2e(verbose, cfg):
             m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
             if m: d[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
         return d
-    r = lockstep_run('pad3', cfg, lines('pad3.txt'))
+    r = lockstep_run('pad3', cfg, lines('pad3.txt'), extra_env=wshot_env('pad3'))
     log = r[0] if r else []
     pk = peeks(log)
     def ovl(label): return [l for l in log if l.startswith('overlay %s item' % label)], [int(m.group(1)) for l in log for m in [re.match(r'overlay %s frame \d+: (\d+) items' % label, l)] if m]
@@ -911,6 +955,7 @@ def pad3_e2e(verbose, cfg):
     items, n = ovl('items')
     text = [l.split(" text '", 1)[1].rstrip("'") for l in items if ' kind 5 ' in l]
     check('items', sum(' kind 4 ' in l for l in items) == 1 and text and text[0].startswith('POTION OF HEALING'), '%s overlay items, text %s' % (n, text))
+    check('items frame', *wshot_frame('pad3', 'items', log, (272, 24, 32, 16)))   # lane 6.S: the pointed picture's cell
     i2 = inv('inv.after'); hp = struct.unpack('<h', pk['hp.after'])[0] if len(pk.get('hp.after', b'')) == 2 else None
     items, n = ovl('closed')
     check('use', i2 is not None and i2[2] == -1 and i2[15] == 0x28 and i2[14] == i1[14] and hp is not None and hp > 1 and n == [0],
@@ -964,7 +1009,7 @@ def pad5_e2e(verbose, cfg):
     lines run at the pad reads of the screen's own loop: padto); the overlay lies on the screen (every item `screen`), its
     line names the dagger, the game clock stands; A lifts the dagger (the pack slot empty, its picture at the highlight, the
     line "DAGGER > ..."), the D-pad's right and A place it into the second slot; Y marks it a favourite (a star glyph); B
-    leaves (no overlay, the 3D view's screen)."""
+    leaves (no overlay, the 3D view's screen).  Lane 6.S: the frame round the first pack slot in the window shots."""
     import csv
     orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
     syms = prog2_symbols()
@@ -975,7 +1020,7 @@ def pad5_e2e(verbose, cfg):
         nonlocal ok
         ok &= bool(good)
         print('e2e pad5 %-10s %s  %s' % (what, 'ok  ' if good else 'FAIL', detail))
-    r = lockstep_run('pad5', cfg, lines('pad5.txt'))
+    r = lockstep_run('pad5', cfg, lines('pad5.txt'), extra_env=wshot_env('pad5'))
     log = r[0] if r else []
     pk = {}
     for l in log:
@@ -987,6 +1032,7 @@ def pad5_e2e(verbose, cfg):
     check('screen', items and all(l.endswith(' screen') for l in items) and 'DAGGER' in texts(items) and any(' kind 1 ' in l for l in items),
           '%s overlay items, texts %s' % (n, texts(items)))
     check('paused', pk.get('clock.a') is not None and pk.get('clock.a') == pk.get('clock.b'), 'the game clock %s .. %s on the screen' % (pk.get('clock.a', b'').hex(), pk.get('clock.b', b'').hex()))
+    check('inv frame', *wshot_frame('pad5', 'inv', log, (0x129, 5, 0x20, 0x10)))   # lane 6.S: the first pack slot's black box
     items, n = ovl('lifted')
     t = texts(items)
     check('lift', pk.get('lifted') == b'\xff\xff\xff\xff' and any(' kind 4 ' in l and 'image 16x32' in l for l in items) and any(x.startswith('DAGGER > ') for x in t),
@@ -1006,8 +1052,10 @@ def pad6_e2e(verbose, cfg):
       pad6   tests/sdl/pad6.txt: a whole dialogue - A talks to a person two cells ahead (the dialogue screen), the answers are
              targets (the overlay frames the first, D-pad down the second), A says it (a page of speech: no frame), A turns the
              page (the answers again, the second still framed), B leaves the menu: the dialogue ends, the 3D view is back;
-      pad6s  tests/sdl/pad6s.txt: Start opens the menu bar (screen 3, its first entry framed), Save, the first slot, its name
-             typed on the letter grid (47 overlay items) "AB" and Enter (Start): SAVE01 written with that name; the party
+      pad6s  tests/sdl/pad6s.txt: Start opens the menu bar (screen 3, its first entry framed - lane 6.S: in the window shots
+             too, wshot_frame), Save, the first slot, its name
+             typed on the letter grid (46 overlay items; lane 6.S: the highlighted cell's text framed, no frame item) "AB" and
+             Enter (Start): SAVE01 written with that name; the party
              moved; Start, Load, the first slot: the party back where it was saved; B leaves the menu bar;
       pad6m  tests/sdl/pad6m.txt: the options screen's step movement toggled by A (0 -> 1), LT opens the automap (screen 4)
              and B leaves it, RT shows the time of day (the message line), Back and the D-pad reach the inventory's load icon
@@ -1046,19 +1094,21 @@ def pad6_e2e(verbose, cfg):
     log = r[0] if r else []
     pk, ov = parse(log)
     a1, a2, back = ov.get('answers', [0]), ov.get('answer2', [0]), ov.get('back', [0])
-    check('talk', pk.get('talk') == b'\x02' and a1[0] == 1 and ' at 22 220 ' in a1[1], 'screen %s, the answers\' frame %s' % (pk.get('talk', b'').hex(), a1[1:]))
-    check('answer', a2[0] == 1 and ' at 22 242 ' in a2[1], 'D-pad down: %s' % a2[1:])
+    check('talk', pk.get('talk') == b'\x02' and a1[0] == 1 and ' at 22 219 ' in a1[1], 'screen %s, the answers\' frame %s' % (pk.get('talk', b'').hex(), a1[1:]))
+    check('answer', a2[0] == 1 and ' at 22 241 ' in a2[1], 'D-pad down: %s' % a2[1:])
     check('speech', ov.get('speech', [None])[0] == 0 and pk.get('speech') == b'\x02', 'a page of speech: %s items, screen %s' % (ov.get('speech', [None])[0], pk.get('speech', b'').hex()))
-    check('page', back[0] == 1 and ' at 22 242 ' in back[1], 'the page turned: the answers, the second framed %s' % back[1:])
+    check('page', back[0] == 1 and ' at 22 241 ' in back[1], 'the page turned: the answers, the second framed %s' % back[1:])
     check('end', pk.get('end') == b'\x00' and ov.get('end', [None])[0] == 0 and exited(log, 2, '61'), 'B: screen %s, overlay %s, the script ran to its end' % (pk.get('end', b'').hex(), ov.get('end', [None])[0]))
     # pad6s: save and load
-    r = lockstep_run('pad6s', cfg, lines('pad6s.txt'))
+    r = lockstep_run('pad6s', cfg, lines('pad6s.txt'), extra_env=wshot_env('pad6s'))
     log = r[0] if r else []
     pk, ov = parse(log)
     sav = os.path.join(OUT, 'pad6s', 'run', 'SAVE01', 'SAVE.DAT')
     name = open(sav, 'rb').read()[:3] if os.path.exists(sav) else b''
     check('menu bar', pk.get('bar') == b'\x03' and ov.get('bar', [0])[0] == 1, 'Start: screen %s, overlay %s' % (pk.get('bar', b'').hex(), ov.get('bar')))
-    check('grid', ov.get('grid', [0])[0] == 47 and any("text 'A TYPE" in x for x in ov.get('grid', [0])[1:]), 'the letter grid: %s items' % ov.get('grid', [0])[0])
+    check('bar frame', *wshot_frame('pad6s', 'bar', log, (1, 1, 61, 38)))   # lane 6.S: REST's button inside its dark outline
+    check('grid', ov.get('grid', [0])[0] == 46 and any("text 'A TYPE" in x for x in ov.get('grid', [0])[1:]) and any(x.startswith("kind 5 glyph 1 ") and "text 'A'" in x for x in ov.get('grid', [0])[1:]),
+          'the letter grid: %s items, the first cell framed' % ov.get('grid', [0])[0])
     check('saved', name == b'AB\x00', 'SAVE01 named %r' % name)
     check('loaded', pk.get('pos.saved') is not None and pk.get('pos.loaded') == pk.get('pos.saved') and pk.get('pos.moved') != pk.get('pos.saved'),
           'the party %s, moved %s, loaded %s' % (pk.get('pos.saved', b'').hex(), pk.get('pos.moved', b'').hex(), pk.get('pos.loaded', b'').hex()))
@@ -1229,7 +1279,7 @@ def pad7_e2e(verbose, cfg):
         log = r[0] if r else []
         pk, ov = parse(log)
         t, e = ov.get('i.title', [0]), ov.get(entry, [0])
-        check(nm, nz('i.film') and pk.get('i.depth', b'')[:1] == b'\x02' and pk.get('i.depth2', b'')[:1] == b'\x01' and t[0] == 1 and ' at 32 269 ' in t[1]
+        check(nm, nz('i.film') and pk.get('i.depth', b'')[:1] == b'\x02' and pk.get('i.depth2', b'')[:1] == b'\x01' and t[0] == 1 and ' at 32 268 ' in t[1]
               and e[0] == 1 and e[1:] != t[1:] and exited(log, 2, code), '%s held: screens %s -> %s, the title menu %s, the entry %s, A: %s' % (
               'B' if nm == 'pad7i' else 'Start', pk.get('i.depth', b'')[:1].hex(), pk.get('i.depth2', b'')[:1].hex(), t[1:], e[1:], [l for l in log if l.startswith('exit')]))
     # pad7m: the magnifying glass - the D-pad moves the lens, A ends it
@@ -1249,7 +1299,7 @@ def pad7_e2e(verbose, cfg):
     pkm = parse((lockstep_run('pad7am', cfg, pad7_lines('pad7am.txt'), limit=30) or [[]])[0])[0]
     note = pk.get('n.added', b'')
     empty = lambda k, d: d.get(k, b'?').strip(b'\0') == b''
-    check('note add', empty('n.before', pk) and pk.get('n.addbtn', b'')[:1] == b'\x04' and ov.get('n.mode', [0])[0] == 1 and ov.get('n.grid', [0])[0] == 47
+    check('note add', empty('n.before', pk) and pk.get('n.addbtn', b'')[:1] == b'\x04' and ov.get('n.mode', [0])[0] == 1 and ov.get('n.grid', [0])[0] == 46
           and note[4:8] == b'\x02\x00AB' and note == pkm.get('n.added'), 'the add mode (a point %s), the grid (%s items), the note %s - the mouse and keys\' note %s' % (
           ov.get('n.point', [0])[1:], ov.get('n.grid', [0])[0], note[:8].hex(), pkm.get('n.added', b'')[:8].hex()))
     check('note save', pk.get('n.view') == b'\x00' and pk.get('n.saved') == b'\x00' and pk.get('n.delbtn', b'')[:1] == b'\x05' and ov.get('n.del', [0])[0] == 1

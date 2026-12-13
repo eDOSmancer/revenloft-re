@@ -66,13 +66,48 @@ unsigned char g_dialogue_answer_text[1024];
    it as the mouse does, A says it, B is the menu's right click (it leaves the menu); the party panel's portraits are the
    targets of the choice of the member who leaves (no way out: the screen has none). */
 #include "engpad.h"
+/* lane 6.S: the extent of a text as gfx_draw_text_wrapped lays it out (the same breaks, nothing drawn, the text left as it
+   is): returns the lines, *w the widest line's width */
+static int padd_wrapped_extent(const char *text, int max_width, int font, int *w)
+{
+    int lines = 0, space_width = 0, line_width, word_width; const char *scan, *line_end;
+    *w = 0;
+    if (!*text) return 0;
+    for (;;) {
+        line_width = word_width = 0; scan = text;
+        for (;;) {                          /* gfx_draw_text_wrapped's inner loop: whole words while they fit */
+            line_width += word_width;
+            line_end = scan;
+            word_width = space_width;
+            while (*scan != ' ' && *scan != 0 && *scan != 1) word_width += text_char_width(*scan++, font);
+            if (line_width + word_width > max_width) { if (line_end == text) line_end = 0; else line_end--; break; }
+            if (*scan == 0 || *scan == 1) { line_end = scan; line_width += word_width; break; }
+            space_width = text_char_width(' ', font);
+            scan++;
+        }
+        lines++;
+        if (!line_end) { if (word_width > *w) *w = word_width; break; }   /* a word wider than the line (the drawing would
+                                                   not get past it) */
+        if (line_width > *w) *w = line_width;
+        if (*line_end == 0) break;          /* a 1 breaks the line, a 0 ends the text */
+        space_width = 0;
+        text = line_end + 1;
+        while (*text == ' ') text++;
+    }
+    return lines;
+}
+/* the answers: the frame is the answer's number and its text as drawn (rows of 10 from row 0xdd + k * 0x16: the number at
+   column 0x17, the text wrapped to 0x10a columns from 0x1f); the click as before, in the answer's slot */
 static int padd_answer_targets(int *out, int max)
 {
-    int n = 0, k, *e;
+    int n = 0, k, *e, lines, w;
     for (k = 0; k < DIALOGUE_ANSWER_SLOTS && n < max; k++) {
         if (g_dialogue_answers[k].text_id == ANSWER_EMPTY || k >= g_dialogue_answer_count) continue;
         e = out + EPAD_TINTS * n++;
         e[0] = k; e[1] = 0xdd + k * 0x16; e[2] = 0x17; e[3] = 0x16; e[4] = 0x112; e[5] = 0xdd + k * 0x16 + 8; e[6] = 0x80; e[7] = 0;
+        lines = padd_wrapped_extent(g_dialogue_answer_text + k * ANSWER_TEXT_SIZE, 0x10a, 1, &w);
+        if (lines < 1) lines = 1;
+        e[3] = (lines - 1) * 10 + text_font_height(1); e[4] = 0x1f + w - 0x17;
     }
     return n;
 }
@@ -83,7 +118,8 @@ static int padd_drop_targets(int *out, int max)
     for (k = 0; k < PARTY_SIZE && n < max; k++) {
         if (g_dialogue_member_greyed[k] || (g->party[k].status & MEMBER_GONE)) continue;
         e = out + EPAD_TINTS * n++;
-        e[0] = k; e[1] = 0x136; e[2] = k * 0x50 + 0xd; e[3] = 0x30; e[4] = 0x20; e[5] = 0x14e; e[6] = k * 0x50 + 0xd + 0x10; e[7] = 0;
+        e[0] = k; e[1] = 0x136; e[2] = k * 0x50 + 0xd + (k >= 2); e[3] = 0x50; e[4] = 0x30;   /* lane 6.S: the portrait as drawn */
+        e[5] = 0x14e; e[6] = k * 0x50 + 0xd + 0x10; e[7] = 0;   /* (the click as before: in the screen's own click box) */
     }
     return n;
 }

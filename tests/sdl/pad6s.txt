@@ -17,6 +17,7 @@ padby 3
 pad button 6 0
 padby 20
 overlay bar
+wshot bar 1280x800 640x400
 peek bar @g_ui_screen 1
 pad button 14 1
 padby 3
