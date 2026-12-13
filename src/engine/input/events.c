@@ -239,13 +239,18 @@ static int ep_step(int polled)
 {
     struct pf_pad pad; struct epad_screen *s; struct pf_overlay_item it[PF_OVERLAY_MAX];
     unsigned bits, pressed, b; int dx = 0, dy = 0, lx, ly, k, n = 0, vb = 0, rows[EPAD_TMAX], cols[EPAD_TMAX], delay, repeat, row, col, h, w;
-    const int *t; int free_t[EPAD_TINTS] = { -1, 0, 0, 1, 1, 0, 0, 0 };
+    const int *t; int free_t[EPAD_TINTS] = { -1, 0, 0, 1, 1, 0, 0, 0 }, place;
     if (!pf_pad_read || !pf_pad_read(&pad)) {     /* no pad: nothing held, no key, no overlay */
         ep_keys_up(0); ep_src = 0; ep_prev = 0;
         if (ep_novl > 0) ep_overlay(it, 0);
         return 0;
     }
     bits = ep_bits(&pad);
+    /* lane 6.P: the pointer is the pad's only at the screen's first step and while the pad is used (a button, a stick out
+       of its dead zone): an idle pad leaves it where the mouse put it (docs/gamepad.md: the mouse keeps working next to the
+       pad) */
+    place = !g_epad_waited || ep_fresh || pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX]
+            || pad.axis[PF_PAD_RY] || pad.axis[PF_PAD_LTRIG] || pad.axis[PF_PAD_RTRIG];
     if (!g_epad_waited || ep_fresh) { ep_used = bits; g_epad_waited = 1; ep_fresh = 0; }   /* a new wait or screen: what is
                                                    held now opened it */
     ep_used &= bits;
@@ -311,7 +316,7 @@ static int ep_step(int polled)
         int ft[EPAD_TINTS] = { -1, 0, 0, 1, 1, 0, 0, 0 };
         if (ep_dir_due(dx, dy, delay, repeat)) { ep_free_row += dy * s->free_dr; ep_free_col += dx * s->free_dc; }
         ep_free_point(s, ft);
-        mouse_pad_place(ep_free_row, ep_free_col);
+        if (place) mouse_pad_place(ep_free_row, ep_free_col);
         vb = ((bits & EPAD_A) ? 1 : 0) | ((bits & (EPAD_B | EPAD_BACK)) ? 2 : 0);
         mouse_pad_buttons(vb);
         if (ep_novl > 0) ep_overlay(it, 0);
@@ -322,7 +327,7 @@ static int ep_step(int polled)
     if (s->free_dr) ep_free_point(s, free_t);
     if (ep_src && !(bits & ep_src)) {           /* the button that held the click let go: the pointer back on the highlight */
         ep_src = 0; ep_vbits = 0; ep_drag = 0;
-        if ((t = ep_target(ep_k))) mouse_pad_place(t[5], t[6]);
+        if ((t = s->free_dr ? free_t : ep_target(ep_k))) mouse_pad_place(t[5], t[6]);   /* lane 6.P: a free point's own place */
     }
     if (ep_src) {
         if (ep_drag && ep_dir_due(dx, 0, delay, repeat) && dx) {     /* a slider: the pointer along it */
@@ -337,7 +342,7 @@ static int ep_step(int polled)
         if (s->free_dr) {                       /* a free point */
             if (ep_dir_due(dx, dy, delay, repeat)) { ep_free_row += dy * s->free_dr; ep_free_col += dx * s->free_dc; }
             ep_free_point(s, free_t);
-            mouse_pad_place(ep_free_row, ep_free_col);
+            if (place) mouse_pad_place(ep_free_row, ep_free_col);
         } else {
             if (ep_dir_due(dx, dy, delay, repeat) && ep_k >= 0) {
                 for (k = 0; k < ep_n; k++) { t = ep_target(k); rows[k] = t[5]; cols[k] = t[6]; }
@@ -348,7 +353,7 @@ static int ep_step(int polled)
                 ep_away = 0;
             }
             if (pressed & EPAD_A) ep_away = 0;
-            if ((t = ep_target(ep_k)) && !ep_away) mouse_pad_place(t[5], t[6]);
+            if ((t = ep_target(ep_k)) && !ep_away && place) mouse_pad_place(t[5], t[6]);
         }
         b = pressed;
         if (b & EPAD_A) { ep_click(EPAD_A, s->free_dr ? free_t : ep_target(ep_k), 1); b &= ~EPAD_A; }
