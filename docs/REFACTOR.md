@@ -6485,6 +6485,88 @@ native-only; gate b4 below).
   one from a visible one - include/world.h struct cell_object; the difference is in the wall's picture) or skip switches altogether unless the marker is
   on; (2) whether LB / RB should do anything with the marker off.
 
+**Status: 6.P (branch `refactor-6p` from enhancements 5c4c2072, merged with enhancements 47195127 - lane 6.Q; 2026-12-13): the
+sixth slice's test gaps closed (a testing lane: no new feature) - switch `FIX_B1131`** (docs/fixes.md "B1131", lane 6.P
+paragraph).  Default builds unchanged (gate b4 of the default DOS build: CODE1 397 / CODE2 722 equivalent, 0 different).
+- *Gaps of lane 6.O's surviving mutants, decided.*  (a) a key the pad presses for a screen of keys never let go: fx1131s
+  section keys (the Esc made at B's press, let go at its release, made again at a second press, Start as B, A's key, let go
+  at a pop; the message box's Y / N / space) and SDL pad7r (a rest ended by B, a second one by Start) - mutants a1 (no
+  release in a step) and a2 (no release at all) killed.  (b) list moves on the other axis: the intent (engpad.h `list`) is
+  that the other axis does nothing; fx1131s section list (a vertical list ignores left / right, a horizontal one up / down,
+  where the nearest-target rule would move) and SDL pad7l (the options screen: right and left keep the frame on the check
+  box row) - mutant b1 killed; on the menu bar (all its targets in one row) the nearest-target rule finds nothing up or
+  down either: the mutant is equivalent there.  (c) the main loop not using up a wait's buttons: SDL pad7c - B that closed
+  the automap held over twelve steps opens no Spells wheel (a caster in the party), Start held from the automap opens no
+  menu bar, LT held from the menu bar opens no automap, RT held from it shows no time - the mutant (main.c without
+  pad_ui_after_screen) killed by the first three (the wheel's six items, the menu bar, the automap).  A held when a screen
+  ends was not reached: every wait that A ends in the screens tried waits for its release first (the picture, the
+  messages, the menu bar's rest), and the dialogue tested loops on its answers; the same call (pad_ui_after_screen: A's
+  state -1) is decided by B / Start / LT here and by fx1131r's "B after the screen".
+- *Screens no test had run with the pad* (SDL pad7*, lock step, the virtual pad; log build/6p/ of the worktree): the quit
+  prompt (Alt+Q: B no - the game goes on, A yes - exit 1), the game over (a poisoned last member dies: the wait reads the
+  pad, A - exit 0c, as pad7gm's click), the ending (the ending item used from the Items wheel - its question, A -, the film:
+  X held changes nothing, B held skips it, the credits wait, A - exit 0), the intro (no CHARS, the first start: B held -
+  pad7i - or Start held - pad7is - skips it to the title menu; its quit by A - exit 0 -, character creation - exit 0a), the
+  rest (B against the Esc key of pad7rk: the time rested and the party's records equal; Start ends a second rest), the
+  magnifying glass (the D-pad moves the lens 8 rows / 4 columns a step, A ends it), the automap's note modes (pad7a: a
+  note typed on the letter grid at the add mode's free point, saved through the menus, deleted in the delete mode, found
+  again after the load; its bytes as pad7am makes it with the mouse's click and the keys; pad7an: a note one narrow letter
+  wide deleted), the options list (pad7l), the mouse next to an idle pad (pad7x).  Not reachable: the manual's word check
+  (front_manual_word_check has no caller - names/CODE2.csv: dead code in the original; nearest test: fx1131s's letter grid,
+  the keys that check reads).  A delete twin by the mouse was dropped: in lock step the script's mouse acts only where the
+  game polls it, the automap's own loop never does (its clicks come from the click ring), and the mixed run ended the
+  delete mode early (not investigated further); the add twin works inside the add mode, which polls.
+- *Fake-backend integration test* fx1131t (tests/fake/pad/pad6_fk.c, tests/integ/padscr1.txt; 64 bits): 18 cases, 9 pad
+  cases each against a twin driven by the mouse's input (the waits' poll hook: the pointer and the buttons a mouse gives,
+  at the same polls) - a click to continue (A / left, B / right: the polls until it returned), the menu bar's Options (the
+  D-pad to the entry, A; Floors' check box by A; Distancing's slider by A held and right three times against the mouse's
+  drag: the options, the depth-shading limit, the screen and the menu request), the confirmation (A yes, B no, left and A
+  no), a dialogue's answer menu (A on answers 0 and 1 against the clicks on them, the pages by A against the clicks, B
+  against the right click: the party, the quest flags, the dialogue's state, the screens seen).  Its fixtures store no
+  pointer into the game's records (strings passed as arguments only), so the P32 slot rule has nothing to hold; the
+  dialogue's local flags are not compared (the speaker's timer script cycles a bit through them at every poll).
+- *Defects found and fixed* (each test first, then the fix; docs/fixes.md lane 6.P): (1) an idle pad took the pointer from
+  the mouse on every screen with targets (each poll put it back on the highlight, the cursor stayed hidden): a mouse click
+  on the menu bar, the options, the answers ... acted on the pad's highlight - fx1131s section mouse, SDL pad7x; now the
+  pointer is the pad's at a screen's first step and at pad input only, and the cursor is drawn again when the mouse moved
+  it (mouse_pad_idle).  (2) the magnifying glass ignored the pad (use.c included fixes.h below its lens code: FIX_B1131
+  read as 0, the lens's pad code was compiled out - a pad-only player could neither move nor leave the lens) - SDL pad7m;
+  tools/fixes.py check now fails such an order.  (3) RT held when a screen ended showed the time in the 3D view - pad7c c4.
+  (4) the delete mode could not delete a note one narrow letter wide with the pad (its click two columns in, the note's
+  text 2 pixels) - pad7an.  (5) a free point's release put the pointer on the screen's first target for a moment (the add
+  mode's cancel button) - fx1131s.
+- *Mutants* (by hand, build/6p/mutants.py, mutlist.py, mutants.log): 46, 45 killed, 1 equivalent.  The machinery
+  (src/engine/input/events.c, 34, against fx1131s): every one killed - three only after the test was sharpened (the start
+  id when the highlighted one is missing, the buttons used up at a pop with no screen below, the menu bar's way out with B
+  still held: since fix 1 the away flag matters only while the pad is used).  The screens' descriptions (12): the
+  confirmation's start and way out, the slider's step, the options' check box column, the answers' click row and way out
+  (fx1131t); the menu bar's way-out point (fx1131t does not reach it - the bar closes after Options -, SDL pad7l / pad7r
+  do); the lens's step, the rest's key, the main loop without pad_ui_after_screen, the pointer placed at every step (SDL
+  pad7) - killed; the menu bar as a nearest-target screen instead of a list survives: equivalent (its eight targets lie in
+  one row in order).
+- *The overlay's drawing* (src/platform/sdl/sdl.c draw_overlay; by reading, no pixel test - see below): a frame is t nested
+  outlines from the rectangle's corner inward (t = the window's columns per picture column, at least 2), a fill the
+  rectangle exactly (alpha 96), a star 5 x 5 and a digit 3 x 5 cells of the rectangle's width / 5 (/ 3) and height / 5
+  from its corner, an arrow a triangle in the centred square, an image the slot's picture scaled to the rectangle (DIM
+  halves its colours, the key transparent), a text the 5 x 7 letters of px = height / 8 centred, n letters chosen so that
+  n * 6 * px fits the width - with its shadow ((px + 1) / 2 down and right) the last letter ends inside, 7 px + the shadow
+  <= 8 px <= the height: inside.  Colours: ovl_rgb[colour], the colour checked by pf_overlay_clip (an item of a bad kind,
+  glyph or colour is dropped), the blend mode back to none after a fill.  The letter grid (a fill, the help line, 44 cell
+  texts, the frame) lies inside the picture at both of its places (rows 254 .. 352 and 286 .. 384; the unit test checks
+  its rectangles).  A headless pixel check was not cheap: the `shot` pictures are taken from the frame before
+  draw_overlay (they never show the overlay) and the dummy renderer is not read back by any tool; nobody has seen the
+  overlay on a screen yet.
+- *tools/ edits*: tools/port/sdltest.py (pad7_e2e and pad7_lines - the scenarios' `tap` macro -, lockstep_run's chars_file
+  and block), tools/fixes.py (NATIVE_ONLY mouse_pad_idle; the check of a switch tested before #include "fixes.h").  gates.py
+  and the host runner untouched.
+- *Gates*: GATE_LINE
+- *Not verified / limits.*  A held when a screen ends (see above); the manual's word check (dead code); the delete mode by
+  the mouse in lock step; the overlay's pixels; a real pad.  A short B / Start tap during a film is lost when it falls
+  between two frame ends (as a short Esc is: the film peeks the key once a frame).
+- *Open for the owner:* (1) the pointer the pad's only at its input (fix 1; the screens' own hover then follows the mouse
+  while the pad is idle, the overlay's frame stays on the pad's highlight); (2) a film's skip needs B / Start held until a
+  frame ends - latch a press instead (not the keyboard's behaviour)?; (3) fixes 3 and 4 as made.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |

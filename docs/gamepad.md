@@ -272,6 +272,9 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
   used.  The automap: its buttons are the places, the right stick scrolls, LB / RB step the levels, the note modes place
   a note anywhere (a free point) and pick a note to delete.  Character creation: the cards; the second program's cursor
   is not hidden (it moves with the frame).  Quitting from the window: the engine's prompt answers A yes, B no.
+- As built (lane 6.P): the pointer is the pad's at a screen's first step and while the pad is used; an idle pad leaves it
+  to the mouse (its clicks act where it points, its cursor is drawn again).  A film reads B / Start (its Esc) at a frame's
+  end only, as it reads the key: hold the button until the film stops.
 
 ## 10. What has to be added to the code
 

@@ -989,3 +989,24 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     marker.off.switch (not on screen, A flips the switch).  The SDL scenario pad2 runs twice: the default (no marker
     drawn) and RAVENLOFT.INI's `pad-marker 1` (markers drawn, the picture with the potion in focus not the default's); both
     pass lane 6.J's checks (the chooser, its cancel, the potion picked up).
+- Lane 6.P (docs/REFACTOR.md 6.7 "Status: 6.P"): the sixth slice's test gaps closed; five defects of the slice fixed.
+  - An idle pad no longer takes the pointer from the mouse on the game's screens (docs/gamepad.md: the mouse keeps working
+    next to the pad).  As built in 6.O every poll of a screen put the pointer back on the pad's highlight and kept the cursor
+    hidden: with a pad connected, a mouse click on the menu bar, the options, the answers ... acted on the highlight.  Now the
+    pointer is the pad's at a screen's first step and at pad input only (src/engine/input/events.c `place`), and a pointer
+    the mouse moved shows the cursor again (src/engine/input/mouse.c mouse_pad_idle).
+  - The magnifying glass answers the pad: src/game/items/use.c included fixes.h only below its lens code, so FIX_B1131 read
+    as 0 there and the lens's pad code was never compiled - the lens could be neither moved nor left with the pad.  tools/
+    fixes.py check now fails a test of a switch before #include "fixes.h".
+  - RT held when a screen ends no longer shows the time of day in the 3D view (pad_ui_after_screen's mask; a press in the
+    view still does), as B, Start, LT and Back already were used up.
+  - The automap's delete mode deletes a note one narrow letter wide ('.', 'I': 2 pixels) with the pad: its click lies one
+    column into the note (two columns in fell outside the original's strict hit test).
+  - Not changed (as built, like the keyboard): a film reads its Esc only at a frame's end - B or Start must still be held
+    then (a short tap between two frame ends is lost, as a short Esc is).
+  - Tests: fx1131s (the machinery against a scripted pad, one line per step), fx1131t (integration, fake backend, 64 bits: a
+    click to continue, the menu bar's Options with a check box and a slider dragged, the confirmation, a dialogue's answers
+    and its B - each against the mouse's input), the SDL scenarios pad7* (the buttons held when a screen ends, the options
+    list's other axis, the rest by B and Start against the Esc key, the quit prompt, the game over against the click, the
+    ending film and credits, the intro by B / Start, the magnifying glass, the automap's notes with a save and a load
+    against the mouse and the keys, a narrow note, the mouse next to an idle pad).
