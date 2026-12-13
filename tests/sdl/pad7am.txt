@@ -1,0 +1,25 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7am: the twin of pad7a's note by the mouse and the keyboard.  The
+# automap and its add mode opened with the pad (LT, up five times, A: in lock step the script's mouse acts only where the game
+# polls it - the automap's own loop takes clicks from the click ring and never polls), then the mouse's click on the map at
+# pad7a's point (row 200, column 123), the keys A, B and Esc: the note must be pad7a's.  The run ends at its time limit.
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+tap 0 30
+click 200 123
+key 65
+key 66
+key 27
+peek n.added @g_automap_notes 32

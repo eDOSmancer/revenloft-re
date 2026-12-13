@@ -1,0 +1,85 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7a: the automap's note modes with the pad alone, the note kept by a
+# save and found again by a load.  CODE.2 with chars1's CHARS on the start level, no note.  LT opens the automap (its buttons
+# as targets, the highlight on its exit); up five times reaches the add-note button, A: the add mode (a free point over the
+# map, at its middle: row 200, column 103); right twice moves it 20 columns; A clicks there - the note's letter grid; A types
+# A, right, A types B, B ends the text (its Esc): the note "AB" at the point; B ends the mode (the add button clicked), B
+# leaves the automap.  Start, the menu bar's Save (right five times), A, the first slot (A), its name typed on the grid (A,
+# right, A) and Enter (Start): saved; B leaves the bar.  LT, up four times - the delete button, A: the delete mode (the notes
+# in sight as targets, the first framed); A deletes it (no note); B ends the mode, B leaves.  Start, Load (right four times),
+# A, the first slot (A): the note is back.  B leaves the bar.  The note as pad7am makes it with the mouse and the keys.
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+peek n.before @g_automap_notes 8
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+peek n.addbtn @ep_id 4
+tap 0 30
+overlay n.mode
+tap 14 6
+tap 14 6
+overlay n.point
+tap 0 30
+overlay n.grid
+tap 0 6
+tap 14 6
+tap 0 6
+tap 1 30
+tap 1 30
+peek n.added @g_automap_notes 32
+tap 1 0
+frameto 14
+peek n.view @g_ui_screen 1
+tap 6 20
+tap 14 3
+tap 14 3
+tap 14 3
+tap 14 3
+tap 14 3
+tap 0 30
+tap 0 30
+tap 0 5
+tap 14 3
+tap 0 5
+tap 6 40
+tap 1 4
+frameto 30
+peek n.saved @g_ui_screen 1
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+peek n.delbtn @ep_id 4
+tap 0 30
+overlay n.del
+tap 0 30
+peek n.deleted @g_automap_notes 32
+tap 1 30
+tap 1 0
+frameto 32
+peek n.view2 @g_ui_screen 1
+tap 6 20
+tap 14 3
+tap 14 3
+tap 14 3
+tap 14 3
+tap 0 30
+tap 0 30
+peek n.loaded @g_automap_notes 32
+tap 1 4
+frameto 50
+peek n.end @g_ui_screen 1

@@ -1137,6 +1137,9 @@ def pad7_e2e(verbose, cfg):
       pad7i  the intro skipped by B (no CHARS, the first start), the title menu's quit by A (exit 0); pad7is: by Start, character
              creation (exit 0a)
       pad7m  the magnifying glass: the D-pad moves the lens (8 rows / 4 columns a step), A ends it
+      pad7a  the automap's add mode (a free point, the letter grid), the note saved, deleted in the delete mode, loaded again
+             (against pad7am: the note made by the mouse's click and the keys); pad7an: a note one narrow character wide
+             deleted
       pad7x  the mouse on the options screen next to an idle pad: its clicks act where it points, the cursor is drawn"""
     t0 = time.time(); ok = True
     def check(what, good, detail):
@@ -1229,6 +1232,24 @@ def pad7_e2e(verbose, cfg):
           and pk.get('m.end') == b'\x00' and pk.get('m.hands') == b'\x7a\x00\xe6\x00' and exited(log, 2, '61'),
           'the lens screen %s, the pointer %d,%d -> %d,%d; A: screen %s, the hands %s' % (pk.get('m.kind', b'')[:1].hex(), w('m.row'), w('m.col'), w('m.row2'), w('m.col2'),
           pk.get('m.end', b'').hex(), pk.get('m.hands', b'').hex()))
+    # pad7a / pad7am / pad7an: the automap's note modes - a note typed on the grid, saved, deleted, loaded again; the note
+    # against the mouse's and the keyboard's; a narrow note deleted
+    r = lockstep_run('pad7a', cfg, pad7_lines('pad7a.txt'))
+    log = r[0] if r else []
+    pk, ov = parse(log)
+    pkm = parse((lockstep_run('pad7am', cfg, pad7_lines('pad7am.txt'), limit=30) or [[]])[0])[0]
+    note = pk.get('n.added', b'')
+    empty = lambda k, d: d.get(k, b'?').strip(b'\0') == b''
+    check('note add', empty('n.before', pk) and pk.get('n.addbtn', b'')[:1] == b'\x04' and ov.get('n.mode', [0])[0] == 1 and ov.get('n.grid', [0])[0] == 47
+          and note[4:8] == b'\x02\x00AB' and note == pkm.get('n.added'), 'the add mode (a point %s), the grid (%s items), the note %s - the mouse and keys\' note %s' % (
+          ov.get('n.point', [0])[1:], ov.get('n.grid', [0])[0], note[:8].hex(), pkm.get('n.added', b'')[:8].hex()))
+    check('note save', pk.get('n.view') == b'\x00' and pk.get('n.saved') == b'\x00' and pk.get('n.delbtn', b'')[:1] == b'\x05' and ov.get('n.del', [0])[0] == 1
+          and empty('n.deleted', pk) and pk.get('n.loaded') == note and pk.get('n.end') == b'\x00' and exited(log, 2, '61'),
+          'saved; the delete mode framed the note, A deleted it; loaded: %s' % pk.get('n.loaded', b'')[:8].hex())
+    r = lockstep_run('pad7an', cfg, pad7_lines('pad7an.txt'), limit=60)
+    pk, ov = parse(r[0] if r else [])
+    check('note narrow', pk.get('n.added', b'')[4:7] == b'\x01\x00.' and ov.get('n.del', [0])[0] == 1 and empty('n.deleted', pk),
+          'the note %s, the delete mode\'s A: %s' % (pk.get('n.added', b'')[:7].hex(), 'deleted' if empty('n.deleted', pk) else 'still there'))
     # pad7x: the mouse on a screen next to an idle pad
     r = lockstep_run('pad7x', cfg, pad7_lines('pad7x.txt'), limit=30)
     log = r[0] if r else []

@@ -1,0 +1,56 @@
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7an: a note one narrow character wide deleted with the pad.  As pad7a
+# up to the add mode, but the note typed is "." (the grid: down three times, right seven times): its text is 2 pixels wide, so
+# the original's hit test (strictly inside the note's box) takes a click only one column into it - the mouse can delete it
+# there.  LT, the delete button, A: the delete mode frames the note; A deletes it (no note).  (As built in lane 6.O the delete
+# targets clicked two columns in: such a note could not be deleted with the pad.)
+program 2
+click 200 160
+click 200 160
+frameto 10
+pad attach
+frameto 12
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+tap 0 30
+overlay n.mode
+tap 14 6
+tap 14 6
+overlay n.point
+tap 0 30
+overlay n.grid
+tap 12 6
+tap 12 6
+tap 12 6
+tap 14 6
+tap 14 6
+tap 14 6
+tap 14 6
+tap 14 6
+tap 14 6
+tap 14 6
+tap 0 6
+tap 1 30
+tap 1 30
+peek n.added @g_automap_notes 32
+tap 1 0
+frameto 14
+peek n.view @g_ui_screen 1
+pad axis 4 32767
+padby 3
+pad axis 4 0
+padby 20
+tap 11 6
+tap 11 6
+tap 11 6
+tap 11 6
+tap 0 30
+overlay n.del
+tap 0 30
+peek n.deleted @g_automap_notes 16
