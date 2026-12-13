@@ -6645,7 +6645,7 @@ drop LB / RB stepping".  Default builds unchanged (every site native-only; gate 
   ahead (or by turning in free movement); pad-aim 53 would reach them from one cell but would sweep side walls (45);
   (2) whether doors should keep the rule (the evidence for secret doors is the textures, not a look at the screen);
   (3) the default 28 is chosen from the measurements, nobody has tried it with a pad.
-**Status: 6.S (branch `refactor-6s` from enhancements a5af2d79; 2026-12-13): the overlay's highlights measured and fitted -
+**Status: 6.S (branch `refactor-6s` from enhancements a5af2d79, merged with enhancements a153e8e7 - lane 6.R; 2026-12-13): the overlay's highlights measured and fitted -
 switch `FIX_B1131`** (docs/gamepad.md 9, "As built (lane 6.S)").  Default builds unchanged (gate b4: see Gates).
 - *Pictures headless.*  src/platform/sdl/sdl.c draws the picture and the overlay by one function (render_frame) for the
   window and for a window shot: a texture of the window's size as the render target, the view pfm_view_for_window gives
@@ -6699,7 +6699,12 @@ switch `FIX_B1131`** (docs/gamepad.md 9, "As built (lane 6.S)").  Default builds
   the menu bar without its sprite's extent (the button's visible part is its whole cell, 40 x 64).
 - *tools/ edits*: tools/port/ovlshot.py (new), tools/port/sdltest.py (wshot_frame, the checks), tools/fixes.py (NATIVE_ONLY
   pad_sprite_extent, pad_res_extent).  gates.py and the host runner untouched.
-- *Gates*: GATES_LINE
+- *Gates*: the tree merged with enhancements a153e8e7 (lane 6.R); `make gates J=3`, the lean set; log build/6s/gates.log of
+  the worktree: every row PASS, wall time 2567 s (43 minutes; 4398 s of rows) - gate b4 CODE1 397 / CODE2 722 equivalent,
+  0 different; test HOST 64 221 ok, 30 SKIP-HOST; test HOST 64 FIX 226 ok, 41 FIX-DIFF, 2 FIX-FAIL (mem1, listed), 27
+  SKIP-HOST; sdl-test direct 64 FIX (pad1 .. pad7 with the window shots' checks) 810 s.  `mutrec.py stale` 0 of 403.
+  First run.  Not changed: fx1131i's door.blocked case (lane 6.R's note: it passes because an earlier case leaves level 1's
+  door open) - left to its lane.
 
 ### 6.8 Summary of gates per step
 
