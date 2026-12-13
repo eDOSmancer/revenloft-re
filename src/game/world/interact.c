@@ -1119,7 +1119,6 @@ void ui_click_dispatch(void)
 #include "c2spell.h"                       /* lane 6.L: g_cast_no_monsters */
 #include "c2rules.h"                       /* lane 6.L: spell_monster_at_click */
 #include "pfcodes.h"                        /* CURSOR_WIDTH, CURSOR_HEIGHT */
-#include "pf_pad.h"                         /* lane 6.R: PF_PAD_AIM */
 #define PADK_ITEM       1
 #define PADK_TALK       2
 #define PADK_FIXTURE    3
@@ -1144,7 +1143,8 @@ int g_pad_focus = -1;                       /* the index of the focus in the lis
 int g_pad_last_member;                      /* the member who takes a tapped item first */
 int g_pad_marker;                           /* lane 6.Q: the user's setting pad-marker - 1: the focus is marked (default 0) */
 unsigned g_pad_marks_drawn;                 /* lane 6.Q: the markers drawn since the start (the tests read it) */
-int g_pad_aim = PF_PAD_AIM;                 /* lane 6.R: the user's setting pad-aim - the aim's tolerance in view columns */
+int g_pad_aim = 28;                         /* lane 6.R: the user's setting pad-aim - the aim's tolerance in view columns (the
+                                               default of include/pf_pad.h PF_PAD_AIM: the game includes no platform header) */
 extern int g_pad_cursor_hidden;
 
 /* the draw-list entry that interact_click_sprites would act on for a left click at (x, y) - row, view column - on the
