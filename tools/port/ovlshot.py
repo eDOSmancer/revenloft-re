@@ -88,10 +88,11 @@ def png_read(path):
 def instrument(lines, every=False, after={}):
     """each `overlay LABEL` followed by `wshot LABEL`; every: each `padby` / `padto` line too (`wshot sNNN`, NNN the line's
     number in the expanded script: every screen the scenario passes)"""
-    out = []
-    for k, l in enumerate(lines):
+    out = []; k = -1
+    for l in lines:
         out.append(l)
         w = l.split()
+        if w[:1] != ['wshot']: k += 1          # (the label: the line's number without the scenario's own wshot lines)
         if w[:1] == ['overlay'] and len(w) > 1: out.append('wshot %s' % w[1])
         elif l in after: out.append(after[l])
         elif every and w[:1] in (['padby'], ['padto']): out.append('wshot s%03d' % k)
@@ -165,7 +166,7 @@ MEASURED = [
     ('pad6c', 's011', 'character creation: card', 'cell', (0x5b, 0x6d, 0x7a, 0x30), (91, 109, 122, 48)),
     ('pad6c', 's033', 'character creation: foot card', 'cell', (0x114, 0x10c, 0x7a, 0x30), None),
     ('pad6b', 's025', 'spellbook: [-]', 'ring', (0x3b, 0xa, 12, 8), (0x38, 0x8, 0x12, 0xc)),
-    ('pad6b', 's030', 'spellbook: [+]', 'ring', (0x3b, 0x15, 12, 9), (0x38, 0x13, 0x12, 0xd)),
+    ('pad6b', 's030', 'spellbook: [+]', 'cell', (0x3b, 0x15, 12, 9), (60, 21, 11, 10)),
     ('pad7a', 's017', 'automap: exit button', 'ring', (0x16e, 0x100, 0x18, 0x30), (0x16b, 0xfd, 0x1e, 0x36)),
     ('pad7a', 's033', 'automap: a button', 'ring', None, (0xef, 0xf2, 0x22, 0x30)),
     ('pad7a', 's037', 'automap: a button', 'ring', None, (0xa4, 0xf5, 0x44, 0x28)),
@@ -173,13 +174,18 @@ MEASURED = [
     ('pad7a', 's162', 'automap: a note (delete mode)', 'ring', None, (0xc4, 0x78, 0x11, 0xe)),
     ('pad6s', 's047', 'letter grid: A', 'text', (300, 40, 16, 24), None),
     ('pad5', 's016', 'inventory: pack slot 1', 'cell', (0x129, 5, 0x20, 0x10), (0x129, 5, 0x20, 0x10)),
-    ('pad6m', 's129', 'inventory: doll, weapon hand (medium)', 'cell', None, (115, 12, 79, 8)),
+    ('pad6m', 's129', 'inventory: doll, weapon hand (medium)', 'cell', None, (115, 12, 79, 6)),
     ('pad6m', 's133', 'inventory: doll, empty spot (dim)', 'cell', None, None),
     ('pad6m', 's137', 'inventory: doll, empty spot (dim)', 'cell', None, None),
     ('pad6m', 's141', 'inventory: name bar', 'cell', (0, 0, 0x10, 0x50), (0, 0, 0x10, 0x4d)),
     ('pad6m', 's157', 'inventory: ailments icon (none shown)', 'cell', (0x2b, 0x39, 0x16, 0xa), None),
     ('pad6m', 's165', 'inventory: load icon', 'cell', (0x10, 0x44, 0x18, 0xa), (0x10, 0x44, 0x18, 0xa)),
+    ('ovl1', 'c.yes', 'confirmation: yes', 'notred', (0xc8, 0xb0, 0x18, 0x30), (0xc6, 0xac, 0x1e, 0x38)),
+    ('ovl1', 'c.no', 'confirmation: no', 'notred', (0xc8, 0x60, 0x18, 0x30), (0xc6, 0x5c, 0x1e, 0x38)),
+    ('ovl3', 's038', 'inventory: doll, weapon hand (small)', 'cell', None, (133, 92, 79, 6)),
     ('pad2', 'chooser', 'chooser: member 1 frame', 'ring', None, (0x10e, 0, 0x7e, 0x38)),
+    ('pad4', 'pick', 'member pick: member 1 frame', 'ring', None, (0x10e, 0, 0x7e, 0x38)),
+    ('ovl2', 'm.pick', 'monster pick: the mark', 'cell', None, None),
     ('pad3', 'items', 'Items wheel: pointed picture', 'cell', None, None),
     ('pad4', 'spells', 'Spells wheel: a name', 'text', None, None),
 ]
@@ -232,11 +238,12 @@ def drawn_box(pic, win, method, other=None):
     return min(y for y, x in sel), min(x for y, x in sel), max(y for y, x in sel) + 1, max(x for y, x in sel) + 1
 
 def window_frame(img, exp, colour):
-    """the bounding box (x0, y0, x1, y1) of the frame colour's pixels within 6 pixels of the expected window rectangle"""
+    """the bounding box (x0, y0, x1, y1) of the frame colour's pixels within a pixel of the expected window rectangle (a
+    neighbour's frame may lie two pixels away: the chooser's)"""
     w, h, rows = img; x0, y0, x1, y1 = exp; xs = []; ys = []
-    for y in range(max(y0 - 6, 0), min(y1 + 6, h)):
+    for y in range(max(y0 - 1, 0), min(y1 + 1, h)):
         r = rows[y]
-        for x in range(max(x0 - 6, 0), min(x1 + 6, w)):
+        for x in range(max(x0 - 1, 0), min(x1 + 1, w)):
             if tuple(r[3 * x:3 * x + 3]) == colour: xs.append(x); ys.append(y)
     return (min(xs), min(ys), max(xs) + 1, max(ys) + 1) if xs else None
 

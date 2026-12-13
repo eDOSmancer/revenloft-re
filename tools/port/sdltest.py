@@ -786,7 +786,8 @@ def wshot_frame(name, label, log, entry):
         px = lambda x, y: tuple(img[2][y][3 * x:3 * x + 3])
         my = (max(y0, wy0 + t) + min(y1, wy1 - t)) // 2; mx = (max(x0, wx0 + t) + min(x1, wx1 - t)) // 2
         band = all(px(x, my) == O.HIGHLIGHT for x in range(max(wx0, x0), wx0 + t)) and px(wx0 + t, my) != O.HIGHLIGHT \
-            and all(px(mx, y) == O.HIGHLIGHT for y in range(max(wy1 - t, y0), min(wy1, y1))) and px(mx, wy1 - t - 1) != O.HIGHLIGHT
+            and all(px(mx, y) == O.HIGHLIGHT for y in range(max(wy1 - t, y0), min(wy1, y1))) and px(mx, wy1 - t - 1) != O.HIGHLIGHT \
+            and px(mx, wy0 + t) != O.HIGHLIGHT          # (a frame cut at the picture's top: no band inside, over the entry)
         inner = (wx0 + t, wy0 + t, wx1 - t, wy1 - t)
         meets = all(abs(a - b) <= 1 for a, b in zip(inner, (ex0, ey0, ex1, ey1)))
         good = bb == (x0, y0, x1, y1) and band and meets
@@ -1094,8 +1095,8 @@ def pad6_e2e(verbose, cfg):
     log = r[0] if r else []
     pk, ov = parse(log)
     a1, a2, back = ov.get('answers', [0]), ov.get('answer2', [0]), ov.get('back', [0])
-    check('talk', pk.get('talk') == b'\x02' and a1[0] == 1 and ' at 22 219 ' in a1[1], 'screen %s, the answers\' frame %s' % (pk.get('talk', b'').hex(), a1[1:]))
-    check('answer', a2[0] == 1 and ' at 22 241 ' in a2[1], 'D-pad down: %s' % a2[1:])
+    check('talk', pk.get('talk') == b'\x02' and a1[0] == 1 and ' at 22 219 size 274 25 ' in a1[1], 'screen %s, the answers\' frame %s' % (pk.get('talk', b'').hex(), a1[1:]))
+    check('answer', a2[0] == 1 and ' at 22 241 size 258 25 ' in a2[1], 'D-pad down: %s' % a2[1:])
     check('speech', ov.get('speech', [None])[0] == 0 and pk.get('speech') == b'\x02', 'a page of speech: %s items, screen %s' % (ov.get('speech', [None])[0], pk.get('speech', b'').hex()))
     check('page', back[0] == 1 and ' at 22 241 ' in back[1], 'the page turned: the answers, the second framed %s' % back[1:])
     check('end', pk.get('end') == b'\x00' and ov.get('end', [None])[0] == 0 and exited(log, 2, '61'), 'B: screen %s, overlay %s, the script ran to its end' % (pk.get('end', b'').hex(), ov.get('end', [None])[0]))
@@ -1109,6 +1110,9 @@ def pad6_e2e(verbose, cfg):
     check('bar frame', *wshot_frame('pad6s', 'bar', log, (1, 1, 61, 38)))   # lane 6.S: REST's button inside its dark outline
     check('grid', ov.get('grid', [0])[0] == 46 and any("text 'A TYPE" in x for x in ov.get('grid', [0])[1:]) and any(x.startswith("kind 5 glyph 1 ") and "text 'A'" in x for x in ov.get('grid', [0])[1:]),
           'the letter grid: %s items, the first cell framed' % ov.get('grid', [0])[0])
+    sl, ls = ov.get('slots', [0, '']), ov.get('lslots', [0, ''])     # lane 6.S: the slot's frame round its button and its name
+    check('slot frame', sl[0] == 1 and ' at 19 19 size 244 29 ' in sl[1] and ls[0] == 1 and ' at 19 19 size 90 29 ' in ls[1],
+          'the first slot named QUICK START ...: %s; named AB: %s' % (sl[1:], ls[1:]))
     check('saved', name == b'AB\x00', 'SAVE01 named %r' % name)
     check('loaded', pk.get('pos.saved') is not None and pk.get('pos.loaded') == pk.get('pos.saved') and pk.get('pos.moved') != pk.get('pos.saved'),
           'the party %s, moved %s, loaded %s' % (pk.get('pos.saved', b'').hex(), pk.get('pos.moved', b'').hex(), pk.get('pos.loaded', b'').hex()))
@@ -1237,6 +1241,8 @@ def pad7_e2e(verbose, cfg):
     f0, f1, fr, fl = (ov.get(k, [0])[1:] for k in ('l.first', 'l.row1', 'l.right', 'l.left'))
     check('list', f1 and f0 != f1 and fr == f1 and fl == f1 and pk.get('l.end') == b'\x00' and exited(log, 2, '61'),
           'down %s, right %s, left %s' % (f1, 'kept' if fr == f1 else fr, 'kept' if fl == f1 else fl))
+    check('slider', f0 and ' at 119 13 size 140 29 ' in f0[0] and ' at 119 43 size 50 29 ' in (f1 or [''])[0],
+          'lane 6.S: the first row\'s frame round the slider\'s track %s, the second\'s round the check box %s' % (f0, f1))
     # pad7r / pad7rk: the rest ended by B (against the Esc key), a second one by Start
     r = lockstep_run('pad7r', cfg, pad7_lines('pad7r.txt'))
     log = r[0] if r else []
