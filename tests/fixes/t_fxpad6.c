@@ -182,7 +182,7 @@ static void machinery(void)
     pop();
     push(&hlist);
     m("."); m("R"); m("."); m("D"); m("."); m("R"); m("."); m("R"); m("."); m("L"); m("."); m("U"); m(".");
-    m("B"); m("."); m("R"); m("."); m("s"); m("."); m("a"); m(".");
+    m("B"); m("B"); m("."); m("R"); m("."); m("s"); m("s"); m("."); m("a"); m(".");
     pop();
     sect = "click";
     push(&clicks);

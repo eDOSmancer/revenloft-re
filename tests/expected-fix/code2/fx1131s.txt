@@ -94,10 +94,12 @@ list    m .    ret 0 kind 1 id 2
 list    m U    ret 0 kind 1 id 2
 list    m .    ret 0 kind 1 id 2
 list    m B    ret 0 kind 1 id 2 at 128 160
+list    m B    ret 0 kind 1 id 2
 list    m .    ret 0 kind 1 id 2
 list    m R    ret 0 kind 1 id 3 at 60 60 ovl 3 (1 frames 1 fills 0 texts 1 stars, 3 screen; first kind 1 colour 0 at 49 49 size 22 22; last kind 2 colour 2 at 1 2 size 3 4)
 list    m .    ret 0 kind 1 id 3
 list    m s    ret 0 kind 1 id 3 at 128 160
+list    m s    ret 0 kind 1 id 3
 list    m .    ret 0 kind 1 id 3
 list    m a    ret 1 kind 1 id 3 at 60 60
 list    m .    ret 0 kind 1 id 3
