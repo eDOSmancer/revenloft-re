@@ -6570,6 +6570,62 @@ paragraph).  Default builds unchanged (gate b4 of the default DOS build: CODE1 3
   while the pad is idle, the overlay's frame stays on the pad's highlight); (2) a film's skip needs B / Start held until a
   frame ends - latch a press instead (not the keyboard's behaviour)?; (3) fixes 3 and 4 as made.
 
+**Status: 6.S (branch `refactor-6s` from enhancements a5af2d79; 2026-12-13): the overlay's highlights measured and fitted -
+switch `FIX_B1131`** (docs/gamepad.md 9, "As built (lane 6.S)").  Default builds unchanged (gate b4: see Gates).
+- *Pictures headless.*  src/platform/sdl/sdl.c draws the picture and the overlay by one function (render_frame) for the
+  window and for a window shot: a texture of the window's size as the render target, the view pfm_view_for_window gives
+  that size, the same drawing, SDL_RenderReadPixels (SDL 3.2+), BMP.  The script's `wshot NAME [WxH[a] ...]` (lock step:
+  the game's thread waits while the SDL thread draws) writes the shots, the picture alone and the overlay's items;
+  RAVENLOFT_WSHOT_DIR / RAVENLOFT_WSHOT_SIZES.  The old `shot` (the picture before the overlay) is unchanged.
+  tools/port/ovlshot.py: `shoot` runs the pad scenarios (and tests/sdl/ovl1..3: the confirmation, the monster pick, the
+  small paper doll; pad2 with pad-marker 1) with a shot after every `overlay` line or every pad step, at 640x400, 1280x800
+  (the default window), 1280x960 (--aspect 4:3) and 1366x768 (a size that is no multiple: scale 1 centred), as PNG under
+  build/6s/shots (game graphics: never committed); `measure` writes build/6s/measure.txt - every highlight against the
+  screen's click box (the code's) and the entry's drawn extent (the picture without the overlay: the pixels that are not
+  the red stone, the pixels a lit entry changes, or read off a dump of the picture by hand), the margins on four sides,
+  and the frame found in each window picture against pf_overlay_to_window's rectangle.
+- *Found* (before): the title menu's frames 256 columns wide (the menu sits at the left; Quit Game's 83 rows tall, to the
+  screen's foot - the hover zone); the save / load slots to the screen's edge (298 columns round a 72-column button and
+  its name); the options sliders framed round the handle's way, cutting through the track at both ends (-18 / -17
+  columns); the answers to the panel's edge (19 columns loose on a short answer); the leave-party pick a third of the
+  portrait; the inventory's weapon hot spot a 26 x 184 column of the doll round a sword 6 columns wide; every screen frame
+  one column but one row out - the band (a column thick: two rows) covered the entry's first and last row; the menu bar's
+  frame on both neighbours' outlines, its top band drawn inside the picture (cut by the clip) over the button; the letter
+  grid's frame a whole cell round a letter four columns wide; the Spells wheel's frame 28 columns round a 9-column name; a
+  text item's letters at the top of their rectangle (not centred in height).  Every frame was drawn exactly where
+  pf_overlay_to_window puts it at all four sizes (no pixel off after scaling).
+- *The rule* (include/padui.h PADOVL_ROUND): a frame lies one column left and right, two rows above and below the
+  entry's visible extent - the frame's own width (sdl.c: a picture column thick), the same on four sides.  The targets'
+  frame (include/engpad.h) is now the visible extent (from the game's data: pad_sprite_extent / pad_res_extent, the
+  visible part of a sprite's frame; text widths; the wrapped answer's lines); the click points are unchanged (inside the
+  screens' click boxes) and the navigation reads the click points only.  A slider's drag keeps its way (the screen's
+  `drag`).  A short text in a larger cell is framed round its letters by the platform (PF_OVL_TEXT_FRAMED).  A frame cut
+  by the picture's edge loses its band beyond the edge (the render clip) instead of drawing it inside.
+- *After*: build/6s/measure.txt - every measured frame at 1 / 2 / 1 / 2 but the check box's drop shadow (the measure
+  does not see its dark red as the box), the answers (a row either way: the font's blank rows), the automap's buttons
+  (unchanged: framed round their click boxes - the pictures are the map's background; a flourish reaches past by a column
+  or two), and the frames cut by the top edge (the menu bar, the name bar: the band beyond the edge not drawn).  Not
+  changed, for the owner: the monster pick's mark (the monster's drawn rectangle with its transparent margins), the
+  wheel's dim field (64 columns: over the next member's portrait, the ring needs it), the empty hand's picture drawn
+  opaque (key none: a black box on the portrait), the letters at scale 1 (one pixel: the help line hard to read), the
+  highlight colour on the lit (yellow) menu button (little contrast), character creation's cursor drawn under the frame.
+- *Not rendered*: character creation's stat lines while the abilities are edited, the open container window's slots
+  (no scenario reaches them cheaply); the leave-party pick (its geometry checked on the dialogue's party panel).
+- *Tests*: fx1131v (the text layout centred in height and its drawn extent, PADOVL_ROUND, pad_sprite_extent - written by
+  hand); fx1131s (the frames a row higher and two taller, the grid's framed cell - checked by hand); SDL pad3, pad5, pad6s
+  read the window shots at 1280x800 and 640x400 (the Items wheel's picture, the first pack slot, the menu bar's REST): the
+  frame where pf_overlay_to_window puts it, a column thick, its inside meeting the entry within a pixel, nothing inside a
+  frame cut at the top (wshot_frame); log checks of the slots', the answers', the title's and the options' frames.
+- *Mutants* (by hand, build/6s/mutants.py, mutants.log): 16 on the rectangle computations, 15 killed, 1 equivalent - the
+  margin's rows and columns (PADOVL_ROUND), pad_sprite_extent's right edge and key, the text layout's height centring and
+  drawn width, the screens' highlight as before (one row), the menu bar's outline, the inventory's margin, a frame cut at
+  the top drawn inside, the slot without its name, the answer to the panel's edge, the title's lit picture (first
+  survived: pad7i checked the frame's corner only, the size added), the slider's frame, the wheel's frame; equivalent:
+  the menu bar without its sprite's extent (the button's visible part is its whole cell, 40 x 64).
+- *tools/ edits*: tools/port/ovlshot.py (new), tools/port/sdltest.py (wshot_frame, the checks), tools/fixes.py (NATIVE_ONLY
+  pad_sprite_extent, pad_res_extent).  gates.py and the host runner untouched.
+- *Gates*: GATES_LINE
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |

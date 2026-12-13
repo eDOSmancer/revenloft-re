@@ -275,6 +275,22 @@ info line names the highlighted item or empty slot. The world is stopped, as in 
 - As built (lane 6.P): the pointer is the pad's at a screen's first step and while the pad is used; an idle pad leaves it
   to the mouse (its clicks act where it points, its cursor is drawn again).  A film reads B / Start (its Esc) at a frame's
   end only, as it reads the key: hold the button until the film stops.
+- As built (lane 6.S; docs/REFACTOR.md 6.7 "Status: 6.S"): **the highlight's margin.**  A frame lies just outside what
+  the player sees as the entry - one picture column to the left and right, two picture rows above and below its visible
+  extent (include/padui.h PADOVL_ROUND) - and is drawn one picture column thick, so at every window size it touches the
+  entry evenly on four sides (a column is as wide on screen as two rows are tall).  The visible extent is the game's own
+  drawing, not the place its click takes: a button's picture (the menu bar's inside its dark outline, the confirmation's,
+  the save / load slot's button with the slot's name), the check box's picture, a slider's whole framed track, the title
+  menu's lit entry, a dialogue answer's number and text as wrapped, the leave-party portrait, a card, a pack slot's box, an
+  item on the paper doll (both doll sizes), a status icon, the chooser's and the member pick's member box (hand buttons
+  and portrait), the wheel's picture cell.  A short text whose letters are smaller than its cell (the letter grid, the
+  Spells wheel's names) is framed round its letters by the platform (PF_OVL_TEXT_FRAMED).  The click point A uses stays
+  where it was, inside the screen's own click box; which targets exist and how the highlight moves are unchanged.  A frame
+  cut by the picture's edge (the menu bar's top) loses its band beyond the edge.  Not changed: the automap's buttons
+  (framed round their click boxes - their pictures are part of the map's background, a flourish reaches a column or two
+  past), the monster pick's mark (the monster's drawn rectangle, with its transparent margins), the wheel's dim field
+  (wider than a member's panel: the ring needs it).  The pictures can be made headless: tools/port/ovlshot.py (the
+  script's `wshot`: the window's own drawing into a texture of the window's size, read back).
 
 ## 10. What has to be added to the code
 
