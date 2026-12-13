@@ -6469,10 +6469,18 @@ native-only; gate b4 below).
   takes the potion), marker.off (default: not on screen, A takes the same potion), marker.off.switch (not on screen, A
   flips the switch).  SDL pad2 (tools/port/sdltest.py pad2_e2e, tests/sdl/pad2.txt): the script runs twice, the default
   (0 markers counted) and RAVENLOFT.INI `pad-marker 1` (markers counted, the `screen focus` picture not the default
-  run's); both pass lane 6.J's chooser / cancel / pick-up checks.  tools/ edit: tools/port/sdltest.py pad2_e2e only.
+  run's); both pass lane 6.J's chooser / cancel / pick-up checks.  tools/ edits: tools/port/sdltest.py pad2_e2e;
+  tools/fixes.py B1131's stub list (pad_marker_setting, g_pad_marker, g_pad_marks_drawn - without them the first gate run's
+  test HOST 64 FIX had 12 BUILD-FAIL: unit tests that link the main loop without interact.c).
 - *Mutants* (build/6q/mutants.sh, mutants.log): 7, 7 killed - drawn despite 0 (fx1131i and SDL pad2), the setting
   ignored, A dead without the marker, the focus made only with the marker, RAVENLOFT.INI's value not handed to the game,
   the default 1.
+- *Gates* (`make gates J=3`, the lean set, on the tree merged with enhancements 5c4c2072 - unchanged since the branch;
+  log build/6q/gates.log): every row PASS, rc 0, wall time 37 minutes (2204 s; 4041 s of rows side by side) - gate b4
+  CODE1 397 / CODE2 722 equivalent, 0 different; test HOST 64 221 ok, 30 SKIP-HOST; test HOST 64 FIX 225 ok, 41 FIX-DIFF,
+  2 FIX-FAIL (as before), 27 SKIP-HOST, fx1131p / u / m / i / a / q / s ok; sdl-test direct 64 FIX (pad2 both runs), the
+  sanitizer row, both release rows.  The first run (build/6q/gates1.log) failed only test HOST 64 FIX (the stubs above).
+  `mutrec.py stale` 0 of 403.
 - *Open for the owner:* (1) whether A should skip switches that are secret (no field of the switch object tells a hidden
   one from a visible one - include/world.h struct cell_object; the difference is in the wall's picture) or skip switches altogether unless the marker is
   on; (2) whether LB / RB should do anything with the marker off.
