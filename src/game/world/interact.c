@@ -1089,8 +1089,10 @@ void ui_click_dispatch(void)
    it is shown (pad_focus_mark: its draw list is the one on screen when A is pressed); the focus is the candidate
    nearest the view's centre (the distance with a column counted twice: the picture's columns are twice as wide as its
    rows are high), unless LB / RB chose one (stepping through the candidates ordered by column, then row, with wrap):
-   then that one while it stays a candidate.  While the cursor is hidden for the pad, the focus is marked with the
-   game's "something to click" cursor shape (shape 1) drawn centred on its point in the 3D view.
+   then that one while it stays a candidate.  While the cursor is hidden for the pad and the user's setting pad-marker
+   is 1 (lane 6.Q: by default 0 - the marker gave secret buttons away, docs/gamepad.md 6), the focus is marked with the
+   game's "something to click" cursor shape (shape 1) drawn centred on its point in the 3D view; the focus itself, A,
+   LB / RB and the chooser are the same with the marker or without it.
 
    A.  Tap (released before `hold` steps): the game's left click at the focus point (pad_click: what ui_click_dispatch
    does for a click of the view - interact_click -, without the original's walk towards a click that nothing took).  A
@@ -1131,6 +1133,8 @@ static int pad_ncand = -1;                  /* -1: no list yet */
 static int pad_focus_kind, pad_focus_id = -1, pad_focus_manual;
 int g_pad_focus = -1;                       /* the index of the focus in the list, -1 none (the tests read it) */
 int g_pad_last_member;                      /* the member who takes a tapped item first */
+int g_pad_marker;                           /* lane 6.Q: the user's setting pad-marker - 1: the focus is marked (default 0) */
+unsigned g_pad_marks_drawn;                 /* lane 6.Q: the markers drawn since the start (the tests read it) */
 extern int g_pad_cursor_hidden;
 
 /* the draw-list entry that interact_click_sprites would act on for a left click at (x, y) - row, view column - on the
@@ -1331,11 +1335,13 @@ int pad_cand_get(int k, int *out)
     return pad_ncand < 0 ? 0 : pad_ncand;
 }
 
-/* the focus marker: the cursor's shape 1 centred on the focus point, clipped to the 3D view, on `page` */
+/* the focus marker: the cursor's shape 1 centred on the focus point, clipped to the 3D view, on `page` - only with the
+   setting pad-marker 1 (lane 6.Q) */
 void pad_focus_draw(int page)
 {
     int clip[4], lx, ly, lw, lh;
-    if (!g_pad_cursor_hidden || g_pad_focus < 0 || g_pad_focus >= pad_ncand || !pnt->cursor.enabled) return;
+    if (!g_pad_marker || !g_pad_cursor_hidden || g_pad_focus < 0 || g_pad_focus >= pad_ncand || !pnt->cursor.enabled) return;
+    g_pad_marks_drawn++;
     lx = vid->last_clip.x; ly = vid->last_clip.y; lw = vid->last_clip.w; lh = vid->last_clip.h;
     gfx_get_clip(clip);
     gfx_set_clip(PAD_VIEW_ROW0, PAD_VIEW_COL0, PAD_VIEW_ROW1, 0x11f);
@@ -1976,6 +1982,8 @@ int pad_world_held(void) { return g_pad_pause && (padw_open || pad_ui_state[1] |
 /* The main loop: the user's setting of the option (RAVENLOFT.INI, the command line) - taken when it changes, so that the
    options screen's choice holds for the session */
 void pad_pause_setting(int on) { if (on != pad_pause_last) { g_pad_pause = on != 0; pad_pause_last = on; } }
+/* The main loop, once per world step where the pad is read: the user's setting pad-marker (lane 6.Q) */
+void pad_marker_setting(int on) { g_pad_marker = on != 0; }
 /* The main loop, without a pad: every wheel and the chooser closed */
 void pad_ui_reset(void) { padw_close(); pad_use_st[0] = 0; pad_cast_st[0] = 0; padt_open = 0; pad_ui_state[0] = pad_ui_state[1] = pad_ui_state[2] = 0; padw_mask = padw_prev = 0; pad_choosing_index = -1; }
 /* for the tests: out[0..5] = open, member, kind, page, pointed segment, segments of the wheel; returns open */

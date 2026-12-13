@@ -85,7 +85,7 @@ static pthread_mutex_t padlock = PTHREAD_MUTEX_INITIALIZER;
 static int pad_present, pad_axis[6], pad_settings[PFM_PAD_SETTINGS] = { PF_PAD_DEADZONE, PF_PAD_FORWARD, PF_PAD_TURN, PF_PAD_STRAFE,
     PF_PAD_ATTACK, PF_PAD_INTERACT, PF_PAD_PREV, PF_PAD_NEXT, PF_PAD_MEMBER1, PF_PAD_MEMBER2, PF_PAD_MEMBER3, PF_PAD_MEMBER4,
     PF_PAD_STEP_DELAY, PF_PAD_STEP_REPEAT, PF_PAD_HOLD, PF_PAD_USE, PF_PAD_LHAND, PF_PAD_RHAND, PF_PAD_PAUSE,
-    PF_PAD_CAST, PF_PAD_INVENTORY, PF_PAD_SHEET, PF_PAD_SHEET_ALL, PF_PAD_DOLL_ORDER, PF_PAD_MENU };   /* include/pf_pad.h's defaults */
+    PF_PAD_CAST, PF_PAD_INVENTORY, PF_PAD_SHEET, PF_PAD_SHEET_ALL, PF_PAD_DOLL_ORDER, PF_PAD_MENU, PF_PAD_MARKER };   /* include/pf_pad.h's defaults */
 static unsigned pad_buttons;
 void pfm_pad_post(int present, const int axis[6], unsigned buttons)
 {

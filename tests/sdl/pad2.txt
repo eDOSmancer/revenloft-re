@@ -5,6 +5,9 @@
 # the two members' frames and marks), released without a direction cancels it (the potion stays, the overlay is gone);
 # then A tapped picks the potion up into a member's pack (the floor empty, the cursor empty, the message line names
 # who took it).  @name is a symbol of CODE.2 (names/CODE2.csv), resolved by the test; `peek` / `overlay` log what it checks.
+# Lane 6.Q: the test runs this script twice - with the default setting (pad-marker 0: no focus marker drawn) and with
+# RAVENLOFT.INI's "pad-marker 1" (the marker drawn): `screen focus` is the picture with the potion in focus and the cursor
+# hidden for the pad (it differs between the two runs by the marker alone), `marks` the markers the game drew.
 program 2
 click 200 160
 click 200 160
@@ -17,6 +20,8 @@ poke @g_level_header+0x28c 0100
 pad attach
 frameto 12
 pad button 0 1
+frameto 14
+screen focus
 frameto 20
 overlay chooser
 peek items.chooser @g_level_header+0x28c 2
@@ -32,3 +37,4 @@ peek items.after @g_level_header+0x28c 2
 peek inv.after @g_party+0x40 42
 peek cursor @g_pointer 8
 peek message @g_head 40
+peek marks @g_pad_marks_drawn 4

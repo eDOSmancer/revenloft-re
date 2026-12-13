@@ -169,6 +169,14 @@ run governs the picks as it governs the wheels.
   alone gives the "something to click" shape for talk targets and clickable fixtures only, never for items, doors,
   switches or locks). It is marked with the game's "something to click" cursor shape. LB / RB step the focus when no
   wheel is open. Hostile monsters are not focus targets.
+- **Marker (as built in lane 6.Q).** The marker is off by default: the owner, after playing, found that it gave away
+  secret buttons - an enabled switch is a focus candidate whether or not the wall's picture shows it, and the original's
+  cursor never changes over a switch, so the marker told what the mouse never does. Setting `pad-marker` (RAVENLOFT.INI,
+  `--pad-marker`): 0 never drawn (default), 1 drawn as lane 6.J built it (the cursor shape on the focus while the cursor
+  is hidden for the pad). The focus itself, A, LB / RB and hold A's chooser are the same either way; without the marker
+  A acts on the candidate nearest the view's centre, unseen. The spell target marks (5.3) and the inventory's highlight
+  (7) are other marks and stay. Not changed, and still telling: A acts on a hidden switch in focus as on any other, so
+  tapping A along walls finds secret buttons; hold A opens the chooser only on a floor item (items are no secret).
 - **A** sends the game's left click at the focus: pick up, talk, remark, picture, door, switch, lock. With nothing
   in focus A does nothing (the original's "click the floor to walk" is dropped).
 - **Picking up.** Tap A: the item goes straight to a pack by the game's own put-away rule (quiver, pouch, pack), to

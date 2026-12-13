@@ -213,7 +213,7 @@ int pad_cursor_next(int hidden, int pad_input, int mouse_input) { return mouse_i
 
 extern short g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
 extern void cursor_set_suppressed(int on);
-int g_pad_cursor_hidden;                /* the cursor is hidden for the pad (the focus marker is shown instead) */
+int g_pad_cursor_hidden;                /* the cursor is hidden for the pad (with pad-marker 1 the focus marker is shown instead) */
 static short pad_seen_row = -1, pad_seen_col = -1, pad_seen_buttons = -1;
 /* The main loop, once per world step right after the mouse look is read (mouse_poll_move_input: the movement globals
    hold the mouse's alone) and before the pad's sticks are merged: mouse input is a change of the mouse callback's

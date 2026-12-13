@@ -584,7 +584,7 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     nearest the view's centre (a column counted twice), or the one LB / RB chose while it stays in the list (the order:
     column, row, index; wrap at both ends).  Its marker is the game's cursor shape 1 centred on its point, clipped to the
     3D view, drawn only while the cursor is hidden (with FIX_B1130 also on the frames between the steps, at the step's
-    point).  Reach as the click's: a floor item one cell ahead lies below the 3D view (its box starts below row 0x103),
+    point) - and since lane 6.Q only with the setting pad-marker 1 (below: by default it is not drawn).  Reach as the click's: a floor item one cell ahead lies below the 3D view (its box starts below row 0x103),
     three cells ahead it is smaller than CLICK_MIN_SCALE - only about two cells ahead can it be clicked, with the mouse
     as with the pad.
   - A (src/game/world/interact.c pad_ui_map, pad_ui_act): a tap acts when released; held `hold` world steps (default 4)
@@ -973,3 +973,19 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     load through the menus, the options' step movement / the automap / the time of day / a status icon's screen, the
     spell memorisation against its twin by the mouse's clicks (the same count) and a spell favourite, a document from the
     Items wheel, A on a picture (level 1), and a party of two made in character creation (CHARS written, exit 0a).
+- Lane 6.Q (docs/gamepad.md 6, docs/REFACTOR.md 6.7 "Status: 6.Q"): the focus marker is not drawn by default.  The owner,
+  after playing: the marker on things to interact with gave away secret buttons (an enabled switch is a focus candidate
+  wherever it is, hidden in the wall's picture or not - the original's mouse cursor never changes over a switch).  Setting
+  pad-marker (RAVENLOFT.INI / --pad-marker 0|1; default 0: never drawn; 1: drawn as lane 6.J built it), include/pf_pad.h
+  PF_PAD_MARKER and `marker`, machine.h PFM_PAD_SETTINGS 26; the game keeps it in g_pad_marker (pad_marker_setting, at every
+  pad read of the main loop) and pad_focus_draw draws nothing without it (g_pad_marks_drawn counts what it draws, for the
+  tests).  The focus list, the focus rule, A, LB / RB and hold A's chooser are the same with the marker or without it;
+  the spell target marks of the picks (lane 6.L) and the inventory's highlight are not this marker and stay.  What still
+  tells the focus without the marker (not changed; docs/REFACTOR.md "Status: 6.Q" lists it): A acts on whatever is in
+  focus, a hidden switch too - tapping A at walls finds secret buttons; hold A opens the chooser only on a floor item.
+  - Tests: fx1131i's cases record per step whether the marker is on the page on screen at the focus point (drawn once
+    more there it changes nothing); every case of the default checks it never is and that none was drawn, marker.on
+    (pad-marker 1: on screen, A takes the potion), marker.off (the default: not on screen, A takes the same potion) and
+    marker.off.switch (not on screen, A flips the switch).  The SDL scenario pad2 runs twice: the default (no marker
+    drawn) and RAVENLOFT.INI's `pad-marker 1` (markers drawn, the picture with the potion in focus not the default's); both
+    pass lane 6.J's checks (the chooser, its cancel, the potion picked up).

@@ -821,7 +821,9 @@ def pad2_e2e(verbose, cfg):
     without a direction it cancels (the potion stays, no overlay), A tapped picks it up into a member's pack (no floor
     item, the cursor empty, "... takes POTION OF HEALING" on the message line); tests/sdl/pad2door.txt on level 1 (the
     program's developer start-up through the environment) in front of a door that reacts: A moves the door, the party
-    stays."""
+    stays.  Lane 6.Q: pad2.txt twice - the default setting (no focus marker drawn: none counted) and RAVENLOFT.INI's
+    "pad-marker 1" (markers drawn, the picture with the potion in focus not the default run's); both runs pass every
+    check above (A acts on the same potion with the marker or without it)."""
     import csv
     orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
     syms = prog2_symbols()
@@ -838,22 +840,29 @@ def pad2_e2e(verbose, cfg):
             m = re.match(r'peek (\S+) frame \d+: (.*)$', l)
             if m: d[m.group(1)] = bytes(int(x, 16) for x in m.group(2).split())
         return d
-    r = lockstep_run('pad2', cfg, lines('pad2.txt'))
-    log = r[0] if r else []
-    pk = peeks(log)
-    def ovl(label): return [l for l in log if l.startswith('overlay %s item' % label)], [int(m.group(1)) for l in log for m in [re.match(r'overlay %s frame \d+: (\d+) items' % label, l)] if m]
-    items, n = ovl('chooser')
-    check('chooser', n == [4] and sum(' kind 1 ' in l for l in items) == 2 and sum(' kind 3 ' in l for l in items) == 2 and pk.get('items.chooser') == b'\x01\x00',
-          '%s overlay items (2 frames, 2 marks expected), the potion %s' % (n, 'on the floor' if pk.get('items.chooser') == b'\x01\x00' else 'gone'))
-    items, n = ovl('closed')
-    check('cancel', n == [0] and pk.get('items.cancelled') == b'\x01\x00', '%s overlay items after the release, the potion %s' % (n, 'on the floor' if pk.get('items.cancelled') == b'\x01\x00' else 'gone'))
-    inv0 = struct.unpack('<21h', pk['inv.before']) if len(pk.get('inv.before', b'')) == 42 else None
-    inv1 = struct.unpack('<21h', pk['inv.after']) if len(pk.get('inv.after', b'')) == 42 else None
-    took = inv0 is not None and inv1 is not None and [k for k in range(12) if inv0[k] != inv1[k]] == [inv0.index(-1)] and inv1[inv0.index(-1)] == 0x3f
-    msg = pk.get('message', b'').split(b'\0')[0].decode('latin-1')
-    check('pick up', took and pk.get('items.after') == b'\x00\x00' and pk.get('cursor', b'')[4:6] == b'\xff\xff' and msg.endswith(' takes POTION OF HEALING'),
-          'the pack %s -> %s, floor items %s, message "%s"' % (inv0[:12] if inv0 else None, inv1[:12] if inv1 else None, pk.get('items.after'), msg))
-    check('exit 1', any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
+    shown = {}
+    for tag, ini in (('', None), (' m1', 'pad-marker 1\n')):     # lane 6.Q: the default (no marker), then pad-marker 1
+        r = lockstep_run('pad2' + tag.strip(), cfg, lines('pad2.txt'), ini=ini)
+        log = r[0] if r else []
+        pk = peeks(log)
+        def ovl(label): return [l for l in log if l.startswith('overlay %s item' % label)], [int(m.group(1)) for l in log for m in [re.match(r'overlay %s frame \d+: (\d+) items' % label, l)] if m]
+        items, n = ovl('chooser')
+        check('chooser' + tag, n == [4] and sum(' kind 1 ' in l for l in items) == 2 and sum(' kind 3 ' in l for l in items) == 2 and pk.get('items.chooser') == b'\x01\x00',
+              '%s overlay items (2 frames, 2 marks expected), the potion %s' % (n, 'on the floor' if pk.get('items.chooser') == b'\x01\x00' else 'gone'))
+        items, n = ovl('closed')
+        check('cancel' + tag, n == [0] and pk.get('items.cancelled') == b'\x01\x00', '%s overlay items after the release, the potion %s' % (n, 'on the floor' if pk.get('items.cancelled') == b'\x01\x00' else 'gone'))
+        inv0 = struct.unpack('<21h', pk['inv.before']) if len(pk.get('inv.before', b'')) == 42 else None
+        inv1 = struct.unpack('<21h', pk['inv.after']) if len(pk.get('inv.after', b'')) == 42 else None
+        took = inv0 is not None and inv1 is not None and [k for k in range(12) if inv0[k] != inv1[k]] == [inv0.index(-1)] and inv1[inv0.index(-1)] == 0x3f
+        msg = pk.get('message', b'').split(b'\0')[0].decode('latin-1')
+        check('pick up' + tag, took and pk.get('items.after') == b'\x00\x00' and pk.get('cursor', b'')[4:6] == b'\xff\xff' and msg.endswith(' takes POTION OF HEALING'),
+              'the pack %s -> %s, floor items %s, message "%s"' % (inv0[:12] if inv0 else None, inv1[:12] if inv1 else None, pk.get('items.after'), msg))
+        marks = struct.unpack('<I', pk['marks'])[0] if len(pk.get('marks', b'')) == 4 else None
+        shown[tag] = next((l.split(' shown ', 1)[1] for l in log if l.startswith('focus shown ')), None)
+        check('marker' + tag, marks is not None and (marks > 0 if ini else marks == 0) and shown[tag] is not None and (not ini or shown[tag] != shown['']),
+              '%s focus markers drawn (%s expected), the picture in focus %s' % (marks, 'some' if ini else 'none', shown[tag] if not ini else
+                                                                              ('not the default run\'s' if shown[tag] != shown[''] else 'the default run\'s')))
+        check('exit 1' + tag, any(l.startswith('exit CODE.2 61') for l in log), 'the script ran to its end (exit 61)')
     r = lockstep_run('pad2door', cfg, lines('pad2door.txt'), extra_env={'ALSIU': '1', 'KHSSDKJ': '10', 'CANLW': '24', 'SEPVON': '180'})
     log = r[0] if r else []
     pk = peeks(log)

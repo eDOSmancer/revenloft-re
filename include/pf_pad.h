@@ -40,7 +40,7 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 /* the defaults of the settings (RAVENLOFT.INI: pad-deadzone, pad-forward, pad-turn, pad-strafe, pad-attack; lane 6.J:
    pad-interact, pad-prev, pad-next, pad-member1 .. pad-member4, pad-step-delay, pad-step-repeat, pad-hold; lane 6.K:
    pad-use, pad-left-hand, pad-right-hand, pad-pause; lane 6.L: pad-cast; lane 6.N: pad-inventory, pad-sheet,
-   pad-sheet-all, pad-doll-order; lane 6.O: pad-menu) */
+   pad-sheet-all, pad-doll-order; lane 6.O: pad-menu; lane 6.Q: pad-marker) */
 #define PF_PAD_DEADZONE 8000            /* raw units of an axis */
 #define PF_PAD_FORWARD  120             /* the game's forward speed at full deflection (the mouse look's units) */
 #define PF_PAD_TURN     160             /* the turn speed (160: 10 degrees a step) */
@@ -68,6 +68,8 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
 #define PF_PAD_DOLL_ORDER 0             /* the paper doll's highlight: 0 the nearest slot in the pushed direction, 1 a fixed order */
 #define PF_PAD_MENU     PF_PAD_START    /* lane 6.O (docs/gamepad.md 2, 9): the menu bar in the 3D view; on the game's screens
                                            the key Enter of a text entry, the skip of a film (include/engpad.h) */
+#define PF_PAD_MARKER   0               /* lane 6.Q (docs/gamepad.md 6): the interact focus's marker in the 3D view - 0 never
+                                           drawn (the owner's choice: it gave secret buttons away), 1 drawn */
 
 struct pf_pad {
     int present;                        /* 0: no pad connected (everything below 0) */
@@ -90,6 +92,8 @@ struct pf_pad {
     int doll_order;                     /* 1: up / down step through the paper doll's slots in a fixed order */
     /* lane 6.O: the menu bar (0 in a reader that sets none: Start) */
     unsigned menu;                      /* the buttons of the menu bar (a mask) */
+    /* lane 6.Q: the focus marker (0 in a reader that sets none: not drawn) */
+    int marker;                         /* 1: the interact focus is marked in the 3D view */
 };
 
 /* the platform's reader: fills *pad, returns pad->present; 0 (no function) on a platform without pads */

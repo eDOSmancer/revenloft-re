@@ -86,7 +86,9 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   'mouse_pad_place', 'mouse_pad_queue', 'pad_cursor_seen', 'pad_inv_after_wait', 'epad_push', 'epad_pop',
                                   'epad_key', 'epad_current', 'epad_service', 'epad_mouse_buttons', 'epad_nav', 'epad_grid_cells',
                                   'epad_grid_label', 'epad_grid_scan', 'epad_grid_place', 'mouse_pad_buttons', 'epad_msgbox_push',
-                                  'mouse_pad_idle'),   # lane 6.P
+                                  'mouse_pad_idle',    # lane 6.P
+                                  # lane 6.Q: the focus marker's setting
+                                  'pad_marker_setting'),
                          'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
                                   'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4,
                                   'pf_overlay_image': 4, 'g_pad_aim_ahead': 4, 'g_pad_fav': 64, 'g_pad_fav_file': 4,
@@ -94,7 +96,8 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   'g_pad_pick_monster': 4, 'g_pad_pick_member': 4, 'g_pad_fav_spell': 20, 'g_pad_last_caster': 4,
                                   'g_pad_last_spell': 4, 'g_pad_screen_step': 8,
                                   'g_epad_service_hook': 8, 'g_epad_buttons_hook': 8, 'g_epad_waited': 4, 'g_epad_overlay_reset': 4, 'g_epad_off': 4,
-                                  'g_epad_push_hook': 8, 'g_epad_pop_hook': 8, 'g_epad_msgbox_hook': 8}}}
+                                  'g_epad_push_hook': 8, 'g_epad_pop_hook': 8, 'g_epad_msgbox_hook': 8,
+                                  'g_pad_marker': 4, 'g_pad_marks_drawn': 4}}}
 
 def canon(x):
     """B144 / B0144 / b144 -> B144 (the register's spelling: at least three digits)"""
