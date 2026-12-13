@@ -6573,7 +6573,8 @@ paragraph).  Default builds unchanged (gate b4 of the default DOS build: CODE1 3
 **Status: 6.R (branch `refactor-6r` from enhancements a5af2d79; 2026-12-13): the game pad's A on switches and doors only
 when aimed, LB / RB stepping only with the marker - switch `FIX_B1131`** (docs/gamepad.md 6 "Aim", "LB / RB", docs/fixes.md
 B1131 lane 6.R paragraph, docs/RUNNING.md "Controls").  The owner's decision on 6.Q's open points: "only when aimed, and
-drop LB / RB stepping".  Default builds unchanged (every site native-only; gate b4 below).
+drop LB / RB stepping".  Default builds unchanged (every site native-only; gate b4 below).  Unverified: nobody has
+  played it with a real pad; the measurements come from the cast, not from looking at the screen.
 - *The rule as built.*  A switch or a door is a focus candidate only when a point of its hit area - the switch's hit
   rectangle (pad_switch_hit, interact_click_switch's test) or any point of the door's leaf - lies in a view column (0 ..
   0xff) within the setting pad-aim of the view's two middle columns 0x7f, 0x80 (pad_aim_cut: the columns the object is
@@ -6587,8 +6588,8 @@ drop LB / RB stepping".  Default builds unchanged (every site native-only; gate 
   loop hands it over at every pad read (pad_aim_setting -> g_pad_aim).
 - *Measured on the game's data* (a probe, not committed: the cast of each pose, the columns where the hit test of each
   enabled switch succeeds; build/6r/probe-*.txt and probe.patch of the worktree; 174 switches, 32 levels).  The facing wall
-  one cell ahead, at the cell's centre: 115 .. 154 for the 13 switch textures with the rectangle u 28 .. 39 (312 of 325
-  poses; also 118 .. 154, 115 .. 147, 115 .. 151 for the narrower ones) - aimed with any tolerance; with 28 while turned
+  one cell ahead, at the cell's centre: 115 .. 154 for the switch textures whose rectangle is u 28 .. 39 (also 118 .. 154,
+  115 .. 147, 115 .. 151 for the slightly narrower ones; 312 of 325 poses) - aimed with any tolerance; with 28 while turned
   up to about 22 degrees one way and 27 the other, or standing up to about a quarter cell aside (13 columns per 1 / 16
   cell).  The exceptions sit at the side of their texture: level 6's four switches (texture 0x17e) 40 .. 75, level 29's one
   (0x155) 36 .. 78, level 10's one (0xd1) 76 .. 110.  Two cells ahead: 122 .. 139 (0x17e 87 .. 103, 0x155 86 .. 104, 0xd1
@@ -6634,7 +6635,12 @@ drop LB / RB stepping".  Default builds unchanged (every site native-only; gate 
   band in every pose, so its middle is the band's).
 - *Found, not changed:* fx1131i's door.blocked (case 29) runs after case door has opened level 1's door - the door's
   open state is not in fk_pd_save's state - so it holds trivially (0 candidates); worth a closed door of its own.
-- *Gates*: to come.
+- *Gates* (`make gates J=3`, the lean set; log build/6r/gates.log of the worktree): every row PASS, rc 0, wall time 42
+  minutes (2533 s; 4395 s of rows side by side) - gate b4 CODE1 397 / CODE2 722 equivalent, 0 different; test HOST 64 221
+  ok, 30 SKIP-HOST; test HOST 64 FIX 226 ok, 41 FIX-DIFF, 2 FIX-FAIL (as before), 27 SKIP-HOST; sdl-test direct 64 FIX
+  (pad2's aim 28 / 40 ok), the sanitizer row, both release rows.  The first run (build/6r/gates1.log) failed only the row
+  layers: interact.c included include/pf_pad.h for the default (the game includes no platform header) - the value written
+  out.  `mutrec.py stale` 0 of 403.
 - *Open for the owner:* (1) step movement on level 6 / 29: those five switches are pressed by A only from two cells
   ahead (or by turning in free movement); pad-aim 53 would reach them from one cell but would sweep side walls (45);
   (2) whether doors should keep the rule (the evidence for secret doors is the textures, not a look at the screen);
