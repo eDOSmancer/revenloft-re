@@ -5,6 +5,7 @@ ok   xmidi: no sequence 2, no -1
 ok   xmidi: a truncated file: the last sequence is not found
 ok   xmidi: a lone FORM XMID is sequence 0 only (find_seq)
 ok   xmidi: not IFF: -1
+ok   xmidi: a chunk length that wraps (0xfffffff8 + 8): -1
 ok   scan E1
 ok   scan E1: notes
 ok   scan E1: program changes
@@ -87,4 +88,4 @@ hash opl2 48000 37e0bb86834722e1
 ok   pcm: OPL3 about as loud as OPL2 (factor 2 in energy)
 hash opl3 44100 34c90cabce762ac5
 ok   pcm: no music device: silence, the sequence still runs
-t_audio: 85 checks, 0 failed
+t_audio: 86 checks, 0 failed
