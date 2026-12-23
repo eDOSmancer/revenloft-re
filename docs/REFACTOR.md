@@ -6706,6 +6706,23 @@ switch `FIX_B1131`** (docs/gamepad.md 9, "As built (lane 6.S)").  Default builds
   First run.  Not changed: fx1131i's door.blocked case (lane 6.R's note: it passes because an earlier case leaves level 1's
   door open) - left to its lane.
 
+**Status: 6.T (branch `refactor-6t` from enhancements dc11026a, merged with origin/refactor f245bef5; 2026-12-23): the
+empty hand on the Weapons wheel, and pull request 1, switch `FIX_B1131`** for the first.  Default builds unchanged
+(gate b4: see Gates).
+
+- *The empty hand's picture* (hud resource 0x2d) is stored without a key: the game draws it on the hand button's
+  black, the wheel drew it as a black box on the portrait.  `pad_sprite_backdrop` (src/game/world/interact.c, pure on
+  the rows of palette indices; include/padui.h) recolours the backdrop - the top left pixel's colour where joined to
+  the border through 4 neighbours - to a colour the picture does not use and returns it as the key; pixels of the
+  backdrop's colour enclosed by the picture stay.  `pad_icon_get` calls it for the empty hand only.  Test fx1131v (a
+  6x5 picture with an enclosed pixel; 256 colours used: no key).  Seen in a 1280x800 render (tools/port/ovlshot.py).
+- *Pull request 1* (merged by the owner into `refactor`, f245bef5): `find_form` of src/platform/audio/pfa_parse.c - a
+  chunk length that does not fit the buffer is "not found" (0xfffffff8 + 8 wrapped to 0 and the walk never ended);
+  t_audio 86 checks.  Merged here without conflicts.
+- *Gates:* the lean gate (`make gates J=8`, on the owner's new machine: gcc 15.3, SDL3 3.4.14), 64 rows PASS; b4 CODE1
+  397 / CODE2 722 equivalent, 0 different; test HOST 64 221 ok, 30 SKIP-HOST; test HOST 64 FIX 226 ok, 41 FIX-DIFF, 2
+  FIX-FAIL (as before), 27 SKIP-HOST; ci-test with t_audio 86 checks.  `mutrec.py stale` 0 of 403.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
