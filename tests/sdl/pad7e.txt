@@ -1,9 +1,10 @@
-# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7e: the end of the game with the pad - the ending item used, its film
-# skipped by B, the credits ended by A.  CODE.2 with chars1's CHARS on the start level; the ending item (0x79) in the first
-# member's first pack slot, the five relics in the second member's pack (`poke`).  Y held opens the Items wheel, the right
-# stick up points at the item, Y let go asks (lane 6.K's question), A uses it: the ending film plays (its file open).  X held
-# 40 reads changes nothing (the film still plays, no credits); B held 40 reads skips it (its Esc, read at the film's frame
-# end): the credits run (their lines allocated) and wait for a click (they read the pad); A ends them: exit code 0.
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7e: the end of the game with the pad - the ending item used, its
+# film skipped by B, the credits ended by A.  CODE.2 with chars1's CHARS on the start level; the ending item (0x79) in the
+# first member's first pack slot, the five relics in the second member's pack (`poke`).  Y held opens the Items wheel, the
+# left stick up (the wheels' stick since 2026-12-23) points at the item, Y let go asks (lane 6.K's question), A uses it: the
+# ending film plays (its file open).  X held 40 reads changes nothing (the film still plays, no credits); B held 40 reads
+# skips it (its Esc, read at the film's frame end): the credits run (their lines allocated) and wait for a click (they read
+# the pad); A ends them: exit code 0.
 program 2
 click 200 160
 click 200 160
@@ -12,13 +13,13 @@ poke @g_party+0x40 7900
 poke @g_party+0x288 74005c0076008b007700
 pad attach
 frameto 12
-pad button 8 1
+pad button 3 1
 frameto 18
-pad axis 3 -32768
+pad axis 1 -32768
 frameto 20
-pad button 8 0
+pad button 3 0
 padby 3
-pad axis 3 0
+pad axis 1 0
 padby 6
 overlay e.ask
 tap 0 30

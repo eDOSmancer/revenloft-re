@@ -1654,6 +1654,7 @@ extern int pad_inv_describe(int *out, int max), pad_inv_label(char *out, int max
 extern int pad_wheel_equip(int m, int h, int item, int slot), pad_wheel_use(int m, int item, int slot), pad_item_count(int m, int item);
 static int padw_open, padw_member, padw_kind, padw_page, padw_point = -1, padw_confirm, padw_rx, padw_ry;
 static int padw_items[PADW_MAX], padw_slots[PADW_MAX], padw_n;
+static int padw_list_st[2];                 /* the Spells list's stick (pad_list_step) */
 static int pad_use_st[2];                   /* Use: the steps it is held (-1: its press used), the wheel it holds open */
 static int pad_cast_st[2];                  /* lane 6.L: Cast's, the same */
 static int padw_holder;                     /* lane 6.L: the button that holds a wheel open (open 2): PADUI_USE, PADUI_CAST */
@@ -1678,6 +1679,36 @@ static const short padw_dir[8][8][2] = {
     { { 0, -1000 }, { 782, -623 }, { 975, 223 }, { 434, 901 }, { -434, 901 }, { -975, 223 }, { -782, -623 } },
     { { 0, -1000 }, { 707, -707 }, { 1000, 0 }, { 707, 707 }, { 0, 1000 }, { -707, 707 }, { -1000, 0 }, { -707, -707 } } };
 
+/* The Spells wheel is a list of full names (the owner, 2026-12-23: the ring's initials were not readable): the stick
+   pushed down / up steps the highlighted line (pure).  (rx, ry) the stick (-1024 .. 1024, y down), n lines, cur the
+   line now (-1 none; beyond the list: its last line), st[0] the direction held (0 none, 1 down, -1 up; PADL_WAIT: the
+   stick must first come back to the middle - a wheel opened while the party walked, another member's, page or wheel
+   shown), st[1] the steps it is held.  A push is the stick out PADW_POINT_MIN and more up or down than sideways.  A
+   push moves one line - down from none to the first, up from the first to none (letting Cast go there casts nothing) -,
+   held it moves again after PADL_DELAY steps, then every PADL_REPEAT steps.  Returns the line. */
+#define PADL_WAIT       2
+#define PADL_ROW0       0x111               /* the list starts under the wheel's line (row 0x105), a line every PADL_PITCH rows:
+                                               the overlay stays in the bottom band (include/pf_overlay.h), over the portraits */
+#define PADL_PITCH      11
+#define PADL_DELAY      4
+#define PADL_REPEAT     2
+int pad_list_step(int rx, int ry, int n, int cur, int *st)
+{
+    int dir = 0, move = 0;
+    if (cur >= n) cur = n - 1;
+    if (cur < -1) cur = -1;
+    if (ry * ry >= PADW_POINT_MIN * PADW_POINT_MIN && ry * ry >= rx * rx) dir = ry > 0 ? 1 : -1;
+    if (!dir) { st[0] = st[1] = 0; return cur; }
+    if (st[0] == PADL_WAIT) return cur;
+    if (dir != st[0]) { st[0] = dir; st[1] = 0; move = 1; }
+    else {                                  /* held: the count cycles in PADL_DELAY .. PADL_DELAY + PADL_REPEAT - 1 */
+        if (++st[1] >= PADL_DELAY + PADL_REPEAT) st[1] = PADL_DELAY;
+        move = st[1] == PADL_DELAY;
+    }
+    if (!move || n <= 0) return cur;
+    if (dir > 0) return cur < n - 1 ? cur + 1 : cur;
+    return cur >= 0 ? cur - 1 : -1;
+}
 /* The segment the right stick points at (pure): (rx, ry) the stick (-1024 .. 1024, y down), n segments clockwise from
    the top; out at least PADW_POINT_MIN: the segment whose direction is nearest the stick's (the largest dot product, the
    first of equals); nearer the centre: cur (the segment stays pointed); n < 1: -1, cur beyond n: -1. */
@@ -1781,6 +1812,7 @@ static int padw_refresh(void)
 static void padw_show(int open, int m, int kind)
 {
     padw_open = open; padw_member = m; padw_kind = kind; padw_page = 0; padw_point = -1; padw_confirm = 0;
+    padw_list_st[0] = PADL_WAIT; padw_list_st[1] = 0;
     padw_refresh();
 }
 static void padw_close(void) { padw_open = 0; padw_point = -1; padw_confirm = 0; pad_use_st[1] = 0; pad_cast_st[1] = 0; }
@@ -1972,7 +2004,8 @@ static unsigned pad_wheel_act(unsigned bits, unsigned pressed)
     if (padw_open == 2 && ((y == PADY_RELEASE && padw_holder == PADUI_USE) || (c == PADY_RELEASE && padw_holder == PADUI_CAST))) {
         /* released: the pointed item / spell if the stick still points at it, else nothing */
         padw_refresh();
-        if ((padw_rx * padw_rx + padw_ry * padw_ry >= PADW_POINT_MIN * PADW_POINT_MIN ? padw_act_pointed(0) : 0) != 2) padw_close();
+        /* (the Spells list: the highlighted line, wherever the stick is now) */
+        if ((padw_kind == PADW_SPELLS ? padw_pointed() >= 0 : padw_rx * padw_rx + padw_ry * padw_ry >= PADW_POINT_MIN * PADW_POINT_MIN) ? padw_act_pointed(0) != 2 : 1) padw_close();
         return took;
     }
     if (!padw_open) {
@@ -1990,13 +2023,14 @@ static unsigned pad_wheel_act(unsigned bits, unsigned pressed)
     if (pressed & PADUI_CANCEL) { padw_close(); return took; }
     m = pad_wheel_dpad(padw_open, padw_member, pressed & PADUI_MEMBERS);
     if (m == PADW_CLOSE) { padw_close(); return took; }
-    if (m >= 0 && padw_member_ok(m)) { padw_member = m; padw_page = 0; padw_point = -1; }
+    if (m >= 0 && padw_member_ok(m)) { padw_member = m; padw_page = 0; padw_point = -1; padw_list_st[0] = PADL_WAIT; }
     if (pressed & (PADUI_PREV | PADUI_NEXT)) {
         for (k = 0; k < PADW_KINDS; k++) counts[k] = pad_wheel_build(padw_member, k, items, slots, PADW_MAX);
-        if (pad_wheel_step(counts, PADW_KINDS, &padw_kind, &padw_page, pressed & PADUI_NEXT ? 1 : -1)) padw_point = -1;
+        if (pad_wheel_step(counts, PADW_KINDS, &padw_kind, &padw_page, pressed & PADUI_NEXT ? 1 : -1)) { padw_point = -1; padw_list_st[0] = PADL_WAIT; }
     }
     on = padw_refresh();
-    padw_point = pad_wheel_point(padw_rx, padw_ry, on, padw_point);
+    if (padw_kind == PADW_SPELLS) padw_point = pad_list_step(padw_rx, padw_ry, on, padw_point, padw_list_st);
+    else padw_point = pad_wheel_point(padw_rx, padw_ry, on, padw_point);
     if ((padw_kind == PADW_ITEMS || padw_kind == PADW_SPELLS) && padw_open == 1 && (pressed & PADUI_INTERACT) && padw_pointed() >= 0) {
         r = padw_act_pointed(0);            /* done or a pick opened: closed; asked: open; nothing (dimmed): open */
         if (r == 1 || r == 3) padw_close();
@@ -2035,21 +2069,6 @@ int pad_target_get(int *out)
     out[0] = padt_open; out[1] = padt_mon; out[2] = padt_n; out[3] = padt_m; out[4] = padt_thing;
     return padt_open;
 }
-/* lane 6.L: a spell's short name on its segment (pure): the initials of its words, at most three; a name of one word
-   its first three letters.  Returns the length. */
-int pad_spell_short(const char *name, char *out)
-{
-    int k, n = 0, words = 0, start = 1;
-    for (k = 0; name[k]; k++) { if (name[k] == ' ') start = 1; else if (start) { words++; start = 0; } }
-    if (words <= 1) {
-        for (k = 0; name[k] == ' '; k++) ;
-        for (; name[k] && name[k] != ' ' && n < 3; k++) out[n++] = name[k];
-    } else
-        for (k = 0, start = 1; name[k] && n < 3; k++) { if (name[k] == ' ') start = 1; else if (start) { out[n++] = name[k]; start = 0; } }
-    out[n] = 0;
-    return n;
-}
-
 /* The line above the ring (the overlay's text, pad_overlay_describe's PADOVL_TEXT): the pointed item - its name, "+N"
    when identified and enchanted, "xN" for several, the charges of a charged item, the bow's arrows, "NOT READY" for a
    use no hand can make, "CANNOT USE" for a weapon the member may not wield -, the ending item's question, or the wheel's
@@ -2109,18 +2128,35 @@ int pad_overlay_label(char *out, int max)
     memcpy(out, b, (size_t)n); out[n] = 0;
     return n;
 }
-/* lane 6.L: the text of an overlay text item (the main loop): mark 0 the line (pad_overlay_label), mark n > 0 the short
-   name of spell n - 1 (pad_spell_short); returns the length (at most max - 1) */
+/* lane 6.L: the text of an overlay text item (the main loop): mark 0 the line (pad_overlay_label), mark n > 0 line n - 1
+   of the Spells list (2026-12-23: the spell's full name, " xN" for N > 1 copies; empty when no such line is shown);
+   returns the length (at most max - 1) */
 int pad_overlay_text(int mark, char *out, int max)
 {
-    char name[0x20], s[4]; int n;
+    char name[0x20], line[0x30]; int n, i = mark - 1;
     if (max <= 0) return 0;
     if (!mark) return pad_overlay_label(out, max);
-    pad_spell_name(mark - 1, name);
-    n = pad_spell_short(name, s);
-    if (n > max - 1) n = max - 1;
-    memcpy(out, s, (size_t)n); out[n] = 0;
+    out[0] = 0;
+    if (i < 0 || i >= padw_n || !padw_open || padw_kind != PADW_SPELLS) return 0;
+    pad_spell_name(padw_items[i], name);
+    if (padw_slots[i] > 1) sprintf(line, "%.28s x%d", name, padw_slots[i]); else sprintf(line, "%.28s", name);
+    n = (int)strlen(line); if (n > max - 1) n = max - 1;
+    memcpy(out, line, (size_t)n); out[n] = 0;
     return n;
+}
+/* The dark backdrop behind a line of overlay text (pure; 2026-12-23, the owner: the overlay was hard to read): the text
+   of len letters centred in the rectangle col, row, w, h - o[0 .. 3] = the backdrop's col, row, w, h: as wide as the
+   letters can be drawn (include/pf_overlay.h pf_overlay_text_fit: a letter at most 0.45 h columns at any window, the
+   4:3 picture's) and two columns more on each side, at most the rectangle; a row more above and below.  Returns 0 (no
+   backdrop: no letters) or 1. */
+int pad_text_backdrop(int col, int row, int w, int h, int len, int *o)
+{
+    int bw;
+    if (len <= 0 || w <= 0 || h <= 0) return 0;
+    bw = (len * h * 9 + 19) / 20 + 4;
+    if (bw > w) bw = w;
+    o[0] = col + (w - bw) / 2; o[1] = row - 1; o[2] = bw; o[3] = h + 2;
+    return 1;
 }
 /* The pixels of an overlay picture (the main loop hands them to the platform): item `mark`'s inventory icon (the hand
    buttons' picture: item type `icon`, frame 0), PADW_EMPTY_HAND the empty hand's.  Pure on the sprite: the planar
@@ -2218,15 +2254,21 @@ static int padw_describe(int *out, int max)
 #define PADW_PUT(a, b, c, d1, e, f, g1) do { if (n < max) { out[0] = a; out[1] = b; out[2] = c; out[3] = d1; out[4] = e; out[5] = f; out[6] = g1; out += PADOVL_INTS; n++; } } while (0)
     on = padw_refresh();
     pad_wheel_centre(padw_member, &cc, &cr);
-    PADW_PUT(PADOVL_FILL, 0, PADOVL_DIM, cc - 32, cr - 62, 64, 124);
+    x0 = cc - 100; if (x0 < 0) x0 = 0; if (x0 > 120) x0 = 120;
+    if (padw_kind == PADW_SPELLS) {         /* the list: the page's spells by their full names with the copies, one line each
+                                               under the wheel's line, over the portraits; dimmed while it cannot be cast, the
+                                               highlighted one framed (its letters in their colour: the ring's rule) */
+        if (on) PADW_PUT(PADOVL_FILL, 0, PADOVL_DIM, x0, PADL_ROW0 - 2, 200, PADL_PITCH * on + 2);
+        for (k = 0; k < on; k++) {
+            it = padw_items[padw_page * PADW_SEGS + k];
+            PADW_PUT(k == padw_point ? PADOVL_TEXT_FRAMED : PADOVL_TEXT, 1 + padw_page * PADW_SEGS + k, pad_spell_ready(padw_member, it) ? PADOVL_WHITE : PADOVL_DIM,
+                     x0 + 2, PADL_ROW0 + PADL_PITCH * k, 196, 9);
+        }
+        on = 0;                             /* no ring */
+    } else PADW_PUT(PADOVL_FILL, 0, PADOVL_DIM, cc - 32, cr - 62, 64, 124);
     for (k = 0; k < on; k++) {
         it = padw_items[padw_page * PADW_SEGS + k];
         pad_wheel_seg_pos(padw_member, on, k, &col, &row);
-        if (padw_kind == PADW_SPELLS) {     /* lane 6.L: the spell's short name in its segment's place, dimmed while it cannot be cast
-                                               (lane 6.S: the pointed one framed round its letters) */
-            PADW_PUT(k == padw_point ? PADOVL_TEXT_FRAMED : PADOVL_TEXT, 1 + it, pad_spell_ready(padw_member, it) ? PADOVL_WHITE : PADOVL_DIM, col - 4, row + 11, PADW_ICON_W + 8, 10);
-            continue;
-        }
         dim = padw_kind == PADW_ITEMS ? pad_use_hand(padw_member, it, padw_slots[padw_page * PADW_SEGS + k]) < 0
             : it != PADW_EMPTY_HAND && !member_can_use_item(padw_member, it, &kind);
         PADW_PUT(PADOVL_ICON, it, dim ? PADOVL_DIM : PADOVL_WHITE, col, row, PADW_ICON_W, PADW_ICON_H);
@@ -2237,7 +2279,8 @@ static int padw_describe(int *out, int max)
         PADOVL_ROUND(row, col, PADW_ICON_H, PADW_ICON_W, f);
         PADW_PUT(PADOVL_FRAME, 0, PADOVL_HIGHLIGHT, f[0], f[1], f[2], f[3]);
     }
-    x0 = cc - 100; if (x0 < 0) x0 = 0; if (x0 > 120) x0 = 120;
+    { char b[PADOVL_TEXT_MAX]; int f[4];      /* the line on its backdrop (pad_text_backdrop) */
+      if (pad_text_backdrop(x0, 0x105, 200, 9, pad_overlay_label(b, sizeof b), f)) PADW_PUT(PADOVL_FILL, 0, PADOVL_DIM, f[0], f[1], f[2], f[3]); }
     PADW_PUT(PADOVL_TEXT, 0, padw_confirm ? PADOVL_HIGHLIGHT : PADOVL_WHITE, x0, 0x105, 200, 9);
     for (k = 0; k < PADW_KINDS; k++) { np[k] = pad_wheel_pages(pad_wheel_build(padw_member, k, items, slots, PADW_MAX)); total += np[k]; }
     for (k = d = 0; k < PADW_KINDS; k++) {
@@ -2261,7 +2304,10 @@ static int padt_describe(int *out, int max)
             if (g->party[m].status & MEMBER_GONE) continue;
             ok = padt_member_ok(m);
             { int f[4]; PADW_MEMBER_FRAME(col0[m], f); PADT_PUT(PADOVL_FRAME, 0, ok ? PADOVL_HIGHLIGHT : PADOVL_DIM, f[0], f[1], f[2], f[3]); }   /* lane 6.S */
-            if (ok) PADT_PUT(PADOVL_MEMBER, m, PADOVL_HIGHLIGHT, col0[m] + 0x11, 0x151, 0x0e, 0x1c);
+            if (ok) {                       /* the D-pad's mark on a dark backdrop (it lies on the portrait) */
+                PADT_PUT(PADOVL_FILL, 0, PADOVL_DIM, col0[m] + 0x11 - PADOVL_MARGIN_COLS, 0x151 - PADOVL_MARGIN_ROWS, 0x0e + 2 * PADOVL_MARGIN_COLS, 0x1c + 2 * PADOVL_MARGIN_ROWS);
+                PADT_PUT(PADOVL_MEMBER, m, PADOVL_HIGHLIGHT, col0[m] + 0x11, 0x151, 0x0e, 0x1c);
+            }
         }
     } else {
         padt_refresh();
@@ -2269,6 +2315,8 @@ static int padt_describe(int *out, int max)
             PADT_PUT(PADOVL_MARK, 0, padt_mons[k] == padt_mon ? PADOVL_HIGHLIGHT : PADOVL_DIM, padt_box[k][2], padt_box[k][0],
                      padt_box[k][3] - padt_box[k][2], padt_box[k][1] - padt_box[k][0]);
     }
+    { char b[PADOVL_TEXT_MAX]; int f[4];      /* the line on its backdrop (pad_text_backdrop) */
+      if (pad_text_backdrop(60, 0x105, 200, 9, pad_overlay_label(b, sizeof b), f)) PADT_PUT(PADOVL_FILL, 0, PADOVL_DIM, f[0], f[1], f[2], f[3]); }
     PADT_PUT(PADOVL_TEXT, 0, PADOVL_HIGHLIGHT, 60, 0x105, 200, 9);
 #undef PADT_PUT
     return n;
@@ -2370,10 +2418,12 @@ int pad_overlay_describe(int *out, int max)
     if (padt_open) return padt_describe(out, max);     /* lane 6.L: the pick */
     if (padw_open) return padw_describe(out, max);     /* lane 6.K: the wheel */
     if (!pad_ui_state[1]) return 0;
-    for (m = 0; m < PARTY_SIZE && n + 2 <= max; m++) {
+    for (m = 0; m < PARTY_SIZE && n + 3 <= max; m++) {
         if (g->party[m].status & MEMBER_GONE) continue;
         out[0] = PADOVL_FRAME; out[1] = 0; out[2] = PADOVL_HIGHLIGHT;   /* lane 6.S: round the member's box */
         PADW_MEMBER_FRAME(col0[m], out + 3); out += PADOVL_INTS; n++;
+        out[0] = PADOVL_FILL; out[1] = 0; out[2] = PADOVL_DIM;          /* the mark's dark backdrop (it lies on the portrait) */
+        out[3] = col0[m] + 0x11 - PADOVL_MARGIN_COLS; out[4] = 0x151 - PADOVL_MARGIN_ROWS; out[5] = 0x0e + 2 * PADOVL_MARGIN_COLS; out[6] = 0x1c + 2 * PADOVL_MARGIN_ROWS; out += PADOVL_INTS; n++;
         out[0] = PADOVL_MEMBER; out[1] = m; out[2] = PADOVL_HIGHLIGHT; out[3] = col0[m] + 0x11; out[4] = 0x151; out[5] = 0x0e; out[6] = 0x1c; out += PADOVL_INTS; n++;
     }
     return n;

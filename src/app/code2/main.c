@@ -252,7 +252,7 @@ extern int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, i
 extern void pad_wheel_input(int rx, int ry), pad_pause_setting(int on), pad_ui_reset(void);
 extern void pad_marker_setting(int on);                     /* lane 6.Q: the focus marker drawn (pad-marker) */
 extern void pad_aim_setting(int tol);                       /* lane 6.R: the aim of switches and doors (pad-aim) */
-extern int pad_overlay_text(int mark, char *out, int max);   /* lane 6.L: a spell's short name */
+extern int pad_overlay_text(int mark, char *out, int max);   /* lane 6.L: a line of the Spells list (2026-12-23) */
 extern int pad_overlay_screen(void);                        /* lane 6.N: the overlay is the inventory screen's */
 #include "engpad.h"                     /* lane 6.O: the pad on the game's own screens (src/engine/input/events.c) */
 extern void pad_cursor_seen(void), pad_inv_after_wait(void);
@@ -298,15 +298,23 @@ static int pad_image_slot(int mark, unsigned *in_use)
 /* lane 6.J: the game's overlay description to the platform; a member's mark is the glyph of the button bound to him */
 static void pad_overlay_hand_over(const struct pf_pad *p)
 {
-    static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS], last_screen; static char last_label[PF_OVL_TEXT_MAX];
+    static int last_n = -1, last[PF_OVERLAY_MAX * PADOVL_INTS], last_screen; static char last_label[PF_OVL_TEXT_MAX], last_text[PF_OVERLAY_MAX][PF_OVL_TEXT_MAX];
     int d[PF_OVERLAY_MAX * PADOVL_INTS], n, k, screen; struct pf_overlay_item it[PF_OVERLAY_MAX]; unsigned mk, in_use = 0; char label[PF_OVL_TEXT_MAX];
+    static char text[PF_OVERLAY_MAX][PF_OVL_TEXT_MAX];
     if (!pf_overlay_set) return;
     if (g_epad_overlay_reset) { last_n = -1; g_epad_overlay_reset = 0; }   /* lane 6.O: a screen's overlay was set meanwhile */
     n = p ? pad_overlay_describe(d, PF_OVERLAY_MAX) : 0;     /* no pad: no overlay */
     label[0] = 0;
     if (n) pad_overlay_label(label, sizeof label);          /* lane 6.K: the line of text, if the overlay has one */
     screen = pad_overlay_screen();                          /* lane 6.N: the inventory's overlay lies anywhere on the picture */
-    if (n == last_n && screen == last_screen && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n) && !strcmp(label, last_label)) return;
+    memset(text, 0, sizeof text[0] * n);                    /* the texts of the items: a list line's text is not a function
+                                                               of its mark alone (whose list, the copies left) */
+    for (k = 0; k < n; k++) {
+        const int *e = d + PADOVL_INTS * k;
+        if (e[0] == PADOVL_TEXT || e[0] == PADOVL_TEXT_FRAMED) { if (e[1]) pad_overlay_text(e[1], text[k], PF_OVL_TEXT_MAX); else strcpy(text[k], label); }
+    }
+    if (n == last_n && screen == last_screen && !memcmp(d, last, sizeof d[0] * PADOVL_INTS * n) && !strcmp(label, last_label)
+        && !memcmp(text, last_text, sizeof text[0] * n)) return;
     for (k = 0; k < n; k++) {
         const int *e = d + PADOVL_INTS * k;
         it[k].kind = e[0] == PADOVL_MEMBER || e[0] == PADOVL_STAR ? PF_OVL_GLYPH : e[0] == PADOVL_ICON ? PF_OVL_IMAGE
@@ -314,8 +322,7 @@ static void pad_overlay_hand_over(const struct pf_pad *p)
         it[k].glyph = e[0] == PADOVL_STAR ? PF_OVL_STAR : e[0] == PADOVL_TEXT_FRAMED ? PF_OVL_TEXT_FRAMED : 0;   /* lane 6.S: a framed text */
         it[k].text[0] = 0; it[k].screen = screen;   /* lane 6.N: the star, the screen */
         if (e[0] == PADOVL_ICON) it[k].glyph = pad_image_slot(e[1], &in_use);
-        if (e[0] == PADOVL_TEXT || e[0] == PADOVL_TEXT_FRAMED) { if (e[1]) pad_overlay_text(e[1], it[k].text, PF_OVL_TEXT_MAX); else strcpy(it[k].text, label); }   /* lane 6.L: a
-                                           spell's short name (a function of the mark alone: the comparison above holds) */
+        if (e[0] == PADOVL_TEXT || e[0] == PADOVL_TEXT_FRAMED) strcpy(it[k].text, text[k]);   /* lane 6.L: the line or a list line */
         if (e[0] == PADOVL_MEMBER) {
             mk = p->member[e[1] & 3];
             it[k].glyph = mk & PF_PAD_LEFT ? PF_OVL_ARROW_LEFT : mk & PF_PAD_UP ? PF_OVL_ARROW_UP : mk & PF_PAD_DOWN ? PF_OVL_ARROW_DOWN
@@ -324,7 +331,7 @@ static void pad_overlay_hand_over(const struct pf_pad *p)
         it[k].colour = e[2]; it[k].col = e[3]; it[k].row = e[4]; it[k].w = e[5]; it[k].h = e[6];
     }
     pf_overlay_set(it, n);
-    last_n = n; memcpy(last, d, sizeof d[0] * PADOVL_INTS * n); strcpy(last_label, label); last_screen = screen;
+    last_n = n; memcpy(last, d, sizeof d[0] * PADOVL_INTS * n); strcpy(last_label, label); last_screen = screen; memcpy(last_text, text, sizeof text[0] * n);
 }
 /* lane 6.N (docs/gamepad.md 7): one step of the pad on the inventory screen - src/game/ui/inventory.c inventory_loop calls it
    once per pass of its loop (g_pad_screen_step).  As a step of the main loop: the pad read, the cursor hidden or shown,
@@ -376,7 +383,7 @@ void game_main_loop(void)
 #endif
 #if FIX_B1131 && !defined(__WATCOMC__)
     struct pf_pad pad;
-    int pad_attack = 0, pad_on = 0, pad_holding = 0;
+    int pad_attack = 0, pad_on = 0, pad_holding = 0, pad_sticks_wait = 0;
 #endif
 
 #if FIX_B1131 && !defined(__WATCOMC__)
@@ -417,7 +424,16 @@ void game_main_loop(void)
             pad_pause_setting(pad.pause);               /* lane 6.K: the option (the options screen's choice holds) */
             pad_marker_setting(pad.marker);             /* lane 6.Q: the focus marker, by default not drawn */
             pad_aim_setting(pad.aim);                   /* lane 6.R: A on a switch or a door only when aimed at */
-            pad_wheel_input(pad.axis[PF_PAD_RX], pad.axis[PF_PAD_RY]);
+            /* the wheels are pointed with the left stick (the owner, 2026-12-23: the right thumb holds Use or Cast) or the
+               right one (the Weapons wheel, opened with the D-pad by the left thumb): the one pushed further (the left one
+               of equals) - a left stick that rests just out of its dead zone does not take the right one's pointing */
+            if (pad.axis[PF_PAD_LX] * pad.axis[PF_PAD_LX] + pad.axis[PF_PAD_LY] * pad.axis[PF_PAD_LY]
+                >= pad.axis[PF_PAD_RX] * pad.axis[PF_PAD_RX] + pad.axis[PF_PAD_RY] * pad.axis[PF_PAD_RY]) pad_wheel_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY]);
+            else pad_wheel_input(pad.axis[PF_PAD_RX], pad.axis[PF_PAD_RY]);
+            /* while a wheel is open the sticks point and do not move the party; after it closed they move it again
+               once both are back in the middle (a release that used the pointed item leaves the stick out: no step) */
+            if (pad_wheel_open()) pad_sticks_wait = 1;
+            else if (!pad.axis[PF_PAD_LX] && !pad.axis[PF_PAD_LY] && !pad.axis[PF_PAD_RX] && !pad.axis[PF_PAD_RY]) pad_sticks_wait = 0;
             pad_ui_input(pad_abstract(&pad), pad.hold);
             if (after) pad_ui_after_screen();
             if (pad_world_held()) {
@@ -437,14 +453,15 @@ void game_main_loop(void)
                 continue;
             }
             if (pad_holding) { clock_state_pop(); g_world_active = 1; pad_holding = 0; input_drain(); }
-            /* lane 6.K: with a wheel open the right stick points at its segments: no turn */
-            pad_move_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY], pad_wheel_open() ? 0 : pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe, pad.step_delay, pad.step_repeat);
+            /* lane 6.K: with a wheel open the sticks point at its segments: no walk, no turn (pad-pause 0); after it closed
+               not until they were back in the middle (pad_sticks_wait) */
+            pad_move_input(pad_sticks_wait ? 0 : pad.axis[PF_PAD_LX], pad_sticks_wait ? 0 : pad.axis[PF_PAD_LY], pad_sticks_wait ? 0 : pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe, pad.step_delay, pad.step_repeat);
             pad_attack = (pad.buttons & pad.attack) != 0;
         } else {
             pad_move_input(0, 0, 0, 0, 0, 0, 0, 0);     /* no pad (unplugged): the sticks' memory back to the centre */
             pad_cursor_update(0);                       /* the mouse shows the cursor again */
             g_pad_present = 0;
-            pad_ui_reset();                             /* lane 6.K: no wheel, no chooser */
+            pad_ui_reset(); pad_sticks_wait = 0;        /* lane 6.K: no wheel, no chooser */
             if (pad_holding) { clock_state_pop(); g_world_active = 1; pad_holding = 0; }
             pad_overlay_hand_over(0);
         }

@@ -8,9 +8,10 @@
 # that stays, a potion and a wand used from the pack against the mouse's original operations - the item put into the
 # hand, the hand button, the items put back -, Use's tap with one and with two items held, Use held: the Items wheel of
 # the last user, used at the release or cancelled centred, no ready hand, the ending item asking, the pages, the
-# favourites and their fallback, the world running, the chooser holding the world, A kept from the focus after the
-# wheel) and the favourites file through save_write / save_read.  Around the wand's cases the fake's answer to a wait
-# is off (auto -1): a direction asked with the mouse would wait - the pad's straight ahead must not ask.
+# favourites and their fallback, the world running - 2026-12-23: the sticks neither walk nor turn with the wheel open,
+# and after it closed not until they were back in the middle -, the chooser holding the world, A kept from the focus
+# after the wheel) and the favourites file through save_write / save_read.  Around the wand's cases the fake's answer to
+# a wait is off (auto -1): a direction asked with the mouse would wait - the pad's straight ahead must not ask.
 # It ends the run with exit code 4d only when all held
 # (manifest option verdict; tests/expected-fix/code2/fx1131w.txt).
 # covers: pad_wheel_build pad_wheel_equip pad_wheel_use pad_use_hand pad_item_use pad_wheel_kind pad_ui_act pad_overlay_describe pad_overlay_label pad_icon_get pad_fav_save pad_fav_load pad_fav_io pad_world_held
@@ -104,7 +105,7 @@ frames 8
 call fk_py_check 18
 srand 4321
 call fk_py_case 19
-frames 8
+frames 11
 call fk_py_check 19
 srand 4321
 call fk_py_case 20

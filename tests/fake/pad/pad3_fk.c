@@ -188,7 +188,7 @@ static const struct pycase cases[] = {
     /* 16 */ { "ending.incomplete",  1, "L r p01 p01a . ." },
     /* 17 */ { "pages",              1, "L r . r . r . l . l . B ." },
     /* 18 */ { "favourites",         1, "L . U . B ." },
-    /* 19 */ { "run.mode",           0, "L wf wf wf L ." },
+    /* 19 */ { "run.mode",           0, "L wf wf wf L f . f ." },
     /* 20 */ { "chooser.pauses",     1, "a a a a a a a a Ua . ." },
     /* 21 */ { "a.kept.from.focus",  1, "L r p01 p01a a a . . ." },
     /* 22 */ { "use.potion.borrow",  1, "L r p01 p01a* . ." },
@@ -372,9 +372,13 @@ int fk_py_check(int k)
         ok = ok && n0 == 2 && items[0] == IT_SWORD;                   /* member 1 has none left: the fallback, everything */
         sprintf(why, "member 1: %d segments, member 2 after the move: %d", rec_wheel[1][5], n1);
         break;
-    case 19:                                /* the world runs: the clock goes on, the left stick walks, the right stick does not turn */
-        sprintf(why, "clock %d .. %d, facing %d .. %d, moved %d", rec_clock[1], rec_clock[4], rec_pose[1][2], rec_pose[4][2], moved);
-        ok = rec_wheel[2][0] == 1 && rec_clock[4] != rec_clock[1] && rec_pose[4][2] == rec_pose[1][2] && (rec_pose[4][0] != rec_pose[1][0] || rec_pose[4][1] != rec_pose[1][1]) && !w[0];
+    case 19:                                /* the world runs: the clock goes on; 2026-12-23: with the wheel open the sticks point and
+                                               neither walks nor turns; after it closed the left stick still out does not walk
+                                               (the sticks first back in the middle), then it walks again */
+        sprintf(why, "clock %d .. %d, facing %d .. %d, position %x %x .. %x %x, after the close %x %x, at the end %x %x", rec_clock[1], rec_clock[4], rec_pose[1][2], rec_pose[4][2],
+                rec_pose[1][0], rec_pose[1][1], rec_pose[5][0], rec_pose[5][1], rec_pose[7][0], rec_pose[7][1], rec_pose[9][0], rec_pose[9][1]);
+        ok = rec_wheel[2][0] == 1 && !rec_wheel[5][0] && rec_clock[4] != rec_clock[1] && rec_pose[5][2] == rec_pose[1][2] && rec_pose[5][0] == rec_pose[1][0] && rec_pose[5][1] == rec_pose[1][1]
+             && rec_pose[7][0] == rec_pose[1][0] && rec_pose[7][1] == rec_pose[1][1] && (rec_pose[9][0] != rec_pose[7][0] || rec_pose[9][1] != rec_pose[7][1]) && rec_pose[9][2] == rec_pose[1][2] && !w[0];
         break;
     case 20:                                /* hold A: the chooser holds the world too; member 2 takes the potion */
         sprintf(why, "clock %d %d %d, potion %s", rec_clock[5], rec_clock[7], rec_clock[8], NFLOOR ? "on the floor" : "taken");

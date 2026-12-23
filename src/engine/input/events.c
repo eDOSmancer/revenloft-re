@@ -60,6 +60,8 @@ int g_epad_off;                                 /* 1: the waits do not read the 
 static struct epad_screen ep_st[EPAD_DEPTH];
 static int ep_id[EPAD_DEPTH], ep_depth, ep_fresh, ep_busy, ep_skip_service;
 static unsigned ep_prev, ep_used;
+static int ep_stick_used;              /* 2026-12-23: the left stick was out when the wait or screen began (a wheel's item
+                                           used with the stick still pointing opened it): it moves nothing until centred */
 static unsigned ep_src;                         /* the button that holds the pointer's button down (0: none) */
 static int ep_vbits, ep_src_row, ep_src_col;    /* ... the buttons it holds, the point */
 static int ep_drag_lo, ep_drag_hi, ep_drag_step, ep_drag;   /* a slider dragged while A is held */
@@ -256,8 +258,9 @@ static int ep_step(int polled)
     place = !g_epad_waited || ep_fresh || pad.buttons || pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY] || pad.axis[PF_PAD_RX]
             || pad.axis[PF_PAD_RY] || pad.axis[PF_PAD_LTRIG] || pad.axis[PF_PAD_RTRIG];
     if (!place) mouse_pad_idle();               /* the mouse moved the pointer meanwhile: its cursor drawn again */
-    if (!g_epad_waited || ep_fresh) { ep_used = bits; g_epad_waited = 1; ep_fresh = 0; }   /* a new wait or screen: what is
-                                                   held now opened it */
+    if (!g_epad_waited || ep_fresh) {           /* a new wait or screen: what is held now opened it */
+        ep_used = bits; ep_stick_used = pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY]; g_epad_waited = 1; ep_fresh = 0;
+    }
     ep_used &= bits;
     pressed = bits & ~ep_prev & ~ep_used;
     ep_prev = bits;
@@ -267,7 +270,8 @@ static int ep_step(int polled)
     else if (pad.buttons & PF_PAD_RIGHT) dx = 1;
     else if (pad.buttons & PF_PAD_UP) dy = -1;
     else if (pad.buttons & PF_PAD_DOWN) dy = 1;
-    else {
+    else if (ep_stick_used && !pad.axis[PF_PAD_LX] && !pad.axis[PF_PAD_LY]) ep_stick_used = 0;   /* back in the middle */
+    else if (!ep_stick_used) {
         lx = pad.axis[PF_PAD_LX]; ly = pad.axis[PF_PAD_LY];
         if ((lx < 0 ? -lx : lx) >= PF_PAD_ONE / 2 && (lx < 0 ? -lx : lx) >= (ly < 0 ? -ly : ly)) dx = lx < 0 ? -1 : 1;
         else if ((ly < 0 ? -ly : ly) >= PF_PAD_ONE / 2) dy = ly < 0 ? -1 : 1;

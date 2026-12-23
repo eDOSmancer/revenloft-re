@@ -400,8 +400,9 @@ int fk_px_check(int k)
     case 7: ok = bullet_pouch >= 0 && NFLOOR == 0 && slots_of(bullet_pouch)[0] == IT_STONE && PARTY[0].inv[0] == -1 && pnt->cursor.held_item == -1; break;
     case 8: case 9: ok = NFLOOR == 0 && PARTY[1].inv[0] == IT_POTION && find_slot(0, IT_POTION) == (k == 8 ? 0 : -1) && pnt->cursor.held_item == -1 && msg_has(PARTY[1].name); break;
     case 10: ok = NFLOOR == 1 && FLOOR(0)->type == IT_POTION && pnt->cursor.held_item == -1 && party_same() && msg_has("NOT ENOUGH SPACE IN INVENTORY."); break;
-    case 11: ok = NFLOOR == 0 && PARTY[1].inv[0] == IT_POTION && find_slot(0, IT_POTION) < 0 && g_pad_last_member == 1 && ovl_max == 4 && ovl_n == 0 && pnt->cursor.held_item == -1; break;
-    case 12: case 13: ok = NFLOOR == 1 && party_same() && ovl_max == 4 && ovl_n == 0 && pnt->cursor.held_item == -1; break;
+    /* the chooser's overlay: per member there (two) his frame, his mark's dark backdrop (2026-12-23) and his mark */
+    case 11: ok = NFLOOR == 0 && PARTY[1].inv[0] == IT_POTION && find_slot(0, IT_POTION) < 0 && g_pad_last_member == 1 && ovl_max == 6 && ovl_n == 0 && pnt->cursor.held_item == -1; break;
+    case 12: case 13: ok = NFLOOR == 1 && party_same() && ovl_max == 6 && ovl_n == 0 && pnt->cursor.held_item == -1; break;
     case 14: ok = NFLOOR == 0 && PARTY[1].inv[0] == IT_POTION && find_slot(0, IT_POTION) < 0; break;
     case 15: ok = NFLOOR == 1 && PARTY[0].inv[0] == IT_SWORD && pnt->cursor.held_item == -1 && find_slot(0, IT_POTION) < 0; break;
     case 16: ok = case_object && case_object[0] == 1 && case_object[7] != 0 && g_doors_moving > 0 && !moved; break;

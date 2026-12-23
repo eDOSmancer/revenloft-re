@@ -74,7 +74,7 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   'pad_wheel_seg_pos', 'pad_wheel_input', 'pad_wheel_open', 'pad_world_held', 'pad_pause_setting',
                                   'pad_ui_reset', 'pad_wheel_get', 'pad_overlay_label', 'pad_sprite_pixels', 'pad_icon_get',
                                   # lane 6.L: the Spells wheel, Cast, targets, the spell favourites
-                                  'pad_button_map', 'pad_target_get', 'pad_spell_short', 'pad_overlay_text', 'pad_item_target',
+                                  'pad_button_map', 'pad_target_get', 'pad_overlay_text', 'pad_item_target',
                                   'pad_item_spell', 'pad_fav_spell_is', 'pad_fav_spell_set', 'pad_fav_spell_encode', 'pad_fav_spell_parse',
                                   'pad_spell_left', 'pad_caster_ready', 'pad_spell_ready', 'pad_spell_build', 'pad_spell_name',
                                   'pad_spell_member_ok', 'pad_spell_cast',
@@ -94,7 +94,9 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   # lane 6.S: what a highlight frames (a sprite's visible part)
                                   'pad_sprite_extent', 'pad_res_extent',
                                   # lane 6.T: the empty hand's backdrop as a key
-                                  'pad_sprite_backdrop'),
+                                  'pad_sprite_backdrop',
+                                  # the Spells list (2026-12-23)
+                                  'pad_list_step', 'pad_text_backdrop'),
                          'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
                                   'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4,
                                   'pf_overlay_image': 4, 'g_pad_aim_ahead': 4, 'g_pad_fav': 64, 'g_pad_fav_file': 4,

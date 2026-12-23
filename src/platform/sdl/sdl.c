@@ -233,7 +233,10 @@ static void draw_overlay(const unsigned char *pal)
             }
         } else if (it[k].kind == PF_OVL_FILL) {
             SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
-            SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 96);
+            /* 2026-12-23 (the owner: the overlay was hard to read): a dim fill is the dark backdrop of what lies on it -
+               black at two thirds; the white and highlight fills (the page dots) half transparent as before */
+            if (it[k].colour == PF_OVL_DIM) SDL_SetRenderDrawColor(ren, 0, 0, 0, 170);
+            else SDL_SetRenderDrawColor(ren, rgb[0], rgb[1], rgb[2], 96);
             f.x = (float)x0; f.y = (float)y0; f.w = (float)(x1 - x0); f.h = (float)(y1 - y0); SDL_RenderFillRect(ren, &f);
             SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
         } else if (it[k].kind == PF_OVL_FRAME || it[k].kind == PF_OVL_MARK) {   /* lane 6.L: the mark is a frame in the view */

@@ -1,9 +1,9 @@
-# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7m: the magnifying glass with the pad.  CODE.2 with chars1's CHARS
-# on the start level; the glass (0x7a) in the first member's first hand, a letter half (0xe6) in the other (`poke`).  Y held
-# opens the Items wheel, the right stick up points at the glass, Y let go uses it: the letter under the lens (a screen that
-# follows the pointer: include/engpad.h EPAD_POINT); the pointer starts at the middle of the picture (row 199, column 159);
-# the D-pad's right three times moves it 12 columns, down twice 16 rows; A ends the screen: the 3D view again, both items
-# where they were.
+# lane 6.P (FIX_B1131), tools/port/sdltest.py pad7_e2e, pad7m: the magnifying glass with the pad.  CODE.2 with chars1's
+# CHARS on the start level; the glass (0x7a) in the first member's first hand, a letter half (0xe6) in the other (`poke`).
+# Y held opens the Items wheel, the left stick up (the wheels' since 2026-12-23) points at the glass, Y let go uses it: the
+# letter under the lens (a screen that follows the pointer: include/engpad.h EPAD_POINT); the pointer starts at the middle
+# of the picture (row 199, column 159); the D-pad's right three times moves it 12 columns, down twice 16 rows; A ends the
+# screen: the 3D view again, both items where they were.
 program 2
 click 200 160
 click 200 160
@@ -11,13 +11,13 @@ frameto 10
 poke @g_party+0x5c 7a00e600
 pad attach
 frameto 12
-pad button 8 1
+pad button 3 1
 frameto 18
-pad axis 3 -32768
+pad axis 1 -32768
 frameto 20
-pad button 8 0
+pad button 3 0
 padby 3
-pad axis 3 0
+pad axis 1 0
 padby 40
 peek m.kind @ep_st 4
 peek m.row @g_mouse_cb_row 2

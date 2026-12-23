@@ -159,10 +159,10 @@ game's own "something to click" cursor shape.
 | A held on an item (0.44 s) | the portraits light up with a direction mark each: the D-pad direction of a member gives the item to that member (and makes him the first choice for the next tap); letting A go or pressing B without a direction cancels, the item stays on the floor |
 | LB / RB (the shoulder buttons) | with `pad-marker 1` only: the focus to the next thing to the left / right (with wrap round); unmarked (the default) they do nothing in the 3D view |
 | D-pad left / up / down / right | open the wheels of member 1 / 2 / 3 / 4 (the portraits from left to right) on the Weapons wheel; another direction switches member, the same one (or B) closes |
-| R3, the right stick pressed (Use), tapped | the one usable item held in the whole party is used (a potion, a wand, a scroll that needs no target or only a direction, ...); with none or several held nothing happens |
-| R3 held (0.44 s) | the Items wheel of the member who used an item last opens; a D-pad direction switches member; pointing the right stick at an item and letting R3 go uses it, letting Y go with the right stick centred cancels |
-| B (Cast), tapped | the last spell cast is cast again - the same member, the same spell (also a cast made with the mouse on the spell panel) - when he has a copy left and can cast now; otherwise nothing.  In a wheel or in the pick-up chooser B closes / cancels instead |
-| B held (0.44 s) | the Spells wheel of the member who cast last (at first the first member who can cast) opens; a D-pad direction switches member; pointing the right stick at a spell and letting B go casts it, letting B go with the right stick centred cancels |
+| Y (Use), tapped | the one usable item held in the whole party is used (a potion, a wand, a scroll that needs no target or only a direction, ...); with none or several held nothing happens |
+| Y held (0.44 s) | the Items wheel of the member who used an item last opens; a D-pad direction switches member; pointing the left stick at an item and letting Y go uses it, letting Y go with the stick centred cancels |
+| B (Cast), tapped | the last spell cast is cast again - the same member, the same spell (also a cast made with the mouse on the spell panel) - when he has a copy left and can cast now; otherwise nothing.  In a wheel, the Spells list or the pick-up chooser B closes / cancels instead |
+| B held (0.44 s) | the Spells list of the member who cast last (at first the first member who can cast) opens; a D-pad direction switches member; the left stick pushed down / up steps the highlighted spell (held, it repeats), letting B go casts the highlighted spell wherever the stick is; with none highlighted (up from the first line) letting B go cancels |
 | Back | the inventory screen (below), when no wheel, chooser or pick is open |
 | Start | the menu bar (below), when no wheel, chooser or pick is open |
 | LT (the left-hand button) | the automap, when no wheel is open (with the Weapons wheel open: the left hand) |
@@ -181,10 +181,10 @@ item fits, classes, two-handed weapons, quivers and pouches, containers and thei
 | A | lift the item, place the carried one there (or swap; on a container in the pack it goes inside, as a click does); on the paper doll the game picks the slot by the item's kind, the frame's side picks the ring or the hand.  On a name bar: the member is lifted (framed), the frame moves along the name bars, A puts him there (the party order), B cancels |
 | A held on an item (0.44 s) | the members' columns light up with their D-pad marks: a direction gives the item to that member (his first free pack slot); letting A go or B cancels |
 | X (the attack button) | quick equip: a pack or container item onto the paper doll (the free hand / ring first, else the left one; what it replaces goes into its slot); an item of the paper doll into the first free pack slot |
-| R3 (the use button) | mark / unmark the item's kind as a favourite (a star on every item of that kind) |
+| Y (the use button) | mark / unmark the item's kind as a favourite (a star on every item of that kind) |
 | LT (the left-hand button) | drop: the item (lifted first if none is carried) goes down as the screen's D key drops it - about one and a half cells ahead, at the party's feet when that is blocked |
 | RT (the right-hand button) | throw: the item (lifted first) is thrown straight ahead and the screen closes - as a click on the view with a carried item |
-| Y / L3 | the character sheet or the pack of the highlighted member / of all members (the sheet button's left and right click) |
+| R3 / L3 | the character sheet or the pack of the highlighted member / of all members (the sheet button's left and right click) |
 | B, Back | a lifted item back where it was (else into a free pack slot); otherwise the screen closes.  With no room anywhere it stays carried ("NO ROOM: LT DROPS, B LEAVES"): B again closes the screen with it on the cursor, as the mouse leaves it |
 
 The status icons (load, ailments, effects) are places of the frame too (slice 6): A shows the icon's screen, A or B ends it.
@@ -200,12 +200,12 @@ the screen's own click or key.
 | B, Back | the screen's way out: the menu bar closes, the options, the save and load screens and the answers are left (their right click), "done" in the spellbook, "no" in a question, the foot card ("back") in character creation |
 | Start | the menu bar closes; a film, the intro and the rest are skipped / ended (their Esc); Enter on the letter grid |
 | A or B on a message, a page of speech, a picture, a document, a status screen, the game over | goes on (any mouse button does) |
-| R3 (the use button) in the spellbook | mark / unmark the framed spell a favourite (a star after its name; the Spells wheel then shows only the member's favourites) |
+| Y in the spellbook | mark / unmark the framed spell a favourite (a star after its name; the Spells wheel then shows only the member's favourites) |
 | right stick, LB / RB in the automap | scroll the map, the previous / next level; in its add-note mode the D-pad moves the place of the note, A starts it there |
 | A / B on the quit prompt | yes / no |
 
 **Typing** (a save's name, a map note, a character's name, the manual's word): a grid of letters, digits and - . , '
-with SPACE, DEL, OK and ESC appears on the screen.  The D-pad moves in it, A types the framed key, X deletes, R3 (the use button) is a space,
+with SPACE, DEL, OK and ESC appears on the screen.  The D-pad moves in it, A types the framed key, X deletes, Y is a space,
 Start ends the entry (Enter), B is Esc (in character creation B deletes: Esc would leave it).
 
 **The menu bar** (Start): Rest (B or Start ends the rest), Pray and Memorize (the spellbooks), Automap, Load, Save, Quit
@@ -213,9 +213,13 @@ Start ends the entry (Enter), B is Esc (in character creation B deletes: Esc wou
 its eleventh.  Pause, quick save and quick load have no button (the keyboard's P, S, Shift-R).
 
 **The wheels** (slice 3).  A ring of up to eight item pictures over the member's portrait, one line above it naming
-the pointed item (with its charges, the bow's arrows, "x2" for two of a kind), dots under it for the pages.  The right
-stick points at an item; the item stays pointed when the stick is let go.  LB / RB go to the previous / next page and on
-to the other wheel.
+the pointed item (with its charges, the bow's arrows, "x2" for two of a kind), dots under it for the pages.  The left
+stick points at an item (or the right one, whichever is pushed further: the right thumb holds Y or B, the left one
+points); the item stays pointed when the stick is let go.  While a wheel is open the sticks neither walk nor turn (also
+with `pad-pause 0`), and after it closed they move the party again only once they are back in the middle (a
+screen the used item opens, the magnifying glass or a document, waits for the left stick to come back too).  LB / RB go
+to the previous / next page and on to the other wheel.  The wheels, the Spells list and the lines above them are drawn
+on a dark translucent backdrop, so that they stay readable over the portraits and the wooden panel.
 - *Weapons*: the weapons and shields in the member's pack, and "empty hand".  LT puts the pointed one into the left
   hand, RT into the right hand; what the hand held goes into the slot the new item came from (a full pack is no
   obstacle).  "Empty hand" puts the hand's item into the first free pack slot.  The wheel stays open.
@@ -226,14 +230,18 @@ to the other wheel.
   no ready hand can use is drawn dimmed ("NOT READY").  The item that ends the game asks first ("END THE GAME? A: YES"):
   A again uses it, any other button cancels.  Items that need a monster or a member picked, documents and the other
   items that open a screen are not on the wheel yet (later slices).
-- *Spells* (slice 4): the third wheel of a member who can cast - his memorised spells with copies left, each shown by
-  its short name (the initials of its words: "CLW" for Cure Light Wounds), the line naming the pointed spell with its
-  copies ("x2").  A casts the pointed spell - the pad does on the spell panel what the mouse does (the caster's icon,
+- *Spells* (slice 4): the third wheel of a member who can cast - his memorised spells with copies left, since
+  2026-12-23 a list of their full names, one line each with the copies when more than one ("CURE LIGHT WOUNDS x2"),
+  eight to a page, over the portraits under the line that names the highlighted spell.  The left stick (or the right)
+  pushed down highlights the first line, then the next; up the previous, and up from the first line none; held, it
+  steps again after 0.44 s and then every 0.22 s.  The highlight stays where it is when the stick is let go, and a list
+  just opened, another member's or another page waits for the stick to come back to the middle first.  A (or letting B
+  go, when B held it open) casts the highlighted spell - the pad does on the spell panel what the mouse does (the caster's icon,
   the level's tab, the spell's line), so the copy spent, the message and the panel's short busy time are the game's;
   the panel is left as it was.  While the member is dead or his pair's spell panel is busy after a cast (members 1 and
   2 share one panel, 3 and 4 the other) his spells are dimmed ("CANNOT CAST", "BUSY") and A does nothing.  A member who
   cannot cast has no Spells wheel; mage spells are missing in body armour (but elven chain on an elf), as on the panel.
-- *Targets* (slice 4): a spell or an item that needs nothing acts at once, one that needs a direction goes straight
+- *Targets* (slice 4): a spell (from the Spells list or Cast's tap) or an item that needs nothing acts at once, one that needs a direction goes straight
   ahead.  One that needs a party member (the cures, the protections, ...) opens the member pick: the portraits of the
   members it can reach light up with their direction marks, the others are dimmed; a D-pad direction picks, A or B
   cancels.  One that needs a monster (Slow, Hold Person, Flame Strike, the staff, ...) opens the monster pick: the
@@ -246,17 +254,17 @@ to the other wheel.
 - With favourites (below) a wheel shows only the member's favourites of that wheel; a member with none shows
   everything.
 - While a wheel, the pick-up chooser or a target pick is open the world stands still (setting `pad-pause`, also an eleventh line of the
-  game's options screen while a pad is connected); with `pad-pause 0` it runs on: the left stick still walks, the right
-  stick points instead of turning.
+  game's options screen while a pad is connected); with `pad-pause 0` it runs on, but the party stands: both
+  sticks point in the wheel instead of walking and turning.
 
-**Favourites.**  R3 (the use button) on the inventory screen marks an item's kind (slice 5).  They are kept per saved game in
+**Favourites.**  Y on the inventory screen marks an item's kind (slice 5).  They are kept per saved game in
 `PADFAV.TXT` beside `SAVE.DAT` (the work directory, copied into each save slot with the game's other files; the DOS
 programs copy it along and ignore it): a text file, one line `item N NAME` per favourite after the line
 `RAVENLOFT PAD FAVOURITES 1`; it can be written by hand (N the item's number in OBJECTS.DAT; the name is not read).  A
 favourite is an item kind: every item of that number is one, whoever carries it (the save has no other identity for an
 item).  Slice 4 adds spell favourites, one line `spell N NAME` each (N the spell's number: mage spells 0 .. 79 as
 level - 1 times 10 plus the index in the level, priest spells 80 and up the same way); a spell favourite holds for every
-member who has memorised it; a file without spell lines (slice 3's) loads as before.  Spells are marked with R3 in
+member who has memorised it; a file without spell lines (slice 3's) loads as before.  Spells are marked with Y in
 the spellbook (slice 6).
 **The focus** is the thing nearest the middle of the view that a mouse click there would act on from where the party
 stands: an item on the floor (up to about two cells ahead: nearer, it lies below the view; farther, it is too small to
@@ -287,13 +295,13 @@ Settings (options, or lines of `RAVENLOFT.INI` without the dashes, e.g. `pad-dea
 | `--pad-member1 B` .. `--pad-member4 B` | left, up, down, right | the buttons that choose members 1 .. 4 (the portraits from left to right) in the chooser |
 | `--pad-step-delay N` | 5 | step movement: the world steps a stick is held before it repeats (0 .. 100; 0: no repeat) |
 | `--pad-step-repeat N` | 1 | step movement: then one move every N world steps (1 .. 100) |
-| `--pad-hold N` | 4 | the world steps A is held for the chooser, the use button for the Items wheel, B for the Spells wheel (1 .. 100; a step is 1 / 9.1 s) |
-| `--pad-use B` | rs | the Use button (tap: the one usable item held; hold: the Items wheel); the right stick pressed, so the thumb that holds it also points in the wheel (`pad-use y` with `pad-sheet rs` is the layout before v2.0.0) |
+| `--pad-hold N` | 4 | the world steps A is held for the chooser, Y for the Items wheel, B for the Spells wheel (1 .. 100; a step is 1 / 9.1 s) |
+| `--pad-use B` | y | the Use button (tap: the one usable item held; hold: the Items wheel) |
 | `--pad-left-hand B`, `--pad-right-hand B` | lt, rt | with the Weapons wheel open: the pointed weapon into the left / right hand |
 | `--pad-pause N` | 1 | 1: the world stands while a wheel, the chooser or a target pick is open; 0: it runs on (the options screen changes it for the session) |
 | `--pad-cast B` | b | the Cast button (tap: the last cast again; hold: the Spells wheel); B stays the cancel of the chooser, the wheels and the member pick, and confirms the monster pick |
 | `--pad-inventory B` | back | opens the inventory screen; there it closes it as B does |
-| `--pad-sheet B`, `--pad-sheet-all B` | y, ls | on the inventory screen: the sheet or the pack of the highlighted member / of all |
+| `--pad-sheet B`, `--pad-sheet-all B` | rs, ls | on the inventory screen: the sheet or the pack of the highlighted member / of all |
 | `--pad-doll-order N` | 0 | on the inventory screen: 0 the frame goes to the nearest paper doll slot; 1 up / down step through the slots in a fixed order (head, amulet, body, key / quiver, gloves, left hand, right hand, left ring, right ring) |
 | `--pad-menu B` | start | the menu bar in the 3D view (on the game's screens Start also closes it, skips a film and ends a typed entry) |
 | `--pad-marker N` | 0 | 0: what A would act on is not marked in the 3D view (a marker gave secret buttons away) and LB / RB do not step it; 1: the game's hand cursor is drawn on it, LB / RB step it |

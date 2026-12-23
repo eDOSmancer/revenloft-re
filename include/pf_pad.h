@@ -57,15 +57,13 @@ enum { PF_PAD_LX, PF_PAD_LY, PF_PAD_RX, PF_PAD_RY, PF_PAD_LTRIG, PF_PAD_RTRIG, P
                                            keyboard's typematic delay (0.5 s) rounded to world steps of 9.1 a second */
 #define PF_PAD_STEP_REPEAT 1            /* then one move every world step: what a held key does (one move per step) */
 #define PF_PAD_HOLD     4               /* the interact button held 4 world steps (0.44 s): "hold" */
-#define PF_PAD_USE      PF_PAD_RS       /* lane 6.K (docs/gamepad.md 5): use - tap: the one usable item held, hold: Items wheel;
-                                           the right stick pressed (the owner, 2026-12-23: the thumb that holds it points in the
-                                           wheel; Y could not be held while the right stick pointed) */
+#define PF_PAD_USE      PF_PAD_Y        /* lane 6.K (docs/gamepad.md 5): use - tap: the one usable item held, hold: Items wheel */
 #define PF_PAD_LHAND    PF_PAD_LT       /* with the Weapons wheel open: the pointed weapon into the left hand */
 #define PF_PAD_RHAND    PF_PAD_RT       /* ... into the right hand */
 #define PF_PAD_PAUSE    1               /* the world stops while a wheel or a chooser is open (0: it runs) */
 #define PF_PAD_CAST     PF_PAD_B        /* lane 6.L (docs/gamepad.md 5.3): cast - tap: the last cast again, hold: Spells wheel */
 #define PF_PAD_INVENTORY PF_PAD_BACK    /* lane 6.N (docs/gamepad.md 7): the inventory screen - open, leave */
-#define PF_PAD_SHEET    PF_PAD_Y        /* the character sheet or the pack, the highlighted member (Y since use took R3) */
+#define PF_PAD_SHEET    PF_PAD_RS       /* the character sheet or the pack, the highlighted member */
 #define PF_PAD_SHEET_ALL PF_PAD_LS      /* ... all members */
 #define PF_PAD_DOLL_ORDER 0             /* the paper doll's highlight: 0 the nearest slot in the pushed direction, 1 a fixed order */
 #define PF_PAD_MENU     PF_PAD_START    /* lane 6.O (docs/gamepad.md 2, 9): the menu bar in the 3D view; on the game's screens

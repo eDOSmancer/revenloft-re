@@ -37,9 +37,9 @@ padby 3
 pad button 0 0
 padby 20
 peek cell @g_party+0xba 1
-pad button 8 1
+pad button 3 1
 padby 3
-pad button 8 0
+pad button 3 0
 padby 10
 overlay fav
 peek fav @g_pad_fav_spell 20

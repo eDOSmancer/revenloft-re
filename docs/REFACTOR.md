@@ -6723,6 +6723,55 @@ empty hand on the Weapons wheel, and pull request 1, switch `FIX_B1131`** for th
   397 / CODE2 722 equivalent, 0 different; test HOST 64 221 ok, 30 SKIP-HOST; test HOST 64 FIX 226 ok, 41 FIX-DIFF, 2
   FIX-FAIL (as before), 27 SKIP-HOST; ci-test with t_audio 86 checks.  `mutrec.py stale` 0 of 403.
 
+**Status: 6.V (branch `refactor-6v` from 4912435b, the integrator's work in progress; 2026-12-23): the game pad after
+the owner played it, and the overlay's backdrop, switch `FIX_B1131`** (native builds only; default builds unchanged).
+
+- *What changed and why.*  The owner: "Y and the right stick cannot be used with the same thumb" - Use is back on Y,
+  the inventory's sheet on R3, and the wheels are pointed with the left stick (or the right one, whichever is pushed
+  further: a left stick resting just out of its dead zone no longer takes the right one's pointing).  With a wheel open
+  the sticks neither walk nor turn, also with `pad-pause 0`; after it closed they move the party again only once both
+  are back in the middle (a release that used the pointed item left the stick out, and the party stepped); a screen
+  that such a use opens (the magnifying glass, a document) likewise ignores a left stick held when it began until it
+  comes back to the middle (src/engine/input/events.c, as the buttons held then already were).  "I don't
+  see the memorised spells": the Spells wheel's ring of initials ("CLW") was not readable - it is a list of the full
+  names with their copies (" xN" for more than one), eight to a page under the wheel's line, stepped with the stick
+  (pad_list_step, pure: down from none to the first line, up from the first back to none, held again after 4 world
+  steps then every 2, waiting for the middle when the list opens or shows another member, page or wheel); letting B go
+  casts the highlighted line wherever the stick is.  "The overlay is hard to look at or read": every dim fill is now a
+  dark backdrop (src/platform/sdl/sdl.c: black at 170 of 255, the white and highlight fills as before), and the line
+  above a wheel or a pick (pad_text_backdrop: as wide as its letters can be drawn at any window) and the D-pad marks of
+  the chooser and the member pick on the portraits get one; the inventory's line and the letter grid already lay on a
+  dim fill.  The busiest overlays stay far below PF_OVERLAY_MAX (96): the letter grid 46 items (unchanged), a Spells
+  page at most 1 + 8 + 2 + the page dots.
+- *Defects found in the integrator's commit and fixed:* the highlighted list line was drawn in the highlight colour
+  (a spell that cannot be cast lost its dimming on the highlighted line: now its own colour and framed, the ring's rule);
+  the list's stick state was not reset when the member, page or wheel changed (a stick held through LB / RB went on
+  repeating on the new page); a line index below -1 was not clamped and the held count grew without bound (now it
+  cycles); the main loop's overlay comparison assumed a text is a function of its mark (a list line is not: whose list,
+  the copies) - the texts are compared now; the left stick took the pointing from the right one whenever it was out of
+  its dead zone at all; after the Items wheel's release the stick still out walked the party one step;
+  the lens screen opened from the Items wheel moved its pointer with the stick that had pointed at the glass (the e2e
+  pad7 lens check failed with the integrator's scenario on the left stick); pad_spell_short and the short-name marks
+  had no user any more (removed, with tools/fixes.py's entry).
+- *Tests:* fx1131x (hand-written: pad_list_step - the first push, both directions, the ends, the repeat, the wait after
+  opening, sideways and short pushes, an empty list, a line beyond the list - and pad_text_backdrop); fx1131y (the fake
+  pad's programs reach a spell's line with the left stick, a token `nJ` that is 2 J + 1 pad steps, the checks read at
+  the step where the program's step begins; every case keeps its meaning and its twin: the same copies, targets, hit
+  points, messages; new checks: the list's five lines, the framed line, the line stepped back to none and released, the
+  left stick in an open wheel walking nothing with `pad-pause 0`); fx1131w (run.mode: no walk, no turn with the wheel
+  open, no step after its close until the stick came back, then a walk); fx1131i (the chooser's six items); the SDL
+  scenarios pad4 (the list through the platform with the left stick: the names, the framed line, the backdrops),
+  ovl2 (the monster pick reached through the list), pad2's check (the chooser's backdrops), the Items scenarios' notes.
+- *Results* (this worktree; the DOS build outputs taken as they were, no DOS build or DOS test run): `make test HOST=1
+  BITS=64 FIX=all J=16` 226 ok, 41 FIX-DIFF, 2 FIX-FAIL (mem1, listed), 27 SKIP-HOST - as before; `make test HOST=1
+  BITS=64 J=16` 221 ok, 30 SKIP-HOST; `make sdl-test T="--unit --e2e --fix-dos=saved" BACKEND=direct BITS=64 FIX=all`
+  unit ok, e2e 22 of 22 scenarios (797 s); `make fix-check`, `make layers`, `make names-check` OK.  Seen in 1280x800
+  renders (tools/port/ovlshot.py: pad4's list and member pick, pad3's Weapons wheel, pad5's inventory line, pad6s's
+  letter grid): the names and lines readable on the dark backdrops over the portraits and the wooden panel, the
+  highlighted line framed, nothing drawn over the 3D view.
+- *Gates:* not run here (`make gates` belongs to lane 6.U, which is rebuilding the gate without the DOS build); the full
+  gate is run by lane 6.U after merging this branch.
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
