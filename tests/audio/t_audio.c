@@ -138,6 +138,11 @@ static void test_parsers(void)
     check(pfa_xmidi_count(y.d, y.n) == 1 && pfa_xmidi_find(y.d, y.n, 0, &s) && !pfa_xmidi_find(y.d, y.n, 1, &s),
           "xmidi: a lone FORM XMID is sequence 0 only (find_seq)", 0);
     check_long(pfa_xmidi_count("RIFF\0\0\0\0WAVEfmt ", 16), -1, "xmidi: not IFF: -1");
+    /* chunk length 0xfffffff8: length + 8 wraps to 0 in 32 bits (in the CAT: len; at the top: a 32-bit size_t) and
+       the walk stayed in place for ever; it does not fit the buffer: not found */
+    check(pfa_xmidi_count("CAT \0\0\0\x10XMIDFORM\xff\xff\xff\xf8XDIR", 24) == -1
+          && pfa_xmidi_count("FORM\xff\xff\xff\xf8XDIR\0\0\0\0\0\0\0\0\0\0\0\0", 24) == -1,
+          "xmidi: a chunk length that wraps (0xfffffff8 + 8): -1", 0);
 
     /* E1: program, controller 7, two notes (durations 3 and 0x81 0x01 = 129), delays 2 + 127 + 127 + 5 = 261,
        the end at interval 261; key 60 ends at 3, key 64 (on at 2) at 131: nothing sounds past the end */

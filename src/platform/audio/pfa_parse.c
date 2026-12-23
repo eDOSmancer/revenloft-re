@@ -17,23 +17,26 @@ static int is_id(const uint8_t *p, const char *id) { return memcmp(p, id, 4) == 
 /* the offset of the FORM XMID of sequence `num`, or -1 (find_seq) */
 static long find_form(const uint8_t *d, size_t size, int num)
 {
-    size_t pos = 0, p; long cx; int64_t end;
+    size_t pos = 0, p, len; long cx; int64_t end; uint32_t n;
     if (num < 0) return -1;
     cx = (long)num + 1;
     for (;;) {                                              /* the first CAT / FORM whose type is XMID */
         if (pos + 12 > size) return -1;
         if (!is_id(d + pos, "CAT ") && !is_id(d + pos, "FORM")) return -1;
         if (is_id(d + pos + 8, "XMID")) break;
-        pos += (size_t)be32(d + pos + 4) + 8;
+        n = be32(d + pos + 4);
+        if (n > size - pos - 8) return -1;                  /* past the end (and + 8 cannot wrap) */
+        pos += (size_t)n + 8;
     }
     end = (int64_t)be32(d + pos + 4) - 5;                   /* AIL: "last byte of all FORMs" */
     if (is_id(d + pos, "FORM")) return cx == 1 ? (long)pos : -1;
     for (p = pos + 12;;) {
-        uint32_t len;
         if (p + 12 > size) return -1;
         if (is_id(d + p + 8, "XMID") && --cx == 0) return (long)p;
-        len = be32(d + p + 4) + 8;
-        end -= len;
+        n = be32(d + p + 4);
+        if (n > size - p - 8) return -1;                    /* past the end (and + 8 cannot wrap) */
+        len = (size_t)n + 8;
+        end -= (int64_t)len;
         if (end < 0) return -1;
         p += len;
     }
