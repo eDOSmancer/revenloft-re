@@ -6772,6 +6772,46 @@ the owner played it, and the overlay's backdrop, switch `FIX_B1131`** (native bu
 - *Gates:* not run here (`make gates` belongs to lane 6.U, which is rebuilding the gate without the DOS build); the full
   gate is run by lane 6.U after merging this branch.
 
+**Status: 6.U (branch `refactor-6u` from b2d40b32, merged with `refactor-6v` 0446f8dd - lane 6.V; 2026-12-23): no DOS
+build in the routine gate** (the owner's decision of 2026-12-23: "remove it from any gate").  Default builds unchanged.
+
+- *Why the native tests read the DOS build.*  The host suite (tools/port/hosttest.py) and the SDL program take "what
+  is where" from it: the object list (OBJECTS.TXT), the objects' public and external names, the WLINK maps' data
+  order, the linked images' bytes (the assembler modules' data, the gaps between objects), IMPL.TXT, the Watcom
+  libraries' publics, the reference build's objects (CONFIG=reference), the FIX=all build's objects and map; the SDL
+  tests' contract and fake runs read the same through the host code, the SDL layout audit the DOS maps; the pad
+  scenarios took the CHARS file of the DOS integration run; the lean gate also ran a DOSBox-X calibration and `make
+  phase4-status` (gate b4's files), and names-check's `names.py verify` reads gate b4's b4.json.
+- *What changed.*  tools/port/dosfacts.py records every answer these functions give (RAVENLOFT_DOSFACTS_RECORD, one
+  file per process, the pool workers included) and `--standalone` (Makefile STANDALONE=1, for HOST=1 build and test,
+  sdl-test, layout-audit) replays them from link/facts/ (CODE1.json 220 KB, CODE2.json 1.05 MB, fix/all/ 205 KB for
+  the FIX=all answers, which depend on the set; the image ranges with the Watcom library's bytes masked by
+  sdlfacts.library_symbols as link/sdl does); a fact not recorded stops the run ("stale: make dos-facts"), and an
+  audit hook refuses any open of a DOS build output (build/modular*, build/ref*, build/test*, build/ow2*, build/dos,
+  build/cache, build/gates/b4.json) or a start of dosbox-x / wcc386 / wlink.  `make dos-facts` (the DOS toolchain: make
+  IMPL=c, make FIX=all, make SDL=1, then the native runs recorded - host suites plain and FIX=all, the SDL program,
+  its layout audit and tests plain, FIX=release and FIX=all, about 45 minutes) writes link/facts and link/sdl;
+  `make dos-facts-check` (gate row `dos-facts`, FULL=1 only) records again and fails when they differ.  The lean gate
+  never regenerates.  The pad scenarios take the CHARS of the SDL e2e scenario `chars` (CRC-equal to the DOS run's and
+  the fake's).  hosttest's FIX build map is the FIX build of the set (Host.fixdir), not any set's in build/modular-fix.
+  `make names-db-check` (fragments.py check, names.py check) is names-check without the b4 verify.  testrun.py's
+  object reads go through three helpers (obj_syms, obj_ext_addends, obj_bss_only) so they can be recorded.
+- *Rows* (tools/refactor/gates.py LEAN).  Removed from the lean gate: `build` (gates b / b4), `build IMPL=c`, `build
+  FIX release`, `build FIX`, the calibration, the phase4-status lines; `layers`, `names-check` (its verify), `sdl-facts`
+  and `sdl-compare standalone 64` (they compare against the normal, DOS-fed builds the gate no longer has) are FULL=1
+  only.  Changed: every SDL and host row is the standalone build (build SDL standalone 64 [hardened, san, FIX release,
+  FIX], layout-audit, sdl-test, sdl-rt, build / test HOST 64 [FIX] standalone; the sanitizer build as
+  build/sdl-san-direct-64-standalone); `names-db-check` in place of names-check; fix-check and ci-test as before.  The
+  e2e steps against the saved DOS runs of the FIX sets (`--fix-dos=saved`) as before.
+- *What the lean gate no longer proves:* that the DOS programs build and match (gates b, b4: `make` or `make gates
+  FULL=1`), that the committed facts describe today's DOS build (`make dos-facts-check`, FULL=1), the layering of the
+  DOS objects (layers) and the names' back-translation against b4 (names-check).  A change of the game's sources that
+  changes the DOS objects needs `make dos-facts` before the lean gate means anything for it.
+- *Found on the way:* b2d40b32 called pfm_overlay_clear in every SDL build while src/platform/native/events.c defines
+  it with FIX_B1131 only: the default SDL program did not link (fixed, called with FIX_B1131 only); with b2d40b32 alone
+  fx1131s (FIX=all) failed - it presses Y expecting Use - which refactor-6v's Use back on Y set right.
+- *Results:* see Gates below this list; `mutrec.py stale` 0 of 403 (it needs the DOS build: run with it present).
+
 ### 6.8 Summary of gates per step
 
 | phase / step | a | a' | b | c' unit | d' integration | e |
