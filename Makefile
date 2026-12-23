@@ -76,10 +76,10 @@ BITS ?=
 BITSOPT = $(if $(filter 64,$(BITS)),--bits=64,$(if $(BITS),$(error BITS=64 or nothing)))
 HOSTBITSOPT = $(if $(filter 64,$(BITS)),--m64)   # lane 6.I: make [test] HOST=1 BITS=64, the game's suite as 64-bit programs
 FIX ?=
-# the release set (the owner's decision of 2026-12-11; docs/fixes.md "The release set"): the switches the released
+# the release set (the owner's decisions of 2026-12-11 and, adding B1131 for v2.0.0, 2026-12-23; docs/fixes.md "The release set"): the switches the released
 # binaries are built with - the one definition, taken by FIX=release (the gate rows "... FIX release", the GitHub
 # workflows); the default build has none (FIX empty: the faithful program)
-RELEASE_FIX = B1122,B1124,B1125,B1130
+RELEASE_FIX = B1122,B1124,B1125,B1130,B1131
 override FIX := $(if $(filter release,$(FIX)),$(RELEASE_FIX),$(FIX))
 FIXOPT = $(if $(FIX),--fix=$(FIX))
 STANDALONEOPT = $(if $(STANDALONE),--standalone)

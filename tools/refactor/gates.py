@@ -159,8 +159,8 @@ GATES = [
     ('build SDL direct FIX', ['all', 'SDL=1', 'BACKEND=direct', 'FIX=all'], False, r'^SDL program|^direct backend'),
     ('sdl-test direct FIX', ['sdl-test', 'BACKEND=direct', 'FIX=all'], False, r'^(?:unit|e2e|contract|sdl tests):?'),
     # lane 6.F (docs/fixes.md "Gate rows"): the release set alone (the owner's set of 2026-12-11, FIX=release -
-    # the Makefile's RELEASE_FIX, its one definition: B1122, B1124, B1125, B1130) - built and tested on DOS (the whole suite,
-    # tests/fix-expect.txt's verdicts for this set; B1130 is native-only: the DOS programs compile its sites' original text,
+    # the Makefile's RELEASE_FIX, its one definition: B1122, B1124, B1125, B1130 and, from 2026-12-23, B1131) - built and tested on DOS (the whole suite,
+    # tests/fix-expect.txt's verdicts for this set; B1130 and B1131 are native-only: the DOS programs compile their sites' original text,
     # its tests are skipped there) and as the SDL direct program (unit, contract, e2e against the DOS runs of this set,
     # with B1130's walk1p / save1p); these rows leave build/modular-fix and build/sdl-direct-fix holding this set
     ('build FIX release', ['all', 'FIX=release'],                   False, r'^(?:[0-9a-f]{40})  CODE\.\d .*'),

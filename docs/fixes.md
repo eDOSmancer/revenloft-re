@@ -13,8 +13,9 @@ itself - but FIX_B1124 (the world's rate on a machine slower than the original's
 monsters stand still during the rules' redraws: a balance decision); which of them a release turns on is the owner's
 decision.
 
-**The release set** (the owner's decision of 2026-12-11): the released binaries (the GitHub release archive) are built
-with `FIX=B1122,B1124,B1125,B1130` - FIX_B1122 the dice independent of drawing, FIX_B1124 the world on a fixed clock at
+**The release set** (the owner's decisions of 2026-12-11 and, adding FIX_B1131 for release v2.0.0, 2026-12-23): the
+released binaries (the GitHub release archive) are built with `FIX=B1122,B1124,B1125,B1130,B1131` - FIX_B1131 the game
+pad (docs/gamepad.md; without a pad connected the program behaves as without the switch), FIX_B1122 the dice independent of drawing, FIX_B1124 the world on a fixed clock at
 the original rate, FIX_B1125 the rules' redraws without a world step, FIX_B1130 the 3D view drawn at the display's rate
 with the camera interpolated between two world steps.  Its one definition is the Makefile's `RELEASE_FIX`; `FIX=release`
 names it (`make SDL=1 BITS=64 STANDALONE=1 FIX=release`, the gate rows `... FIX release`, .github/workflows).  The

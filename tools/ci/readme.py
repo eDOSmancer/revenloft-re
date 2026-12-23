@@ -20,10 +20,22 @@ SWITCHES = {
     'B1125': 'a redraw asked by the game\'s rules (spells, scenes) does not advance the world',
     'B1130': 'the 3D view is drawn at the display\'s rate, the camera interpolated between two world steps '
              '(RAVENLOFT_PRESENT=0 in the environment turns it off)',
+    'B1131': 'the whole game can be played with a game pad (below); keyboard and mouse work as before',
 }
+# the game pad in short (docs/RUNNING.md "Controls" has the full tables and the settings)
+PAD = ['Game pad (Xbox button names; every button can be changed in RAVENLOFT.INI, e.g. the line "pad-attack y"):', '',
+       '  left stick   walk and sidestep              right stick  turn',
+       '  X            attack                         A            interact (hold on an item: who takes it)',
+       '  Y            use an item (hold: wheel)      B            cast again (hold: the Spells wheel)',
+       '  D-pad        the wheels of member 1-4       LB / RB      in a wheel: page, next wheel',
+       '  Back         the inventory                  Start        the menu bar',
+       '  LT           the automap                    RT (held)    the time of day',
+       '  On the game\'s screens: stick or D-pad move a frame, A clicks, B goes back, Start closes or skips.',
+       '  Inventory: A lift / place, X quick equip, Y favourite, LT drop, RT throw, LB / RB the next member.']
 if len(sys.argv) > 2:
     ids = [x for x in open(sys.argv[2]).read().strip().split(',') if x]
     out += ['', 'Fixes and enhancements switched on in this build (FIX.TXT; docs/fixes.md of the source repository):', '']
     out += ['  %-6s %s' % (x, SWITCHES.get(x, 'see docs/fixes.md')) for x in ids] or ['  none']
+    if 'B1131' in ids: out += [''] + PAD
     out += ['', 'Release v0.1.1 is the build with none of them: the game exactly as the DOS original plays it.']
 print('\n'.join(out))

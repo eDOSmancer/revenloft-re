@@ -121,7 +121,7 @@ original; the environment wins over the option).
 Keyboard and mouse work as in the DOS game (the keypad walks and turns, the mouse clicks the movement panel, the hand
 buttons and the view, Space switches mouse look).
 
-**Game pad (only in a program built with `FIX=B1131`, e.g. `make SDL=1 FIX=B1131` or `FIX=all` - docs/fixes.md
+**Game pad (only in a program built with `FIX=B1131`: the released program from v2.0.0 on, `FIX=release`, `make SDL=1 FIX=B1131` or `FIX=all` - docs/fixes.md
 "B1131", docs/gamepad.md).**  Any pad SDL maps (XInput, DirectInput, the usual Bluetooth / USB pads); the first one
 connected is used, a pad plugged in later is taken when none is, and when it is unplugged the next one takes over.
 Keyboard and mouse keep working alongside.  The whole game can be played with the pad alone: the 3D view, the inventory,

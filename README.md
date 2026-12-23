@@ -17,8 +17,9 @@ The original executables are not part of the repository and the build does not r
 The same source also builds a native SDL3 program (Linux, 64-bit) that plays the game from the original data files
 without DOS: `docs/RUNNING.md`. Keyboard and mouse work as in the DOS game.
 
-A program built with the switch `FIX=B1131` (for example `make SDL=1 BITS=64 STANDALONE=1 FIX=B1122,B1124,B1125,B1130,B1131`)
-can also be played with a game pad alone. The release builds do not include it yet. Button names are the Xbox ones;
+A program built with the switch `FIX=B1131` can also be played with a game pad alone. The release builds from v2.0.0
+on include it (`make SDL=1 BITS=64 STANDALONE=1 FIX=release`); the default build, with every switch off, does not.
+Button names are the Xbox ones;
 every button and speed can be changed in `RAVENLOFT.INI` or on the command line.
 
 In the 3D view:
