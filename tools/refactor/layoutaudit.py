@@ -502,9 +502,13 @@ def native64_objects(exe, prog):
     reference image.  Returns (names, [rule broken])"""
     p = os.path.join(os.path.dirname(exe), prog, 'native64.txt')
     names = open(p).read().split() if os.path.exists(p) else []
-    a = lediff.build_paths(os.path.join(ROOT, 'build', 'ref', 'src', 'build'), prog)
-    ref = {n for x, n, m in lediff.Build(*a).syms}
+    ref = ref_symbols(prog)
     return names, ['%s %s: out of the map\'s order in the 64-bit build but an object of the reference image' % (prog, n) for n in names if n in ref]
+
+def ref_symbols(prog):
+    """the symbols of the reference image (lane 6.U: a function of its own, tools/port/dosfacts.py records and replays it)"""
+    a = lediff.build_paths(os.path.join(ROOT, 'build', 'ref', 'src', 'build'), prog)
+    return {n for x, n, m in lediff.Build(*a).syms}
 
 def host_pairs(exe, progs=('CODE1', 'CODE2'), native=False, bits64=False):
     """--host EXE (lane 5.J; `make layout-audit SDL=1`, gate row `layout-audit SDL`): the host programs (the SDL program,
@@ -618,6 +622,9 @@ def host_build_exes(argv):
 def main(argv):
     opts = {'--prog': None, '--ref': os.path.join(ROOT, 'build', 'ref', 'src', 'build'), '--mod': os.path.join(ROOT, 'build', 'modular'),
             '--reviewed': REVIEWED, '--near': '16', '--dossier': None}
+    if '--host' in argv:                        # lane 6.U: --standalone, the DOS build's facts from link/facts (or recorded)
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'port')); import dosfacts
+        sys.modules.setdefault('layoutaudit', sys.modules[__name__]); dosfacts.auto(argv)   # (install wraps this module's dos_map, ref_symbols)
     if '--host' in argv: return 0 if host_pairs(argv[argv.index('--host') + 1], native='--native' in argv, bits64='--bits64' in argv) else 1
     if '--host-build' in argv: return 0 if all([host_pairs(e, (p,)) for e, p in host_build_exes(argv)]) else 1
     if '--ow2' in argv: argv.remove('--ow2'); opts['--mod'] = os.path.join(ROOT, 'build', 'ow2'); opts['ow2'] = REVIEWED_OW2; argv.append('--no-self-check')

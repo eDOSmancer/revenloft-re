@@ -180,12 +180,15 @@ reference` first) or `CONFIG=exact` (`make exact` first); `T="name ..."` selects
     make mutate      break it once: every function a unit test declares (`covers:`) is made RET in turn and the
                      test rerun - it must fail; plus a check that every expected file's comparison is not vacuous
                      (J=N: N mutants at once, the verdicts of J=1; also `make mutate-branches`)
-    make gates       every gate of docs/refactor/phase3-rules.md section 4 in order (builds with gate b, names-check,
-                     layers, the tests in all configurations, coverage gate, cref, test-slow), stopping at the first
-                     failure, one summary table; needs GAMEDIR / GAMEISO (tools/refactor/gates.py)
-    make gates-quick [SINCE=commit]  the product build + gate b + only the tests the files changed since SINCE
-                     (default HEAD) reach: their own files, the sources they link, the functions of their `covers:`
-                     lines, the headers these include
+    make gates       the routine gate (lanes 6.I, 6.U): the native programs and tests only - gcc, 64 bits, the SDL
+                     direct backend, no DOS build and no DOS run (the DOS build's facts from link/sdl, link/facts);
+                     one summary table; needs GAMEDIR / GAMEISO (tools/refactor/gates.py)
+    make gates FULL=1  every gate of docs/refactor/phase3-rules.md section 4 in order (builds with gate b / b4,
+                     names-check, layers, the tests in all configurations, coverage gate, cref, test-slow, the
+                     committed facts current), stopping at the first failure
+    make gates-quick [SINCE=commit]  the static checks, the standalone 64-bit program and only the native tests the
+                     files changed since SINCE reach: their own files, the sources they link, the functions of their
+                     `covers:` lines, the headers these include
 
 Phase 4 (docs/refactor/phase4-rules.md; lanes docs/refactor/phase4-lanes.md):
 

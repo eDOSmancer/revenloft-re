@@ -54,7 +54,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 os.environ.setdefault('CONFIG', 'modular')
 import testrun as T
-import build, fragments, names, fixes
+import build, fragments, names, fixes, dosfacts
 FIX = []            # --fix=SPEC (phase 6, tools/fixes.py): the switches every Host of this process turns on (sdlprog.py, sdltest.py set it too)
 # lane 6.F: --harden (sdlprog.py, sdltest.py; `make SDL=1 ... HARDEN=1`, `make ci-test ... HARDEN=1`): every C / C++ compile
 # of the process with a distribution's hardening flags, appended last (-O2 overrides the build's -O1), its outputs in
@@ -113,6 +113,17 @@ def omf_data_extent(path, label):
                 if n == label and si < len(segs): return off, segs[si]
     return None
 
+def omf_data_bytes(obj, length):
+    """the initial bytes of the object's _DATA segment of that length (zero where no record writes; lane 6.U: a function of its
+    own, tools/port/dosfacts.py records and replays it)"""
+    import alignpin
+    img = bytearray(length)
+    for sg in alignpin.segments(obj):
+        if sg[1] == length and sg[0].upper() == '_DATA':
+            for off_, by, n_ in sg[3]:
+                if by: img[off_:off_ + len(by)] = by
+    return bytes(img)
+
 def nm(path):
     """(defined, undefined) global symbols of an object (nm -P)"""
     out = subprocess.run(['nm', '-P', '-g', path], capture_output=True, text=True).stdout
@@ -135,7 +146,7 @@ class Host:
         """the DOS object whose names (publics, imports) stand for the host object o: the FIX build's when there is one
         (its switched sources import what the default objects do not), else the configuration's"""
         fd = self.fixdir(prog); p = os.path.join(fd, 'cc', o.upper() + '.OBJ') if fd else None
-        if p and os.path.exists(p) and o.lower() in self.c_objects(prog): return p     # C objects only (assembler ones: their C references)
+        if p and dosfacts.exists(p) and o.lower() in self.c_objects(prog): return p     # C objects only (assembler ones: their C references)
         return os.path.join(T.bdir(prog), 'cc', o.upper() + '.OBJ')
     def c_objects(self, prog):
         if prog not in self._cobjs:
@@ -364,9 +375,9 @@ class Host:
         fd = self.fixdir(prog)                          # lane 6.D: what only a switched source defines is in the DOS FIX build's map
         if fd: mi = dict(T.mapinfo(prog, os.path.join(fd, 'link', 'CODE.MAP')), **mi)
         # phase 6 (lane 6.C): a fix may call a game function the default objects do not (the names above are the default DOS
-        # build's): the DOS FIX build's map names it, and it gets a generated stub as the DOS runner gives it
-        fmap = os.path.join(ROOT, 'build', 'modular-fix', T.PDIR[prog], 'link', 'CODE.MAP')
-        mfix = T.mapinfo(prog, fmap) if self.fix and os.path.exists(fmap) else {}
+        # build's): the DOS FIX build's map names it, and it gets a generated stub as the DOS runner gives it (lane 6.U: the
+        # FIX build of this set only, fixdir - before, build/modular-fix's map whatever set it held)
+        mfix = T.mapinfo(prog, os.path.join(fd, 'link', 'CODE.MAP')) if fd else {}
         code, data = [], []
         # step 3.10: the state objects this test needs, generated with a label per member under the original global's
         # name (testrun.state_asm): what the game objects import or the test-side files name
@@ -515,13 +526,7 @@ class Host:
                     z = ext[1] - ext[0]; rm = T.mapinfo(prog, T.reference.map_path(prog))
                     if labs[0][0] in rm: b_ = T.image_bytes(prog, self.cfg, 2, rm[labs[0][0]][1], z)
                     else:                              # a label the reference's map does not name: the object's own bytes
-                        import alignpin
-                        img = bytearray(ext[1])
-                        for sg in alignpin.segments(obj):
-                            if sg[1] == ext[1] and sg[0].upper() == '_DATA':
-                                for off_, by, n_ in sg[3]:
-                                    if by: img[off_:off_ + len(by)] = by
-                        b_ = bytes(img[ext[0]:])
+                        b_ = omf_data_bytes(obj, ext[1])[ext[0]:]
                     ablocks[k_] = ([(n, off) for n, off in labs if off < z], b_)
             self.write_asm_blocks(f, [b for b in ablocks if not any(n in pubs[o] for o in fixasm for n, _ in b[0])])
             for o in fixasm:
@@ -611,7 +616,10 @@ def load_list():
     return out
 
 _ONE = []                                       # lane 6.I: the suite's per-test function, for the forked workers
-def _one_unit(u): return _ONE[0](*u)
+def _one_unit(u):
+    r = _ONE[0](*u)
+    dosfacts.flush()                            # lane 6.U: a worker's records (record runs; a no-op otherwise)
+    return r
 
 def warm(h):
     """lane 6.I: what every test of a -j run shares, made once ahead of the workers (they would write it at once)"""
@@ -638,9 +646,11 @@ def main():
     cc = next((f.split('=', 1)[1] for f in flags if f.startswith('--cc=')), 'gcc')
     jobs = int(sys.argv[sys.argv.index('-j') + 1]) if '-j' in sys.argv else 1     # lane 6.I
     FIX[:] = fixes.parse(next((f.split('=', 1)[1] for f in flags if f.startswith('--fix=')), ''))
+    dosfacts.auto(flags)                        # lane 6.U: --standalone, the DOS build's facts from link/facts (or recorded)
     h = Host('--m64' in flags, '--pie' in flags, '-v' in flags, '--long32' in flags, '--gaps' in flags, cc, '--linear' in flags)
-    for p in ('CODE.1', 'CODE.2'):
-        if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
+    if dosfacts.MODE != ['replay']:
+        for p in ('CODE.1', 'CODE.2'):
+            if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
     T.reference.require()
     if '--build' in flags:
         fixes.stamp(h.root, h.fix); return 1 if build_programs(h) else 0

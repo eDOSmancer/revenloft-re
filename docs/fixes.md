@@ -25,12 +25,15 @@ STANDALONE=1` (release v0.1.1 is that build).  The interpolation of FIX_B1130 is
 the frames are then drawn once per world step, as the original; tested by the e2e scenario present1 of make sdl-test
 whenever the set holds FIX_B1130).
 
-Gate rows (tools/refactor/gates.py; lane 6.I): the routine gate `make gates` (the lean set: gcc, 64 bits, the SDL direct
-backend, no DOS test run) builds and tests FIX=release and FIX=all as the 64-bit SDL direct program (build, `sdl-test`,
-`sdl-rt`; the e2e steps tests/fix-expect.txt lists for the set - ldmenu with B1122 - against the saved DOS run of the FIX
+Gate rows (tools/refactor/gates.py; lanes 6.I, 6.U): the routine gate `make gates` (the lean set: gcc, 64 bits, the SDL
+direct backend, no DOS build and no DOS run - lane 6.U, the owner's decision of 2026-12-23) builds and tests FIX=release
+and FIX=all as the 64-bit standalone SDL direct program (`build SDL standalone 64 FIX [release]`, `sdl-test ...`, `sdl-rt
+...`; the e2e steps tests/fix-expect.txt lists for the set - ldmenu with B1122 - against the saved DOS run of the FIX
 build, `make fix-goldens FIX=release` / `FIX=all` once per worktree, kept in tests/expected-local-fix/), the hardened
-64-bit standalone release build and its ci-test, and the native game suite with FIX=all; the DOS FIX build of each set is
-compiled (the SDL and native builds take its imports and map), its DOS tests are not run.  `make gates FULL=1`, the
+64-bit standalone release build and its ci-test, and the native game suite with FIX=all (`test HOST 64 FIX standalone`).
+What the native builds took from the DOS FIX build (the imports of the switched sources and its map: tools/port/hosttest.py
+Host.fixdir) comes from the committed facts of FIX=all (link/facts/fix/all/, tools/port/dosfacts.py; the SDL program and
+the fake runs never read the FIX build); the DOS FIX builds are FULL=1's (and `make dos-facts`).  `make gates FULL=1`, the
 complete matrix, has the rows that follow.  FULL=1: FIX=all - DOS build and suite, Open Watcom 2 build, host build and suite, SDL direct
 program and its tests; and (lane 6.F; since 2026-12-11 the release set above, FIX=release) the release set alone - DOS
 build and the whole DOS suite (`build FIX release`, `test FIX release`; FIX_B1130 is native-only: the DOS programs compile

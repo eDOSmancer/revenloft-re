@@ -93,7 +93,7 @@ all:
 	$(if $(IMPL)$(PERTURB)$(OW2)$(HOST),$(error SDL=1: not with IMPL=, PERTURB=, OW2= or HOST=))$(PYTHON) tools/port/sdlprog.py $(HOSTOPT) $(BACKENDOPT) $(SANOPT) $(BITSOPT) $(STANDALONEOPT) $(FIXOPT) $(HARDENOPT)
 else ifneq ($(HOST),)
 all:
-	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(HOSTBITSOPT)
+	$(if $(IMPL)$(PERTURB)$(OW2),$(error HOST=1: not with IMPL=, PERTURB= or OW2=))$(PYTHON) tools/port/hosttest.py --build $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(HOSTBITSOPT) $(STANDALONEOPT)
 else ifneq ($(OW2),)
 all:
 	$(if $(IMPL)$(PERTURB),$(error OW2=1: not with IMPL= or PERTURB=))$(PYTHON) tools/build.py all --config modular --cc ow2 $(if $(FIX),--fix $(FIX)) -j $(J)
@@ -146,12 +146,17 @@ fragments:
 #                      audit (tools/refactor/layoutaudit.py); SDL=1 follows BACKEND= as `make SDL=1` (default direct: with
 #                      --native, the direct backend's own data objects too; lane 5.P)
 layout-audit:
-	$(PYTHON) tools/refactor/layoutaudit.py $(if $(OW2),--ow2) $(if $(SDL),--host build/sdl$(if $(filter direct,$(BACKEND)),-direct)$(if $(BITS),-64)$(if $(filter clang,$(HOSTCC)),-clang)/ravenloft $(if $(filter direct,$(BACKEND)),--native) $(if $(BITS),--bits64)) $(if $(HOST),--host-build $(HOSTOPT))
+	$(PYTHON) tools/refactor/layoutaudit.py $(if $(OW2),--ow2) $(if $(SDL),--host build/sdl$(if $(filter direct,$(BACKEND)),-direct)$(if $(BITS),-64)$(if $(STANDALONE),-standalone)$(if $(filter clang,$(HOSTCC)),-clang)/ravenloft $(if $(filter direct,$(BACKEND)),--native) $(if $(BITS),--bits64) $(STANDALONEOPT)) $(if $(HOST),--host-build $(HOSTOPT))
 names-check:
 	$(PYTHON) tools/fragments.py check
 	$(PYTHON) tools/names.py check
 	$(PYTHON) tools/names.py verify phase0-base --allow $(ALLOW)
-.PHONY: names-check
+#   make names-db-check   lane 6.U: the first two of names-check (fragment markers and lists, the symbol database) - the
+#                      lean gate's row: names verify takes gate b4's verdicts (build/gates/b4.json, written by `make`)
+names-db-check:
+	$(PYTHON) tools/fragments.py check
+	$(PYTHON) tools/names.py check
+.PHONY: names-check names-db-check
 
 # ---- layers (docs/REFACTOR.md 4.1, the exit of phase 3; tools/refactor/layers.py) ----------------------------------
 #   make layers        no upward call between the layers in the objects of the modular build (MODDIR; `make` first):
@@ -192,7 +197,7 @@ T ?=
 #                        [T="name ..."]  expected files of modular-only tests from that build (without T=: every
 #                        modular-only test that can run there)
 test:
-	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite -j $(J) $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(HOSTBITSOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T))
+	$(if $(HOST),$(PYTHON) tools/port/hosttest.py --suite -j $(J) $(HOSTOPT) $(VIDEOOPT) $(FIXOPT) $(HOSTBITSOPT) $(STANDALONEOPT) $(T),$(PYTHON) tools/refactor/testrun.py -j $(J) --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T))
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py -j $(J) --slow --config=$(CONFIG) $(if $(OW2),--cc=ow2) $(FIXOPT) $(T)
 goldens:
@@ -257,7 +262,29 @@ fix-goldens:
 	$(if $(FIX),,$(error make fix-goldens FIX=...))$(MAKE) --no-print-directory all FIX=$(FIX) J=$(J)
 	$(MAKE) --no-print-directory test FIX=$(FIX) J=$(J) T="$$($(PYTHON) tools/port/sdltest.py --fix=$(FIX) --fix-dos-steps)"
 	$(PYTHON) tools/port/sdltest.py --fix=$(FIX) --save-fix-dos
-.PHONY: sdl-facts-check sdl-facts sdl-compare ci-test fix-goldens
+#   make dos-facts       lane 6.U: the DOS build's facts the native test tools take (the host suite, the SDL tests' contract and
+#                    fake runs, the SDL layout audit; tools/port/dosfacts.py), recorded from normal runs against the DOS build
+#                    (make IMPL=c, make FIX=all and the reference first: they build under DOSBox-X) and written to link/facts;
+#                    also the SDL program's (make sdl-facts after the two SDL builds).  With STANDALONE=1 (`make [test] HOST=1
+#                    STANDALONE=1`, `make sdl-test STANDALONE=1`, `make layout-audit SDL=1 STANDALONE=1`) the tools take them
+#                    from there and open no file of the DOS build - what `make gates` runs
+#   make dos-facts-check   the same record runs, then the check: every fact recorded is the committed one (gate row
+#                    dos-facts, FULL=1 only); link/sdl too (sdl-facts-check)
+dos-facts:
+	$(MAKE) --no-print-directory IMPL=c J=$(J)
+	$(MAKE) --no-print-directory FIX=all J=$(J)
+	$(MAKE) --no-print-directory SDL=1 J=$(J)
+	$(PYTHON) tools/port/dosfacts.py record -j $(J)
+	$(PYTHON) tools/port/dosfacts.py write
+	$(PYTHON) tools/port/sdlfacts.py write
+dos-facts-check:
+	$(MAKE) --no-print-directory IMPL=c J=$(J)
+	$(MAKE) --no-print-directory FIX=all J=$(J)
+	$(MAKE) --no-print-directory SDL=1 J=$(J)
+	$(PYTHON) tools/port/dosfacts.py record -j $(J)
+	$(PYTHON) tools/port/dosfacts.py check
+	$(PYTHON) tools/port/sdlfacts.py check
+.PHONY: sdl-facts-check sdl-facts sdl-compare ci-test fix-goldens dos-facts dos-facts-check
 #   make gates [FULL=1]   lane 6.I: the lean gate by default (gcc, 64 bits, the SDL direct backend, no DOS test run; rows run
 #                    side by side where their directories are apart: tools/refactor/gates.py LEAN); FULL=1 the complete matrix
 gates: ; $(PYTHON) tools/refactor/gates.py -j $(J) $(if $(FULL),--full) $(if $(FROM),--from '$(FROM)') $(if $(ONLY),--only '$(ONLY)')

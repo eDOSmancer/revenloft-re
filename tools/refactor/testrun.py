@@ -450,22 +450,35 @@ def same_layout(path, objs):
     """do the region's objects [(name, extent)] lie in the object file `path` in the reference's order and distances?
     (then the region is read as it lies; else - a member moved to a state object, an object the definitions file now
     emits elsewhere - through a view)"""
-    import layers
-    at = {n: (si, off) for si, off, n, pub in layers.Obj(path).syms}
+    at = {n: (si, off) for si, off, n in obj_syms(path)}
     if not all(n in at for n, z in objs): return False
     for (n, z), (n2, z2) in zip(objs, objs[1:]):
         if at[n2][0] != at[n][0] or at[n2][1] - at[n][1] != z: return False
     return True
 
+# lane 6.U: the details of an OMF object the native tools read, one function each (tools/port/dosfacts.py records and
+# replays them)
+def obj_syms(path):
+    """[(segment index, offset, name)] of the public and local symbols of an OMF object"""
+    import layers
+    return [(si, off, n) for si, off, n, pub in layers.Obj(path).syms]
+
+def obj_ext_addends(path, name):
+    """the addends of the object's references to the external `name` (a state object), in record order"""
+    import layers
+    return [tgt[2] for si, off, rel, tgt in layers.Obj(path).refs if tgt[0] == 'ext' and tgt[1] == name]
+
+def obj_bss_only(path):
+    """True when the object holds no data but uninitialised (_BSS)"""
+    sg = objdiff.load(path)['segs']
+    return not any(v for k, v in sg.items() if not k.endswith('@attr') and k != '_BSS')
+
 def state_refs(prog, objs, obj):
     """the original globals (members of state object obj) that the objects reach: a reference into a member names it, one
     computed ahead of a member (tbl[k - 1]) the member behind it - what the objects imported before step 3.10"""
-    import layers
     mem = sorted((off, z, m) for m, (o, off, z) in state_map(prog).items() if o == obj); out = set()
     for f in objs:
-        for si, off, rel, tgt in layers.Obj(f).refs:
-            if tgt[0] != 'ext' or tgt[1] != obj: continue
-            a = tgt[2]
+        for a in obj_ext_addends(f, obj):
             for o_, z, m in mem:
                 if a < o_ + z: out.add(m); break
     return sorted(out, key=lambda m: state_map(prog)[m][1])
@@ -974,9 +987,7 @@ def span_skip_objects(t, prog, p3):
     addresses as the reference's stubs (zero bytes, as its uninitialised objects)"""
     if t.opt.get('span') in (None, True): return p3
     mi = mapinfo(prog, reference.map_path(prog)); rng = span_ranges(t, prog)
-    def bss_only(o):
-        sg = objdiff.load(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'))['segs']
-        return not any(v for k, v in sg.items() if not k.endswith('@attr') and k != '_BSS')
+    bss_only = lambda o: obj_bss_only(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'))
     return [(o, pub) for o, pub in p3 if not (any(n in mi and mi[n][0] == 2 and any(lo <= mi[n][1] < hi for lo, hi in rng) for n in pub) and bss_only(o))]
 
 def span_states(t, prog, states, cfg, init):

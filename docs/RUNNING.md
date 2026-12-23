@@ -53,6 +53,20 @@ zero; `make sdl-compare`).  After a change of the game's sources, the DOS build'
 `make SDL=1 && make SDL=1 BITS=64 && make sdl-facts` (`make sdl-facts-check` fails until then).  The GitHub workflows
 (`.github/workflows/ci.yml` on every push, `release.yml` on a tag `v*`) build it this way.
 
+The tests run without the DOS build too (lane 6.U; with the game data, GAMEDIR / GAMEISO):
+
+    make sdl-test BITS=64 STANDALONE=1               # unit tests, backend contract, e2e scenarios of the standalone program
+    make HOST=1 BITS=64 STANDALONE=1; make test HOST=1 BITS=64 STANDALONE=1    # the game's suite as 64-bit programs
+    make layout-audit SDL=1 BITS=64 STANDALONE=1
+
+what the native test tools take from the DOS build (the object lists and names, the maps, image bytes, the FIX=all
+build's objects) is committed in `link/facts/` (tools/port/dosfacts.py; the Watcom library's bytes masked as above); with
+STANDALONE=1 they open no file of the DOS build.  The e2e steps that compare with a DOS run of a FIX build take the saved
+run (`--fix-dos=saved`, `make fix-goldens FIX=...` once, which needs the DOS toolchain).  `make gates` (the routine gate)
+runs everything this way.  After a change of the game's sources that changes the DOS build, `make dos-facts` (the DOS
+toolchain: it builds IMPL=c and FIX=all, then records the native tools' runs against them, about the time of `make gates`)
+writes `link/facts/` and `link/sdl/` anew; `make dos-facts-check` (a row of `make gates FULL=1`) fails until then.
+
 ## Build
 
     make SDL=1            # build/sdl-direct/ravenloft

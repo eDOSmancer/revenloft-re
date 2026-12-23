@@ -2,19 +2,21 @@
 """All gates in one run (`make gates`, `make gates-quick`; docs/refactor/phase3-rules.md section 4).
 
 usage: tools/refactor/gates.py [-j N] [--from ROW] [--list]         lane 6.I (the owner's decisions of 2026-12-11): the lean
-                                                                   gate (LEAN: gcc, 64 bits, the SDL direct backend, no DOS
-                                                                   test run; `make gates`), its stages one after the other,
-                                                                   the lanes of a stage side by side (lean() below)
+                                                                   gate (LEAN: gcc, 64 bits, the SDL direct backend; `make
+                                                                   gates`), its stages one after the other, the lanes of a
+                                                                   stage side by side (lean() below); lane 6.U (2026-12-23):
+                                                                   no DOS build and no DOS run - the native rows take the DOS
+                                                                   build's facts from link/sdl and link/facts (STANDALONE=1)
        tools/refactor/gates.py --full [-j N] [--from GATE | --only GATE[,GATE...]] [--list]
                                                                    the complete matrix (GATES), in order, stopping at the
                                                                    first failure (`make gates FULL=1 [FROM=GATE | ONLY=GATE,GATE]`;
                                                                    ONLY= without FULL=1 runs the named rows of either list in
                                                                    GATES order, then LEAN_ROWS order); on a failure it prints
                                                                    the command that resumes at that gate
-       tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset: the product build with gate b
-                                                                   (and b4), names-check, fix-check, layers, the IMPL=c build, the 64-bit SDL direct
-                                                                   build with its layout audit and unit tests, the committed facts (lane 6.I: no DOS
-                                                                   test run) and, natively at 64 bits (make test HOST=1 BITS=64), the tests affected by the files changed since
+       tools/refactor/gates.py --quick [SINCE] [-j N]              the per-commit subset (lane 6.U: no DOS build): names-db-check,
+                                                                   fix-check, the 64-bit standalone SDL program with its layout audit and unit
+                                                                   tests and, natively at 64 bits on the committed facts (make test HOST=1 BITS=64
+                                                                   STANDALONE=1), the tests affected by the files changed since
                                                                    commit SINCE (default: the merge-base of HEAD with the branch's
                                                                    upstream, else with refactor-int - every change of the lane, committed
                                                                    or not, also after a merge; `make gates-quick SINCE=HEAD`: the
@@ -24,16 +26,17 @@ targets that take it); its output goes to the terminal and to build/gates/<gate>
 result, the counts the gate printed, seconds.  The test gates need the game data (GAMEDIR and GAMEISO, build.cfg
 [tests] or the environment): without them nothing is run.  --from GATE starts at that gate (after a fix), --only
 GATE,... runs these gates only (in list order).
-Machine load: the load average at the start is reported under the table when it exceeds the number of cores; before
-the first test gate a calibration run of a fixed tiny unit test (testrun.py --calibrate: rng1, twice) measures the
+Machine load: the load average at the start is reported under the table when it exceeds the number of cores; (FULL=1,
+ONLY=; lane 6.U: not the lean gate, which runs no DOS test) before the first test gate a calibration run of a fixed tiny unit test (testrun.py --calibrate: rng1, twice) measures the
 slowdown k against the shortest time this worktree measured, and the unit-test session limits of the test gates are
 multiplied by min(k, 4) (TEST_SLOWDOWN; a factor below 1.25 is not applied); a real hang is still caught, at most four
 times later.
 The gates run one after the other, so test-slow (irqauto, irqhw: real timer and keyboard) never runs beside another
 job of this worktree; its DOSBox-X gets the best scheduling an unprivileged process may have (tools/dos.py _boost), and
 on a DIFF / FAIL each failing slow test is run twice more alone (slow_rerun): DIFF in 3 of 3 is a failure, a pass in a
-rerun is reported "flaky under load (n of 3)" and the gate passes.  After the table: the summary lines of `make
-phase4-status` (remaining marks per class, the lists and b4 counts, branch reviews), so that reports compare.
+rerun is reported "flaky under load (n of 3)" and the gate passes.  After the table (FULL=1, ONLY=; not the lean gate:
+gate b4's files are a DOS build's): the summary lines of `make phase4-status` (remaining marks per class, the lists and
+b4 counts, branch reviews), so that reports compare.
 
 The tests affected (--quick): a test is run when one of its own files changed (driver, test-side link files, fakes,
 script, fixtures, its expected file, its manifest line), when a file it links changed (link= / newlink= items: the
@@ -138,6 +141,10 @@ GATES = [
     # is the normal one but the masked library bytes, and the tests that need neither game data nor the DOS build (the
     # GitHub workflows' `make ci-test`) pass on it
     ('sdl-facts',       ['sdl-facts-check'],                          False, r'^sdl facts'),
+    # lane 6.U (the owner's decision of 2026-12-23: no DOS build in `make gates`): the facts of the DOS build the lean gate's
+    # native rows replay (link/facts, tools/port/dosfacts.py; link/sdl as the row above) - the record runs against the DOS
+    # build (make IMPL=c, make FIX=all), every fact they record the committed one
+    ('dos-facts',       ['dos-facts-check'],                          True,  r'^dos facts|^sdl facts:'),
     ('build SDL standalone 64', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'STANDALONE=1'], False, r'^SDL program'),
     ('sdl-compare standalone 64', ['sdl-compare'],                    False, r'^sdl compare'),
     ('ci-test',         ['ci-test', 'BITS=64', 'STANDALONE=1'],      False, r'^(?:smoke|sdl tests|audio tests)'),
@@ -173,17 +180,43 @@ GATES = [
 ]
 
 # lane 6.I (the owner's decisions of 2026-12-11): the lean gate, `make gates` - one compiler (gcc), 64 bits, one video backend
-# (the SDL direct one), no DOS test run; the complete matrix above is `make gates FULL=1`.  Rows of the lean set that are not
-# in GATES (same tuple form):
+# (the SDL direct one), no DOS test run; the complete matrix above is `make gates FULL=1`.  Lane 6.U (the owner's decision of
+# 2026-12-23): no DOS build either - no row starts the Watcom tools or DOSBox-X, none reads what a DOS build or DOS run wrote
+# (build/modular*, build/ref, build/test*, build/gates/b4.json): every native row takes the DOS build's facts from the
+# committed files (STANDALONE=1: link/sdl for the SDL program, tools/port/sdlfacts.py; link/facts for the host suite, the SDL
+# tests' contract and fake runs and the layout audit, tools/port/dosfacts.py - an audit hook refuses any open of a DOS
+# output there).  Left to FULL=1: the DOS builds with gates b / b4 (`make`, the proof that the default DOS programs stay
+# equivalent to the original), IMPL=c, the FIX builds; names verify (gate b4's verdicts), layers (the DOS objects' calls);
+# sdl-facts / dos-facts (are the committed facts current?), sdl-compare (the standalone program against the normal one).
+# Rows of the lean set that are not in GATES (same tuple form):
+SA = ['BACKEND=direct', 'BITS=64', 'STANDALONE=1']
 LEAN_ROWS = [
+    # the first two parts of names-check (fragment markers and lists, the symbol database); names verify needs gate b4
+    ('names-db-check',  ['names-db-check'],                          False, r'^(fragments check|names check): '),
+    ('layout-audit SDL standalone 64', ['layout-audit', 'SDL=1'] + SA, False, r'^host layout|^native backend'),
+    ('sdl-test standalone 64', ['sdl-test', 'T=--unit --e2e'] + SA,  True,  r'^(?:unit|e2e|contract|sdl tests):?'),
+    ('sdl-rt standalone 64', ['sdl-test', 'T=--rt'] + SA,            False, r'^(?:rt|sdl tests):'),
+    ('build SDL standalone 64 san', ['all', 'SDL=1', 'SAN=1'] + SA,  False, r'^SDL program|^direct backend|^64-bit CODE'),
+    ('sdl-test standalone 64 san', ['sdl-test', 'T=--unit --e2e', 'SAN=1'] + SA, True, r'^(?:unit|e2e|contract|sanitizers|sdl tests):?'),
+    # the release set: the e2e steps tests/fix-expect.txt lists for the set (ldmenu with B1122) against the saved DOS run of
+    # the FIX build (make fix-goldens FIX=release; FULL=1's `sdl-test direct FIX release` against a fresh DOS run)
+    ('build SDL standalone 64 FIX release', ['all', 'SDL=1', 'FIX=release'] + SA, False, r'^SDL program|^direct backend|^64-bit CODE'),
+    ('sdl-test standalone 64 FIX release', ['sdl-test', 'T=--unit --e2e --fix-dos=saved', 'FIX=release'] + SA, True, r'^(?:unit|e2e|contract|sdl tests):?'),
+    ('sdl-rt standalone 64 FIX release', ['sdl-test', 'T=--rt', 'FIX=release'] + SA, False, r'^(?:rt|sdl tests):'),
+    ('build SDL standalone 64 FIX', ['all', 'SDL=1', 'FIX=all'] + SA, False, r'^SDL program|^direct backend|^64-bit CODE'),
+    ('sdl-test standalone 64 FIX', ['sdl-test', 'T=--unit --e2e --fix-dos=saved', 'FIX=all'] + SA, True, r'^(?:unit|e2e|contract|sdl tests):?'),
+    ('sdl-rt standalone 64 FIX', ['sdl-test', 'T=--rt', 'FIX=all'] + SA, False, r'^(?:rt|sdl tests):'),
+    # lane 6.I: the game's suite as 64-bit programs (make test HOST=1 BITS=64; the game's 32-bit data model as the 64-bit SDL
+    # program has it; tests/host-skip.txt's 64: lines); lane 6.U: on the committed facts
+    ('build HOST 64 standalone', ['all', 'HOST=1', 'BITS=64', 'STANDALONE=1'], False, r'^host program CODE\.\d'),
+    ('test HOST 64 standalone', ['test', 'HOST=1', 'BITS=64', 'STANDALONE=1'], True, r'^tests \('),
+    ('build HOST 64 FIX standalone', ['all', 'HOST=1', 'BITS=64', 'FIX=all', 'STANDALONE=1'], False, r'^host program CODE\.\d'),
+    ('test HOST 64 FIX standalone', ['test', 'HOST=1', 'BITS=64', 'FIX=all', 'STANDALONE=1'], True, r'^tests \('),
+    # lane 6.I's rows on the DOS build's own outputs (before lane 6.U the lean set; now only by ONLY=)
     ('build SDL direct 64 FIX release', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'FIX=release'], False, r'^SDL program|^direct backend|^64-bit CODE'),
-    # the e2e steps tests/fix-expect.txt lists for the set (ldmenu with B1122) against the saved DOS run of the FIX build
-    # (make fix-goldens FIX=release; FULL=1's `sdl-test direct FIX release` against a fresh DOS run)
     ('sdl-test direct 64 FIX release', ['sdl-test', 'T=--unit --e2e --fix-dos=saved', 'BACKEND=direct', 'BITS=64', 'FIX=release'], True, r'^(?:unit|e2e|contract|sdl tests):?'),
     ('sdl-rt direct 64 FIX release', ['sdl-test', 'T=--rt', 'BACKEND=direct', 'BITS=64', 'FIX=release'], False, r'^(?:rt|sdl tests):'),
     ('build SDL direct 64 FIX', ['all', 'SDL=1', 'BACKEND=direct', 'BITS=64', 'FIX=all'], False, r'^SDL program|^direct backend|^64-bit CODE'),
-    # lane 6.I: the game's suite as 64-bit programs (make test HOST=1 BITS=64; the game's 32-bit data model as the 64-bit SDL
-    # program has it; tests/host-skip.txt's 64: lines)
     ('build HOST 64',   ['all', 'HOST=1', 'BITS=64'],                False, r'^host program CODE\.\d'),
     ('test HOST 64',    ['test', 'HOST=1', 'BITS=64'],               True,  r'^tests \('),
     ('build HOST 64 FIX', ['all', 'HOST=1', 'BITS=64', 'FIX=all'],   False, r'^host program CODE\.\d'),
@@ -193,24 +226,22 @@ LEAN_ROWS = [
 ]
 # The lean set: stages one after the other; a stage is lanes run side by side (each lane its rows in order, stopping at its
 # first failure; the stage ends when every lane has); lanes of a stage share no output or work directory (the SDL builds:
-# build/sdl-direct-64[-standalone][-hardened][-fix], build/sdl-san-direct-64; their Hosts' directories under build/port/host
-# apart by hosttest.ROOT_TAG; the native suite build/port/host/<arch>[-fix]).  build/modular-fix holds one FIX set at a time:
-# the DOS FIX build of a set (a compile, no DOS test run) is a stage of its own ahead of the rows of that set
+# build/sdl-direct-64-standalone[-fix][-hardened], build/sdl-san-direct-64-standalone; their Hosts' directories under
+# build/port/host apart by hosttest.ROOT_TAG; the native suite build/port/host/x86_64[-fix]).  The two FIX sets share
+# build/sdl-direct-64-standalone-fix: their stages follow one another (lane 6.U: no DOS FIX build stage between them)
 LEAN = [
-    [['build', 'names-check', 'fix-check', 'layers', 'build IMPL=c']],
-    [['build SDL direct 64', 'layout-audit SDL direct 64', 'sdl-test direct 64', 'sdl-rt direct 64', 'sdl-facts', 'build SDL standalone 64',
-      'sdl-compare standalone 64', 'ci-test', 'build SDL standalone 64 hardened', 'ci-test hardened'],
-     ['build SDL direct 64 san', 'sdl-test direct 64 san'],
-     ['build HOST 64', 'test HOST 64']],
-    [['build FIX release']],
-    [['build SDL direct 64 FIX release', 'sdl-test direct 64 FIX release', 'sdl-rt direct 64 FIX release'],
-     ['build SDL standalone 64 hardened release', 'ci-test hardened release']],
-    [['build FIX']],
-    [['build SDL direct 64 FIX', 'sdl-test direct 64 FIX', 'sdl-rt direct 64 FIX'],
-     ['build HOST 64 FIX', 'test HOST 64 FIX']],
+    [['names-db-check', 'fix-check']],
+    [['build SDL standalone 64', 'layout-audit SDL standalone 64', 'sdl-test standalone 64', 'sdl-rt standalone 64', 'ci-test',
+      'build SDL standalone 64 hardened', 'ci-test hardened'],
+     ['build SDL standalone 64 san', 'sdl-test standalone 64 san'],
+     ['build HOST 64 standalone', 'test HOST 64 standalone']],
+    [['build SDL standalone 64 FIX release', 'sdl-test standalone 64 FIX release', 'sdl-rt standalone 64 FIX release'],
+     ['build SDL standalone 64 hardened release', 'ci-test hardened release'],
+     ['build HOST 64 FIX standalone', 'test HOST 64 FIX standalone']],
+    [['build SDL standalone 64 FIX', 'sdl-test standalone 64 FIX', 'sdl-rt standalone 64 FIX']],
 ]
-QUICK_SUITE = ['test', 'HOST=1', 'BITS=64']  # gates-quick's run of the tests affected: the native suite, 64-bit (lane 6.I)
-JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test', 'ci-test'}
+QUICK_SUITE = ['test', 'HOST=1', 'BITS=64', 'STANDALONE=1']  # gates-quick's run of the tests affected: the native suite, 64-bit (lane 6.I), on the committed facts (6.U)
+JOBS_TARGETS = {'all', 'test', 'test-slow', 'goldens', 'warn', 'phase4-check', 'audio-test', 'ci-test', 'dos-facts-check'}
 
 def game_data():
     import testrun
@@ -237,8 +268,8 @@ def run(name, margs, jobs, rx, extra=(), quiet=False):
 
 def summarize(name, lines):
     if name.startswith('build HOST'): return '; '.join(' '.join(l.split()[2:5]) for l in lines)
-    if name in ('build SDL', 'build SDL direct', 'build SDL direct clang', 'build SDL direct 64', 'build SDL direct 64 clang', 'build SDL direct 64 san', 'build SDL standalone 64', 'build SDL direct FIX', 'build SDL standalone 64 hardened', 'build SDL direct FIX release', 'build SDL standalone 64 hardened release') or name.startswith('build SDL direct 64 FIX'): return '; '.join(l for l in lines if 'bytes' in l)
-    if name in ('sdl-test', 'sdl-rt', 'sdl-test direct', 'sdl-rt direct', 'sdl-test direct clang', 'sdl-test direct FIX', 'sdl-test direct FIX release') or name.startswith(('sdl-test direct 64', 'sdl-rt direct 64')): return '; '.join(lines[-1:])
+    if name.startswith('build SDL'): return '; '.join(l for l in lines if 'bytes' in l)
+    if name.startswith(('sdl-test', 'sdl-rt')): return '; '.join(lines[-1:])
     if name.startswith(('sdl-test (unit)', 'sdl-test direct (unit)')): return '; '.join(lines[-1:])
     if name.startswith('build'):
         g = [l for l in lines if l.startswith('gate b:')]; g4 = [l for l in lines if l.startswith('gate b4:')]
@@ -391,7 +422,10 @@ def main():
         # SDL direct program with its layout audit and unit tests, the committed facts; the tests affected run natively (the
         # game's suite on the host, make test HOST=1; QUICK_SUITE), no DOS test run
         rows_by = {g[0]: g for g in GATES + LEAN_ROWS}; rc = 0
-        for gname in ('build', 'names-check', 'fix-check', 'layers', 'build IMPL=c', 'build SDL direct 64', 'layout-audit SDL direct 64', 'sdl-test direct 64', 'sdl-facts'):
+        # lane 6.U: no DOS build - the static checks, the 64-bit standalone program, its layout audit and unit tests; the
+        # affected tests are found with the committed facts (tools/port/dosfacts.py replay: no file of the DOS build read)
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'port')); import dosfacts; dosfacts.install('replay')
+        for gname in ('names-db-check', 'fix-check', 'build SDL standalone 64', 'layout-audit SDL standalone 64', 'sdl-test standalone 64'):
             g = rows_by[gname]; unit = gname.startswith('sdl-test')
             rc, c, dt, log = run(g[0], [x for x in g[1] if not x.startswith('T=')] + (['T=--unit'] if unit else []), jobs, g[3]); rows.append((g[0] + (' (unit)' if unit else ''), 'PASS' if rc == 0 else 'FAIL', c, dt))
             if rc: break
@@ -404,7 +438,6 @@ def main():
             if names_:
                 if not game_data(): print('the test gates need GAMEDIR and GAMEISO (build.cfg [tests] or the environment)'); rows.append(('test (affected)', 'FAIL', 'no game data', 0.0))
                 else:
-                    calibrate(jobs)
                     slow = {t.name for t in __import__('testrun').manifest() if t.slow}     # the hardware-timed tests: DOS only
                     names_ = [n for n in names_ if n not in slow]
                     if not names_: rows.append(('test (affected)', 'skip', 'only DOS-timed tests affected', time.time() - t1))
@@ -412,7 +445,7 @@ def main():
                         rc, c, dt, log = run('test (affected)', QUICK_SUITE, jobs, r'^tests \(', ['T=' + ' '.join(names_)])
                         rows.append(('test (%d affected)' % len(names_), 'PASS' if rc == 0 else 'FAIL', c, time.time() - t1))
             else: rows.append(('test (affected)', 'skip', 'none affected', time.time() - t1))
-        table(rows); print('range: changes since %s' % srange); machine_lines(); status_lines(); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
+        table(rows); print('range: changes since %s' % srange); machine_lines(); return 0 if all(r[1] in ('PASS', 'skip') for r in rows) else 1
     full = '--full' in a
     if not full and '--only' not in a: return lean(a, jobs)
     start = None; only = None; ALL = GATES + LEAN_ROWS if not full else GATES; names_ = [g[0] for g in ALL]
@@ -470,7 +503,6 @@ def lean(a, jobs):
         for n in names:
             if n in skip: continue
             g = rows_by[n]
-            if g[1][0] in ('test', 'test-slow'): calibrate(jobs)
             rc, c, dt, log = run(n, g[1], jobs, g[3], quiet=quiet)
             with lock:
                 results[n] = ('PASS' if rc == 0 else 'FAIL', c, dt, log)
@@ -479,7 +511,6 @@ def lean(a, jobs):
     for k, st in enumerate(LEAN):
         lanes = [[n for n in ln if n not in skip] for ln in st]; lanes = [ln for ln in lanes if ln]
         if not lanes: continue
-        if any(rows_by[n][1][0] in ('test', 'test-slow') for ln in lanes for n in ln): calibrate(jobs)   # before the threads
         ts = time.time()
         if len(lanes) == 1: lane_run(lanes[0], False)
         else:
@@ -495,7 +526,8 @@ def lean(a, jobs):
     print('lean gate: wall time %.0f s (the rows\' times add up to %.0f s; rows of a stage ran side by side)' % (time.time() - t0, sum(r[3] for r in rows)))
     if failed:
         print('\n%s FAILED; log: %s\nresume at this row after the fix:  make gates J=%d FROM=\'%s\'' % (failed, results[failed][3], jobs, failed))
-    machine_lines(); status_lines()
+    # (lane 6.U: no calibration - a DOS unit test under DOSBox-X - and no phase4-status - gate b4's files: FULL=1 has both)
+    machine_lines()
     return 1 if failed else 0
 
 # ------------------------------------------------------------------ machine load (docs/refactor/phase4-rules.md 8)

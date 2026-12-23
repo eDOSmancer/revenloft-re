@@ -629,6 +629,7 @@ def e2e(verbose):
     # it and as chars1's expected file holds it
     r = scenario('chars', [('CODE.1', 'integ/chars1.txt', 'files=CHARS')], 'CODE.1', verbose, h, cfg)
     res.append(bool(r and r[0]) & dos_steps(r, 'chars', ['chars1']))
+    CHARS1[:] = [1] if res[-1] else []
     # sdl1: R.EXE's sequence in one process: CODE.2 without CHARS (the title menu, "create characters": exit 10),
     # CODE.1 (chars1's input: CHARS, exit 10), CODE.2 with that CHARS (the start-up messages, two screens, a step)
     r = scenario('sdl1', title + [('CODE.2', 'sdl/game1.txt', '')], None, verbose, h, cfg)
@@ -709,13 +710,24 @@ def prog2_symbols():
     lo, hi = syms['__pfprog2_data_start'][0], syms['__pfprog2_data_end'][0]
     return {n: next(a for a in v if lo <= a < hi) for n, v in syms.items() if any(lo <= a < hi for a in v)}
 
+CHARS1 = []          # lane 6.U: the e2e scenario chars passed, its CHARS equal to the DOS run of chars1 (e2e)
+def chars1_file(name):
+    """chars1's CHARS for the pad scenarios: the one the SDL program made in this run's e2e scenario `chars` - its bytes and
+    CRC equal to the fake run's and to the DOS run of chars1 (the reference's expected file; dos_steps).  Lane 6.U: before,
+    the DOS integration run's own file (build/test/CODE1/run/CHARS1/CHARS, make test T=chars1), a DOS output the lean gate
+    does not read"""
+    chars = os.path.join(OUT, 'chars', 'run', 'CHARS')
+    if not CHARS1 or not os.path.exists(chars):
+        print('e2e %s: FAIL (no CHARS of a passing e2e scenario chars in this run: %s)' % (name, os.path.relpath(chars, ROOT))); return None
+    return chars
+
 def lockstep_run(name, cfg, script_lines, ini=None, extra_env=None, limit=200, chars_file=True, block=None):
     """lane 6.H: CODE.2 alone in lock step in a fresh copy of the game folder (chars1's CHARS), with a hand-written script and
     optionally a RAVENLOFT.INI; returns (SDL.LOG lines, stderr) or None.  Lane 6.P: chars_file False - no CHARS (the front
     end: the intro and the title menu); block - the launcher block instead of BLOCK"""
     import hostprog as HP
-    chars = P('build', 'test', 'CODE1', 'run', 'CHARS1', 'CHARS')
-    if not os.path.exists(chars): print('e2e %s: FAIL (no %s: make test T=chars1)' % (name, os.path.relpath(chars, ROOT))); return None
+    chars = chars1_file(name)
+    if not chars: return None
     d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
     sp = os.path.join(d, 'script.txt'); open(sp, 'w').write('\n'.join(script_lines) + '\n')
     run = os.path.join(d, 'run')
@@ -806,8 +818,8 @@ def pad_e2e(verbose, cfg):
     front members' hand cooldowns and hurt the monster.  Not compared with a fake or DOS run (they have no pad)."""
     import csv
     name = 'pad1'
-    chars = P('build', 'test', 'CODE1', 'run', 'CHARS1', 'CHARS')
-    if not os.path.exists(chars): print('e2e pad1: FAIL (no %s: make test T=chars1)' % os.path.relpath(chars, ROOT)); return False
+    chars = chars1_file(name)
+    if not chars: return False
     orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
     syms = prog2_symbols()
     def resolve(m):
@@ -1540,6 +1552,8 @@ def rt(verbose):
 
 def main():
     a = sys.argv[1:]; verbose = '-v' in a
+    import dosfacts                              # lane 6.U: --standalone, the DOS build's facts from link/facts (or recorded)
+    dosfacts.auto(a)
     if FIXSPEC:                                  # phase 6: every Host of this run (the fake runs, the unit tests) with the switches
         import hosttest as H; H.FIX[:] = H.fixes.parse(FIXSPEC)
         if '--fix-dos-steps' in a: print(' '.join(dict.fromkeys(n for n, p in fix_dos_steps()))); return 0   # lane 6.I: make fix-goldens

@@ -479,7 +479,9 @@ def shared_objects(h, log, cc):
 def build(cc='gcc', verbose=False):
     t0 = time.time(); log = []
     import sdlfacts                             # lane 6.B: the DOS build's facts recorded (or, --standalone, replayed)
-    if STANDALONE: sdlfacts.replay(T, HP); rec = None
+    if STANDALONE:
+        sdlfacts.replay(T, HP); rec = None
+        import dosfacts; sys.addaudithook(dosfacts._guard)   # lane 6.U: no file of the DOS build opened, no DOS tool started
     else:
         for p in ('CODE.1', 'CODE.2'):
             if not os.path.exists(os.path.join(T.bdir(p), 'link', 'OBJECTS.TXT')): raise SystemExit('%s missing: run make IMPL=c first' % os.path.relpath(T.bdir(p), ROOT))
@@ -551,9 +553,10 @@ if __name__ == '__main__':
         BITS64.append(1); OUT += '-64'
     H.FIX[:] = H.fixes.parse(next((x.split('=', 1)[1] for x in a if x.startswith('--fix=')), ''))
     if '--standalone' in a:                      # lane 6.B: build/sdl-direct[-64]-standalone, no DOS build needed
-        if not NATIVE or '--sanitize' in a: raise SystemExit('--standalone: the direct backend only, no --sanitize')
+        if not NATIVE: raise SystemExit('--standalone: the direct backend only')
         STANDALONE.append(1); OUT += '-standalone'
-    if '--sanitize' in a: SAN.append(1); H.ROOT_TAG[:] = ['-san']; OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-clang' if cc == 'clang' else ''))   # lane 5.X: build/sdl-san-direct-64[-clang]
+    # lane 5.X: build/sdl-san-direct-64[-clang]; lane 6.U: with --standalone build/sdl-san-direct-64-standalone (the lean gate's)
+    if '--sanitize' in a: SAN.append(1); H.ROOT_TAG[:] = ['-san']; OUT = os.path.join(ROOT, 'build', 'sdl-san' + ('-direct' if NATIVE else '') + ('-64' if BITS64 else '') + ('-standalone' if STANDALONE else '') + ('-clang' if cc == 'clang' else ''))
     elif cc == 'clang': OUT += '-clang'          # lane 5.M: the clang build beside the gcc one (build/sdl[-direct]-clang)
     OUT += H.fixes.suffix(H.FIX)                 # phase 6: build/sdl-direct-fix
     if '--harden' in a:                          # lane 6.F: the distribution hardening flags (hosttest.HARDEN), build/...-hardened
