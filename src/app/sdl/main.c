@@ -162,7 +162,9 @@ static int run(int prog)
         if (n) { char l2[640]; snprintf(l2, sizeof l2, "block %s", bl); pfsdl_script_log(l2); }
     }
     rc = pfm_prog_run(prog, &progs[prog], 2, av);
+#if FIX_B1131                                   /* (the overlay is the game pad's: the default build has none, events.c no pfm_overlay_clear) */
     pfm_overlay_clear();                        /* what the program left set (the title menu's highlight on game_exit) */
+#endif
     if (lockstep) {                             /* the tests: the exit code, the files the fake runs report */
         FILE *f;
         snprintf(line, sizeof line, "exit CODE.%d %02x", prog, rc); pfsdl_script_log(line);
