@@ -11,12 +11,12 @@ frameto 10
 poke @g_party+0x40 8c00
 pad attach
 frameto 12
-pad button 3 1
+pad button 8 1
 frameto 18
 overlay wheel
 pad axis 3 -32768
 frameto 20
-pad button 3 0
+pad button 8 0
 padby 3
 pad axis 3 0
 padby 20

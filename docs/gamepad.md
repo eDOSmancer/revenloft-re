@@ -1,5 +1,11 @@
 # Gamepad control: design
 
+> **Change of 2026-12-23 (the owner, after playing):** Use is the right stick pressed (R3) and the inventory's sheet
+> button is Y - holding Y while the right stick points in the Items wheel needed the same thumb twice.  Where this
+> document says Y for Use, for marking a favourite or for the letter grid's space, read R3 (the Use button,
+> `pad-use`); where it says R3 for the character sheet, read Y (`pad-sheet`).  Cast stays on B.
+
+
 Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second
 (interact and pick up) lane 6.J, the third (the Weapons and Items wheels, Use, the favourites file, the pause option)
 lane 6.K, the fourth (the Spells wheel, Cast, targets, spell favourites) lane 6.L, the fifth (the inventory screen) lane 6.N,

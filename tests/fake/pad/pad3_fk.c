@@ -125,7 +125,7 @@ static void program(const char *spec, int twin)
             case 'U': st->btn |= PF_PAD_UP; break;
             case 'a': st->btn |= PF_PAD_A; break;
             case 'B': st->btn |= PF_PAD_B; break;
-            case 'y': st->btn |= PF_PAD_Y; break;
+            case 'y': st->btn |= PF_PAD_USE; break;
             case 'l': st->btn |= PF_PAD_LB; break;
             case 'r': st->btn |= PF_PAD_RB; break;
             case 't': st->btn |= PF_PAD_LT; break;

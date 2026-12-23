@@ -157,13 +157,13 @@ static void program(const char *spec, int twin)
             case 'a': st->btn |= PF_PAD_A; break;
             case 'B': st->btn |= PF_PAD_B; break;
             case 'x': st->btn |= PF_PAD_X; break;
-            case 'y': st->btn |= PF_PAD_Y; break;
+            case 'y': st->btn |= PF_PAD_USE; break;
             case 'l': st->btn |= PF_PAD_LB; break;
             case 'r': st->btn |= PF_PAD_RB; break;
             case 'k': st->btn |= PF_PAD_BACK; break;
             case '<': st->btn |= PF_PAD_LT; break;
             case '>': st->btn |= PF_PAD_RT; break;
-            case 's': st->btn |= PF_PAD_RS; break;
+            case 's': st->btn |= PF_PAD_SHEET; break;
             case 'S': st->btn |= PF_PAD_LS; break;
             case 'j': st->lx = PF_PAD_ONE; break;
             case 'h': st->hl = 1; break;

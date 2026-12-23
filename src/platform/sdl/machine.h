@@ -62,6 +62,7 @@ void pfm_pad_settings(const int s[PFM_PAD_SETTINGS]);
    into items, returns their number (the direct backend; the machine model has none: 0) */
 struct pf_overlay_item;
 int pfm_overlay_get(struct pf_overlay_item *items, int max);
+void pfm_overlay_clear(void);                /* a program ended: its overlay is gone */
 /* lane 6.K: picture `slot` of the overlay (include/pf_overlay.h pf_overlay_image): its size, key and (pixels not 0) its
    palette indices; returns a count that changes with every new picture of that slot (the machine model: none, 0) */
 unsigned pfm_overlay_image_get(int slot, int *w, int *h, int *key, unsigned char *pixels);

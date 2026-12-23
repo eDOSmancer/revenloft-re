@@ -121,6 +121,14 @@ void pfn_overlay_put(const struct pf_overlay_item *items, int n)
     memcpy(ovl, items, sizeof ovl[0] * (size_t)n); novl = n;
     pthread_mutex_unlock(&padlock);
 }
+/* a program ended (src/app/sdl/main.c): what it left set is gone - the title menu leaves for character creation with
+   game_exit, its highlight still set (the owner's report of 2026-12-23) */
+void pfm_overlay_clear(void)
+{
+    pthread_mutex_lock(&padlock);
+    novl = 0;
+    pthread_mutex_unlock(&padlock);
+}
 int pfm_overlay_get(struct pf_overlay_item *items, int max)
 {
     int n;

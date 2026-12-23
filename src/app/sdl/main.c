@@ -41,13 +41,13 @@
    --pad-member1 .. --pad-member4 (left, up, down, right: who takes an item in the pick-up chooser), --pad-step-delay N
    (0 .. 100 world steps, default 5; 0: a stick held in step movement acts once), --pad-step-repeat N (1 .. 100, default
    1), --pad-hold N (1 .. 100 world steps the interact button is held for the chooser, default 4).
-   Lane 6.K: --pad-use BUTTON (default y: tap uses the one usable item held, hold opens the Items wheel), --pad-left-hand /
+   Lane 6.K: --pad-use BUTTON (default rs - the right stick pressed; y before v2.0.0: tap uses the one usable item held, hold opens the Items wheel), --pad-left-hand /
    --pad-right-hand BUTTON (lt, rt: with the Weapons wheel open, the pointed weapon into that hand), --pad-pause 0|1
    (default 1: the world stops while a wheel or the pick-up chooser is open; 0: it runs).
    Lane 6.L: --pad-cast BUTTON (default b: tap casts the last spell cast again, hold opens the Spells wheel); pad-pause
    also holds the world while a spell's or an item's target is picked.
    Lane 6.N: --pad-inventory BUTTON (default back: opens the inventory screen, and leaves it as B does), --pad-sheet /
-   --pad-sheet-all BUTTON (rs, ls: the character sheet or the pack of the highlighted member / of all), --pad-doll-order
+   --pad-sheet-all BUTTON (y, ls: the character sheet or the pack of the highlighted member / of all), --pad-doll-order
    0|1 (default 0: the paper doll's highlight goes to the nearest slot in the pushed direction; 1: up / down step through
    the slots in a fixed order).  On the inventory screen the attack button equips, use marks a favourite, left-hand drops,
    right-hand throws.
@@ -162,6 +162,7 @@ static int run(int prog)
         if (n) { char l2[640]; snprintf(l2, sizeof l2, "block %s", bl); pfsdl_script_log(l2); }
     }
     rc = pfm_prog_run(prog, &progs[prog], 2, av);
+    pfm_overlay_clear();                        /* what the program left set (the title menu's highlight on game_exit) */
     if (lockstep) {                             /* the tests: the exit code, the files the fake runs report */
         FILE *f;
         snprintf(line, sizeof line, "exit CODE.%d %02x", prog, rc); pfsdl_script_log(line);

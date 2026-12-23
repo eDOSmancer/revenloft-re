@@ -131,7 +131,7 @@ static unsigned ep_bits(const struct pf_pad *p)
     if (p->buttons & PF_PAD_B) b |= EPAD_B;
     if (p->buttons & (p->menu ? p->menu : PF_PAD_START)) b |= EPAD_START;
     if (p->buttons & (p->attack ? p->attack : PF_PAD_X)) b |= EPAD_X;
-    if (p->buttons & (p->use ? p->use : PF_PAD_Y)) b |= EPAD_Y;
+    if (p->buttons & (p->use ? p->use : PF_PAD_USE)) b |= EPAD_Y;
     if (p->buttons & (p->prev ? p->prev : PF_PAD_LB)) b |= EPAD_LB;
     if (p->buttons & (p->next ? p->next : PF_PAD_RB)) b |= EPAD_RB;
     if (p->buttons & PF_PAD_BACK) b |= EPAD_BACK;
