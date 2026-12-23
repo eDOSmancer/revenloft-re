@@ -2142,13 +2142,44 @@ int pad_sprite_pixels(const unsigned char *pic, int frame, unsigned char *out, i
     *w = cols; *h = rows;
     return 1;
 }
+/* lane 6.T: a key for a picture stored without one (the empty hand: the game draws it on the hand button's black, on
+   the wheel it stood as a black box).  Pure on the rows of palette indices: the colour of the top left corner is the
+   backdrop; its pixels joined to the border through backdrop pixels (4 neighbours) take a colour the picture does not
+   use, which is returned as the key - backdrop-coloured pixels enclosed by the picture (its outlines) stay.  Returns -1
+   and leaves the pixels when the picture uses all 256 colours. */
+int pad_sprite_backdrop(unsigned char *pix, int w, int h)
+{
+    unsigned char used[256]; int i, r, c, bg, key, more;
+    if (!pix || w <= 0 || h <= 0) return -1;
+    memset(used, 0, sizeof used);
+    for (i = 0; i < w * h; i++) used[pix[i]] = 1;
+    for (key = 0; key < 256 && used[key]; key++) ;
+    if (key == 256) return -1;
+    bg = pix[0];
+    for (c = 0; c < w; c++) { if (pix[c] == bg) pix[c] = (unsigned char)key; if (pix[(h - 1) * w + c] == bg) pix[(h - 1) * w + c] = (unsigned char)key; }
+    for (r = 0; r < h; r++) { if (pix[r * w] == bg) pix[r * w] = (unsigned char)key; if (pix[r * w + w - 1] == bg) pix[r * w + w - 1] = (unsigned char)key; }
+    do {                                        /* sweeps down and up until nothing more joins */
+        more = 0;
+        for (i = 0; i < w * h; i++) {
+            r = i / w; c = i % w;
+            if (pix[i] == bg && ((c && pix[i - 1] == key) || (r && pix[i - w] == key))) { pix[i] = (unsigned char)key; more = 1; }
+        }
+        for (i = w * h - 1; i >= 0; i--) {
+            r = i / w; c = i % w;
+            if (pix[i] == bg && ((c < w - 1 && pix[i + 1] == key) || (r < h - 1 && pix[i + w] == key))) { pix[i] = (unsigned char)key; more = 1; }
+        }
+    } while (more);
+    return key;
+}
 int pad_icon_get(int mark, unsigned char *out, int max, int *w, int *h, int *key)
 {
     const unsigned char *pic;
     if (mark == PADW_EMPTY_HAND) pic = (const unsigned char *)res_get(gd->res_base_hud + 0x2d, 0);
     else if (mark >= 0 && mark < gd->item_type_count) pic = (const unsigned char *)res_get(P32_GET(gw->item_types)[mark].icon, 1);
     else return 0;
-    return pad_sprite_pixels(pic, 0, out, max, w, h, key);
+    if (!pad_sprite_pixels(pic, 0, out, max, w, h, key)) return 0;
+    if (mark == PADW_EMPTY_HAND && *key < 0) *key = pad_sprite_backdrop(out, *w, *h);   /* lane 6.T */
+    return 1;
 }
 /* lane 6.S (include/padui.h): what a highlight frames - the visible part of a sprite's frame (pure on the sprite: as
    pad_sprite_pixels reads it), of a resource's (res_get) */

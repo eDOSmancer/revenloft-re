@@ -45,6 +45,13 @@ sprite frame 0: 1 8x2 key 7: 10 20 30 40 11 21 31 41 / 12 22 32 42 13 23 33 43
 sprite frame 1: 1 8x2 key 9: 60 70 80 90 61 71 81 91 / 62 72 82 92 63 73 83 93
 sprite no key: 1 key -1: 1 5 9 13 2 / 3
 sprite too big: 0, none: 0
+backdrop key 2
+backdrop row 0: 2 2 2 2 2 2
+backdrop row 1: 2 5 5 5 2 2
+backdrop row 2: 2 5 0 5 2 5
+backdrop row 3: 2 5 5 5 2 2
+backdrop row 4: 1 2 2 2 2 5
+backdrop all colours: -1 (first 0), none: -1, empty: -1
 scrolls: a7:0 ad:6 ae:10 b3:15 b4:20 b9:25 d3:25 ba:26 c1:33 c2:40 c9:55 ca:80 d0:86 d2:91 d4:93 db:104 df:113 e2:122 e4:131 12d:123 114:-2 128:-2 a6:-1 e5:-1
 targets: 0a 1, 0d 1, 7a 2, 18 2, 00 3, 82 3, 21 0, 04 0, 1b 0, 58 0
 encode: 58

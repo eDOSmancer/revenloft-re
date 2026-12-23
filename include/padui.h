@@ -65,5 +65,9 @@
    visible, or no sprite) or 1.  src/game/world/interact.c */
 int pad_sprite_extent(const unsigned char *pic, int frame, int *row, int *col, int *h, int *w);
 int pad_res_extent(int res, int group, int frame, int *row, int *col, int *h, int *w);
+/* lane 6.T: a key for a picture without one (the empty hand's): the backdrop (the top left pixel's colour, where joined
+   to the border) recoloured to a colour the picture does not use, which is returned; -1 when there is none.
+   src/game/world/interact.c */
+int pad_sprite_backdrop(unsigned char *pix, int w, int h);
 
 #endif

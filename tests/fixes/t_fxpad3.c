@@ -13,7 +13,7 @@
      not fit left out; read back - other lines, bad numbers and numbers out of range skipped, no header: nothing.
    - The overlay's platform side (include/pf_overlay.h): the image and text items' cut, the text's layout, the letters.
    Native builds only (manifest option native).  Expected values written by hand (tests/expected-fix/code2/fx1131v.txt).
-   covers: pad_wheel_point pad_wheel_pages pad_wheel_step pad_use_map pad_wheel_dpad pad_wheel_centre pad_wheel_seg_pos pad_sprite_pixels pad_sprite_extent pad_scroll_spell pad_spell_target pad_fav_encode pad_fav_parse */
+   covers: pad_wheel_point pad_wheel_pages pad_wheel_step pad_use_map pad_wheel_dpad pad_wheel_centre pad_wheel_seg_pos pad_sprite_pixels pad_sprite_extent pad_sprite_backdrop pad_scroll_spell pad_spell_target pad_fav_encode pad_fav_parse */
 #include <stdio.h>
 #include <string.h>
 #include "fixes.h"
@@ -135,6 +135,21 @@ int main(void)
     n = pad_sprite_pixels(nokey, 0, px16, sizeof px16, &w, &h, &key);
     t_line("sprite no key: %d key %d: %d %d %d %d %d / %d", n, key, px16[0], px16[1], px16[2], px16[3], px16[4], px16[8]);
     t_line("sprite too big: %d, none: %d", pad_sprite_pixels(pic, 0, px16, 15, &w, &h, &key), pad_sprite_pixels(0, 0, px16, 64, &w, &h, &key));
+    /* lane 6.T: the backdrop of a picture without a key: joined to the border it becomes the key, enclosed it stays */
+    {
+        static const unsigned char hand[] = { 0, 0, 0, 0, 0, 0,
+                                              0, 5, 5, 5, 0, 0,
+                                              0, 5, 0, 5, 0, 5,
+                                              0, 5, 5, 5, 0, 0,
+                                              1, 0, 0, 0, 0, 5 };
+        unsigned char b[30], all[256]; int i, r;
+        memcpy(b, hand, sizeof b);
+        r = pad_sprite_backdrop(b, 6, 5);
+        t_line("backdrop key %d", r);
+        for (i = 0; i < 5; i++) t_line("backdrop row %d: %d %d %d %d %d %d", i, b[6 * i], b[6 * i + 1], b[6 * i + 2], b[6 * i + 3], b[6 * i + 4], b[6 * i + 5]);
+        for (i = 0; i < 256; i++) all[i] = (unsigned char)i;
+        t_line("backdrop all colours: %d (first %d), none: %d, empty: %d", pad_sprite_backdrop(all, 16, 16), all[0], pad_sprite_backdrop(0, 4, 4), pad_sprite_backdrop(b, 0, 5));
+    }
     /* the scrolls and the spells' targets */
     {
         static const short items[] = { 0xa7, 0xad, 0xae, 0xb3, 0xb4, 0xb9, 0xd3, 0xba, 0xc1, 0xc2, 0xc9, 0xca, 0xd0, 0xd2, 0xd4, 0xdb, 0xdf, 0xe2, 0xe4, 0x12d, 0x114, 0x128, 0xa6, 0xe5 };
