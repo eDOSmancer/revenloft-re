@@ -32,15 +32,18 @@ In the 3D view:
 | A | interact with what is in the middle of the view: pick up, open, pull, talk, look, unlock. Switches and doors must be aimed at |
 | A held on an item | choose with the D-pad which member takes it |
 | Y | use the one usable item held; held: the Items wheel |
-| B | cast the last spell again; held: the Spells wheel |
+| B | cast the last spell again; held: the Spells list (the spells' full names) |
 | D-pad | the wheels of member 1 / 2 / 3 / 4, starting with Weapons (LT / RT put the pointed weapon into the left / right hand) |
 | Back | the inventory screen |
 | Start | the menu bar (rest, spellbooks, automap, load, save, quit, options) |
 | LT | the automap |
 | RT held | the time of day |
 
-In a wheel, the left stick points at an entry (the right stick too, while the left one is at rest), LB / RB change page and wheel, A uses or casts it and B closes. A spell
-or item that needs a target opens a pick: the D-pad chooses a party member, or steps between the monsters in view.
+In a wheel, the left stick points at an entry (or the right one, whichever is pushed further), LB / RB change page
+and wheel, A uses it and B closes; while a wheel is open the sticks do not move the party. In the Spells list the
+stick pushed down / up steps the highlighted spell, and letting B go (or A) casts it. A spell or item that needs a
+target opens a pick: the D-pad chooses a party member, or steps between the monsters in view. The wheels, the list
+and their lines are drawn on a dark translucent backdrop.
 
 On the inventory screen:
 

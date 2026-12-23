@@ -895,8 +895,9 @@ def pad2_e2e(verbose, cfg):
         pk = peeks(log)
         def ovl(label): return [l for l in log if l.startswith('overlay %s item' % label)], [int(m.group(1)) for l in log for m in [re.match(r'overlay %s frame \d+: (\d+) items' % label, l)] if m]
         items, n = ovl('chooser')
-        check('chooser' + tag, n == [4] and sum(' kind 1 ' in l for l in items) == 2 and sum(' kind 3 ' in l for l in items) == 2 and pk.get('items.chooser') == b'\x01\x00',
-              '%s overlay items (2 frames, 2 marks expected), the potion %s' % (n, 'on the floor' if pk.get('items.chooser') == b'\x01\x00' else 'gone'))
+        check('chooser' + tag, n == [6] and sum(' kind 1 ' in l for l in items) == 2 and sum(' kind 3 ' in l for l in items) == 2 and sum(' kind 2 glyph 0 colour 2 ' in l for l in items) == 2
+              and pk.get('items.chooser') == b'\x01\x00',
+              '%s overlay items (2 frames, 2 marks on their dark backdrops expected), the potion %s' % (n, 'on the floor' if pk.get('items.chooser') == b'\x01\x00' else 'gone'))
         items, n = ovl('closed')
         check('cancel' + tag, n == [0] and pk.get('items.cancelled') == b'\x01\x00', '%s overlay items after the release, the potion %s' % (n, 'on the floor' if pk.get('items.cancelled') == b'\x01\x00' else 'gone'))
         inv0 = struct.unpack('<21h', pk['inv.before']) if len(pk.get('inv.before', b'')) == 42 else None
@@ -973,9 +974,11 @@ def pad3_e2e(verbose, cfg):
 def pad4_e2e(verbose, cfg):
     """lane 6.L (FIX_B1131): the Spells wheel, Cast and a member pick through the SDL program with the virtual pad -
     tests/sdl/pad4.txt on the start level: the first member a priest with Cure Light Wounds and Light, hurt; B held opens
-    his Spells wheel (the overlay: the spells' short names CLW and LIG, the line with his name), the right stick up and B
-    let go cast Cure Light Wounds, whose member pick opens (the portraits' frames and D-pad marks, the line "WHO?") while
-    the world stands (the game clock); the D-pad's left picks him: hit points up, the copy spent, no overlay."""
+    his Spells wheel, the left stick pushed down once highlights its first line (2026-12-23: the list of full names - the
+    overlay: the lines CURE LIGHT WOUNDS, framed, and LIGHT on a dark backdrop, the line above naming the spell and its
+    copy on its own backdrop, no picture of a ring), the stick back in the middle and B let go cast Cure Light Wounds,
+    whose member pick opens (the portraits' frames and D-pad marks, the line "WHO?") while the world stands (the game
+    clock); the D-pad's left picks him: hit points up, the copy spent, no overlay."""
     import csv
     orig = {r['new']: r['original'] for r in csv.DictReader(open(P('names', 'CODE2.csv'), newline='')) if r['new']}
     syms = prog2_symbols()
@@ -996,7 +999,12 @@ def pad4_e2e(verbose, cfg):
     def texts(items): return [l.split(" text '", 1)[1].rstrip("'") for l in items if ' kind 5 ' in l]
     items, n = ovl('spells')
     t = texts(items)
-    check('wheel', 'CLW' in t and 'LIG' in t and any(x.endswith(': SPELLS') or 'CURE LIGHT WOUNDS' in x for x in t), '%s overlay items, texts %s' % (n, t))
+    framed = [l.split(" text '", 1)[1].rstrip("'") for l in items if ' kind 5 glyph 1 ' in l]
+    dimfills = [l for l in items if ' kind 2 glyph 0 colour 2 ' in l]
+    first_text = next((k for k, l in enumerate(items) if ' kind 5 ' in l), len(items))
+    check('wheel', t.count('CURE LIGHT WOUNDS') == 1 and 'LIGHT' in t and 'CURE LIGHT WOUNDS x1' in t and framed == ['CURE LIGHT WOUNDS']
+          and not any(' kind 4 ' in l for l in items) and len(dimfills) == 2 and any(' kind 2 glyph 0 colour 2 ' in l for l in items[:first_text]),
+          '%s overlay items, texts %s, framed %s, %d dark backdrops' % (n, t, framed, len(dimfills)))
     items, n = ovl('pick')
     t = texts(items)
     check('pick', sum(' kind 1 ' in l for l in items) >= 2 and sum(' kind 3 ' in l for l in items) >= 2 and any('WHO?' in x for x in t), '%s overlay items, texts %s' % (n, t))

@@ -41,13 +41,15 @@
 #define PADOVL_ICON     4               /* lane 6.K: the picture of item `mark` (PADW_EMPTY_HAND, -2: the empty hand): the
                                            main loop asks the game for its pixels (pad_icon_get) and hands them to the platform */
 #define PADOVL_TEXT     5               /* lane 6.K: the game's line of text (pad_overlay_label); lane 6.L: mark 0 the line,
-                                           mark n > 0 the short name of spell n - 1 (pad_overlay_text) */
+                                           mark n > 0 (2026-12-23) line n - 1 of the Spells list (pad_overlay_text) */
+#define PADOVL_TEXT_MAX 40              /* a text's characters, its 0 included (include/pf_overlay.h PF_OVL_TEXT_MAX) */
 #define PADOVL_MARK     6               /* lane 6.L: PF_OVL_MARK - a target's frame in the 3D view (the monster a spell aims at) */
 #define PADOVL_STAR     7               /* lane 6.N: the favourite's star (include/pf_overlay.h PF_OVL_STAR) */
 #define PADOVL_TEXT_FRAMED 8            /* lane 6.S: PADOVL_TEXT with a highlight frame round its letters (include/pf_overlay.h
                                            PF_OVL_TEXT_FRAMED: the cell of a short text) */
 #define PADW_EMPTY_HAND (-2)            /* lane 6.K: the Weapons wheel's segment "empty hand" */
-#define PADOVL_HIGHLIGHT 0              /* the colours: PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM */
+#define PADOVL_HIGHLIGHT 0              /* the colours: PF_OVL_HIGHLIGHT, PF_OVL_WHITE, PF_OVL_DIM (a dim fill: the dark
+                                           backdrop behind the wheels, lists and lines) */
 #define PADOVL_WHITE    1
 #define PADOVL_DIM      2
 
@@ -59,6 +61,9 @@
 #define PADOVL_MARGIN_ROWS 2
 #define PADOVL_ROUND(r, c, h, w, o) ((o)[0] = (c) - PADOVL_MARGIN_COLS, (o)[1] = (r) - PADOVL_MARGIN_ROWS, \
                                      (o)[2] = (w) + 2 * PADOVL_MARGIN_COLS, (o)[3] = (h) + 2 * PADOVL_MARGIN_ROWS)
+/* 2026-12-23: the dark backdrop (a dim fill) behind a line of len letters in the text rectangle col, row, w, h - o[0 .. 3]
+   its col, row, w, h; 0 when there are no letters (src/game/world/interact.c, pure) */
+int pad_text_backdrop(int col, int row, int w, int h, int len, int *o);
 /* lane 6.S: the visible part of frame `frame` of a sprite set (pad_sprite_extent: pure on the planar sprite, as
    pad_sprite_pixels reads it - the bounding box of the pixels that are not its key, all of it without a key) or of the
    resource res of group `group` (pad_res_extent: res_get) - row, col offsets in the frame, h, w; returns 0 (nothing

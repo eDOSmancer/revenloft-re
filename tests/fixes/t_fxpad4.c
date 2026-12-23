@@ -1,8 +1,13 @@
 /* Fix test (phase 6, lane 6.L; docs/fixes.md FIX_B1131), CODE.2: the game pad's fourth slice, the pure parts.
    - Cast's button (src/game/world/interact.c pad_button_map, Use's machine for any button): a tap at the release before
      `hold` steps, the wheel at `hold` steps, its release; a press used by something else (st[0] -1) gives neither.
-   - A spell's short name on its segment (pad_spell_short): the initials of its words, at most three; one word: its first
-     three letters.
+   - The Spells list's stick (pad_list_step, 2026-12-23: the list of full names that replaced the ring of short names): a
+     push down / up steps the highlighted line - down from none to the first, up from the first to none, at the last line
+     down stays, at none up stays -, held it steps again after 4 steps, then every 2; a wheel just opened (PADL_WAIT)
+     waits for the stick to come back to the middle; a push more sideways than up or down, or less than 640 out, is none;
+     an empty list stays at none; a line beyond the list is its last.
+   - The dark backdrop behind a line of overlay text (pad_text_backdrop): centred, as wide as the letters can be drawn and
+     two columns more on each side, at most the text's rectangle, a row more above and below; none without letters.
    - What every spell asks for (src/game/items/use.c pad_spell_target) against spell_cast's switch (src/game/spells/cast.c:
      spell_pick_direction, spell_pick_monster, spell_cast_on_member), and what the scrolls and the staff ask for
      (pad_item_target, pad_item_spell).
@@ -11,14 +16,14 @@
      nothing; the item reader (pad_fav_parse) skips the spell lines, so files of both versions load.
    - The overlay's mark (include/pf_overlay.h PF_OVL_MARK): a frame cut to the 3D view, never below it.
    Native builds only (manifest option native).  Expected values written by hand (tests/expected-fix/code2/fx1131x.txt).
-   covers: pad_button_map pad_spell_short pad_spell_target pad_item_target pad_item_spell pad_fav_spell_encode pad_fav_spell_parse */
+   covers: pad_button_map pad_list_step pad_text_backdrop pad_spell_target pad_item_target pad_item_spell pad_fav_spell_encode pad_fav_spell_parse */
 #include <stdio.h>
 #include <string.h>
 #include "fixes.h"
 #include "t.h"
 #include "pf_overlay.h"
 #include "padui.h"
-extern int pad_button_map(int *st, int down, int hold), pad_spell_short(const char *name, char *out);
+extern int pad_button_map(int *st, int down, int hold), pad_list_step(int rx, int ry, int n, int cur, int *st), pad_text_backdrop(int col, int row, int w, int h, int len, int *o);
 extern int pad_spell_target(int spell), pad_item_target(int item), pad_item_spell(int item);
 extern int pad_fav_spell_encode(const unsigned char *set, const char *const *names, char *out, int max), pad_fav_spell_parse(const char *text, int len, unsigned char *set);
 extern int pad_fav_parse(const char *text, int len, unsigned char *set);
@@ -30,12 +35,16 @@ static void cast(const char *what, int down, int hold)
     int a = pad_button_map(cst, down, hold);
     t_line("cast %-12s: %-7s (held %2d, wheel %d)", what, a >= 0 && a <= 3 ? yname[a] : "?", cst[0], cst[1]);
 }
-static void shortname(const char *name)
+static int lcur = -1, lst[2];
+static void lstep(const char *what, int rx, int ry, int n)
 {
-    char s[8]; int n;
-    memset(s, '#', sizeof s);
-    n = pad_spell_short(name, s);
-    t_line("short \"%s\": %d \"%s\"", name, n, s);
+    lcur = pad_list_step(rx, ry, n, lcur, lst);
+    t_line("list %-14s (%5d %5d of %d): line %2d (held %2d %d)", what, rx, ry, n, lcur, lst[0], lst[1]);
+}
+static void backdrop(const char *what, int col, int row, int w, int h, int len)
+{
+    int o[4] = { -1, -1, -1, -1 }, r = pad_text_backdrop(col, row, w, h, len, o);
+    t_line("backdrop %-10s -> %d at %d %d size %d %d", what, r, o[0], o[1], o[2], o[3]);
 }
 static void clip(const char *what, int kind, int colour, int col, int row, int w, int h)
 {
@@ -69,9 +78,24 @@ int main(void)
     cast("down", 1, 3); cast("up.tap", 0, 3);
     cast("down", 1, 3); cast("held", 1, 3); cast("held.open", 1, 3); cast("held.more", 1, 3); cast("up.release", 0, 3); cast("idle", 0, 3);
     cast("down", 1, 3); cst[0] = -1; cast("used.held", 1, 3); cast("used.held", 1, 3); cast("used.held", 1, 3); cast("used.up", 0, 3); cast("idle", 0, 3);
-    /* the short names */
-    shortname("MAGIC MISSILE"); shortname("CURE LIGHT WOUNDS"); shortname("LIGHT"); shortname(" FIREBALL "); shortname("A B C D");
-    shortname("MELF'S ACID ARROW"); shortname(""); shortname("HOLD PERSON");
+    /* the Spells list's stick: five lines, a wheel just opened (PADL_WAIT 2) */
+    lst[0] = 2; lst[1] = 0; lcur = -1;
+    lstep("wait.pushed", 0, 1024, 5); lstep("wait.centre", 0, 0, 5); lstep("first.down", 0, 1024, 5);
+    lstep("held", 0, 1024, 5); lstep("held", 0, 1024, 5); lstep("held", 0, 1024, 5); lstep("held.delay", 0, 1024, 5);
+    lstep("held", 0, 1024, 5); lstep("held.repeat", 0, 1024, 5); lstep("held", 0, 1024, 5); lstep("held.repeat", 0, 1024, 5);
+    lstep("held", 0, 1024, 5); lstep("held.repeat", 0, 1024, 5); lstep("held", 0, 1024, 5); lstep("held.at.end", 0, 1024, 5);
+    lstep("centre", 0, 0, 5); lstep("down.at.end", 0, 1024, 5); lstep("flip.up", 0, -1024, 5);
+    lstep("centre", 0, 0, 5); lstep("up", 0, -1024, 5); lstep("centre", 0, 0, 5); lstep("up", 0, -1024, 5);
+    lstep("centre", 0, 0, 5); lstep("up", 0, -1024, 5); lstep("centre", 0, 0, 5); lstep("up.to.none", 0, -1024, 5);
+    lstep("centre", 0, 0, 5); lstep("up.at.none", 0, -1024, 5); lstep("centre", 0, 0, 5);
+    lstep("sideways", 1024, 700, 5); lstep("sideways.up", -1024, -1023, 5); lstep("diagonal.down", 700, 1000, 5);
+    lstep("short.push", 0, 639, 5); lstep("push.640", 0, 640, 5); lstep("centre", 0, 0, 5);
+    lcur = -1; lstep("empty", 0, 1024, 0); lstep("centre", 0, 0, 0);
+    lcur = 7; lstep("beyond.centre", 0, 0, 3); lcur = 7; lstep("beyond.down", 0, 1024, 3); lstep("centre", 0, 0, 3);
+    lcur = 7; lstep("beyond.up", 0, -1024, 3); lcur = -5; lstep("below.none", 0, 0, 3);
+    /* the dark backdrop behind a line: the wheel's line (200 x 9), the inventory's (312 x 14) */
+    backdrop("20 letters", 60, 0x105, 200, 9, 20); backdrop("39 letters", 60, 0x105, 200, 9, 39); backdrop("too many", 60, 0x105, 200, 9, 60);
+    backdrop("1 letter", 0, 0x105, 200, 9, 1); backdrop("none", 60, 0x105, 200, 9, 0); backdrop("inventory", 4, 0x63, 312, 14, 10);
     /* every spell's target, by class (0 nothing, 1 a direction, 2 a monster, 3 a member) */
     for (t = 0; t < 4; t++) {
         int p = 0;

@@ -1,6 +1,6 @@
 # fx1131x: expected output of the fix test, written by hand (docs/fixes.md FIX_B1131, lane 6.L): Cast's button, the
-# spells' short names, every spell's target and the scrolls' and the staff's, the favourites file's spell lines, the
-# overlay's mark (tests/fixes/t_fxpad4.c)
+# Spells list's stick and the lines' backdrop (2026-12-23), every spell's target and the scrolls' and the staff's, the
+# favourites file's spell lines, the overlay's mark (tests/fixes/t_fxpad4.c)
 fix.B1131 switch on                          1
 cast down        : -       (held  1, wheel 0)
 cast up.tap      : TAP     (held  0, wheel 0)
@@ -16,14 +16,54 @@ cast used.held   : -       (held -1, wheel 0)
 cast used.held   : -       (held -1, wheel 0)
 cast used.up     : -       (held  0, wheel 0)
 cast idle        : -       (held  0, wheel 0)
-short "MAGIC MISSILE": 2 "MM"
-short "CURE LIGHT WOUNDS": 3 "CLW"
-short "LIGHT": 3 "LIG"
-short " FIREBALL ": 3 "FIR"
-short "A B C D": 3 "ABC"
-short "MELF'S ACID ARROW": 3 "MAA"
-short "": 0 ""
-short "HOLD PERSON": 2 "HP"
+list wait.pushed    (    0  1024 of 5): line -1 (held  2 0)
+list wait.centre    (    0     0 of 5): line -1 (held  0 0)
+list first.down     (    0  1024 of 5): line  0 (held  1 0)
+list held           (    0  1024 of 5): line  0 (held  1 1)
+list held           (    0  1024 of 5): line  0 (held  1 2)
+list held           (    0  1024 of 5): line  0 (held  1 3)
+list held.delay     (    0  1024 of 5): line  1 (held  1 4)
+list held           (    0  1024 of 5): line  1 (held  1 5)
+list held.repeat    (    0  1024 of 5): line  2 (held  1 4)
+list held           (    0  1024 of 5): line  2 (held  1 5)
+list held.repeat    (    0  1024 of 5): line  3 (held  1 4)
+list held           (    0  1024 of 5): line  3 (held  1 5)
+list held.repeat    (    0  1024 of 5): line  4 (held  1 4)
+list held           (    0  1024 of 5): line  4 (held  1 5)
+list held.at.end    (    0  1024 of 5): line  4 (held  1 4)
+list centre         (    0     0 of 5): line  4 (held  0 0)
+list down.at.end    (    0  1024 of 5): line  4 (held  1 0)
+list flip.up        (    0 -1024 of 5): line  3 (held -1 0)
+list centre         (    0     0 of 5): line  3 (held  0 0)
+list up             (    0 -1024 of 5): line  2 (held -1 0)
+list centre         (    0     0 of 5): line  2 (held  0 0)
+list up             (    0 -1024 of 5): line  1 (held -1 0)
+list centre         (    0     0 of 5): line  1 (held  0 0)
+list up             (    0 -1024 of 5): line  0 (held -1 0)
+list centre         (    0     0 of 5): line  0 (held  0 0)
+list up.to.none     (    0 -1024 of 5): line -1 (held -1 0)
+list centre         (    0     0 of 5): line -1 (held  0 0)
+list up.at.none     (    0 -1024 of 5): line -1 (held -1 0)
+list centre         (    0     0 of 5): line -1 (held  0 0)
+list sideways       ( 1024   700 of 5): line -1 (held  0 0)
+list sideways.up    (-1024 -1023 of 5): line -1 (held  0 0)
+list diagonal.down  (  700  1000 of 5): line  0 (held  1 0)
+list short.push     (    0   639 of 5): line  0 (held  0 0)
+list push.640       (    0   640 of 5): line  1 (held  1 0)
+list centre         (    0     0 of 5): line  1 (held  0 0)
+list empty          (    0  1024 of 0): line -1 (held  1 0)
+list centre         (    0     0 of 0): line -1 (held  0 0)
+list beyond.centre  (    0     0 of 3): line  2 (held  0 0)
+list beyond.down    (    0  1024 of 3): line  2 (held  1 0)
+list centre         (    0     0 of 3): line  2 (held  0 0)
+list beyond.up      (    0 -1024 of 3): line  1 (held -1 0)
+list below.none     (    0     0 of 3): line -1 (held  0 0)
+backdrop 20 letters -> 1 at 117 260 size 85 11
+backdrop 39 letters -> 1 at 79 260 size 162 11
+backdrop too many   -> 1 at 60 260 size 200 11
+backdrop 1 letter   -> 1 at 95 260 size 9 11
+backdrop none       -> 0 at -1 -1 size -1 -1
+backdrop inventory  -> 1 at 126 98 size 67 16
 spells 1: 05 0a 0d 0e 0f 15 16 1c 28 35
 spells 2: 18 19 1a 1f 29 5c 7a
 spells 3: 00 06 0b 17 20 37 50 51 54 57 5a 5d 64 66 68 6e 71 78 7b 82

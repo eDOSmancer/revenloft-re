@@ -790,7 +790,8 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     the monster pick); a B pressed there is used up - no tap, no hold until it is let go.
   - The overlay: the Spells wheel's segments are text items (PADOVL_TEXT with mark spell + 1: the main loop asks
     pad_overlay_text for the spell's short name, pad_spell_short - the initials of its words, at most three, a one-word
-    name its first three letters), dimmed while the spell cannot be cast; the line names the pointed spell and its
+    name its first three letters; lane 6.V: replaced by the list of full names, pad_spell_short removed), dimmed while the
+    spell cannot be cast; the line names the pointed spell and its
     copies ("x2"), "BUSY" / "CANNOT CAST", or the member and "SPELLS n/m" / "NO SPELLS".  The member pick: a frame per
     member present and the D-pad marks of those reachable, the line "SPELL: WHO? A: NO".  The monster pick: a PADOVL_MARK
     per monster (include/pf_overlay.h PF_OVL_MARK: a frame cut to the 3D view - the one kind that may lie over it), the
@@ -804,7 +805,7 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     Magical Stone): spell_conjure_hand_item puts the item into a hand; Attack (section 4's rules) then swings it at a
     monster in reach - checked by fx1131y (conjure.attack), nothing new built.
   - Settings: pad-cast (b); pad-pause and pad-hold also govern the picks / B's hold; machine.h PFM_PAD_SETTINGS 20.
-  - Tests: fx1131x (unit, hand-written: pad_button_map, pad_spell_short, every spell's pad_spell_target, pad_item_target /
+  - Tests: fx1131x (unit, hand-written: pad_button_map, pad_spell_short (until lane 6.V), every spell's pad_spell_target, pad_item_target /
     pad_item_spell of the scrolls and the staff, pad_fav_spell_encode / pad_fav_spell_parse with pad_fav_parse of a
     mixed file, pf_overlay_clip of the mark), fx1131y (integration, game data, level 0, the real main loop with
     tests/fake/pad/pad4_fk.c's pad, at 64 bits: 46 cases - a cast asking for nothing, a direction, a member and a monster
@@ -1036,3 +1037,22 @@ XInput-style pad without a cursor; this is its first slice).  Registered as a sw
     list's other axis, the rest by B and Start against the Esc key, the quit prompt, the game over against the click, the
     ending film and credits, the intro by B / Start, the magnifying glass, the automap's notes with a save and a load
     against the mouse and the keys, a narrow note, the mouse next to an idle pad).
+- Lane 6.V (2026-12-23, the owner after playing; docs/REFACTOR.md 6.7 "Status: 6.V"): Use back on Y and the inventory's
+  sheet on R3; the wheels pointed with the left stick (or the right one, whichever is pushed further), the sticks neither
+  walking nor turning while a wheel is open (also with `pad-pause 0`) and, after it closed, not until both are back in
+  the middle (src/app/code2/main.c: a release that used the pointed item left the stick out and the party stepped); a
+  game screen ignores a left stick held when it began until it is back in the middle (src/engine/input/events.c).  The
+  Spells wheel is a list of the spells' full names with their copies (" xN" for N > 1), eight to a page over the
+  portraits: pad_list_step (pure) steps the highlighted line with the stick - down from none to the first line, up from
+  the first to none, held again after 4 steps then every 2, waiting for the middle after the list opened or changed
+  member, page or wheel -; Cast let go casts the highlighted line wherever the stick is.  The list lines are text items
+  with mark line + 1 (pad_overlay_text); pad_spell_short, the ring's initials, is gone, and the main loop compares the
+  texts it hands over, not only the marks.  The highlighted line keeps its colour (dimmed when it cannot be cast) and is
+  framed.  Every dim fill is a dark backdrop now (sdl.c: black at 170 of 255), and the line above a wheel or a pick
+  (pad_text_backdrop: as wide as its letters can be drawn) and the D-pad marks of the chooser and the member pick get
+  one.  Tests: fx1131x (pad_list_step's steps, ends, repeat, wait, sideways and short pushes, an empty list, a line
+  beyond the list; pad_text_backdrop), fx1131y (the programs reach a spell's line with the stick, `nJ`; the list's lines,
+  the framed line, the line stepped back to none and released, the stick in an open wheel walking nothing with
+  `pad-pause 0`), fx1131w (run.mode: no walk, no turn with the wheel open, no step after its close until the stick came
+  back), fx1131i (the chooser's six items), the SDL scenarios pad4 (the list through the platform, the left stick),
+  pad2 (the chooser's backdrops) and pad7m (the lens's pointer: the stick that pointed at the glass held on).

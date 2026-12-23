@@ -2,14 +2,16 @@
 # docs/REFACTOR.md 6.7 "Status: 6.L", docs/fixes.md B1131, docs/gamepad.md 5.3, 5.4, 8; a test of tests/fixes.txt, native
 # builds only).  The game is started as in wstep1 (CHARS of chars1, two start-up clicks); on level 0 (the game's own
 # level_enter) the state is saved (fk_pd_save) and every case starts from it: the real main loop runs (`frames N`) with
-# the pad of tests/fake/pad/pad4_fk.c pressing the case's buttons and pointing the case's right stick; the fake checks
-# each case against the expectations written there by hand (the Spells wheel of a caster and none of a fighter, a cast
-# that asks for nothing, a direction, a member and a monster each against its twin that does the mouse's clicks on the
-# spell panel and answers the picker's wait with the fake's auto click, the monster pick's step, the picks cancelled, no
-# monster in view, Cast tapped - again at once: busy -, nothing left, Cast held, released and centred, a busy and a dead
-# caster dimmed, the spell favourites and their fallback, a scroll and the staff with their picks, the conjured item and
-# Attack, a pick with the world running, the spell panel as it was, B of the chooser and of a wheel no cast) and the spell
-# favourites through save_write / save_read with a file of lane 6.K.  Lane 6.M (docs/REFACTOR.md 6.7 "Status: 6.M"): no
+# the pad of tests/fake/pad/pad4_fk.c pressing the case's buttons and moving the case's sticks (2026-12-23: the Spells
+# wheel a list of full names, its line stepped with the left stick; the Items wheel's ring pointed with the right
+# stick); the fake checks each case against the expectations written there by hand (the Spells wheel of a caster and
+# none of a fighter, a cast that asks for nothing, a direction, a member and a monster each against its twin that does
+# the mouse's clicks on the spell panel and answers the picker's wait with the fake's auto click, the monster pick's
+# step, the picks cancelled, no monster in view, Cast tapped - again at once: busy -, nothing left, Cast held, released,
+# and its line stepped back to none, a busy and a dead caster dimmed, the spell favourites and their fallback, a scroll
+# and the staff with their picks, the conjured item and Attack, a pick with the world running and the left stick in the
+# wheel walking nothing, the spell panel as it was, B of the chooser and of a wheel no cast) and the spell favourites
+# through save_write / save_read with a file of lane 6.K.  Lane 6.M (docs/REFACTOR.md 6.7 "Status: 6.M"): no
 # monster in view - Slow and Flame Strike from the wheel, Cast held and tapped, a scroll and the staff by Use's tap, a
 # scroll from the Items wheel, each as the mouse's own clicks do it (twins) -, a monster drawn but none hostile (nothing
 # done, the mouse's picker would wait), three monsters (the one ahead first where another is nearer the centre; the
@@ -36,19 +38,19 @@ frames 8
 call fk_ps_check 1
 srand 4321
 call fk_ps_case 2
-frames 7
+frames 11
 call fk_ps_check 2
 srand 4321
 call fk_ps_case 3
-frames 7
+frames 11
 call fk_ps_check 3
 srand 4321
 call fk_ps_case 4
-frames 7
+frames 13
 call fk_ps_check 4
 srand 4321
 call fk_ps_case 5
-frames 7
+frames 13
 call fk_ps_check 5
 srand 4321
 call fk_ps_case 6
@@ -60,15 +62,15 @@ frames 9
 call fk_ps_check 7
 srand 4321
 call fk_ps_case 8
-frames 9
+frames 17
 call fk_ps_check 8
 srand 4321
 call fk_ps_case 9
-frames 9
+frames 17
 call fk_ps_check 9
 srand 4321
 call fk_ps_case 10
-frames 11
+frames 19
 call fk_ps_check 10
 srand 4321
 call fk_ps_case 11
@@ -76,11 +78,11 @@ frames 9
 call fk_ps_check 11
 srand 4321
 call fk_ps_case 12
-frames 9
+frames 17
 call fk_ps_check 12
 srand 4321
 call fk_ps_case 13
-frames 7
+frames 15
 call fk_ps_check 13
 srand 4321
 call fk_ps_case 14
@@ -92,15 +94,15 @@ frames 4
 call fk_ps_check 15
 srand 4321
 call fk_ps_case 16
-frames 9
+frames 13
 call fk_ps_check 16
 srand 4321
 call fk_ps_case 17
-frames 9
+frames 18
 call fk_ps_check 17
 srand 4321
 call fk_ps_case 18
-frames 9
+frames 13
 call fk_ps_check 18
 srand 4321
 call fk_ps_case 19
@@ -116,7 +118,7 @@ frames 9
 call fk_ps_check 21
 srand 4321
 call fk_ps_case 22
-frames 10
+frames 12
 call fk_ps_check 22
 srand 4321
 call fk_ps_case 23
@@ -124,7 +126,7 @@ frames 10
 call fk_ps_check 23
 srand 4321
 call fk_ps_case 24
-frames 7
+frames 11
 call fk_ps_check 24
 srand 4321
 call fk_ps_case 25
@@ -136,7 +138,7 @@ frames 8
 call fk_ps_check 26
 srand 4321
 call fk_ps_case 27
-frames 8
+frames 12
 call fk_ps_check 27
 srand 4321
 call fk_ps_case 28
@@ -152,27 +154,27 @@ frames 7
 call fk_ps_check 30
 srand 4321
 call fk_ps_case 31
-frames 7
+frames 13
 call fk_ps_check 31
 srand 4321
 call fk_ps_case 32
-frames 7
+frames 15
 call fk_ps_check 32
 srand 4321
 call fk_ps_case 33
-frames 7
+frames 15
 call fk_ps_check 33
 srand 4321
 call fk_ps_case 34
-frames 7
+frames 17
 call fk_ps_check 34
 srand 4321
 call fk_ps_case 35
-frames 7
+frames 17
 call fk_ps_check 35
 srand 4321
 call fk_ps_case 36
-frames 9
+frames 17
 call fk_ps_check 36
 srand 4321
 call fk_ps_case 37
@@ -200,15 +202,15 @@ frames 7
 call fk_ps_check 42
 srand 4321
 call fk_ps_case 43
-frames 13
+frames 21
 call fk_ps_check 43
 srand 4321
 call fk_ps_case 44
-frames 11
+frames 19
 call fk_ps_check 44
 srand 4321
 call fk_ps_case 45
-frames 7
+frames 15
 call fk_ps_check 45
 call fk_ps_file
 call fk_ps_end

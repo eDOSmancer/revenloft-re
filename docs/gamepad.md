@@ -2,8 +2,16 @@
 
 > **Change of 2026-12-23 (the owner, after playing):** the wheels are pointed with the left stick, so that the right
 > thumb can hold Y (Use) or B (Cast) while the left one points; the right stick still points while the left one is at
-> rest.  With a wheel open the party neither walks nor turns, also with `pad-pause 0`.  Where this document says the
-> right stick points in a wheel, read the left stick.
+> rest (lane 6.V: whichever stick is pushed further points).  With a wheel open the party neither walks nor turns,
+> also with `pad-pause 0`, and after it closed the sticks move the party again only once both are back in the middle.
+> Where this document says the right stick points in a wheel, read the left stick.  The Spells wheel is no longer a
+> ring of short names ("CLW": not readable) but a list of the spells' full names with their copies ("CURE LIGHT
+> WOUNDS x2"), eight to a page over the portraits; the stick pushed down / up steps the highlighted line (held, it
+> repeats; up from the first line: none), the highlight stays when the stick is let go, and letting B go casts the
+> highlighted spell wherever the stick is (none highlighted: nothing).  Where this document describes the Spells
+> wheel's segments, read the list's lines.  Every dim fill of the overlay is now a dark backdrop (black, two thirds
+> opaque), and the line above a wheel or a pick and the D-pad marks on the portraits each get one: the overlay was hard
+> to read over the portraits and the wooden panel (the owner, the same day).
 
 
 Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second

@@ -2,11 +2,13 @@
 # in lock step with a virtual game pad (as pad1 .. pad3).  CODE.2 with chars1's CHARS on the start level.  The first
 # member is made a priest caster (caster bits +0x131 = 1) with one copy each of Cure Light Wounds (priest spell 0x51:
 # cell +0xba + 1) and Light (0x55: +0xba + 5), and is hurt (hit points 1) (`poke`).  B held opens the Spells wheel of
-# the first caster (nobody cast yet): the overlay holds the spells' short names ("CLW", "LIG") and the line names the
-# member; the right stick up points at Cure Light Wounds, B let go casts it: the spell asks for a member, so the member
-# pick opens (the overlay: the portraits' frames, the D-pad marks, the line "...: WHO?"), the world stands meanwhile
-# (the game clock); the D-pad's left picks the first member: his hit points go up, the copy is spent (the cell's copies
-# 0), the pick closes (no overlay).  @name is a symbol of CODE.2 (names/CODE2.csv), resolved by the test.
+# the first caster (nobody cast yet): since 2026-12-23 a list of the spells' full names ("CURE LIGHT WOUNDS", "LIGHT")
+# on a dark backdrop, under the line that names the member; the left stick (axis 1) pushed down once highlights the
+# first line (framed; the line above names it), the stick back in the middle keeps it, B let go casts it: the spell
+# asks for a member, so the member pick opens (the overlay: the portraits' frames, the D-pad marks, the line
+# "...: WHO?"), the world stands meanwhile (the game clock); the D-pad's left picks the first member: his hit points go
+# up, the copy is spent (the cell's copies 0), the pick closes (no overlay).  @name is a symbol of CODE.2
+# (names/CODE2.csv), resolved by the test.
 program 2
 click 200 160
 click 200 160
@@ -19,20 +21,21 @@ pad attach
 frameto 12
 pad button 1 1
 frameto 18
-overlay spells
-pad axis 3 -32768
+pad axis 1 32767
 frameto 20
-pad button 1 0
+pad axis 1 0
+overlay spells
 frameto 22
+pad button 1 0
+frameto 24
 overlay pick
 peek clock.pick1 @g_game_clock 4
-frameto 24
+frameto 26
 peek clock.pick2 @g_game_clock 4
-pad axis 3 0
 pad button 13 1
-frameto 25
+frameto 27
 pad button 13 0
-frameto 28
+frameto 30
 overlay closed
 peek cell.after @g_party+0xbb 1
 peek hp.after @g_party+0x1c 2

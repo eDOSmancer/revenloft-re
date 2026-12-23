@@ -1,8 +1,9 @@
 # lane 6.S (FIX_B1131), tools/port/ovlshot.py: the monster pick's marks (as pad4, a monster spell).  CODE.2 with chars1's CHARS
 # on the start level; the first member a priest caster (caster bits +0x131 = 1) with one copy of priest spell 0x5c (a spell
 # aimed at a monster: src/game/items/use.c pad_spell_target; cell +0xba + 0xc), a monster of the level one cell ahead (as pad1's
-# poke, ahead of the start pose).  B held opens the Spells wheel, the right stick up points at the spell, B let go casts it:
-# the monster pick (a mark round the monster in the 3D view, the line above the portraits); B cancels it.
+# poke, ahead of the start pose).  B held opens the Spells wheel (2026-12-23: the list of full names), the left stick
+# pushed down once highlights the spell's line, the stick back in the middle, B let go casts it: the monster pick (a mark
+# round the monster in the 3D view, the line above the portraits); B again.
 program 2
 click 200 160
 click 200 160
@@ -15,15 +16,16 @@ frameto 12
 pad button 1 1
 frameto 18
 overlay m.spells
-pad axis 3 -32768
+pad axis 1 32767
 frameto 20
-pad button 1 0
+pad axis 1 0
 frameto 22
-overlay m.pick
-pad axis 3 0
-frameto 24
-pad button 1 1
-frameto 25
 pad button 1 0
-frameto 28
+frameto 24
+overlay m.pick
+frameto 26
+pad button 1 1
+frameto 27
+pad button 1 0
+frameto 30
 overlay m.closed

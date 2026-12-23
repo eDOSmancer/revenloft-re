@@ -147,8 +147,8 @@ game's own "something to click" cursor shape.
 | D-pad left / up / down / right | open the wheels of member 1 / 2 / 3 / 4 (the portraits from left to right) on the Weapons wheel; another direction switches member, the same one (or B) closes |
 | Y (Use), tapped | the one usable item held in the whole party is used (a potion, a wand, a scroll that needs no target or only a direction, ...); with none or several held nothing happens |
 | Y held (0.44 s) | the Items wheel of the member who used an item last opens; a D-pad direction switches member; pointing the left stick at an item and letting Y go uses it, letting Y go with the stick centred cancels |
-| B (Cast), tapped | the last spell cast is cast again - the same member, the same spell (also a cast made with the mouse on the spell panel) - when he has a copy left and can cast now; otherwise nothing.  In a wheel or in the pick-up chooser B closes / cancels instead |
-| B held (0.44 s) | the Spells wheel of the member who cast last (at first the first member who can cast) opens; a D-pad direction switches member; pointing the left stick at a spell and letting B go casts it, letting B go with the stick centred cancels |
+| B (Cast), tapped | the last spell cast is cast again - the same member, the same spell (also a cast made with the mouse on the spell panel) - when he has a copy left and can cast now; otherwise nothing.  In a wheel, the Spells list or the pick-up chooser B closes / cancels instead |
+| B held (0.44 s) | the Spells list of the member who cast last (at first the first member who can cast) opens; a D-pad direction switches member; the left stick pushed down / up steps the highlighted spell (held, it repeats), letting B go casts the highlighted spell wherever the stick is; with none highlighted (up from the first line) letting B go cancels |
 | Back | the inventory screen (below), when no wheel, chooser or pick is open |
 | Start | the menu bar (below), when no wheel, chooser or pick is open |
 | LT (the left-hand button) | the automap, when no wheel is open (with the Weapons wheel open: the left hand) |
@@ -200,9 +200,12 @@ its eleventh.  Pause, quick save and quick load have no button (the keyboard's P
 
 **The wheels** (slice 3).  A ring of up to eight item pictures over the member's portrait, one line above it naming
 the pointed item (with its charges, the bow's arrows, "x2" for two of a kind), dots under it for the pages.  The left
-stick points at an item (the right stick does when the left one is at rest: the right thumb holds Y or B, the left
-one points); the item stays pointed when the stick is let go.  LB / RB go to the previous / next page and on
-to the other wheel.
+stick points at an item (or the right one, whichever is pushed further: the right thumb holds Y or B, the left one
+points); the item stays pointed when the stick is let go.  While a wheel is open the sticks neither walk nor turn (also
+with `pad-pause 0`), and after it closed they move the party again only once they are back in the middle (a
+screen the used item opens, the magnifying glass or a document, waits for the left stick to come back too).  LB / RB go
+to the previous / next page and on to the other wheel.  The wheels, the Spells list and the lines above them are drawn
+on a dark translucent backdrop, so that they stay readable over the portraits and the wooden panel.
 - *Weapons*: the weapons and shields in the member's pack, and "empty hand".  LT puts the pointed one into the left
   hand, RT into the right hand; what the hand held goes into the slot the new item came from (a full pack is no
   obstacle).  "Empty hand" puts the hand's item into the first free pack slot.  The wheel stays open.
@@ -213,14 +216,18 @@ to the other wheel.
   no ready hand can use is drawn dimmed ("NOT READY").  The item that ends the game asks first ("END THE GAME? A: YES"):
   A again uses it, any other button cancels.  Items that need a monster or a member picked, documents and the other
   items that open a screen are not on the wheel yet (later slices).
-- *Spells* (slice 4): the third wheel of a member who can cast - his memorised spells with copies left, each shown by
-  its short name (the initials of its words: "CLW" for Cure Light Wounds), the line naming the pointed spell with its
-  copies ("x2").  A casts the pointed spell - the pad does on the spell panel what the mouse does (the caster's icon,
+- *Spells* (slice 4): the third wheel of a member who can cast - his memorised spells with copies left, since
+  2026-12-23 a list of their full names, one line each with the copies when more than one ("CURE LIGHT WOUNDS x2"),
+  eight to a page, over the portraits under the line that names the highlighted spell.  The left stick (or the right)
+  pushed down highlights the first line, then the next; up the previous, and up from the first line none; held, it
+  steps again after 0.44 s and then every 0.22 s.  The highlight stays where it is when the stick is let go, and a list
+  just opened, another member's or another page waits for the stick to come back to the middle first.  A (or letting B
+  go, when B held it open) casts the highlighted spell - the pad does on the spell panel what the mouse does (the caster's icon,
   the level's tab, the spell's line), so the copy spent, the message and the panel's short busy time are the game's;
   the panel is left as it was.  While the member is dead or his pair's spell panel is busy after a cast (members 1 and
   2 share one panel, 3 and 4 the other) his spells are dimmed ("CANNOT CAST", "BUSY") and A does nothing.  A member who
   cannot cast has no Spells wheel; mage spells are missing in body armour (but elven chain on an elf), as on the panel.
-- *Targets* (slice 4): a spell or an item that needs nothing acts at once, one that needs a direction goes straight
+- *Targets* (slice 4): a spell (from the Spells list or Cast's tap) or an item that needs nothing acts at once, one that needs a direction goes straight
   ahead.  One that needs a party member (the cures, the protections, ...) opens the member pick: the portraits of the
   members it can reach light up with their direction marks, the others are dimmed; a D-pad direction picks, A or B
   cancels.  One that needs a monster (Slow, Hold Person, Flame Strike, the staff, ...) opens the monster pick: the

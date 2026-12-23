@@ -23,7 +23,9 @@
 #define PF_OVERLAY_VIEW_COLS 0x100
 
 enum { PF_OVL_FRAME = 1,                /* the outline of the rectangle (two window pixels per game row, at least 2) */
-       PF_OVL_FILL,                     /* the rectangle filled (half transparent) */
+       PF_OVL_FILL,                     /* the rectangle filled: in PF_OVL_DIM a dark backdrop (black, two thirds opaque:
+                                           what lies on it stays readable over any picture - 2026-12-23), in the other
+                                           colours half transparent (the page dots) */
        PF_OVL_GLYPH,                    /* a glyph centred in the rectangle */
        PF_OVL_IMAGE,                    /* lane 6.K: the picture of image slot `glyph` (pf_overlay_image) scaled into the
                                            rectangle; colour PF_OVL_DIM draws it darkened, the others as it is */
