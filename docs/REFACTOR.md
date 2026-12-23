@@ -6810,7 +6810,12 @@ build in the routine gate** (the owner's decision of 2026-12-23: "remove it from
 - *Found on the way:* b2d40b32 called pfm_overlay_clear in every SDL build while src/platform/native/events.c defines
   it with FIX_B1131 only: the default SDL program did not link (fixed, called with FIX_B1131 only); with b2d40b32 alone
   fx1131s (FIX=all) failed - it presses Y expecting Use - which refactor-6v's Use back on Y set right.
-- *Results:* see Gates below this list; `mutrec.py stale` 0 of 403 (it needs the DOS build: run with it present).
+- *Gates:* the lean gate (`make gates J=8`, after the merge of refactor-6v) with build/modular, modular-c, modular-fix,
+  ref, ref3, test, test-fix, ow2*, dos, cache and gates/b4.json moved away and a dosbox-x that refuses first in PATH
+  (it was not started): 23 rows PASS in 2337 s wall; test HOST 64 standalone 221 ok, 30 SKIP-HOST; test HOST 64 FIX
+  standalone 226 ok, 41 FIX-DIFF, 2 FIX-FAIL (mem1), 27 SKIP-HOST; sdl-test standalone 64 (and san) unit ok, e2e 12 of
+  12; FIX release and FIX e2e 22 of 22 with pad1 .. pad7; layout audit 703 objects - the verdicts per test equal to the
+  runs on the DOS build.  `mutrec.py stale` 0 of 403 (it needs the DOS build: run with it present).
 
 ### 6.8 Summary of gates per step
 
