@@ -12,6 +12,54 @@ Watcom tools into files that are byte-identical to the originals:
 `make` builds both and compares the SHA-1 values with `expected.sha1`; its exit status is 0 only if both match.
 The original executables are not part of the repository and the build does not read them.
 
+## Playing on a modern system, and the game pad
+
+The same source also builds a native SDL3 program (Linux, 64-bit) that plays the game from the original data files
+without DOS: `docs/RUNNING.md`. Keyboard and mouse work as in the DOS game.
+
+A program built with the switch `FIX=B1131` (for example `make SDL=1 BITS=64 STANDALONE=1 FIX=B1122,B1124,B1125,B1130,B1131`)
+can also be played with a game pad alone. The release builds do not include it yet. Button names are the Xbox ones;
+every button and speed can be changed in `RAVENLOFT.INI` or on the command line.
+
+In the 3D view:
+
+| pad | does |
+|---|---|
+| left stick | walk ahead / back, sidestep |
+| right stick | turn |
+| X | attack: every member whose hand is ready and who has a monster in reach (or, for missiles, straight ahead) |
+| A | interact with what is in the middle of the view: pick up, open, pull, talk, look, unlock. Switches and doors must be aimed at |
+| A held on an item | choose with the D-pad which member takes it |
+| Y | use the one usable item held; held: the Items wheel |
+| B | cast the last spell again; held: the Spells wheel |
+| D-pad | the wheels of member 1 / 2 / 3 / 4, starting with Weapons (LT / RT put the pointed weapon into the left / right hand) |
+| Back | the inventory screen |
+| Start | the menu bar (rest, spellbooks, automap, load, save, quit, options) |
+| LT | the automap |
+| RT held | the time of day |
+
+In a wheel, the right stick points at an entry, LB / RB change page and wheel, A uses or casts it and B closes. A spell
+or item that needs a target opens a pick: the D-pad chooses a party member, or steps between the monsters in view.
+
+On the inventory screen:
+
+| pad | does |
+|---|---|
+| left stick, D-pad | move the frame between slots; LB / RB change member |
+| A | lift, place or swap; held: give to another member |
+| X | quick equip / unequip |
+| Y | mark the item's kind as a favourite (the wheels then show only favourites) |
+| LT / RT | drop / throw |
+| R3 / L3 | the character sheet of this member / of all |
+| B, Back | put a lifted item back, else close |
+
+On every other screen (menus, saving and loading, dialogues, spellbook, automap, character creation) the stick or
+D-pad moves a frame, A clicks, B goes back and Start closes or skips. Text is typed on a letter grid: A types, X
+deletes, Y is a space, Start ends the entry, B is Esc.
+
+The full description, the settings table and the rules behind each button are in `docs/RUNNING.md` ("Controls");
+the design is in `docs/gamepad.md`.
+
 ## What is linked
 
 Every byte of the two LE images comes out of the Watcom linker, from ordinary object files:
