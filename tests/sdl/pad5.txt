@@ -39,9 +39,9 @@ padby 1
 peek placed @g_party+0x40 4
 overlay placed
 padby 1
-pad button 8 1
+pad button 3 1
 padby 1
-pad button 8 0
+pad button 3 0
 padby 1
 overlay fav
 peek clock.b @g_game_clock 4

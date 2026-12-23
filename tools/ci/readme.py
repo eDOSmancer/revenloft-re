@@ -26,12 +26,13 @@ SWITCHES = {
 PAD = ['Game pad (Xbox button names; every button can be changed in RAVENLOFT.INI, e.g. the line "pad-attack y"):', '',
        '  left stick   walk and sidestep              right stick  turn',
        '  X            attack                         A            interact (hold on an item: who takes it)',
-       '  R3 (stick)   use an item (hold: wheel)      B            cast again (hold: the Spells wheel)',
+       '  Y            use an item (hold: wheel)      B            cast again (hold: the Spells wheel)',
        '  D-pad        the wheels of member 1-4       LB / RB      in a wheel: page, next wheel',
+       '  In a wheel the left stick points at an entry (hold Y or B with the right thumb, point with the left).',
        '  Back         the inventory                  Start        the menu bar',
        '  LT           the automap                    RT (held)    the time of day',
        '  On the game\'s screens: stick or D-pad move a frame, A clicks, B goes back, Start closes or skips.',
-       '  Inventory: A lift / place, X quick equip, R3 favourite, Y sheet, LT drop, RT throw, LB / RB the next member.']
+       '  Inventory: A lift / place, X quick equip, Y favourite, LT drop, RT throw, LB / RB the next member.']
 if len(sys.argv) > 2:
     ids = [x for x in open(sys.argv[2]).read().strip().split(',') if x]
     out += ['', 'Fixes and enhancements switched on in this build (FIX.TXT; docs/fixes.md of the source repository):', '']

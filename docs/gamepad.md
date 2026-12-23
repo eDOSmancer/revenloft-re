@@ -1,9 +1,9 @@
 # Gamepad control: design
 
-> **Change of 2026-12-23 (the owner, after playing):** Use is the right stick pressed (R3) and the inventory's sheet
-> button is Y - holding Y while the right stick points in the Items wheel needed the same thumb twice.  Where this
-> document says Y for Use, for marking a favourite or for the letter grid's space, read R3 (the Use button,
-> `pad-use`); where it says R3 for the character sheet, read Y (`pad-sheet`).  Cast stays on B.
+> **Change of 2026-12-23 (the owner, after playing):** the wheels are pointed with the left stick, so that the right
+> thumb can hold Y (Use) or B (Cast) while the left one points; the right stick still points while the left one is at
+> rest.  With a wheel open the party neither walks nor turns, also with `pad-pause 0`.  Where this document says the
+> right stick points in a wheel, read the left stick.
 
 
 Status: design accepted by the owner on 2026-12-11. The first slice (sticks and Attack) is lane 6.H, the second

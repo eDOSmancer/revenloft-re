@@ -31,7 +31,7 @@ In the 3D view:
 | X | attack: every member whose hand is ready and who has a monster in reach (or, for missiles, straight ahead) |
 | A | interact with what is in the middle of the view: pick up, open, pull, talk, look, unlock. Switches and doors must be aimed at |
 | A held on an item | choose with the D-pad which member takes it |
-| R3 (the right stick pressed) | use the one usable item held; held: the Items wheel - point with the same stick, let go to use |
+| Y | use the one usable item held; held: the Items wheel |
 | B | cast the last spell again; held: the Spells wheel |
 | D-pad | the wheels of member 1 / 2 / 3 / 4, starting with Weapons (LT / RT put the pointed weapon into the left / right hand) |
 | Back | the inventory screen |
@@ -39,7 +39,7 @@ In the 3D view:
 | LT | the automap |
 | RT held | the time of day |
 
-In a wheel, the right stick points at an entry, LB / RB change page and wheel, A uses or casts it and B closes. A spell
+In a wheel, the left stick points at an entry (the right stick too, while the left one is at rest), LB / RB change page and wheel, A uses or casts it and B closes. A spell
 or item that needs a target opens a pick: the D-pad chooses a party member, or steps between the monsters in view.
 
 On the inventory screen:
@@ -49,14 +49,14 @@ On the inventory screen:
 | left stick, D-pad | move the frame between slots; LB / RB change member |
 | A | lift, place or swap; held: give to another member |
 | X | quick equip / unequip |
-| R3 | mark the item's kind as a favourite (the wheels then show only favourites) |
+| Y | mark the item's kind as a favourite (the wheels then show only favourites) |
 | LT / RT | drop / throw |
-| Y / L3 | the character sheet of this member / of all |
+| R3 / L3 | the character sheet of this member / of all |
 | B, Back | put a lifted item back, else close |
 
 On every other screen (menus, saving and loading, dialogues, spellbook, automap, character creation) the stick or
 D-pad moves a frame, A clicks, B goes back and Start closes or skips. Text is typed on a letter grid: A types, X
-deletes, R3 is a space, Start ends the entry, B is Esc.
+deletes, Y is a space, Start ends the entry, B is Esc.
 
 The full description, the settings table and the rules behind each button are in `docs/RUNNING.md` ("Controls");
 the design is in `docs/gamepad.md`.

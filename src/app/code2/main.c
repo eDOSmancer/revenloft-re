@@ -417,7 +417,10 @@ void game_main_loop(void)
             pad_pause_setting(pad.pause);               /* lane 6.K: the option (the options screen's choice holds) */
             pad_marker_setting(pad.marker);             /* lane 6.Q: the focus marker, by default not drawn */
             pad_aim_setting(pad.aim);                   /* lane 6.R: A on a switch or a door only when aimed at */
-            pad_wheel_input(pad.axis[PF_PAD_RX], pad.axis[PF_PAD_RY]);
+            /* the wheels are pointed with the left stick (the owner, 2026-12-23: the right thumb holds Use or Cast), the
+               right stick when the left one is at rest (the Weapons wheel, opened with the D-pad by the left thumb) */
+            if (pad.axis[PF_PAD_LX] || pad.axis[PF_PAD_LY]) pad_wheel_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY]);
+            else pad_wheel_input(pad.axis[PF_PAD_RX], pad.axis[PF_PAD_RY]);
             pad_ui_input(pad_abstract(&pad), pad.hold);
             if (after) pad_ui_after_screen();
             if (pad_world_held()) {
@@ -437,8 +440,8 @@ void game_main_loop(void)
                 continue;
             }
             if (pad_holding) { clock_state_pop(); g_world_active = 1; pad_holding = 0; input_drain(); }
-            /* lane 6.K: with a wheel open the right stick points at its segments: no turn */
-            pad_move_input(pad.axis[PF_PAD_LX], pad.axis[PF_PAD_LY], pad_wheel_open() ? 0 : pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe, pad.step_delay, pad.step_repeat);
+            /* lane 6.K: with a wheel open the sticks point at its segments: no walk, no turn (pad-pause 0) */
+            pad_move_input(pad_wheel_open() ? 0 : pad.axis[PF_PAD_LX], pad_wheel_open() ? 0 : pad.axis[PF_PAD_LY], pad_wheel_open() ? 0 : pad.axis[PF_PAD_RX], pad.forward, pad.turn, pad.strafe, pad.step_delay, pad.step_repeat);
             pad_attack = (pad.buttons & pad.attack) != 0;
         } else {
             pad_move_input(0, 0, 0, 0, 0, 0, 0, 0);     /* no pad (unplugged): the sticks' memory back to the centre */

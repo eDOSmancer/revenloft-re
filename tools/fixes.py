@@ -94,7 +94,9 @@ NATIVE_ONLY = {'B1130': {'code': ('view_pose_lerp', 'view_present_begin', 'view_
                                   # lane 6.S: what a highlight frames (a sprite's visible part)
                                   'pad_sprite_extent', 'pad_res_extent',
                                   # lane 6.T: the empty hand's backdrop as a key
-                                  'pad_sprite_backdrop'),
+                                  'pad_sprite_backdrop',
+                                  # the Spells list (2026-12-23)
+                                  'pad_list_step'),
                          'data': {'g_pad_move_state': 12, 'pf_pad_read': 4, 'g_pad_cursor_hidden': 4, 'g_cursor_suppressed': 4,
                                   'g_pad_focus': 4, 'g_pad_last_member': 4, 'pf_overlay_set': 4,
                                   'pf_overlay_image': 4, 'g_pad_aim_ahead': 4, 'g_pad_fav': 64, 'g_pad_fav_file': 4,
