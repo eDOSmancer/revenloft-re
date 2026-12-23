@@ -30,6 +30,7 @@ e2e   (needs the game data, GAMEDIR / GAMEISO, and build/sdl/ravenloft: make SDL
 Output: build/sdl/test/; a line per check, the summary line `sdl tests: ...`."""
 import os, re, sys, shutil, subprocess, zlib, time, struct
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.environ['RAVENLOFT_PAD'] = '0'   # every run of the tests: no pad of the machine (src/platform/sdl/sdl.c pad_acceptable)
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault('CONFIG', 'modular')
 OUT = os.path.join(ROOT, 'build', 'sdl', 'test')

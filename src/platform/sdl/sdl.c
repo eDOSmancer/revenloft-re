@@ -58,7 +58,13 @@ static void pad_post(void)
         if (SDL_GetGamepadButton(pad, (SDL_GamepadButton)k)) bits |= 1u << (k < 16 ? k : k + 2);   /* 16, 17: the triggers */
     pfm_pad_post(1, axis, bits);
 }
-static int pad_acceptable(SDL_JoystickID id) { return pfm_mode() != PFM_LOCKSTEP || SDL_IsJoystickVirtual(id); }
+/* a pad plugged into the machine is not read in a lockstep run, nor with RAVENLOFT_PAD=0 in the environment (the tests'
+   real-time runs: a pad lying on the desk skipped the intro of one - the gate of 2026-12-23) */
+static int pad_acceptable(SDL_JoystickID id)
+{
+    const char *e = getenv("RAVENLOFT_PAD");
+    return (pfm_mode() != PFM_LOCKSTEP && !(e && !strcmp(e, "0"))) || SDL_IsJoystickVirtual(id);
+}
 static void pad_open_first(void)
 {
     int n = 0, k; SDL_JoystickID *ids;

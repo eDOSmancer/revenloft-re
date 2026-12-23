@@ -295,4 +295,5 @@ game's own code (docs/REFACTOR.md 6.7 "Status: 6.H", "Status: 6.J", "Status: 6.K
 
     SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy build/sdl-direct/ravenloft --game DIR --cd DIR
 
-runs without a window (the tests do this). `RAVENLOFT_SHOT=FILE.bmp RAVENLOFT_SHOT_AT=SECONDS` saves the picture once.
+runs without a window (the tests do this; they also set `RAVENLOFT_PAD=0`, with which a game pad plugged into the
+machine is not read). `RAVENLOFT_SHOT=FILE.bmp RAVENLOFT_SHOT_AT=SECONDS` saves the picture once.
